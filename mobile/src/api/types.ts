@@ -1,0 +1,206 @@
+/** Types mirror backend/app/Http/Resources/*.php and Api/V1 controllers (verified with curl). */
+
+export type TrackCode = 'pro' | 'quran';
+export type LearnerType = 'professional' | 'child' | 'general';
+export type Level = 'beginner' | 'intermediate' | 'advanced';
+export type PaymentMethod = 'mada' | 'visa' | 'mastercard' | 'applepay';
+export type PaymentStatus = 'initiated' | 'pending' | 'captured' | 'failed' | 'cancelled' | 'refunded';
+export type OrderStatus = 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunded' | 'partially_refunded';
+
+export type Envelope<T> = { data: T };
+
+export type User = {
+  id: number;
+  name: string;
+  email: string;
+  role: 'student' | 'tutor' | 'admin' | string;
+  phone: string | null;
+  locale: 'en' | 'ar' | string;
+  country: string | null;
+  timezone: string | null;
+  initials: string;
+  profile?: {
+    learner_type: LearnerType | null;
+    preferred_track_id: number | null;
+    arabic_level: string | null;
+    company_name: string | null;
+    institute_name: string | null;
+  } | null;
+};
+
+export type AuthResponse = { token: string; user: User };
+
+export type Track = {
+  id: number;
+  code: TrackCode;
+  slug: string;
+  name: string;
+  name_en: string;
+  name_ar: string;
+  tagline: string | null;
+  description: string | null;
+  color: string | null;
+  courses_count?: number;
+};
+
+export type CohortTutor = { id: number; name: string; initials: string; headline?: string | null };
+
+export type Cohort = {
+  id: number;
+  name: string;
+  starts_on: string | null;
+  ends_on: string | null;
+  weekly_day: number | null;
+  weekly_day_name: string | null;
+  weekly_time: string | null;
+  timezone: string | null;
+  schedule_label: string;
+  session_minutes: number | null;
+  capacity: number | null;
+  seats_left: number;
+  status: string;
+  is_enrollable: boolean;
+  tutor?: CohortTutor | null;
+  course?: Course;
+};
+
+export type CourseLessonSummary = { id: number; title: string; duration_minutes: number | null; is_preview: boolean };
+export type CourseModule = { id: number; title: string; lessons: CourseLessonSummary[] };
+
+export type Course = {
+  id: number;
+  slug: string;
+  title: string;
+  title_en: string;
+  title_ar: string;
+  summary: string | null;
+  level: Level;
+  level_label: string;
+  audience: string | null;
+  duration_weeks: number | null;
+  price: string;
+  vat_amount: string;
+  price_with_vat: string;
+  currency: string;
+  cover_image: string | null;
+  track?: Track;
+  lessons_count?: number;
+  next_cohort?: Cohort | null;
+  description?: string | null;
+  outcomes?: string[];
+  modules?: CourseModule[];
+  cohorts?: Cohort[];
+};
+
+export type Order = {
+  number: string;
+  status: OrderStatus;
+  status_label: string;
+  subtotal: string;
+  vat_rate: string;
+  vat_amount: string;
+  total: string;
+  refunded_amount: string;
+  currency: string;
+  paid_at: string | null;
+  created_at: string | null;
+  course?: Course;
+  cohort?: Cohort;
+  invoice_number?: string | null;
+};
+
+export type Payment = {
+  id: number;
+  order_number: string | null;
+  gateway: string;
+  method: PaymentMethod | null;
+  amount: string;
+  currency: string;
+  status: PaymentStatus;
+  checkout_url: string | null;
+  card_brand: string | null;
+  card_last4: string | null;
+  failure_reason: string | null;
+  paid_at: string | null;
+};
+
+export type LiveSession = {
+  id: number;
+  title: string;
+  agenda: string | null;
+  starts_at: string;
+  ends_at: string;
+  duration_minutes: number;
+  provider: string;
+  status: 'scheduled' | 'live' | 'ended' | 'cancelled' | string;
+  is_live: boolean;
+  is_joinable: boolean;
+  recording_url: string | null;
+  tutor?: { id: number; name: string; initials: string } | null;
+  cohort?: { id: number; name: string; course_title: string | null; track_code: TrackCode | null };
+};
+
+export type EnrollmentSummary = {
+  id: number;
+  status: string;
+  progress_percent: number;
+  enrolled_at: string | null;
+  course: Course;
+  cohort: Cohort;
+  /** Note: the list endpoint doesn't load tutor/cohort on this session. */
+  next_session: LiveSession | null;
+};
+
+export type EnrollmentLesson = {
+  id: number;
+  title: string;
+  content: string | null;
+  video_url: string | null;
+  duration_minutes: number | null;
+  completed: boolean;
+};
+
+export type EnrollmentDetail = {
+  id: number;
+  progress_percent: number;
+  course: Course;
+  cohort: Cohort;
+  conversation_id: number | null;
+  modules: { id: number; title: string; lessons: EnrollmentLesson[] }[];
+  materials: { id: number; title: string; type: string; url: string }[];
+  sessions: LiveSession[];
+};
+
+export type Conversation = {
+  id: number;
+  type: 'cohort' | 'direct' | string;
+  title: string;
+  cohort_id: number | null;
+  last_message_at: string | null;
+  unread_count: number;
+  latest_message: { body: string; user_name: string | null; created_at: string | null } | null;
+  participants?: { id: number; name: string; role: string }[];
+};
+
+export type Message = {
+  id: number;
+  conversation_id: number;
+  body: string;
+  created_at: string | null;
+  is_mine: boolean;
+  user: { id: number; name: string; role: string };
+};
+
+export type Invoice = {
+  number: string;
+  type: 'invoice' | 'credit_note' | string;
+  issued_at: string;
+  subtotal: string;
+  vat_amount: string;
+  total: string;
+  currency: string;
+  order_number: string | null;
+  pdf_url: string;
+};
+
+export type ValidationErrors = Record<string, string[]>;

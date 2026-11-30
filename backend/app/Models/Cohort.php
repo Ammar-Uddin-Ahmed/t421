@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\CohortStatus;
+use App\Enums\EnrollmentStatus;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+
+class Cohort extends Model
+{
+    use SoftDeletes;
+
+    protected $guarded = ['id'];
+
+    /** Mirrors the column defaults so freshly created models are complete without a refresh. */
+    protected $attributes = [
+        'session_minutes' => 60,
+        'timezone' => 'Asia/Riyadh',
+        'capacity' => 20,
+        'status' => 'open',
+    ];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'starts_on' => 'date',
+            'ends_on' => 'date',
+            'status' => CohortStatus::class,
+        ];
+    }
+
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class);
+    }
+
+    public function tutor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'tutor_id');
+    }
+
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    public function activeEnrollments(): HasMany
+    {
+        return $this->enrollments()->whereIn('status', [EnrollmentStatus::Active, EnrollmentStatus::Completed]);
+    }
+
+    public function liveSessions(): HasMany
+    {
+        return $this->hasMany(LiveSession::class)->orderBy('starts_at');
+    }
+
+    public function conversation(): HasOne
+    {
+        return $this->hasOne(Conversation::class)->where('type', 'cohort');
+    }
+
+    public function seatsLeft(): int
+    {
+        return max(0, $this->capacity - $this->activeEnrollments()->count());
+    }
+
+    public function isEnrollable(): bool
+    {
+        return $this->status === CohortStatus::Open && $this->seatsLeft() > 0;
+    }
+
+    public function weekdayName(): string
+    {
+        return Carbon::now()->startOfWeek(CarbonInterface::SUNDAY)
+            ->addDays($this->weekly_day)
+            ->locale(app()->getLocale())
+            ->dayName;
+    }
+
+    public function scheduleLabel(): string
+    {
+        return $this->weekdayName().' · '.Carbon::parse($this->weekly_time)->format('H:i').' ('.$this->timezone.')';
+    }
+}

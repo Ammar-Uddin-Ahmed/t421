@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Filament\Resources\Lessons;
+
+use App\Filament\Resources\Lessons\Pages\CreateLesson;
+use App\Filament\Resources\Lessons\Pages\EditLesson;
+use App\Filament\Resources\Lessons\Pages\ListLessons;
+use App\Filament\Support\AdminNavigationGroup;
+use App\Models\CourseModule;
+use App\Models\Lesson;
+use BackedEnum;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
+
+class LessonResource extends Resource
+{
+    protected static ?string $model = Lesson::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPlayCircle;
+
+    protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::Catalog;
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $recordTitleAttribute = 'title_en';
+
+    public static function getModelLabel(): string
+    {
+        return __('Lesson');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Lessons');
+    }
+
+    /** @return array<int, string> */
+    public static function moduleOptions(): array
+    {
+        return CourseModule::query()
+            ->with('course:id,title_en')
+            ->orderBy('course_id')
+            ->orderBy('sort')
+            ->get()
+            ->mapWithKeys(fn (CourseModule $module): array => [$module->id => ($module->course?->title_en ?? '—').' › '.$module->title_en])
+            ->all();
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Section::make()
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->schema([
+                        Select::make('course_module_id')
+                            ->label(__('Module'))
+                            ->options(fn (): array => static::moduleOptions())
+                            ->searchable()
+                            ->required()
+                            ->columnSpanFull(),
+                        TextInput::make('title_en')
+                            ->label(__('Title (English)'))
+                            ->required(),
+                        TextInput::make('title_ar')
+                            ->label(__('Title (Arabic)'))
+                            ->required()
+                            ->extraInputAttributes(['dir' => 'rtl']),
+                        Textarea::make('content_en')
+                            ->label(__('Content (English)'))
+                            ->rows(6),
+                        Textarea::make('content_ar')
+                            ->label(__('Content (Arabic)'))
+                            ->rows(6)
+                            ->extraInputAttributes(['dir' => 'rtl']),
+                        TextInput::make('video_url')
+                            ->label(__('Video URL'))
+                            ->url(),
+                        TextInput::make('duration_minutes')
+                            ->label(__('Duration (minutes)'))
+                            ->required()
+                            ->numeric()
+                            ->default(15),
+                        TextInput::make('sort')
+                            ->label(__('Sort'))
+                            ->numeric()
+                            ->default(0),
+                        Toggle::make('is_preview')
+                            ->label(__('Free preview')),
+                    ]),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('module.course'))
+            ->defaultSort('sort')
+            ->columns([
+                TextColumn::make('module.course.title_en')
+                    ->label(__('Course'))
+                    ->toggleable(),
+                TextColumn::make('module.title_en')
+                    ->label(__('Module')),
+                TextColumn::make('title_en')
+                    ->label(__('Title'))
+                    ->description(fn (Lesson $record): string => $record->title_ar)
+                    ->searchable(['title_en', 'title_ar']),
+                TextColumn::make('duration_minutes')
+                    ->label(__('Minutes'))
+                    ->sortable(),
+                IconColumn::make('is_preview')
+                    ->label(__('Preview'))
+                    ->boolean(),
+                TextColumn::make('sort')
+                    ->label(__('Sort'))
+                    ->sortable(),
+            ])
+            ->filters([
+                SelectFilter::make('course_module_id')
+                    ->label(__('Module'))
+                    ->options(fn (): array => static::moduleOptions())
+                    ->searchable(),
+            ])
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
+            ]);
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListLessons::route('/'),
+            'create' => CreateLesson::route('/create'),
+            'edit' => EditLesson::route('/{record}/edit'),
+        ];
+    }
+}

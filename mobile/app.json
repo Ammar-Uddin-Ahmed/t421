@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "Lisan",
+    "slug": "lisan",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "lisan",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FAF7F2",
+    "ios": {
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "academy.lisan.app",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "academy.lisan.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0E5E6F",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FAF7F2",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true,
+          "supportedLocales": ["en", "ar"]
+        }
+      ],
+      "expo-secure-store",
+      "expo-font",
+      "expo-sharing",
+      "expo-web-browser"
+    ],
+    "extra": {
+      "supportsRTL": true
+    },
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

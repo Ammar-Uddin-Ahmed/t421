@@ -1,0 +1,88 @@
+import { router } from 'expo-router';
+import { useRef, useState, type ComponentRef } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import { ApiError } from '@/api/client';
+import { useAuth } from '@/auth/AuthProvider';
+import { AuthShell, FormError } from '@/components/AuthShell';
+import { Button } from '@/components/Button';
+import { Text } from '@/components/Text';
+import { TextField } from '@/components/TextField';
+import { colors, space } from '@/theme';
+
+export default function Login() {
+  const { t } = useTranslation();
+  const { login } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
+
+  const submit = async () => {
+    setError(null);
+    setFormError(null);
+    if (!email.trim() || !password) {
+      setFormError(t('auth.required'));
+      return;
+    }
+    setBusy(true);
+    try {
+      await login(email.trim(), password);
+      // The protected stack swaps to (tabs) automatically.
+    } catch (e) {
+      if (e instanceof ApiError) {
+        setError(e);
+        if (e.isNetwork) setFormError(t('common.networkError'));
+        else if (!e.errors) setFormError(e.message);
+      } else {
+        setFormError(t('common.errorBody'));
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthShell title={t('auth.loginTitle')} subtitle={t('auth.loginSubtitle')}>
+      <View style={{ gap: space.md }}>
+        <FormError message={formError} />
+        <TextField
+          label={t('auth.email')}
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          textContentType="emailAddress"
+          returnKeyType="next"
+          onSubmitEditing={() => passwordRef.current?.focus()}
+          error={error?.field('email')}
+        />
+        <TextField
+          ref={passwordRef}
+          label={t('auth.password')}
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          autoComplete="password"
+          textContentType="password"
+          returnKeyType="go"
+          onSubmitEditing={submit}
+          error={error?.field('password')}
+        />
+        <Button title={t('auth.login')} onPress={submit} loading={busy} full size="lg" />
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <Text muted>{t('auth.noAccount')}</Text>
+        <Pressable accessibilityRole="link" onPress={() => router.replace('/register')}>
+          <Text weight="semibold" color={colors.brand700}>
+            {t('auth.createOne')}
+          </Text>
+        </Pressable>
+      </View>
+    </AuthShell>
+  );
+}

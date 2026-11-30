@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\CohortResource;
+use App\Http\Resources\CourseResource;
+use App\Http\Resources\LiveSessionResource;
+use App\Models\Enrollment;
+use App\Models\Lesson;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class LearningController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $enrollments = $request->user()->activeEnrollments()
+            ->with(['course.track', 'cohort.tutor', 'cohort.liveSessions' => fn ($q) => $q->upcoming()->with(['tutor', 'cohort.course.track'])])
+            ->latest('enrolled_at')
+            ->get();
+
+        return response()->json(['data' => $enrollments->map(fn (Enrollment $e) => [
+            'id' => $e->id,
+            'status' => $e->status->value,
+            'progress_percent' => $e->progress_percent,
+            'enrolled_at' => $e->enrolled_at?->toIso8601String(),
+            'course' => new CourseResource($e->course),
+            'cohort' => new CohortResource($e->cohort),
+            'next_session' => $e->cohort->liveSessions->first() ? new LiveSessionResource($e->cohort->liveSessions->first()) : null,
+        ])]);
+    }
+
+    public function show(Request $request, Enrollment $enrollment): JsonResponse
+    {
+        abort_unless($enrollment->user_id === $request->user()->id && $enrollment->isActive(), 404);
+
+        $enrollment->load(['course.track', 'course.modules.lessons', 'course.materials', 'cohort.tutor', 'cohort.liveSessions.tutor', 'cohort.conversation']);
+        $done = $enrollment->completedLessons()->pluck('lessons.id')->all();
+
+        return response()->json(['data' => [
+            'id' => $enrollment->id,
+            'progress_percent' => $enrollment->progress_percent,
+            'course' => new CourseResource($enrollment->course),
+            'cohort' => new CohortResource($enrollment->cohort),
+            'conversation_id' => $enrollment->cohort->conversation?->id,
+            'modules' => $enrollment->course->modules->map(fn ($m) => [
+                'id' => $m->id,
+                'title' => $m->tr('title'),
+                'lessons' => $m->lessons->map(fn ($l) => [
+                    'id' => $l->id,
+                    'title' => $l->tr('title'),
+                    'content' => $l->tr('content'),
+                    'video_url' => $l->video_url,
+                    'duration_minutes' => $l->duration_minutes,
+                    'completed' => in_array($l->id, $done, true),
+                ]),
+            ]),
+            'materials' => $enrollment->course->materials->map(fn ($m) => [
+                'id' => $m->id, 'title' => $m->title, 'type' => $m->type, 'url' => $m->url,
+            ]),
+            'sessions' => LiveSessionResource::collection($enrollment->cohort->liveSessions),
+        ]]);
+    }
+
+    public function completeLesson(Request $request, Enrollment $enrollment, Lesson $lesson): JsonResponse
+    {
+        abort_unless($enrollment->user_id === $request->user()->id && $enrollment->isActive(), 404);
+        abort_unless($lesson->module->course_id === $enrollment->course_id, 404);
+
+        $enrollment->completedLessons()->syncWithoutDetaching([$lesson->id => ['completed_at' => now()]]);
+        $enrollment->recalculateProgress();
+
+        return response()->json(['progress_percent' => $enrollment->progress_percent]);
+    }
+}

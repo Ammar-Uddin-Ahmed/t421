@@ -1,0 +1,81 @@
+import { get, patch, post } from './client';
+import type {
+  AuthResponse,
+  Conversation,
+  Course,
+  EnrollmentDetail,
+  EnrollmentSummary,
+  Envelope,
+  Invoice,
+  LearnerType,
+  LiveSession,
+  Message,
+  Order,
+  Payment,
+  PaymentMethod,
+  Track,
+  TrackCode,
+  User,
+} from './types';
+
+const unwrap = <T>(p: Promise<Envelope<T>>) => p.then((r) => r.data);
+
+export const Api = {
+  // Auth
+  login: (email: string, password: string) =>
+    post<AuthResponse>('auth/login', { email, password, device_name: 'lisan-mobile' }),
+  register: (input: {
+    name: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+    locale?: 'en' | 'ar';
+    learner_type?: LearnerType;
+    preferred_track_id?: number | null;
+  }) => post<AuthResponse>('auth/register', { ...input, device_name: 'lisan-mobile' }),
+  logout: () => post<{ message: string }>('auth/logout'),
+  me: () => unwrap(get<Envelope<User>>('me')),
+  updateMe: (input: Partial<{
+    name: string;
+    phone: string | null;
+    locale: 'en' | 'ar';
+    learner_type: LearnerType;
+    preferred_track_id: number | null;
+  }>) => unwrap(patch<Envelope<User>>('me', input)),
+
+  // Catalog (public)
+  tracks: () => unwrap(get<Envelope<Track[]>>('tracks')),
+  courses: (params: { track?: TrackCode; level?: string; audience?: string; q?: string }) =>
+    unwrap(get<Envelope<Course[]>>('courses', params)),
+  course: (slug: string) => unwrap(get<Envelope<Course>>(`courses/${encodeURIComponent(slug)}`)),
+
+  // Orders & payments
+  orders: () => unwrap(get<Envelope<Order[]>>('orders')),
+  order: (number: string) => unwrap(get<Envelope<Order>>(`orders/${encodeURIComponent(number)}`)),
+  createOrder: (cohortId: number) => unwrap(post<Envelope<Order>>('orders', { cohort_id: cohortId })),
+  checkout: (orderNumber: string, method: PaymentMethod, returnUrl: string) =>
+    unwrap(post<Envelope<Payment>>(`orders/${encodeURIComponent(orderNumber)}/checkout`, { method, return_url: returnUrl })),
+  payment: (id: number) => unwrap(get<Envelope<Payment>>(`payments/${id}`)),
+
+  // Learning
+  enrollments: () => unwrap(get<Envelope<EnrollmentSummary[]>>('enrollments')),
+  enrollment: (id: number) => unwrap(get<Envelope<EnrollmentDetail>>(`enrollments/${id}`)),
+  completeLesson: (enrollmentId: number, lessonId: number) =>
+    post<{ progress_percent: number }>(`enrollments/${enrollmentId}/lessons/${lessonId}/complete`),
+
+  // Live
+  liveSessions: (scope: 'upcoming' | 'past') => unwrap(get<Envelope<LiveSession[]>>('live-sessions', { scope })),
+  joinSession: (id: number) => post<{ join_url: string }>(`live-sessions/${id}/join`),
+
+  // Chat
+  conversations: () => unwrap(get<Envelope<Conversation[]>>('conversations')),
+  directConversation: (cohortId: number) => unwrap(post<Envelope<Conversation>>('conversations/direct', { cohort_id: cohortId })),
+  messages: (conversationId: number, params: { after_id?: number; before_id?: number } = {}) =>
+    unwrap(get<Envelope<Message[]>>(`conversations/${conversationId}/messages`, params)),
+  sendMessage: (conversationId: number, body: string) =>
+    unwrap(post<Envelope<Message>>(`conversations/${conversationId}/messages`, { body })),
+  markRead: (conversationId: number) => post<{ ok: boolean }>(`conversations/${conversationId}/read`),
+
+  // Invoices
+  invoices: () => unwrap(get<Envelope<Invoice[]>>('invoices')),
+};

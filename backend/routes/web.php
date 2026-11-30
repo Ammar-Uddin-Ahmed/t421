@@ -1,0 +1,62 @@
+<?php
+
+use App\Http\Controllers\Web\AccountController;
+use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\CatalogController;
+use App\Http\Controllers\Web\CheckoutController;
+use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\LearnController;
+use App\Http\Controllers\Web\PaymentWebhookController;
+use App\Http\Controllers\Web\SandboxPaymentController;
+use App\Livewire\ChatRoom;
+use Illuminate\Support\Facades\Route;
+
+// Public site & catalog
+Route::get('/', [CatalogController::class, 'home'])->name('home');
+Route::get('/tracks/{track:slug}', [CatalogController::class, 'track'])->name('tracks.show');
+Route::get('/courses/{course:slug}', [CatalogController::class, 'course'])->name('courses.show');
+Route::get('/lang/{locale}', [AccountController::class, 'locale'])->whereIn('locale', ['en', 'ar'])->name('locale');
+
+// Auth
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+});
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Payment provider callbacks (no session / CSRF)
+Route::post('/webhooks/payments/{gateway}', PaymentWebhookController::class)
+    ->whereIn('gateway', ['alinma', 'sandbox'])
+    ->name('webhooks.payments');
+
+// Simulated Alinma Pay hosted page (sandbox gateway only)
+Route::get('/sandbox/pay/{payment}', [SandboxPaymentController::class, 'show'])->middleware('signed')->name('payments.sandbox.show');
+Route::post('/sandbox/pay/{payment}', [SandboxPaymentController::class, 'process'])->middleware('signed')->name('payments.sandbox.process');
+
+// Time-limited signed invoice link (used by the mobile app to open PDFs without a bearer header)
+Route::get('/invoices/{invoice:number}/signed', [AccountController::class, 'signedInvoice'])->middleware('signed')->name('invoices.signed');
+
+// Customer return from the hosted payment page (works for web and mobile deep links)
+Route::get('/checkout/{order:number}/return', [CheckoutController::class, 'return'])->name('checkout.return');
+
+Route::middleware('auth')->group(function (): void {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::post('/enroll/{cohort}', [CheckoutController::class, 'start'])->name('checkout.start');
+    Route::get('/checkout/{order:number}', [CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('/checkout/{order:number}/pay', [CheckoutController::class, 'pay'])->name('checkout.pay');
+
+    Route::get('/learn/{enrollment}', [LearnController::class, 'show'])->name('learn.show');
+    Route::get('/learn/{enrollment}/lessons/{lesson}', [LearnController::class, 'lesson'])->name('learn.lesson');
+    Route::post('/learn/{enrollment}/lessons/{lesson}/complete', [LearnController::class, 'complete'])->name('learn.complete');
+    Route::get('/live/{liveSession}/join', [LearnController::class, 'join'])->name('live.join');
+    Route::post('/learn/{enrollment}/message-tutor', [LearnController::class, 'messageTutor'])->name('learn.message-tutor');
+
+    Route::get('/chat/{conversation?}', ChatRoom::class)->name('chat');
+
+    Route::get('/account', [AccountController::class, 'show'])->name('account');
+    Route::put('/account', [AccountController::class, 'update'])->name('account.update');
+    Route::get('/invoices/{invoice:number}', [AccountController::class, 'invoice'])->name('invoices.download');
+});

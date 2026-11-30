@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\LearnerType;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class StudentProfile extends Model
+{
+    protected $guarded = ['id'];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['learner_type' => LearnerType::class, 'date_of_birth' => 'date'];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function preferredTrack(): BelongsTo
+    {
+        return $this->belongsTo(Track::class, 'preferred_track_id');
+    }
+}

@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Enums\LearnerType;
+use App\Http\Controllers\Controller;
+use App\Models\Invoice;
+use App\Models\Track;
+use App\Services\InvoiceService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response;
+
+class AccountController extends Controller
+{
+    public function locale(Request $request, string $locale): RedirectResponse
+    {
+        $request->session()->put('locale', $locale);
+        $request->user()?->update(['locale' => $locale]);
+
+        return redirect()->back(fallback: route('home'));
+    }
+
+    public function show(Request $request): View
+    {
+        $user = $request->user()->load('studentProfile');
+
+        return view('account.show', [
+            'user' => $user,
+            'tracks' => Track::active()->get(),
+            'orders' => $user->orders()->with(['course.track', 'cohort', 'invoices'])->latest()->get(),
+        ]);
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'locale' => ['required', Rule::in(config('lisan.locales'))],
+            'timezone' => ['required', 'timezone'],
+            'learner_type' => ['required', Rule::enum(LearnerType::class)],
+            'preferred_track_id' => ['nullable', 'exists:tracks,id'],
+            'company_name' => ['nullable', 'string', 'max:150'],
+            'vat_number' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        $user->update(collect($data)->only(['name', 'phone', 'locale', 'timezone'])->all());
+        $user->studentProfile()->updateOrCreate(['user_id' => $user->id], collect($data)->only(['learner_type', 'preferred_track_id', 'company_name', 'vat_number'])->all());
+        $request->session()->put('locale', $data['locale']);
+
+        return back()->with('status', __('Profile updated.'));
+    }
+
+    public function signedInvoice(Invoice $invoice, InvoiceService $invoices): Response
+    {
+        return Storage::disk('local')->response($invoices->pdfPath($invoice), $invoice->number.'.pdf', [
+            'Content-Type' => 'application/pdf',
+        ]);
+    }
+
+    public function invoice(Request $request, Invoice $invoice, InvoiceService $invoices): Response
+    {
+        abort_unless($invoice->user_id === $request->user()->id || $request->user()->isAdmin(), 404);
+
+        return Storage::disk('local')->download($invoices->pdfPath($invoice), $invoice->number.'.pdf', [
+            'Content-Type' => 'application/pdf',
+        ]);
+    }
+}

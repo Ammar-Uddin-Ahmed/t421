@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\Course;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** @mixin Course */
+class CourseResource extends JsonResource
+{
+    /** @return array<string, mixed> */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'slug' => $this->slug,
+            'title' => $this->tr('title'),
+            'title_en' => $this->title_en,
+            'title_ar' => $this->title_ar,
+            'summary' => $this->tr('summary'),
+            'level' => $this->level->value,
+            'level_label' => $this->level->label(),
+            'audience' => $this->audience,
+            'duration_weeks' => $this->duration_weeks,
+            'price' => (string) $this->price,
+            'vat_amount' => $this->vatAmount(),
+            'price_with_vat' => $this->priceWithVat(),
+            'currency' => $this->currency,
+            'cover_image' => $this->cover_image ? asset($this->cover_image) : null,
+            'track' => new TrackResource($this->whenLoaded('track')),
+            'lessons_count' => $this->whenCounted('lessons'),
+            'next_cohort' => $this->whenLoaded('openCohorts', fn () => $this->openCohorts->first() ? new CohortResource($this->openCohorts->first()) : null),
+            // detail only
+            'description' => $this->when($request->routeIs('api.v1.courses.show'), fn () => $this->tr('description')),
+            'outcomes' => $this->when($request->routeIs('api.v1.courses.show'), fn () => $this->outcomes()),
+            'modules' => $this->whenLoaded('modules', fn () => $this->modules->map(fn ($module) => [
+                'id' => $module->id,
+                'title' => $module->tr('title'),
+                'lessons' => $module->lessons->map(fn ($lesson) => [
+                    'id' => $lesson->id,
+                    'title' => $lesson->tr('title'),
+                    'duration_minutes' => $lesson->duration_minutes,
+                    'is_preview' => $lesson->is_preview,
+                ]),
+            ])),
+            'cohorts' => CohortResource::collection($this->whenLoaded('openCohorts')),
+        ];
+    }
+}

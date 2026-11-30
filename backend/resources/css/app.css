@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../../app/**/*.php';
+
+/* Lisan design tokens — see docs/02-brand-and-design-system.md */
+@theme {
+    --font-sans: 'Inter', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    --font-arabic: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-quran: 'Amiri Quran', 'Amiri', serif;
+
+    --color-brand-900: #0b2733;
+    --color-brand-800: #0c4352;
+    --color-brand-700: #0e5e6f;
+    --color-brand-600: #137487;
+    --color-brand-500: #1a8a9e;
+    --color-brand-100: #dceff2;
+    --color-brand-50: #eef7f9;
+
+    --color-sand-50: #faf7f2;
+    --color-sand-100: #f4efe6;
+    --color-sand-200: #ede6da;
+    --color-sand-300: #ddd3c2;
+
+    --color-pro-700: #27378a;
+    --color-pro-600: #3346a8;
+    --color-pro-100: #e4e8fb;
+    --color-pro-50: #f2f4fd;
+
+    --color-quran-700: #0b604a;
+    --color-quran-600: #0f7b5f;
+    --color-quran-100: #ddf3ea;
+    --color-quran-50: #effaf5;
+
+    --color-gold-500: #c8963e;
+    --color-gold-100: #f6ecd9;
+
+    --color-ink: #14212b;
+    --color-muted: #5b6770;
+
+    --color-success: #1e8e4e;
+    --color-warning: #c27c0e;
+    --color-danger: #c2362f;
+
+    --radius-card: 14px;
+    --radius-hero: 24px;
+}
+
+@layer base {
+    html {
+        -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+        @apply bg-sand-50 text-ink;
+    }
+
+    /* Arabic needs more vertical room for diacritics and reads better a step larger. */
+    html[dir='rtl'] body {
+        font-family: var(--font-arabic);
+        line-height: 1.8;
+    }
+
+    html[dir='rtl'] .tracking-tight,
+    html[dir='rtl'] .tracking-wide {
+        letter-spacing: 0;
+    }
+
+    /* Mirror directional icons in RTL. */
+    html[dir='rtl'] .rtl-flip {
+        transform: scaleX(-1);
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .btn-primary {
+        @apply bg-brand-700 text-white shadow-sm hover:bg-brand-800;
+    }
+    .btn-secondary {
+        @apply border border-sand-300 bg-white text-ink hover:bg-sand-100;
+    }
+    .btn-ghost {
+        @apply text-brand-700 hover:bg-brand-50;
+    }
+    .btn-pro {
+        @apply bg-pro-600 text-white hover:bg-pro-700;
+    }
+    .btn-quran {
+        @apply bg-quran-600 text-white hover:bg-quran-700;
+    }
+    .btn-lg {
+        @apply min-h-13 px-7 text-base;
+    }
+
+    .card {
+        @apply rounded-card border border-sand-200 bg-white shadow-sm;
+    }
+
+    .input {
+        @apply block w-full rounded-lg border border-sand-300 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none;
+    }
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-ink;
+    }
+
+    .pill {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    }
+
+    .quran-text {
+        font-family: var(--font-quran);
+        line-height: 2.2;
+    }
+}

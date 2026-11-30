@@ -1,0 +1,54 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CatalogController;
+use App\Http\Controllers\Api\V1\ChatController;
+use App\Http\Controllers\Api\V1\CheckoutController;
+use App\Http\Controllers\Api\V1\InvoiceController;
+use App\Http\Controllers\Api\V1\LearningController;
+use App\Http\Controllers\Api\V1\LiveSessionController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->name('api.v1.')->group(function (): void {
+    // Auth
+    Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('auth.register');
+    Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('auth.login');
+
+    // Public catalog
+    Route::get('tracks', [CatalogController::class, 'tracks'])->name('tracks.index');
+    Route::get('courses', [CatalogController::class, 'courses'])->name('courses.index');
+    Route::get('courses/{course:slug}', [CatalogController::class, 'course'])->name('courses.show');
+
+    Route::middleware('auth:sanctum')->group(function (): void {
+        Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+        Route::get('me', [AuthController::class, 'me'])->name('me');
+        Route::patch('me', [AuthController::class, 'update'])->name('me.update');
+
+        // Orders & payments (Alinma Pay hosted checkout)
+        Route::get('orders', [CheckoutController::class, 'index'])->name('orders.index');
+        Route::post('orders', [CheckoutController::class, 'store'])->name('orders.store');
+        Route::get('orders/{order:number}', [CheckoutController::class, 'show'])->name('orders.show');
+        Route::post('orders/{order:number}/checkout', [CheckoutController::class, 'checkout'])->name('orders.checkout');
+        Route::get('payments/{payment}', [CheckoutController::class, 'payment'])->name('payments.show');
+
+        // Learning
+        Route::get('enrollments', [LearningController::class, 'index'])->name('enrollments.index');
+        Route::get('enrollments/{enrollment}', [LearningController::class, 'show'])->name('enrollments.show');
+        Route::post('enrollments/{enrollment}/lessons/{lesson}/complete', [LearningController::class, 'completeLesson'])->name('lessons.complete');
+
+        // Live sessions
+        Route::get('live-sessions', [LiveSessionController::class, 'index'])->name('live-sessions.index');
+        Route::post('live-sessions/{liveSession}/join', [LiveSessionController::class, 'join'])->name('live-sessions.join');
+
+        // Chat
+        Route::get('conversations', [ChatController::class, 'index'])->name('conversations.index');
+        Route::post('conversations/direct', [ChatController::class, 'direct'])->name('conversations.direct');
+        Route::get('conversations/{conversation}/messages', [ChatController::class, 'messages'])->name('conversations.messages');
+        Route::post('conversations/{conversation}/messages', [ChatController::class, 'send'])->middleware('throttle:60,1')->name('conversations.send');
+        Route::post('conversations/{conversation}/read', [ChatController::class, 'read'])->name('conversations.read');
+
+        // Invoices
+        Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('invoices/{invoice:number}/pdf', [InvoiceController::class, 'pdf'])->name('invoices.pdf');
+    });
+});
