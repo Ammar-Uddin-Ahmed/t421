@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Api } from '@/api/endpoints';
 import { qk, useConversations } from '@/api/hooks';
+import { useKeyboardInset } from '@/hooks/useKeyboardInset';
 import type { Message } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { Icon } from '@/components/Icon';
@@ -38,6 +39,7 @@ function mergeMessages(current: UiMessage[], incoming: UiMessage[]): UiMessage[]
 
 export default function ConversationScreen() {
   const { t } = useTranslation();
+  const keyboardInset = useKeyboardInset();
   const { isArabic, isRTL } = useDirection();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -181,11 +183,16 @@ export default function ConversationScreen() {
             : undefined,
         }}
       />
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 96 : 0}>
+      <KeyboardAvoidingView style={{ flex: 1, paddingBottom: keyboardInset }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 96 : 0}>
         {loading ? (
           <LoadingState style={{ flex: 1 }} />
         ) : error ? (
           <ErrorState error={error} onRetry={retryInitial} />
+        ) : inverted.length === 0 ? (
+          // Rendered outside the inverted list: a flipped list mirrors its empty component on Android.
+          <View style={{ flex: 1, justifyContent: 'center' }}>
+            <EmptyState icon="chatbubbles-outline" title={t('chat.noMessages')} />
+          </View>
         ) : (
           <FlatList
             data={inverted}
@@ -195,11 +202,6 @@ export default function ConversationScreen() {
             onEndReached={loadOlder}
             onEndReachedThreshold={0.2}
             ListFooterComponent={loadingOlder ? <ActivityIndicator color={colors.brand700} style={{ marginVertical: space.sm }} /> : undefined}
-            ListEmptyComponent={
-              <View style={{ transform: [{ scaleY: -1 }] }}>
-                <EmptyState icon="chatbubbles-outline" title={t('chat.noMessages')} />
-              </View>
-            }
             renderItem={({ item, index }) => {
               const older = inverted[index + 1];
               const showName = isGroup && !item.is_mine && (!older || older.user.id !== item.user.id);

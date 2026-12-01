@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
+import { useKeyboardInset } from '@/hooks/useKeyboardInset';
 import { colors, space } from '@/theme';
 
 import { BrandMark } from './BrandMark';
@@ -12,9 +13,10 @@ import { Text } from './Text';
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   const { t } = useTranslation();
+  const keyboardInset = useKeyboardInset();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.sand50 }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1, paddingBottom: keyboardInset }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: space.md, gap: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
           <Pressable
             accessibilityRole="button"

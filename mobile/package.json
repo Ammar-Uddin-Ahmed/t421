@@ -49,6 +49,8 @@
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
+    "adb:reverse": "node scripts/adb-reverse.cjs",
+    "start:adb": "npm run adb:reverse && expo start --localhost --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",

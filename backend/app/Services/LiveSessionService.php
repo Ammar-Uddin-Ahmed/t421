@@ -76,6 +76,18 @@ class LiveSessionService
         return $session;
     }
 
+    /** Put an ended class back to live, e.g. when the tutor ended it by mistake. */
+    public function reopen(LiveSession $session): LiveSession
+    {
+        $session->update([
+            'status' => LiveSessionStatus::Live,
+            'started_at' => $session->started_at ?? now(),
+            'ended_at' => null,
+        ]);
+
+        return $session;
+    }
+
     /** Record attendance and return the personalised join URL for the user. */
     public function joinUrlFor(LiveSession $session, User $user): string
     {

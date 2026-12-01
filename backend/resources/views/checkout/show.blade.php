@@ -15,7 +15,7 @@
             <div class="space-y-6 lg:col-span-3">
                 <section class="card p-6">
                     <h2 class="font-bold">{{ __('Payment method') }}</h2>
-                    <p class="mt-1 text-sm text-muted">{{ __('You will be redirected to the secure Alinma Pay page to complete your payment.') }}</p>
+                    <p class="mt-1 text-sm text-muted">{{ $usesAlinmaGateway ? __('You will be redirected to the secure Alinma Pay page to complete your payment.') : __('You will be redirected to our test payment page to complete your payment. No real money is charged.') }}</p>
                     <div class="mt-4 grid gap-3 sm:grid-cols-2">
                         @foreach ([
                             'mada' => ['mada', __('mada debit card'), 'bg-[#1d3c6e]'],
@@ -63,7 +63,7 @@
                     @error('accept_terms')<p class="mt-1 text-xs text-danger">{{ __('Please accept the terms to continue.') }}</p>@enderror
 
                     <button class="btn btn-lg mt-4 w-full {{ $isQuran ? 'btn-quran' : 'btn-pro' }}"><x-lisan-icon name="lock" class="h-4 w-4" />{{ __('Pay :amount', ['amount' => number_format((float) $order->total, 2).' SAR']) }}</button>
-                    <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted"><x-lisan-icon name="shield" class="h-4 w-4" />{{ __('Secured by Alinma Pay') }}</p>
+                    <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted"><x-lisan-icon name="shield" class="h-4 w-4" />{{ $usesAlinmaGateway ? __('Secured by Alinma Pay') : __('Test payment mode') }}</p>
                     <p class="mt-1 text-center text-[11px] text-muted">{{ __('Order') }} {{ $order->number }}</p>
                 </div>
             </aside>

@@ -146,7 +146,7 @@ const en = {
     mastercard: 'Mastercard',
     applepay: 'Apple Pay',
     pay: 'Pay {{amount}}',
-    secure: 'Secure payment by Alinma Pay. You’ll return to Lisan when it’s done.',
+    secure: 'Secure hosted payment page. You’ll return to Lisan when it’s done.',
     creatingOrder: 'Preparing your order…',
     opening: 'Opening secure checkout…',
     orderNumber: 'Order {{number}}',

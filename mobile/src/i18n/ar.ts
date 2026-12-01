@@ -150,7 +150,7 @@ const ar: Shape<Resources> = {
     mastercard: 'ماستركارد',
     applepay: 'Apple Pay',
     pay: 'ادفع {{amount}}',
-    secure: 'دفع آمن عبر الإنماء باي. ستعود إلى لسان عند الانتهاء.',
+    secure: 'صفحة دفع آمنة. ستعود إلى لسان عند الانتهاء.',
     creatingOrder: 'جارٍ تجهيز طلبك…',
     opening: 'جارٍ فتح صفحة الدفع الآمنة…',
     orderNumber: 'الطلب {{number}}',

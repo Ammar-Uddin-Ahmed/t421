@@ -124,6 +124,15 @@ class TutorPanelTest extends TestCase
         Livewire::test(ListLiveSessions::class)
             ->callAction(TestAction::make('end')->table($session));
         $this->assertSame(LiveSessionStatus::Ended, $session->refresh()->status);
+
+        // An ended class can be reopened (e.g. ended by mistake) and keeps its original start time.
+        $startedAt = $session->started_at;
+        Livewire::test(ListLiveSessions::class)
+            ->callAction(TestAction::make('reopen')->table($session));
+        $session->refresh();
+        $this->assertSame(LiveSessionStatus::Live, $session->status);
+        $this->assertNull($session->ended_at);
+        $this->assertEquals($startedAt, $session->started_at);
     }
 
     public function test_tutor_cannot_schedule_for_another_tutors_cohort(): void

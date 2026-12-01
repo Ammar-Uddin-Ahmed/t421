@@ -19,6 +19,18 @@ API origin defaults (when `EXPO_PUBLIC_API_URL` is not set):
 | iOS simulator / web | `http://localhost:8421` |
 | Physical phone (Expo Go) | set `EXPO_PUBLIC_API_URL=http://<your-LAN-IP>:8421` and run `php artisan serve --host=0.0.0.0` |
 
+### Android phone over ADB (recommended)
+
+`adb reverse` tunnels the phone's `localhost` ports to this PC, so no LAN IP, `--host=0.0.0.0` or firewall rule is needed:
+
+```bash
+adb pair <phone-ip>:<pairing-port>   # wireless debugging; or plug in USB
+adb connect <phone-ip>:<port>        # if `adb devices` doesn't list the phone yet
+npm run start:adb                    # reverses 8081 (Metro), 8421 (API), 8080 (Reverb), then opens Expo Go
+```
+
+Keep `EXPO_PUBLIC_API_URL=http://localhost:8421` for this. Re-run `npm run adb:reverse` after the phone reconnects.
+
 Demo learner: `student@lisan.test` / `password`.
 
 Tip: `php artisan serve` handles one request at a time. Set `PHP_CLI_SERVER_WORKERS=4` before starting it so the app's parallel requests don't queue.

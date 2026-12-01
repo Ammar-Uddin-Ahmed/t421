@@ -103,7 +103,7 @@
                     <li class="flex items-center gap-2"><x-lisan-icon name="video" class="h-4 w-4" />{{ __('Weekly live class with your tutor') }}</li>
                     <li class="flex items-center gap-2"><x-lisan-icon name="chat" class="h-4 w-4" />{{ __('Direct chat with your tutor') }}</li>
                     <li class="flex items-center gap-2"><x-lisan-icon name="receipt" class="h-4 w-4" />{{ __('VAT invoice issued automatically') }}</li>
-                    <li class="flex items-center gap-2"><x-lisan-icon name="shield" class="h-4 w-4" />{{ __('Secure payment via Alinma Pay') }}</li>
+                    <li class="flex items-center gap-2"><x-lisan-icon name="shield" class="h-4 w-4" />{{ $usesAlinmaGateway ? __('Secure payment via Alinma Pay') : __('Secure online payment') }}</li>
                 </ul>
             </div>
         </aside>

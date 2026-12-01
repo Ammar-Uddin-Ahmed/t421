@@ -13,7 +13,6 @@
     "Account & invoices": "الحساب والفواتير",
     "Adults": "الكبار",
     "Ahlan wa sahlan": "أهلاً وسهلاً",
-    "Alinma Pay (Sandbox)": "الإنماء باي (تجريبي)",
     "All audiences": "جميع الفئات",
     "All levels": "جميع المستويات",
     "Already have an account?": "لديك حساب بالفعل؟",
@@ -153,7 +152,6 @@
     "Recording": "التسجيل",
     "Refund amount must be between 0.01 and :max.": "يجب أن يكون مبلغ الاسترداد بين 0.01 و :max.",
     "Remember me": "تذكرني",
-    "SANDBOX — simulated Alinma Pay checkout. No real money is charged.": "بيئة تجريبية — محاكاة لصفحة دفع الإنماء باي. لن يتم خصم أي مبلغ حقيقي.",
     "Sandbox payment gateway": "بوابة دفع تجريبية",
     "Save changes": "حفظ التغييرات",
     "Say salam 👋 — start the conversation.": "ألقِ السلام 👋 — ابدأ المحادثة.",
@@ -164,7 +162,6 @@
     "Short video lessons, vocabulary and practice every week — on the web or in the app.": "دروس فيديو قصيرة ومفردات وتمارين كل أسبوع — على الموقع أو في التطبيق.",
     "Simulate declined card": "محاكاة رفض البطاقة",
     "Speak it.": "تكلّمها.",
-    "Stand-in for Alinma Pay": "بديل مؤقت للإنماء باي",
     "Start learning": "ابدأ التعلم",
     "Start learning Arabic": "ابدأ تعلم العربية",
     "Starts :date": "تبدأ :date",
@@ -234,5 +231,12 @@
     "You do not have permission to view this page.": "ليست لديك صلاحية لعرض هذه الصفحة.",
     "Back to home": "العودة إلى الرئيسية",
     "Demo student accounts": "حسابات طلاب تجريبية",
-    "Staff sign in at": "يسجّل الموظفون الدخول من"
+    "Staff sign in at": "يسجّل الموظفون الدخول من",
+    "Test payment page": "صفحة الدفع التجريبية",
+    "TEST MODE — simulated payment page. No real money is charged.": "وضع تجريبي — صفحة دفع محاكاة. لن يتم خصم أي مبلغ حقيقي.",
+    "Simulates the hosted payment page": "تحاكي صفحة الدفع الحقيقية",
+    "You will be redirected to our test payment page to complete your payment. No real money is charged.": "سيتم تحويلك إلى صفحة الدفع التجريبية لإتمام الدفع. لن يتم خصم أي مبلغ حقيقي.",
+    "Test payment mode": "وضع الدفع التجريبي",
+    "Secure online payment": "دفع إلكتروني آمن",
+    "Paying with": "الدفع عبر"
 }

@@ -232,5 +232,9 @@
     "When": "الموعد",
     "Write a message…": "اكتب رسالة…",
     "Years of experience": "سنوات الخبرة",
-    "You": "أنت"
+    "You": "أنت",
+    "Reopen": "إعادة الفتح",
+    "Reopen this class?": "إعادة فتح هذه الحصة؟",
+    "The class goes back to Live and students can join again.": "تعود الحصة مباشرة ويمكن للطلاب الانضمام مجددًا.",
+    "Session is live again": "الجلسة مباشرة من جديد"
 }

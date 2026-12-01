@@ -12,7 +12,7 @@ use Filament\Support\Icons\Heroicon;
 use Livewire\Component;
 
 /**
- * Start / End / Join actions shared by the admin and tutor live-session screens.
+ * Start / End / Reopen / Join actions shared by the admin and tutor live-session screens.
  */
 class LiveSessionActions
 {
@@ -43,6 +43,23 @@ class LiveSessionActions
                 app(LiveSessionService::class)->end($record);
 
                 Notification::make()->title(__('Session ended'))->success()->send();
+            });
+    }
+
+    public static function reopen(): Action
+    {
+        return Action::make('reopen')
+            ->label(__('Reopen'))
+            ->icon(Heroicon::OutlinedArrowPath)
+            ->color('warning')
+            ->requiresConfirmation()
+            ->modalHeading(__('Reopen this class?'))
+            ->modalDescription(__('The class goes back to Live and students can join again.'))
+            ->visible(fn (LiveSession $record): bool => $record->status === LiveSessionStatus::Ended)
+            ->action(function (LiveSession $record): void {
+                app(LiveSessionService::class)->reopen($record);
+
+                Notification::make()->title(__('Session is live again'))->success()->send();
             });
     }
 

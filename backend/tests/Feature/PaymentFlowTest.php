@@ -184,7 +184,7 @@ class PaymentFlowTest extends TestCase
             ->assertRedirect()
             ->headers->get('Location');
 
-        $this->get($redirect)->assertOk()->assertSee('SANDBOX');
+        $this->get($redirect)->assertOk()->assertSee('TEST MODE');
 
         $payment = Payment::firstOrFail();
         $processUrl = URL::temporarySignedRoute('payments.sandbox.process', now()->addHour(), [

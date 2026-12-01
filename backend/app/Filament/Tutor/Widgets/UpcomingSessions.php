@@ -49,6 +49,7 @@ class UpcomingSessions extends TableWidget
                 LiveSessionActions::start(),
                 LiveSessionActions::join(),
                 LiveSessionActions::end(),
+                LiveSessionActions::reopen(),
             ]);
     }
 }

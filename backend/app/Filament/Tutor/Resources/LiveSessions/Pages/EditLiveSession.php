@@ -16,6 +16,7 @@ class EditLiveSession extends EditRecord
             LiveSessionActions::join(),
             LiveSessionActions::start(),
             LiveSessionActions::end(),
+            LiveSessionActions::reopen(),
         ];
     }
 }

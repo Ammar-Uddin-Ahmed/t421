@@ -165,6 +165,7 @@ class LiveSessionResource extends Resource
                 LiveSessionActions::join(),
                 LiveSessionActions::start(),
                 LiveSessionActions::end(),
+                LiveSessionActions::reopen(),
                 ActionGroup::make([
                     EditAction::make(),
                 ]),
