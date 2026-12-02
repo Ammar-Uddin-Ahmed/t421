@@ -18,7 +18,7 @@ import { useDirection } from '@/i18n';
 import { CHAT_POLL_MS, REALTIME } from '@/lib/config';
 import { timeOnly } from '@/lib/format';
 import { subscribeToConversation } from '@/lib/realtime';
-import { colors, radius, space, textStyle } from '@/theme';
+import { space, textStyle, useTheme } from '@/theme';
 
 type UiMessage = Message & { pending?: boolean; failed?: boolean };
 
@@ -38,6 +38,7 @@ function mergeMessages(current: UiMessage[], incoming: UiMessage[]): UiMessage[]
 }
 
 export default function ConversationScreen() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const keyboardInset = useKeyboardInset();
   const { isArabic, isRTL } = useDirection();
@@ -174,7 +175,7 @@ export default function ConversationScreen() {
   const inverted = useMemo(() => [...messages].reverse(), [messages]);
 
   return (
-    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.sand50 }}>
+    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.bg }}>
       <Stack.Screen
         options={{
           title,
@@ -201,7 +202,7 @@ export default function ConversationScreen() {
             contentContainerStyle={{ padding: space.md, gap: space.xs, flexGrow: 1 }}
             onEndReached={loadOlder}
             onEndReachedThreshold={0.2}
-            ListFooterComponent={loadingOlder ? <ActivityIndicator color={colors.brand700} style={{ marginVertical: space.sm }} /> : undefined}
+            ListFooterComponent={loadingOlder ? <ActivityIndicator color={colors.brand} style={{ marginVertical: space.sm }} /> : undefined}
             renderItem={({ item, index }) => {
               const older = inverted[index + 1];
               const showName = isGroup && !item.is_mine && (!older || older.user.id !== item.user.id);
@@ -211,12 +212,12 @@ export default function ConversationScreen() {
         )}
 
         {/* Composer */}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.xs, padding: space.sm, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.sand200 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.xs, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.line }}>
           <TextInput
             value={draft}
             onChangeText={setDraft}
             placeholder={t('chat.placeholder')}
-            placeholderTextColor={colors.textSubtle}
+            placeholderTextColor={colors.subtle}
             multiline
             maxLength={4000}
             accessibilityLabel={t('chat.placeholder')}
@@ -225,14 +226,14 @@ export default function ConversationScreen() {
               {
                 flex: 1,
                 maxHeight: 120,
-                minHeight: 44,
-                paddingHorizontal: space.sm,
+                minHeight: 46,
+                paddingHorizontal: space.md,
                 paddingTop: 10,
                 paddingBottom: 10,
-                borderRadius: radius.md,
-                backgroundColor: colors.sand50,
+                borderRadius: 23,
+                backgroundColor: colors.surface,
                 borderWidth: 1,
-                borderColor: colors.sand200,
+                borderColor: colors.line,
                 color: colors.text,
                 textAlign: isRTL ? 'right' : 'left',
               },
@@ -244,15 +245,15 @@ export default function ConversationScreen() {
             disabled={!draft.trim()}
             onPress={() => send(draft)}
             style={({ pressed }) => ({
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              backgroundColor: draft.trim() ? colors.brand700 : colors.sand200,
+              width: 46,
+              height: 46,
+              borderRadius: 23,
+              backgroundColor: draft.trim() ? colors.btn : colors.line,
               alignItems: 'center',
               justifyContent: 'center',
               opacity: pressed ? 0.85 : 1,
             })}>
-            <Icon name="send" size={18} color={colors.white} directional />
+            <Icon name="send" size={18} color={colors.onBrand} directional />
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -261,6 +262,7 @@ export default function ConversationScreen() {
 }
 
 function Bubble({ message: m, showName, onRetry }: { message: UiMessage; showName: boolean; onRetry: () => void }) {
+  const colors = useTheme();
   const { t } = useTranslation();
   const mine = m.is_mine;
   const isTutor = m.user.role === 'tutor';
@@ -268,10 +270,10 @@ function Bubble({ message: m, showName, onRetry }: { message: UiMessage; showNam
     <View style={{ alignItems: mine ? 'flex-end' : 'flex-start', marginTop: showName ? space.xs : 0 }}>
       {showName ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2, paddingHorizontal: 4 }}>
-          <Text variant="caption" weight="semibold" color={colors.textMuted}>
+          <Text variant="caption" weight="semibold" color={colors.muted}>
             {m.user.name}
           </Text>
-          {isTutor ? <Pill label={t('common.tutor')} color={colors.white} background={colors.brand700} /> : null}
+          {isTutor ? <Pill label={t('common.tutor')} color={colors.onBrand} background={colors.btn} /> : null}
         </View>
       ) : null}
       <Pressable
@@ -279,19 +281,19 @@ function Bubble({ message: m, showName, onRetry }: { message: UiMessage; showNam
         onPress={onRetry}
         style={{
           maxWidth: '82%',
-          paddingHorizontal: space.sm,
-          paddingVertical: 8,
-          borderRadius: radius.md,
-          borderBottomEndRadius: mine ? 4 : radius.md,
-          borderBottomStartRadius: mine ? radius.md : 4,
-          backgroundColor: mine ? colors.brand700 : isTutor ? colors.brand100 : colors.white,
+          paddingHorizontal: 14,
+          paddingVertical: 10,
+          borderRadius: 20,
+          borderBottomEndRadius: mine ? 6 : 20,
+          borderBottomStartRadius: mine ? 20 : 6,
+          backgroundColor: mine ? colors.btn : isTutor ? colors.brandSoft : colors.surface,
           borderWidth: mine ? 0 : 1,
-          borderColor: isTutor ? colors.brand100 : colors.sand200,
+          borderColor: isTutor ? colors.brandSoft : colors.line,
           opacity: m.pending ? 0.7 : 1,
         }}>
-        <Text color={mine ? colors.white : colors.text}>{m.body}</Text>
+        <Text color={mine ? colors.onBrand : colors.text}>{m.body}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-end', marginTop: 2 }}>
-          <Text variant="caption" color={mine ? 'rgba(255,255,255,0.75)' : colors.textSubtle}>
+          <Text variant="caption" color={mine ? 'rgba(255,255,255,0.75)' : colors.subtle}>
             {timeOnly(m.created_at)}
           </Text>
           {mine ? <Icon name={m.pending ? 'time-outline' : m.failed ? 'alert-circle-outline' : 'checkmark'} size={12} color="rgba(255,255,255,0.85)" /> : null}

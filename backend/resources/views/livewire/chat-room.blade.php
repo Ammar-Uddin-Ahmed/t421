@@ -64,11 +64,11 @@
                         @php($mine = $message->user_id === $user->id)
                         @php($isTutor = $message->user->role === \App\Enums\UserRole::Tutor)
                         <div @class(['flex', 'justify-end' => $mine, 'justify-start' => ! $mine]) wire:key="m-{{ $message->id }}">
-                            <div @class(['max-w-[80%] rounded-2xl px-4 py-2.5 shadow-sm', 'bg-brand-700 text-white rounded-ee-md' => $mine, 'bg-white border border-sand-200 rounded-es-md' => ! $mine])>
+                            <div @class(['max-w-[80%] rounded-2xl px-4 py-2.5 shadow-sm', 'bg-brand-700 text-white rounded-ee-md' => $mine, 'bg-surface border border-sand-200 rounded-es-md' => ! $mine])>
                                 @unless ($mine)
-                                    <p class="mb-0.5 flex items-center gap-1.5 text-xs font-semibold {{ $isTutor ? 'text-brand-700' : 'text-muted' }}">
+                                    <p class="mb-0.5 flex items-center gap-1.5 text-xs font-semibold {{ $isTutor ? 'text-link' : 'text-muted' }}">
                                         {{ $message->user->name }}
-                                        @if ($isTutor)<span class="pill bg-brand-100 px-1.5 py-0 text-[10px] text-brand-700">{{ __('Tutor') }}</span>@endif
+                                        @if ($isTutor)<span class="pill bg-brand-100 px-1.5 py-0 text-[10px] text-link">{{ __('Tutor') }}</span>@endif
                                     </p>
                                 @endunless
                                 <p class="whitespace-pre-line text-sm" dir="auto">{{ $message->body }}</p>

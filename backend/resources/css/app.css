@@ -5,47 +5,119 @@
 @source '../views/**/*.blade.php';
 @source '../../app/**/*.php';
 
-/* Lisan design tokens — see docs/02-brand-and-design-system.md */
+/*
+ * Lisan design tokens — see docs/02-brand-and-design-system.md
+ * Light and dark palettes live in the --c-* variables below. The <html data-theme="light|dark"> attribute is set
+ * before first paint by the inline script in components/layouts/app.blade.php (stored choice, else system).
+ */
+:root {
+    color-scheme: light;
+
+    --c-bg: #f7f3ea;
+    --c-surface: #ffffff;
+    --c-surface-2: #f1ebdf;
+    --c-line: #e5dccb;
+    --c-line-strong: #d6ccb8;
+    --c-ink: #0f1d26;
+    --c-muted: #58656e;
+    --c-link: #0e5e6f;
+    --c-brand-700: #0e5e6f;
+    --c-brand-800: #0b4a58;
+    --c-brand-50: #eef7f9;
+    --c-brand-100: #dceff2;
+    --c-pro-ink: #27378a;
+    --c-pro-50: #f2f4fd;
+    --c-pro-100: #e4e8fb;
+    --c-quran-ink: #0b604a;
+    --c-quran-50: #effaf5;
+    --c-quran-100: #ddf3ea;
+    --c-gold-100: #f6ecd9;
+    --c-success: #1e8e4e;
+    --c-warning: #b86f08;
+    --c-danger: #c2362f;
+    --c-shadow: 0 1px 2px rgb(11 39 51 / 0.05), 0 10px 28px -12px rgb(11 39 51 / 0.16);
+    --c-shadow-lg: 0 2px 4px rgb(11 39 51 / 0.06), 0 24px 48px -16px rgb(11 39 51 / 0.28);
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --c-bg: #0b161d;
+    --c-surface: #112029;
+    --c-surface-2: #182b36;
+    --c-line: #233a47;
+    --c-line-strong: #2f4b5a;
+    --c-ink: #e9f0f2;
+    --c-muted: #9bacb4;
+    --c-link: #5cc4d6;
+    --c-brand-700: #137487;
+    --c-brand-800: #0f5f70;
+    --c-brand-50: #0f2f38;
+    --c-brand-100: #12404c;
+    --c-pro-ink: #a9b3f6;
+    --c-pro-50: #161d45;
+    --c-pro-100: #1a2150;
+    --c-quran-ink: #63d6b0;
+    --c-quran-50: #0c2923;
+    --c-quran-100: #0e2f27;
+    --c-gold-100: #33290f;
+    --c-success: #4cc57e;
+    --c-warning: #e6a23c;
+    --c-danger: #ef6a62;
+    --c-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -10px rgb(0 0 0 / 0.6);
+    --c-shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -16px rgb(0 0 0 / 0.7);
+}
+
+/* Colours that change with the theme. `inline` keeps utilities pointing at the live variable. */
+@theme inline {
+    --color-sand-50: var(--c-bg);
+    --color-sand-100: var(--c-surface-2);
+    --color-sand-200: var(--c-line);
+    --color-sand-300: var(--c-line-strong);
+    --color-surface: var(--c-surface);
+    --color-ink: var(--c-ink);
+    --color-muted: var(--c-muted);
+    --color-link: var(--c-link);
+    --color-brand-700: var(--c-brand-700);
+    --color-brand-800: var(--c-brand-800);
+    --color-brand-50: var(--c-brand-50);
+    --color-brand-100: var(--c-brand-100);
+    --color-pro-ink: var(--c-pro-ink);
+    --color-pro-50: var(--c-pro-50);
+    --color-pro-100: var(--c-pro-100);
+    --color-quran-ink: var(--c-quran-ink);
+    --color-quran-50: var(--c-quran-50);
+    --color-quran-100: var(--c-quran-100);
+    --color-gold-100: var(--c-gold-100);
+    --color-success: var(--c-success);
+    --color-warning: var(--c-warning);
+    --color-danger: var(--c-danger);
+    --shadow-sm: var(--c-shadow);
+    --shadow-lg: var(--c-shadow-lg);
+}
+
+/* Colours and type that are the same in both themes (gradients, track accents, brand ink). */
 @theme {
     --font-sans: 'Inter', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
     --font-arabic: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
     --font-quran: 'Amiri Quran', 'Amiri', serif;
 
     --color-brand-900: #0b2733;
-    --color-brand-800: #0c4352;
-    --color-brand-700: #0e5e6f;
     --color-brand-600: #137487;
     --color-brand-500: #1a8a9e;
-    --color-brand-100: #dceff2;
-    --color-brand-50: #eef7f9;
-
-    --color-sand-50: #faf7f2;
-    --color-sand-100: #f4efe6;
-    --color-sand-200: #ede6da;
-    --color-sand-300: #ddd3c2;
 
     --color-pro-700: #27378a;
     --color-pro-600: #3346a8;
-    --color-pro-100: #e4e8fb;
-    --color-pro-50: #f2f4fd;
 
     --color-quran-700: #0b604a;
     --color-quran-600: #0f7b5f;
-    --color-quran-100: #ddf3ea;
-    --color-quran-50: #effaf5;
 
     --color-gold-500: #c8963e;
-    --color-gold-100: #f6ecd9;
+    --color-mist: #dceff2;
+    --color-gold-soft: #f6ecd9;
 
-    --color-ink: #14212b;
-    --color-muted: #5b6770;
-
-    --color-success: #1e8e4e;
-    --color-warning: #c27c0e;
-    --color-danger: #c2362f;
-
-    --radius-card: 14px;
-    --radius-hero: 24px;
+    --radius-card: 20px;
+    --radius-hero: 28px;
 }
 
 @layer base {
@@ -76,40 +148,47 @@
     [x-cloak] {
         display: none !important;
     }
+
+    ::selection {
+        background: color-mix(in srgb, var(--c-link) 28%, transparent);
+    }
 }
 
 @layer components {
     .btn {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-sand-50 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
     }
     .btn-primary {
-        @apply bg-brand-700 text-white shadow-sm hover:bg-brand-800;
+        @apply bg-brand-700 text-white hover:bg-brand-800;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(11 39 51 / 0.18);
     }
     .btn-secondary {
-        @apply border border-sand-300 bg-white text-ink hover:bg-sand-100;
+        @apply border border-sand-300 bg-surface text-ink hover:bg-sand-100;
     }
     .btn-ghost {
-        @apply text-brand-700 hover:bg-brand-50;
+        @apply text-link hover:bg-brand-50;
     }
     .btn-pro {
         @apply bg-pro-600 text-white hover:bg-pro-700;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(11 39 51 / 0.18);
     }
     .btn-quran {
         @apply bg-quran-600 text-white hover:bg-quran-700;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(11 39 51 / 0.18);
     }
     .btn-lg {
-        @apply min-h-13 px-7 text-base;
+        @apply min-h-13 rounded-2xl px-7 text-base;
     }
 
     .card {
-        @apply rounded-card border border-sand-200 bg-white shadow-sm;
+        @apply rounded-card border border-sand-200 bg-surface shadow-sm;
     }
 
     .input {
-        @apply block w-full rounded-lg border border-sand-300 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none;
+        @apply block min-h-11.5 w-full rounded-xl border border-sand-300 bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none;
     }
     .label {
-        @apply mb-1.5 block text-sm font-medium text-ink;
+        @apply mb-1.5 block text-sm font-semibold text-ink;
     }
 
     .pill {
@@ -119,5 +198,30 @@
     .quran-text {
         font-family: var(--font-quran);
         line-height: 2.2;
+    }
+
+    /* Eight-point star from Arabic geometry; place on an absolutely positioned layer inside a dark hero. */
+    .star-pattern {
+        opacity: 0.09;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='white' stroke-width='1'%3E%3Crect x='16' y='16' width='32' height='32'/%3E%3Crect x='16' y='16' width='32' height='32' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 64px 64px;
+        -webkit-mask-image: radial-gradient(120% 90% at 100% 0%, #000 0, transparent 75%);
+        mask-image: radial-gradient(120% 90% at 100% 0%, #000 0, transparent 75%);
+        pointer-events: none;
+    }
+
+    /* Gold highlighter under a key phrase. */
+    .uline {
+        background: linear-gradient(transparent 72%, rgb(200 150 62 / 0.55) 72%);
+        padding-inline: 2px;
+    }
+
+    /* Primary action on a dark gradient hero: stays white in both themes. */
+    .btn-white {
+        @apply bg-white text-brand-900 hover:bg-[#eef7f9];
+        box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.35);
+    }
+    .btn-white-outline {
+        @apply border border-white/30 bg-white/5 text-white hover:bg-white/15;
     }
 }

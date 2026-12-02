@@ -13,7 +13,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { Text } from '@/components/Text';
 import { useJoinSession } from '@/hooks/useJoinSession';
 import { useNow } from '@/hooks/useNow';
-import { colors, radius, space, trackPalette } from '@/theme';
+import { space, useTheme, useTrackPalette } from '@/theme';
 
 function greetingKey(): 'home.morning' | 'home.afternoon' | 'home.evening' {
   const h = new Date().getHours();
@@ -23,6 +23,7 @@ function greetingKey(): 'home.morning' | 'home.afternoon' | 'home.evening' {
 }
 
 export default function Home() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const { user, refreshUser } = useAuth();
   const enrollments = useEnrollments();
@@ -41,16 +42,16 @@ export default function Home() {
   };
 
   return (
-    <Screen refreshing={refreshing} onRefresh={onRefresh}>
+    <Screen tabs refreshing={refreshing} onRefresh={onRefresh}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <View style={{ flex: 1 }}>
-          <Text variant="h3" weight="bold" color={colors.brand900}>
+          <Text variant="h2" weight="bold" color={colors.ink} style={{ letterSpacing: -0.6 }}>
             {t(greetingKey(), { name: firstName })}
           </Text>
           <Text muted>{t('home.subtitle')}</Text>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={t('tabs.profile')} onPress={() => router.navigate('/profile')}>
-          <Avatar label={user?.initials || '·'} size={44} />
+          <Avatar label={user?.initials || '·'} size={46} color={colors.onBrand} background={colors.btn} />
         </Pressable>
       </View>
 
@@ -104,18 +105,19 @@ export default function Home() {
 }
 
 function EnrollmentRow({ enrollment }: { enrollment: EnrollmentSummary }) {
+  const colors = useTheme();
   const { t } = useTranslation();
   const code = enrollment.course.track?.code;
-  const p = trackPalette(code);
+  const p = useTrackPalette(code);
   return (
     <Card
       onPress={() => router.push({ pathname: '/enrollment/[id]', params: { id: String(enrollment.id) } })}
       accessibilityLabel={enrollment.course.title}
-      style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
-      <View style={{ width: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: p.main }} />
+      style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center', borderRadius: 20 }}>
+      <View style={{ width: 5, alignSelf: 'stretch', borderRadius: 4, backgroundColor: p.main }} />
       <View style={{ flex: 1, gap: 6 }}>
         <TrackBadge code={code} />
-        <Text weight="semibold" color={colors.brand900} numberOfLines={2}>
+        <Text weight="bold" color={colors.ink} numberOfLines={2}>
           {enrollment.course.title}
         </Text>
         <Text variant="small" muted numberOfLines={1}>
@@ -125,17 +127,18 @@ function EnrollmentRow({ enrollment }: { enrollment: EnrollmentSummary }) {
           <View style={{ flex: 1 }}>
             <ProgressBar value={enrollment.progress_percent} color={p.main} />
           </View>
-          <Text variant="caption" weight="semibold" color={p.main}>
+          <Text variant="caption" weight="bold" color={p.text}>
             {t('home.progress', { percent: enrollment.progress_percent })}
           </Text>
         </View>
       </View>
-      <Icon name="chevron-forward" size={18} color={colors.textSubtle} directional />
+      <Icon name="chevron-forward" size={18} color={colors.subtle} directional />
     </Card>
   );
 }
 
 function QuickLink({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  const colors = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -146,17 +149,17 @@ function QuickLink({ icon, label, onPress }: { icon: IconName; label: string; on
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.sm,
-        padding: space.md,
-        borderRadius: radius.md,
-        backgroundColor: colors.white,
+        padding: 12,
+        borderRadius: 18,
+        backgroundColor: colors.surface,
         borderWidth: 1,
-        borderColor: colors.sand200,
+        borderColor: colors.line,
         opacity: pressed ? 0.85 : 1,
       })}>
-      <View style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.brand100, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={18} color={colors.brand700} />
+      <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={18} color={colors.brand} />
       </View>
-      <Text variant="small" weight="semibold" color={colors.brand900} style={{ flex: 1 }}>
+      <Text variant="small" weight="bold" color={colors.ink} style={{ flex: 1 }}>
         {label}
       </Text>
     </Pressable>

@@ -20,7 +20,7 @@ import { API_ORIGIN } from '@/lib/config';
 import { longDate, money2 } from '@/lib/format';
 import { openInvoicePdf } from '@/lib/invoices';
 import { prefsStorage } from '@/lib/storage';
-import { colors, radius, space, tracks as palettes } from '@/theme';
+import { space, trackPalette, useTheme, useThemeContext } from '@/theme';
 
 const LEARNER_TYPES: LearnerType[] = ['professional', 'child', 'general'];
 
@@ -35,8 +35,10 @@ function confirm(title: string, message: string, cancel: string): Promise<boolea
 }
 
 export default function Profile() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const { lang } = useDirection();
+  const { mode, setMode } = useThemeContext();
   const { user, updateProfile, logout, refreshUser } = useAuth();
   const tracks = useTracks();
   const orders = useOrders();
@@ -108,13 +110,13 @@ export default function Profile() {
   };
 
   return (
-    <Screen refreshing={refreshing} onRefresh={onRefresh}>
+    <Screen tabs refreshing={refreshing} onRefresh={onRefresh}>
       <PageHeader title={t('profile.title')} />
 
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <Avatar label={user?.initials || '·'} size={64} />
+        <Avatar label={user?.initials || '·'} size={64} color={colors.onBrand} background={colors.btn} />
         <View style={{ flex: 1 }}>
-          <Text variant="title" weight="bold" color={colors.brand900}>
+          <Text variant="title" weight="bold" color={colors.ink} style={{ letterSpacing: -0.3 }}>
             {user?.name}
           </Text>
           <Text variant="small" muted>
@@ -162,6 +164,20 @@ export default function Profile() {
         />
       </View>
 
+      {/* Appearance */}
+      <View>
+        <SectionHeader title={t('profile.appearance')} />
+        <SegmentedControl
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: 'system', label: t('profile.themeSystem') },
+            { value: 'light', label: t('profile.themeLight') },
+            { value: 'dark', label: t('profile.themeDark') },
+          ]}
+        />
+      </View>
+
       {/* Learner type & track */}
       <View>
         <SectionHeader title={t('profile.learnerType')} />
@@ -180,7 +196,7 @@ export default function Profile() {
               <Chip
                 key={tr.id}
                 label={t(`tracks.${tr.code}`)}
-                color={palettes[tr.code]?.main}
+                color={trackPalette(tr.code, colors).main}
                 selected={preferredTrackId === tr.id}
                 onPress={() => {
                   void prefsStorage.merge({ track: tr.code });
@@ -230,8 +246,8 @@ export default function Profile() {
                   accessibilityLabel={`${inv.number} ${t('profile.openPdf')}`}
                   onPress={() => openPdf(inv)}
                   style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, opacity: pressed ? 0.7 : 1 })}>
-                  <View style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.brand100, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name="document-text-outline" size={18} color={colors.brand700} />
+                  <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon name="document-text-outline" size={18} color={colors.brand} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text weight="semibold">{inv.number}</Text>
@@ -240,7 +256,7 @@ export default function Profile() {
                     </Text>
                   </View>
                   {openingPdf === inv.number ? (
-                    <ActivityIndicator color={colors.brand700} />
+                    <ActivityIndicator color={colors.brand} />
                   ) : (
                     <Pill label={t('profile.openPdf')} icon="download-outline" />
                   )}
@@ -259,7 +275,7 @@ export default function Profile() {
         <Text variant="caption" muted>
           {t('profile.version', { version: Constants.expoConfig?.version ?? '1.0.0' })}
         </Text>
-        <Text variant="caption" color={colors.textSubtle}>
+        <Text variant="caption" color={colors.subtle}>
           {t('profile.server')}: {API_ORIGIN}
         </Text>
       </View>
@@ -273,7 +289,7 @@ function DetailRow({ label, value }: { label: string; value?: string | null }) {
       <Text variant="small" muted>
         {label}
       </Text>
-      <Text variant="small" weight="medium" style={{ flexShrink: 1 }} numberOfLines={1}>
+      <Text variant="small" weight="semibold" style={{ flexShrink: 1 }} numberOfLines={1}>
         {value}
       </Text>
     </View>
@@ -281,12 +297,13 @@ function DetailRow({ label, value }: { label: string; value?: string | null }) {
 }
 
 function OrderRow({ order }: { order: Order }) {
+  const colors = useTheme();
   const { t } = useTranslation();
   const statusColor =
     order.status === 'paid' ? [colors.success, colors.successTint]
     : order.status === 'pending' ? [colors.warning, colors.warningTint]
     : order.status === 'failed' || order.status === 'cancelled' ? [colors.danger, colors.dangerTint]
-    : [colors.textMuted, colors.sand100];
+    : [colors.muted, colors.surface2];
   return (
     <View style={{ padding: space.md, gap: 4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>

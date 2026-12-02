@@ -4,23 +4,24 @@
 
     {{-- Hero --}}
     <section class="relative overflow-hidden bg-brand-900 text-white">
-        <div class="absolute inset-0 opacity-[0.07]" style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0); background-size: 22px 22px;"></div>
+        <div class="star-pattern absolute inset-0"></div>
         <div class="absolute -end-24 -top-24 h-96 w-96 rounded-full bg-brand-500/30 blur-3xl"></div>
+        <div class="absolute -bottom-32 -start-24 h-80 w-80 rounded-full bg-brand-600/30 blur-3xl"></div>
         <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-2">
             <div>
-                <span class="pill bg-white/10 text-brand-100"><x-lisan-icon name="sparkle" class="h-3.5 w-3.5" />{{ __('Weekly live classes · Your own tutor') }}</span>
+                <span class="pill bg-white/10 text-mist"><x-lisan-icon name="sparkle" class="h-3.5 w-3.5" />{{ __('Weekly live classes · Your own tutor') }}</span>
                 <h1 class="mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-                    {{ __('Speak it.') }}<br><span class="text-brand-100">{{ __('Understand it.') }}</span>
+                    {{ __('Speak it.') }}<br><span class="uline text-mist">{{ __('Understand it.') }}</span>
                 </h1>
-                @if (app()->getLocale() === 'ar')<p class="mt-3 text-2xl font-semibold text-brand-100/90" dir="ltr">Speak it. Understand it.</p>@else<p class="mt-3 font-arabic text-2xl font-semibold text-brand-100/90" dir="rtl">تكلّمها… وافهمها</p>@endif
+                @if (app()->getLocale() === 'ar')<p class="mt-3 text-2xl font-semibold text-mist/90" dir="ltr">Speak it. Understand it.</p>@else<p class="mt-3 font-arabic text-2xl font-semibold text-mist/90" dir="rtl">تكلّمها… وافهمها</p>@endif
                 <p class="mt-6 max-w-xl text-lg text-white/80">{{ __('Arabic for non-Arabic speakers, in two dedicated tracks: Arabic for the workplace, and Arabic for understanding the Quran. Learn at your pace, meet your tutor live every week, and chat with them any time.') }}</p>
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="#tracks" class="btn btn-lg bg-white text-brand-900 hover:bg-brand-100">{{ __('Choose your track') }} <x-lisan-icon name="arrow" class="h-4 w-4" /></a>
-                    @guest<a href="{{ route('login') }}" class="btn btn-lg border border-white/30 text-white hover:bg-white/10">{{ __('I already have an account') }}</a>@endguest
+                    <a href="#tracks" class="btn btn-white btn-lg">{{ __('Choose your track') }} <x-lisan-icon name="arrow" class="h-4 w-4" /></a>
+                    @guest<a href="{{ route('login') }}" class="btn btn-white-outline btn-lg">{{ __('I already have an account') }}</a>@endguest
                 </div>
                 <div class="mt-10 flex flex-wrap items-center gap-6 text-sm text-white/70">
-                    <span class="flex items-center gap-2"><x-lisan-icon name="shield" class="h-5 w-5 text-brand-100" />{{ __('Pay with mada, Visa, Mastercard or Apple Pay') }}</span>
-                    <span class="flex items-center gap-2"><x-lisan-icon name="receipt" class="h-5 w-5 text-brand-100" />{{ __('VAT invoices included') }}</span>
+                    <span class="flex items-center gap-2"><x-lisan-icon name="shield" class="h-5 w-5 text-mist" />{{ __('Pay with mada, Visa, Mastercard or Apple Pay') }}</span>
+                    <span class="flex items-center gap-2"><x-lisan-icon name="receipt" class="h-5 w-5 text-mist" />{{ __('VAT invoices included') }}</span>
                 </div>
             </div>
 
@@ -39,12 +40,16 @@
                     </div>
                 </div>
                 <div class="card p-5 text-ink shadow-2xl">
-                    <p class="quran-text text-center text-2xl text-quran-700" dir="rtl">إِنَّا أَنزَلْنَاهُ قُرْآنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ</p>
+                    <p class="quran-text text-center text-2xl text-quran-ink" dir="rtl">إِنَّا أَنزَلْنَاهُ قُرْآنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ</p>
                     <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-                        <div class="rounded-lg bg-quran-50 p-2"><p class="font-arabic font-bold text-quran-700">أَنزَلْنَا</p><p class="text-muted">{{ __('We sent down') }}</p></div>
-                        <div class="rounded-lg bg-quran-50 p-2"><p class="font-arabic font-bold text-quran-700">قُرْآنًا</p><p class="text-muted">{{ __('a recitation') }}</p></div>
-                        <div class="rounded-lg bg-quran-50 p-2"><p class="font-arabic font-bold text-quran-700">تَعْقِلُونَ</p><p class="text-muted">{{ __('you understand') }}</p></div>
+                        <div class="rounded-lg bg-quran-50 p-2"><p class="font-arabic font-bold text-quran-ink">أَنزَلْنَا</p><p class="text-muted">{{ __('We sent down') }}</p></div>
+                        <div class="rounded-lg bg-quran-50 p-2"><p class="font-arabic font-bold text-quran-ink">قُرْآنًا</p><p class="text-muted">{{ __('a recitation') }}</p></div>
+                        <div class="rounded-lg bg-quran-50 p-2"><p class="font-arabic font-bold text-quran-ink">تَعْقِلُونَ</p><p class="text-muted">{{ __('you understand') }}</p></div>
                     </div>
+                </div>
+                <div class="card flex w-72 items-center gap-4 p-4 text-ink shadow-2xl">
+                    <div class="min-w-0 flex-1"><p class="text-xs text-muted">{{ __('Your progress') }}</p><p class="text-lg font-extrabold">68%</p></div>
+                    <div class="relative h-14 w-14 rounded-full" style="background: conic-gradient(var(--c-brand-700) 68%, var(--c-surface-2) 0)"><span class="absolute inset-1.5 flex items-center justify-center rounded-full bg-surface text-xs font-extrabold">68%</span></div>
                 </div>
             </div>
         </div>
@@ -74,7 +79,7 @@
                     </ul>
                     <div class="relative mt-8 flex items-center justify-between">
                         <span class="text-sm text-white/80">{{ trans_choice(':count course|:count courses', $track->published_courses_count) }} · {{ __('from') }} <x-money :amount="$track->publishedCourses->min('price')" class="font-bold text-white" /></span>
-                        <span class="btn bg-white text-ink group-hover:bg-sand-100">{{ __('Explore') }} <x-lisan-icon name="arrow" class="h-4 w-4" /></span>
+                        <span class="btn btn-white">{{ __('Explore') }} <x-lisan-icon name="arrow" class="h-4 w-4" /></span>
                     </div>
                 </a>
             @endforeach
@@ -82,7 +87,7 @@
     </section>
 
     {{-- How it works --}}
-    <section class="border-y border-sand-200 bg-white">
+    <section class="border-y border-sand-200 bg-surface">
         <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
             <h2 class="text-center text-3xl font-extrabold tracking-tight">{{ __('How Lisan works') }}</h2>
             <div class="mt-12 grid gap-8 md:grid-cols-3">
@@ -92,7 +97,7 @@
                     ['chat', __('Chat with your tutor'), __('Ask questions between classes in your cohort chat or privately with your tutor.')],
                 ] as $i => [$icon, $heading, $text])
                     <div class="text-center">
-                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-700"><x-lisan-icon :name="$icon" class="h-7 w-7" /></div>
+                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-link"><x-lisan-icon :name="$icon" class="h-7 w-7" /></div>
                         <p class="mt-2 text-xs font-bold text-brand-500">0{{ $i + 1 }}</p>
                         <h3 class="mt-1 text-lg font-bold">{{ $heading }}</h3>
                         <p class="mx-auto mt-2 max-w-xs text-sm text-muted">{{ $text }}</p>
@@ -111,7 +116,7 @@
                 ['globe', __('Learners worldwide'), __('Anyone, anywhere, who wants to finally understand Arabic — with a real tutor, not just an app.')],
             ] as [$icon, $heading, $text])
                 <div class="card p-6">
-                    <x-lisan-icon :name="$icon" class="h-6 w-6 text-brand-700" />
+                    <x-lisan-icon :name="$icon" class="h-6 w-6 text-link" />
                     <h3 class="mt-4 font-bold">{{ $heading }}</h3>
                     <p class="mt-2 text-sm text-muted">{{ $text }}</p>
                 </div>
@@ -126,7 +131,7 @@
                 <h2 class="text-2xl font-extrabold md:text-3xl">{{ __('Your first live class could be this week.') }}</h2>
                 <p class="mt-2 text-white/80">{{ __('Create a free account, pick a track and reserve your seat in the next cohort.') }}</p>
             </div>
-            <a href="{{ route('register') }}" class="btn btn-lg bg-white text-brand-900 hover:bg-brand-100">{{ __('Get started') }} <x-lisan-icon name="arrow" class="h-4 w-4" /></a>
+            <a href="{{ route('register') }}" class="btn btn-white btn-lg">{{ __('Get started') }} <x-lisan-icon name="arrow" class="h-4 w-4" /></a>
         </div>
     </section>
 </x-layouts.app>

@@ -10,20 +10,21 @@ import { Card, MetaItem, Pill, TrackBadge } from '@/components/primitives';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { Text } from '@/components/Text';
-import { colors, radius, space, trackPalette } from '@/theme';
+import { space, useTheme, useTrackPalette } from '@/theme';
 
 export default function LessonView() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const { id, lessonId } = useLocalSearchParams<{ id: string; lessonId: string }>();
   const enrollmentId = Number(id);
   const query = useEnrollment(enrollmentId);
   const complete = useCompleteLesson(enrollmentId);
+  const p = useTrackPalette(query.data?.course.track?.code);
 
   if (query.isLoading) return <LoadingState style={{ flex: 1 }} />;
   if (!query.data) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
 
   const e = query.data;
-  const p = trackPalette(e.course.track?.code);
   const flat = e.modules.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleTitle: m.title })));
   const idx = flat.findIndex((l) => String(l.id) === lessonId);
   const lesson = flat[idx];
@@ -40,7 +41,7 @@ export default function LessonView() {
     <Screen
       edges={['bottom']}
       footer={
-        <View style={{ flexDirection: 'row', gap: space.sm, padding: space.md, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.sand200 }}>
+        <View style={{ flexDirection: 'row', gap: space.sm, paddingHorizontal: 20, paddingVertical: space.md, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.line }}>
           {lesson.completed ? (
             <Button title={t('enrollment.completed')} icon="checkmark-circle" variant="secondary" disabled style={{ flex: 1 }} />
           ) : (
@@ -55,7 +56,7 @@ export default function LessonView() {
         <Text variant="caption" muted weight="semibold">
           {lesson.moduleTitle.toUpperCase()}
         </Text>
-        <Text variant="h3" weight="bold" color={colors.brand900}>
+        <Text variant="h3" weight="bold" color={colors.ink} style={{ letterSpacing: -0.4 }}>
           {lesson.title}
         </Text>
         <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
@@ -65,19 +66,19 @@ export default function LessonView() {
       </View>
 
       {lesson.video_url ? (
-        <Card onPress={() => WebBrowser.openBrowserAsync(lesson.video_url!)} padded={false} style={{ overflow: 'hidden' }}>
+        <Card onPress={() => WebBrowser.openBrowserAsync(lesson.video_url!)} padded={false} style={{ overflow: 'hidden', borderRadius: 24 }}>
           <View style={{ aspectRatio: 16 / 9, backgroundColor: p.deep, alignItems: 'center', justifyContent: 'center', gap: space.xs }}>
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="play" size={30} color={colors.white} />
+              <Icon name="play" size={30} color={colors.onBrand} />
             </View>
-            <Text weight="semibold" color={colors.white}>
+            <Text weight="semibold" color={colors.onBrand}>
               {t('enrollment.watchVideo')}
             </Text>
           </View>
         </Card>
       ) : null}
 
-      <Card style={{ borderRadius: radius.md }}>
+      <Card>
         <Text style={{ lineHeight: 26 }}>{lesson.content}</Text>
       </Card>
     </Screen>

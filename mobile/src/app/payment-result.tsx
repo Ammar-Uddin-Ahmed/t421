@@ -13,7 +13,7 @@ import { Card, Divider } from '@/components/primitives';
 import { Text } from '@/components/Text';
 import { money2 } from '@/lib/format';
 import { isTerminal, paymentFlow } from '@/lib/payments';
-import { colors, radius, space } from '@/theme';
+import { space, useTheme } from '@/theme';
 
 type Phase = 'checking' | 'success' | 'failed' | 'pending';
 
@@ -21,6 +21,7 @@ const POLL_MS = 2000;
 const MAX_ATTEMPTS = 30; // ~1 minute
 
 export default function PaymentResult() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const qc = useQueryClient();
   const params = useLocalSearchParams<{ paymentId?: string; order?: string; status?: string; cohortId?: string; slug?: string }>();
@@ -115,7 +116,7 @@ export default function PaymentResult() {
   };
 
   const view: Record<Phase, { icon: IconName; color: string; tint: string; title: string; body: string }> = {
-    checking: { icon: 'hourglass-outline', color: colors.brand700, tint: colors.brand100, title: t('payment.checking'), body: t('payment.checkingBody') },
+    checking: { icon: 'hourglass-outline', color: colors.brand, tint: colors.brandSoft, title: t('payment.checking'), body: t('payment.checkingBody') },
     success: { icon: 'checkmark-circle', color: colors.success, tint: colors.successTint, title: t('payment.successTitle'), body: t('payment.successBody') },
     failed: { icon: 'close-circle', color: colors.danger, tint: colors.dangerTint, title: t('payment.failedTitle'), body: t('payment.failedBody') },
     pending: { icon: 'time-outline', color: colors.warning, tint: colors.warningTint, title: t('payment.pendingTitle'), body: t('payment.pendingBody') },
@@ -124,13 +125,13 @@ export default function PaymentResult() {
   const total = payment?.amount ?? order?.total;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.sand50 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={{ flex: 1, padding: space.lg, justifyContent: 'center', gap: space.lg }}>
         <View style={{ alignItems: 'center', gap: space.md }}>
-          <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: v.tint, alignItems: 'center', justifyContent: 'center' }}>
-            {phase === 'checking' ? <ActivityIndicator size="large" color={v.color} /> : <Icon name={v.icon} size={56} color={v.color} />}
+          <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: v.tint, alignItems: 'center', justifyContent: 'center' }}>
+            {phase === 'checking' ? <ActivityIndicator size="large" color={v.color} /> : <Icon name={v.icon} size={48} color={v.color} />}
           </View>
-          <Text variant="h2" weight="bold" color={colors.brand900} align="center" accessibilityRole="header">
+          <Text variant="h2" weight="bold" color={colors.ink} align="center" accessibilityRole="header" style={{ letterSpacing: -0.6 }}>
             {v.title}
           </Text>
           <Text muted align="center" style={{ maxWidth: 360 }}>
@@ -144,9 +145,9 @@ export default function PaymentResult() {
         </View>
 
         {(order || payment) && phase !== 'checking' ? (
-          <Card style={{ gap: space.sm, borderRadius: radius.md }}>
+          <Card style={{ gap: space.sm }}>
             {order?.course?.title ? (
-              <Text weight="semibold" color={colors.brand900}>
+              <Text weight="semibold" color={colors.ink}>
                 {order.course.title}
               </Text>
             ) : null}

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, radius, shadow, space, trackPalette } from '@/theme';
+import { radius, space, useShadow, useTheme, useTrackPalette } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -20,11 +20,13 @@ export function Card({
   padded?: boolean;
   accessibilityLabel?: string;
 }) {
+  const colors = useTheme();
+  const shadow = useShadow();
   const base: ViewStyle = {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.sand200,
+    borderColor: colors.line,
     padding: padded ? space.md : 0,
     ...shadow.card,
   };
@@ -42,8 +44,8 @@ export function Card({
 
 export function Pill({
   label,
-  color = colors.brand700,
-  background = colors.brand100,
+  color,
+  background,
   icon,
   style,
 }: {
@@ -53,6 +55,8 @@ export function Pill({
   icon?: IconName;
   style?: StyleProp<ViewStyle>;
 }) {
+  const colors = useTheme();
+  const fg = color ?? colors.brand;
   return (
     <View
       style={[
@@ -61,15 +65,15 @@ export function Pill({
           alignItems: 'center',
           gap: 4,
           alignSelf: 'flex-start',
-          backgroundColor: background,
+          backgroundColor: background ?? colors.brandSoft,
           borderRadius: radius.pill,
           paddingHorizontal: 10,
           paddingVertical: 3,
         },
         style,
       ]}>
-      {icon ? <Icon name={icon} size={12} color={color} /> : null}
-      <Text variant="caption" weight="semibold" color={color}>
+      {icon ? <Icon name={icon} size={12} color={fg} /> : null}
+      <Text variant="caption" weight="bold" color={fg}>
         {label}
       </Text>
     </View>
@@ -79,7 +83,8 @@ export function Pill({
 /** Pill in the track colour with the ل mark, per the brand spec. */
 export function TrackBadge({ code, inverted }: { code?: string | null; inverted?: boolean }) {
   const { t } = useTranslation();
-  const p = trackPalette(code);
+  const p = useTrackPalette(code);
+  const colors = useTheme();
   const label = code === 'quran' ? t('tracks.quran') : t('tracks.pro');
   return (
     <View
@@ -99,47 +104,49 @@ export function TrackBadge({ code, inverted }: { code?: string | null; inverted?
           width: 16,
           height: 16,
           borderRadius: 5,
-          backgroundColor: inverted ? colors.white : p.main,
+          backgroundColor: inverted ? '#FFFFFF' : p.main,
           alignItems: 'center',
           justifyContent: 'center',
           borderWidth: code === 'quran' ? 1 : 0,
           borderColor: p.accent,
         }}>
-        <Text arabic variant="caption" weight="bold" color={inverted ? p.main : colors.white} style={{ fontSize: 10, lineHeight: 14 }}>
+        <Text arabic variant="caption" weight="bold" color={inverted ? p.from : colors.onBrand} style={{ fontSize: 10, lineHeight: 14 }}>
           ل
         </Text>
       </View>
-      <Text variant="caption" weight="semibold" color={inverted ? colors.white : p.main}>
+      <Text variant="caption" weight="bold" color={inverted ? colors.onBrand : p.text}>
         {label}
       </Text>
     </View>
   );
 }
 
-export function ProgressBar({ value, color = colors.brand700, height = 6 }: { value: number; color?: string; height?: number }) {
+export function ProgressBar({ value, color, height = 6, track }: { value: number; color?: string; height?: number; track?: string }) {
+  const colors = useTheme();
   const pct = Math.max(0, Math.min(100, value));
   return (
     <View
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: pct }}
-      style={{ height, borderRadius: radius.pill, backgroundColor: colors.sand200, overflow: 'hidden' }}>
-      <View style={{ width: `${pct}%`, height: '100%', borderRadius: radius.pill, backgroundColor: color }} />
+      style={{ height, borderRadius: radius.pill, backgroundColor: track ?? colors.surface2, overflow: 'hidden' }}>
+      <View style={{ width: `${pct}%`, height: '100%', borderRadius: radius.pill, backgroundColor: color ?? colors.btn }} />
     </View>
   );
 }
 
-export function Avatar({ label, size = 40, color = colors.brand700, background = colors.brand100 }: { label: string; size?: number; color?: string; background?: string }) {
+export function Avatar({ label, size = 40, color, background }: { label: string; size?: number; color?: string; background?: string }) {
+  const colors = useTheme();
   return (
     <View
       style={{
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: background,
+        backgroundColor: background ?? colors.brandSoft,
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <Text variant={size >= 56 ? 'title' : 'small'} weight="semibold" color={color}>
+      <Text variant={size >= 56 ? 'title' : 'small'} weight="bold" color={color ?? colors.brand}>
         {label}
       </Text>
     </View>
@@ -147,17 +154,18 @@ export function Avatar({ label, size = 40, color = colors.brand700, background =
 }
 
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  const colors = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.sm }}>
-      <Text variant="title" weight="bold" color={colors.brand900}>
+      <Text variant="title" weight="bold" color={colors.ink}>
         {title}
       </Text>
       {action ? (
         <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-          <Text variant="small" weight="semibold" color={colors.brand700}>
+          <Text variant="small" weight="bold" color={colors.brand}>
             {action}
           </Text>
-          <Icon name="chevron-forward" size={14} color={colors.brand700} directional />
+          <Icon name="chevron-forward" size={14} color={colors.brand} directional />
         </Pressable>
       ) : null}
     </View>
@@ -165,14 +173,17 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
 }
 
 export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
-  return <View style={[{ height: 1, backgroundColor: colors.sand200 }, style]} />;
+  const colors = useTheme();
+  return <View style={[{ height: 1, backgroundColor: colors.line }, style]} />;
 }
 
-export function MetaItem({ icon, label, color = colors.textMuted }: { icon: IconName; label: string; color?: string }) {
+export function MetaItem({ icon, label, color }: { icon: IconName; label: string; color?: string }) {
+  const colors = useTheme();
+  const c = color ?? colors.muted;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-      <Icon name={icon} size={14} color={color} />
-      <Text variant="small" color={color}>
+      <Icon name={icon} size={14} color={c} />
+      <Text variant="small" color={c}>
         {label}
       </Text>
     </View>
@@ -186,8 +197,8 @@ export function ListRow({
   trailing,
   onPress,
   chevron = !!onPress,
-  iconColor = colors.brand700,
-  iconBg = colors.brand100,
+  iconColor,
+  iconBg,
 }: {
   icon?: IconName;
   title: string;
@@ -198,6 +209,7 @@ export function ListRow({
   iconColor?: string;
   iconBg?: string;
 }) {
+  const colors = useTheme();
   return (
     <Pressable
       disabled={!onPress}
@@ -211,12 +223,12 @@ export function ListRow({
         opacity: pressed ? 0.7 : 1,
       })}>
       {icon ? (
-        <View style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: iconBg, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={icon} size={18} color={iconColor} />
+        <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: iconBg ?? colors.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} size={18} color={iconColor ?? colors.brand} />
         </View>
       ) : null}
       <View style={{ flex: 1 }}>
-        <Text weight="medium" numberOfLines={2}>
+        <Text weight="semibold" numberOfLines={2}>
           {title}
         </Text>
         {subtitle ? (
@@ -226,28 +238,40 @@ export function ListRow({
         ) : null}
       </View>
       {trailing}
-      {chevron ? <Icon name="chevron-forward" size={18} color={colors.textSubtle} directional /> : null}
+      {chevron ? <Icon name="chevron-forward" size={18} color={colors.subtle} directional /> : null}
     </Pressable>
   );
 }
 
-export function Chip({ label, selected, onPress, color = colors.brand700 }: { label: string; selected?: boolean; onPress?: () => void; color?: string }) {
+export function Chip({ label, selected, onPress, color }: { label: string; selected?: boolean; onPress?: () => void; color?: string }) {
+  const colors = useTheme();
+  const accent = color ?? colors.btn;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
       style={{
-        paddingHorizontal: space.sm,
-        paddingVertical: 6,
+        paddingHorizontal: space.sm + 2,
+        paddingVertical: 7,
         borderRadius: radius.pill,
         borderWidth: 1,
-        borderColor: selected ? color : colors.sand200,
-        backgroundColor: selected ? color : colors.white,
+        borderColor: selected ? accent : colors.line,
+        backgroundColor: selected ? accent : colors.surface,
       }}>
-      <Text variant="small" weight="medium" color={selected ? colors.white : colors.text}>
+      <Text variant="small" weight="semibold" color={selected ? colors.onBrand : colors.text}>
         {label}
       </Text>
     </Pressable>
+  );
+}
+
+/** Decorative glow circles for gradient heroes (stand-in for the eight-point-star pattern). */
+export function HeroGlow({ color = '#FFFFFF' }: { color?: string }) {
+  return (
+    <>
+      <View pointerEvents="none" style={{ position: 'absolute', top: -50, end: -40, width: 170, height: 170, borderRadius: 85, backgroundColor: color, opacity: 0.12 }} />
+      <View pointerEvents="none" style={{ position: 'absolute', bottom: -60, start: -30, width: 140, height: 140, borderRadius: 70, backgroundColor: color, opacity: 0.07 }} />
+    </>
   );
 }

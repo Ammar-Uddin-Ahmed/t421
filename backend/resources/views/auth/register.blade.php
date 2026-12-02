@@ -42,7 +42,7 @@
                         ['general', 'globe', __('Just me, for personal growth'), __('I want to understand Arabic for myself.')],
                     ] as [$value, $icon, $heading, $text])
                         <button type="button" @click="type = '{{ $value }}'; step = 3" class="card flex items-center gap-4 p-4 text-start hover:shadow-md" :class="type === '{{ $value }}' ? 'ring-2 ring-brand-700' : ''">
-                            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-brand-700"><x-lisan-icon :name="$icon" class="h-5 w-5" /></span>
+                            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-link"><x-lisan-icon :name="$icon" class="h-5 w-5" /></span>
                             <span><span class="block font-semibold">{{ $heading }}</span><span class="text-sm text-muted">{{ $text }}</span></span>
                         </button>
                     @endforeach
@@ -88,6 +88,6 @@
                 </div>
             </div>
         </form>
-        <p class="mt-6 text-center text-sm text-muted">{{ __('Already have an account?') }} <a href="{{ route('login') }}" class="font-semibold text-brand-700">{{ __('Log in') }}</a></p>
+        <p class="mt-6 text-center text-sm text-muted">{{ __('Already have an account?') }} <a href="{{ route('login') }}" class="font-semibold text-link">{{ __('Log in') }}</a></p>
     </div>
 </x-layouts.app>

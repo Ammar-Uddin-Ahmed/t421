@@ -2,16 +2,17 @@ import { ActivityIndicator, View, type StyleProp, type ViewStyle } from 'react-n
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
-import { colors, radius, space } from '@/theme';
+import { space, useTheme } from '@/theme';
 
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
 export function LoadingState({ label, style }: { label?: string; style?: StyleProp<ViewStyle> }) {
+  const colors = useTheme();
   return (
     <View style={[{ paddingVertical: space.xxl, alignItems: 'center', gap: space.sm }, style]}>
-      <ActivityIndicator color={colors.brand700} size="large" />
+      <ActivityIndicator color={colors.btn} size="large" />
       {label ? <Text muted>{label}</Text> : null}
     </View>
   );
@@ -23,8 +24,8 @@ export function EmptyState({
   body,
   action,
   onAction,
-  tint = colors.brand100,
-  iconColor = colors.brand700,
+  tint,
+  iconColor,
 }: {
   icon?: IconName;
   title: string;
@@ -34,10 +35,11 @@ export function EmptyState({
   tint?: string;
   iconColor?: string;
 }) {
+  const colors = useTheme();
   return (
     <View style={{ paddingVertical: space.xl, paddingHorizontal: space.lg, alignItems: 'center', gap: space.sm }}>
-      <View style={{ width: 64, height: 64, borderRadius: radius.lg, backgroundColor: tint, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={28} color={iconColor} />
+      <View style={{ width: 64, height: 64, borderRadius: 22, backgroundColor: tint ?? colors.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={28} color={iconColor ?? colors.brand} />
       </View>
       <Text weight="semibold" align="center">
         {title}
@@ -61,6 +63,7 @@ export function errorMessage(error: unknown, fallback: string, networkMsg: strin
 }
 
 export function ErrorState({ error, onRetry }: { error?: unknown; onRetry?: () => void }) {
+  const colors = useTheme();
   const { t } = useTranslation();
   const isNetwork = error instanceof ApiError && error.isNetwork;
   return (

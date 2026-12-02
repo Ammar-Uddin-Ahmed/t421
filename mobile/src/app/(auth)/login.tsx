@@ -9,9 +9,10 @@ import { AuthShell, FormError } from '@/components/AuthShell';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
-import { colors, space } from '@/theme';
+import { space, useTheme } from '@/theme';
 
 export default function Login() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const { login } = useAuth();
   const [email, setEmail] = useState('');
@@ -78,7 +79,7 @@ export default function Login() {
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
         <Text muted>{t('auth.noAccount')}</Text>
         <Pressable accessibilityRole="link" onPress={() => router.replace('/register')}>
-          <Text weight="semibold" color={colors.brand700}>
+          <Text weight="semibold" color={colors.brand}>
             {t('auth.createOne')}
           </Text>
         </Pressable>

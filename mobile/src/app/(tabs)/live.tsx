@@ -20,7 +20,7 @@ export default function Live() {
   const now = useNow(30_000);
 
   return (
-    <Screen refreshing={sessions.isRefetching} onRefresh={() => sessions.refetch()}>
+    <Screen tabs refreshing={sessions.isRefetching} onRefresh={() => sessions.refetch()}>
       <PageHeader title={t('live.title')} />
       <SegmentedControl
         value={scope}

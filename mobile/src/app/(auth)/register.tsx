@@ -13,9 +13,10 @@ import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { useDirection } from '@/i18n';
 import { prefsStorage, type Prefs } from '@/lib/storage';
-import { colors, space, trackPalette } from '@/theme';
+import { space, trackPalette, useTheme } from '@/theme';
 
 export default function Register() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const { lang } = useDirection();
   const { register } = useAuth();
@@ -62,7 +63,7 @@ export default function Register() {
     }
   };
 
-  const p = prefs.track ? trackPalette(prefs.track) : null;
+  const p = prefs.track ? trackPalette(prefs.track, colors) : null;
 
   return (
     <AuthShell title={t('auth.registerTitle')} subtitle={t('auth.registerSubtitle')}>
@@ -72,7 +73,7 @@ export default function Register() {
             {t('auth.yourChoices').toUpperCase()}
           </Text>
           <View style={{ flexDirection: 'row', gap: space.xs, flexWrap: 'wrap' }}>
-            {prefs.track && p ? <Pill label={t(`tracks.${prefs.track}`)} color={p.main} background={p.tint} /> : null}
+            {prefs.track && p ? <Pill label={t(`tracks.${prefs.track}`)} color={p.text} background={p.tint} /> : null}
             {prefs.learnerType ? <Pill label={t(`learnerTypes.${prefs.learnerType}`)} /> : null}
           </View>
         </View>
@@ -106,7 +107,7 @@ export default function Register() {
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
         <Text muted>{t('auth.haveAccount')}</Text>
         <Pressable accessibilityRole="link" onPress={() => router.replace('/login')}>
-          <Text weight="semibold" color={colors.brand700}>
+          <Text weight="semibold" color={colors.brand}>
             {t('auth.signIn')}
           </Text>
         </Pressable>

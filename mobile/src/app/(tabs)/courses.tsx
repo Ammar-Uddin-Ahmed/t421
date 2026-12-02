@@ -15,11 +15,12 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { Text } from '@/components/Text';
 import { useDirection } from '@/i18n';
 import { prefsStorage } from '@/lib/storage';
-import { colors, radius, space, textStyle, tracks as palettes } from '@/theme';
+import { space, textStyle, trackPalette, useTheme, useTrackPalette } from '@/theme';
 
 const LEVELS = ['', 'beginner', 'intermediate', 'advanced'] as const;
 
 export default function Courses() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const { isArabic, isRTL } = useDirection();
   const { user } = useAuth();
@@ -46,7 +47,7 @@ export default function Courses() {
   const courses = useCourses(track, level, q);
   const enrollments = useEnrollments();
   const enrolledCourseIds = useMemo(() => new Set(enrollments.data?.map((e) => e.course.id) ?? []), [enrollments.data]);
-  const p = palettes[track];
+  const p = useTrackPalette(track);
   const meta = tracks.data?.find((tr) => tr.code === track);
 
   const changeTrack = (code: TrackCode) => {
@@ -55,28 +56,28 @@ export default function Courses() {
   };
 
   return (
-    <Screen refreshing={courses.isRefetching} onRefresh={() => courses.refetch()}>
+    <Screen tabs refreshing={courses.isRefetching} onRefresh={() => courses.refetch()}>
       <PageHeader title={t('courses.title')} />
       <SegmentedControl
         value={track}
         onChange={changeTrack}
         options={[
-          { value: 'pro', label: t('tracks.pro'), color: palettes.pro.main },
-          { value: 'quran', label: t('tracks.quran'), color: palettes.quran.main },
+          { value: 'pro', label: t('tracks.pro'), color: trackPalette('pro', colors).main },
+          { value: 'quran', label: t('tracks.quran'), color: trackPalette('quran', colors).main },
         ]}
       />
 
       {/* Track hero: each world has its own colour and ornament */}
-      <View style={{ backgroundColor: p.main, borderRadius: radius.lg, padding: space.lg, overflow: 'hidden', gap: 4 }}>
+      <View style={{ backgroundColor: p.deep, borderRadius: 26, padding: space.lg, overflow: 'hidden', gap: 4 }}>
         {track === 'quran' ? (
           <View style={{ position: 'absolute', end: 18, top: 18, width: 56, height: 56, borderWidth: 2, borderColor: p.accent, borderRadius: 10, transform: [{ rotate: '45deg' }] }} />
         ) : (
-          <View style={{ position: 'absolute', end: -30, top: -40, width: 140, height: 140, borderRadius: 70, backgroundColor: p.deep, opacity: 0.55 }} />
+          <View style={{ position: 'absolute', end: -30, top: -40, width: 160, height: 160, borderRadius: 80, backgroundColor: p.from, opacity: 0.7 }} />
         )}
         <Text arabic variant="small" weight="semibold" color={track === 'quran' ? '#F2DDB4' : '#DCE2FF'}>
           {track === 'quran' ? 'لسان القرآن' : 'لسان المهني'}
         </Text>
-        <Text variant="h3" weight="bold" color={colors.white}>
+        <Text variant="h3" weight="bold" color={colors.onBrand} style={{ letterSpacing: -0.4 }}>
           {meta?.tagline ?? t(`tracks.${track}Tagline`)}
         </Text>
         <Text variant="small" color="rgba(255,255,255,0.85)" style={{ maxWidth: 420 }}>
@@ -90,19 +91,19 @@ export default function Courses() {
             flexDirection: 'row',
             alignItems: 'center',
             gap: space.xs,
-            backgroundColor: colors.white,
+            backgroundColor: colors.surface,
             borderWidth: 1,
-            borderColor: colors.sand200,
-            borderRadius: radius.sm,
-            paddingHorizontal: space.sm,
-            minHeight: 44,
+            borderColor: colors.line,
+            borderRadius: 16,
+            paddingHorizontal: space.md - 2,
+            minHeight: 48,
           }}>
-          <Icon name="search" size={18} color={colors.textMuted} />
+          <Icon name="search" size={18} color={colors.muted} />
           <TextInput
             value={search}
             onChangeText={setSearch}
             placeholder={t('courses.searchPlaceholder')}
-            placeholderTextColor={colors.textSubtle}
+            placeholderTextColor={colors.subtle}
             returnKeyType="search"
             accessibilityLabel={t('courses.searchPlaceholder')}
             style={[textStyle('body', 'regular', isArabic), { flex: 1, paddingVertical: 8, color: colors.text, textAlign: isRTL ? 'right' : 'left' }]}
@@ -131,7 +132,7 @@ export default function Courses() {
           ))}
         </View>
       ) : (
-        <EmptyState icon="book-outline" title={t('courses.empty')} tint={p.tint} iconColor={p.main} />
+        <EmptyState icon="book-outline" title={t('courses.empty')} tint={p.tint} iconColor={p.text} />
       )}
     </Screen>
   );

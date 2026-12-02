@@ -1,7 +1,7 @@
 <x-layouts.app :title="$course->tr('title')">
     @php($isQuran = $course->track->isQuran())
     @php($cohort = $enrollment->cohort)
-    <section class="border-b border-sand-200 bg-white">
+    <section class="border-b border-sand-200 bg-surface">
         <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
             <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><x-lisan-icon name="chevron" class="h-4 w-4 rotate-180" />{{ __('My learning') }}</a>
             <div class="mt-3 flex flex-wrap items-end justify-between gap-6">
@@ -81,7 +81,7 @@
                             @elseif ($session->isJoinable())
                                 <a href="{{ route('live.join', $session) }}" target="_blank" class="btn btn-secondary min-h-9 px-3 text-xs">{{ __('Join') }}</a>
                             @elseif ($past && $session->recording_url)
-                                <a href="{{ $session->recording_url }}" target="_blank" class="text-xs font-semibold text-brand-700">{{ __('Recording') }}</a>
+                                <a href="{{ $session->recording_url }}" target="_blank" class="text-xs font-semibold text-link">{{ __('Recording') }}</a>
                             @elseif ($past)
                                 <span class="text-xs text-muted">{{ __('Ended') }}</span>
                             @else
@@ -97,7 +97,7 @@
                 <h2 class="font-bold">{{ __('Materials') }}</h2>
                 <ul class="mt-3 space-y-2">
                     @forelse ($course->materials as $material)
-                        <li><a href="{{ $material->url }}" target="_blank" class="flex items-center gap-2 text-sm text-brand-700 hover:underline"><x-lisan-icon name="file" class="h-4 w-4" />{{ $material->title }}</a></li>
+                        <li><a href="{{ $material->url }}" target="_blank" class="flex items-center gap-2 text-sm text-link hover:underline"><x-lisan-icon name="file" class="h-4 w-4" />{{ $material->title }}</a></li>
                     @empty
                         <li class="text-sm text-muted">{{ __('No materials yet.') }}</li>
                     @endforelse

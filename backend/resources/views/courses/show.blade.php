@@ -27,7 +27,7 @@
                 <h2 class="text-lg font-bold">{{ __('What you will be able to do') }}</h2>
                 <ul class="mt-4 grid gap-3 sm:grid-cols-2">
                     @foreach ($course->outcomes() as $outcome)
-                        <li class="flex gap-2.5 text-sm"><span @class(['mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full', 'bg-quran-100 text-quran-700' => $isQuran, 'bg-pro-100 text-pro-700' => ! $isQuran])><x-lisan-icon name="check" class="h-3.5 w-3.5" /></span>{{ $outcome }}</li>
+                        <li class="flex gap-2.5 text-sm"><span @class(['mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full', 'bg-quran-100 text-quran-ink' => $isQuran, 'bg-pro-100 text-pro-ink' => ! $isQuran])><x-lisan-icon name="check" class="h-3.5 w-3.5" /></span>{{ $outcome }}</li>
                     @endforeach
                 </ul>
                 <p class="mt-6 text-sm leading-relaxed text-muted">{{ $course->tr('description') }}</p>
@@ -40,7 +40,7 @@
                         <div class="card overflow-hidden">
                             <button type="button" @click="open = open === {{ $i }} ? null : {{ $i }}" class="flex w-full items-center justify-between gap-4 p-4 text-start">
                                 <span class="flex items-center gap-3">
-                                    <span @class(['flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold', 'bg-quran-50 text-quran-700' => $isQuran, 'bg-pro-50 text-pro-700' => ! $isQuran])>{{ $i + 1 }}</span>
+                                    <span @class(['flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold', 'bg-quran-50 text-quran-ink' => $isQuran, 'bg-pro-50 text-pro-ink' => ! $isQuran])>{{ $i + 1 }}</span>
                                     <span class="font-semibold">{{ $module->tr('title') }}</span>
                                 </span>
                                 <span class="flex items-center gap-2 text-xs text-muted">{{ trans_choice(':count lesson|:count lessons', $module->lessons->count()) }}<x-lisan-icon name="chevron" class="h-4 w-4 transition" x-bind:class="open === {{ $i }} ? 'rotate-90' : ''" /></span>

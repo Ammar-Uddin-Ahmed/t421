@@ -13,9 +13,10 @@ import { ErrorState, LoadingState } from '@/components/States';
 import { Text } from '@/components/Text';
 import { useDirection } from '@/i18n';
 import { longDate, money } from '@/lib/format';
-import { colors, radius, shadow, space, trackPalette, type TrackPalette } from '@/theme';
+import { space, type TrackPalette, useShadow, useTheme, useTrackPalette } from '@/theme';
 
 export default function CourseDetail() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const { isArabic } = useDirection();
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -24,7 +25,8 @@ export default function CourseDetail() {
   const [cohortId, setCohortId] = useState<number | null>(null);
 
   const data = course.data;
-  const p = trackPalette(data?.track?.code);
+  const p = useTrackPalette(data?.track?.code);
+  const shadow = useShadow();
   const enrollment = useMemo(() => enrollments.data?.find((e) => e.course.id === data?.id), [enrollments.data, data?.id]);
   const cohorts = data?.cohorts ?? [];
 
@@ -38,18 +40,18 @@ export default function CourseDetail() {
   const selected = cohorts.find((c) => c.id === effectiveCohortId);
 
   return (
-    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.sand50 }}>
-      <Stack.Screen options={{ title: data.title, headerStyle: { backgroundColor: p.main }, headerTintColor: colors.white, headerTitleStyle: { color: colors.white } }} />
+    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.bg }}>
+      <Stack.Screen options={{ title: data.title, headerStyle: { backgroundColor: p.deep }, headerTintColor: colors.onBrand, headerTitleStyle: { color: colors.onBrand } }} />
       <ScrollView contentContainerStyle={{ paddingBottom: space.xxl }}>
         {/* Hero */}
-        <View style={{ backgroundColor: p.main, paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: space.xl, gap: space.sm, overflow: 'hidden' }}>
+        <View style={{ backgroundColor: p.deep, paddingHorizontal: 20, paddingTop: space.sm, paddingBottom: space.xl + 8, gap: space.sm, overflow: 'hidden' }}>
           {data.track?.code === 'quran' ? (
             <View style={{ position: 'absolute', end: 24, top: 16, width: 64, height: 64, borderWidth: 2, borderColor: p.accent, borderRadius: 12, transform: [{ rotate: '45deg' }] }} />
           ) : (
-            <View style={{ position: 'absolute', end: -40, top: -40, width: 180, height: 180, borderRadius: 90, backgroundColor: p.deep, opacity: 0.55 }} />
+            <View style={{ position: 'absolute', end: -40, top: -40, width: 200, height: 200, borderRadius: 100, backgroundColor: p.from, opacity: 0.75 }} />
           )}
           <TrackBadge code={data.track?.code} inverted />
-          <Text variant="h2" weight="bold" color={colors.white}>
+          <Text variant="h2" weight="bold" color={colors.onBrand} style={{ letterSpacing: -0.6 }}>
             {data.title}
           </Text>
           {secondaryTitle ? (
@@ -59,17 +61,17 @@ export default function CourseDetail() {
           ) : null}
           {data.summary && data.summary !== data.title ? <Text color="rgba(255,255,255,0.9)">{data.summary}</Text> : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginTop: space.xs }}>
-            <MetaItem icon="stats-chart-outline" label={t(`levels.${data.level}`, { defaultValue: data.level_label })} color={colors.white} />
-            {data.duration_weeks ? <MetaItem icon="calendar-outline" label={t('common.weeks', { count: data.duration_weeks })} color={colors.white} /> : null}
-            {data.lessons_count ? <MetaItem icon="book-outline" label={t('common.lessons', { count: data.lessons_count })} color={colors.white} /> : null}
+            <MetaItem icon="stats-chart-outline" label={t(`levels.${data.level}`, { defaultValue: data.level_label })} color={colors.onBrand} />
+            {data.duration_weeks ? <MetaItem icon="calendar-outline" label={t('common.weeks', { count: data.duration_weeks })} color={colors.onBrand} /> : null}
+            {data.lessons_count ? <MetaItem icon="book-outline" label={t('common.lessons', { count: data.lessons_count })} color={colors.onBrand} /> : null}
           </View>
         </View>
 
-        <View style={{ padding: space.md, gap: space.lg, marginTop: -space.md, backgroundColor: colors.sand50, borderTopStartRadius: radius.lg, borderTopEndRadius: radius.lg }}>
+        <View style={{ padding: 20, gap: space.lg, marginTop: -24, backgroundColor: colors.bg, borderTopStartRadius: 28, borderTopEndRadius: 28 }}>
           {enrollment ? (
             <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.successTint, borderColor: colors.successTint }}>
               <Icon name="checkmark-circle" size={22} color={colors.success} />
-              <Text weight="medium" style={{ flex: 1 }}>
+              <Text weight="semibold" style={{ flex: 1 }}>
                 {t('course.alreadyEnrolled')}
               </Text>
             </Card>
@@ -89,7 +91,7 @@ export default function CourseDetail() {
                 {data.outcomes.map((o, i) => (
                   <View key={i} style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>
                     <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: p.tint, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
-                      <Icon name="checkmark" size={14} color={p.main} />
+                      <Icon name="checkmark" size={14} color={p.text} />
                     </View>
                     <Text style={{ flex: 1 }}>{o}</Text>
                   </View>
@@ -135,15 +137,16 @@ export default function CourseDetail() {
           flexDirection: 'row',
           alignItems: 'center',
           gap: space.md,
-          paddingHorizontal: space.md,
-          paddingVertical: space.sm,
-          backgroundColor: colors.white,
+          paddingHorizontal: 20,
+          paddingTop: space.sm + 2,
+          paddingBottom: space.sm + 2,
+          backgroundColor: colors.bg,
           borderTopWidth: 1,
-          borderTopColor: colors.sand200,
+          borderTopColor: colors.line,
           ...shadow.raised,
         }}>
         <View style={{ flex: 1 }}>
-          <Text variant="title" weight="bold" color={p.main}>
+          <Text variant="title" weight="bold" color={p.text}>
             {money(data.price_with_vat)}
           </Text>
           <Text variant="caption" muted>
@@ -177,40 +180,41 @@ export default function CourseDetail() {
 }
 
 function ModuleAccordion({ module, index, palette, initiallyOpen, last }: { module: CourseModule; index: number; palette: TrackPalette; initiallyOpen?: boolean; last?: boolean }) {
+  const colors = useTheme();
   const { t } = useTranslation();
   const [open, setOpen] = useState(!!initiallyOpen);
   const minutes = module.lessons.reduce((s, l) => s + (l.duration_minutes ?? 0), 0);
   return (
-    <View style={{ borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.sand200 }}>
+    <View style={{ borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.line }}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen((v) => !v)}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, opacity: pressed ? 0.8 : 1 })}>
         <View style={{ width: 28, height: 28, borderRadius: 8, backgroundColor: palette.tint, alignItems: 'center', justifyContent: 'center' }}>
-          <Text variant="small" weight="bold" color={palette.main}>
+          <Text variant="small" weight="bold" color={palette.text}>
             {index + 1}
           </Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text weight="semibold" color={colors.brand900}>
+          <Text weight="semibold" color={colors.ink}>
             {module.title}
           </Text>
           <Text variant="caption" muted>
             {t('common.lessons', { count: module.lessons.length })} · {t('common.minutes', { count: minutes })}
           </Text>
         </View>
-        <Icon name="chevron-down" size={18} color={colors.textMuted} style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }} />
+        <Icon name="chevron-down" size={18} color={colors.muted} style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }} />
       </Pressable>
       {open ? (
         <View style={{ paddingHorizontal: space.md, paddingBottom: space.sm, gap: 2 }}>
           {module.lessons.map((l) => (
             <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 8, paddingStart: 40 }}>
-              <Icon name={l.is_preview ? 'play-circle-outline' : 'lock-closed-outline'} size={16} color={l.is_preview ? palette.main : colors.textSubtle} />
+              <Icon name={l.is_preview ? 'play-circle-outline' : 'lock-closed-outline'} size={16} color={l.is_preview ? palette.text : colors.subtle} />
               <Text variant="small" style={{ flex: 1 }}>
                 {l.title}
               </Text>
-              {l.is_preview ? <Pill label={t('course.preview')} color={palette.main} background={palette.tint} /> : null}
+              {l.is_preview ? <Pill label={t('course.preview')} color={palette.text} background={palette.tint} /> : null}
               {l.duration_minutes ? (
                 <Text variant="caption" muted>
                   {t('common.minutes', { count: l.duration_minutes })}
@@ -225,6 +229,7 @@ function ModuleAccordion({ module, index, palette, initiallyOpen, last }: { modu
 }
 
 function CohortOption({ cohort, palette, selected, onPress }: { cohort: Cohort; palette: TrackPalette; selected: boolean; onPress: () => void }) {
+  const colors = useTheme();
   const { t } = useTranslation();
   const full = !cohort.is_enrollable || cohort.seats_left <= 0;
   return (
@@ -235,17 +240,17 @@ function CohortOption({ cohort, palette, selected, onPress }: { cohort: Cohort; 
       onPress={onPress}
       style={({ pressed }) => ({
         padding: space.md,
-        borderRadius: radius.md,
+        borderRadius: 18,
         borderWidth: selected ? 2 : 1,
-        borderColor: selected ? palette.main : colors.sand200,
-        backgroundColor: selected ? palette.tint : colors.white,
+        borderColor: selected ? palette.main : colors.line,
+        backgroundColor: selected ? palette.tint : colors.surface,
         opacity: full ? 0.55 : pressed ? 0.9 : 1,
         gap: space.sm,
       })}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <Icon name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={selected ? palette.main : colors.textSubtle} />
+        <Icon name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={selected ? palette.text : colors.subtle} />
         <View style={{ flex: 1 }}>
-          <Text weight="semibold" color={colors.brand900}>
+          <Text weight="semibold" color={colors.ink}>
             {cohort.name}
           </Text>
           <Text variant="small" muted>
@@ -264,7 +269,7 @@ function CohortOption({ cohort, palette, selected, onPress }: { cohort: Cohort; 
       </View>
       {cohort.tutor ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingStart: 34 }}>
-          <Avatar label={cohort.tutor.initials} size={32} color={palette.main} background={selected ? colors.white : palette.tint} />
+          <Avatar label={cohort.tutor.initials} size={32} color={palette.text} background={selected ? colors.surface : palette.tint} />
           <View style={{ flex: 1 }}>
             <Text variant="small" weight="semibold">
               {cohort.tutor.name}

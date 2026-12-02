@@ -12,9 +12,10 @@ import { PageHeader } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { Text } from '@/components/Text';
 import { initials, relativeStamp } from '@/lib/format';
-import { colors, radius, space } from '@/theme';
+import { space, useTheme } from '@/theme';
 
 export default function ChatList() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const conversations = useConversations(15_000);
 
@@ -26,18 +27,18 @@ export default function ChatList() {
   );
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.sand50 }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
       <FlatList
         data={conversations.data ?? []}
         keyExtractor={(c) => String(c.id)}
-        contentContainerStyle={{ padding: space.md, gap: space.sm, paddingBottom: space.xxl }}
+        contentContainerStyle={{ padding: space.md, gap: space.sm, paddingBottom: 110, paddingHorizontal: 20 }}
         ListHeaderComponent={
           <View style={{ marginBottom: space.sm }}>
             <PageHeader title={t('chat.title')} />
           </View>
         }
         refreshControl={
-          <RefreshControl refreshing={conversations.isRefetching && !conversations.isLoading} onRefresh={() => void conversations.refetch()} tintColor={colors.brand700} colors={[colors.brand700]} />
+          <RefreshControl refreshing={conversations.isRefetching && !conversations.isLoading} onRefresh={() => void conversations.refetch()} tintColor={colors.btn} colors={[colors.btn]} />
         }
         ListEmptyComponent={
           conversations.isLoading ? (
@@ -55,6 +56,7 @@ export default function ChatList() {
 }
 
 function ConversationRow({ conversation: c }: { conversation: Conversation }) {
+  const colors = useTheme();
   const { t } = useTranslation();
   const isGroup = c.type === 'cohort';
   const unread = c.unread_count > 0;
@@ -70,35 +72,35 @@ function ConversationRow({ conversation: c }: { conversation: Conversation }) {
         alignItems: 'center',
         gap: space.sm,
         padding: space.sm,
-        borderRadius: radius.md,
-        backgroundColor: colors.white,
+        borderRadius: 20,
+        backgroundColor: colors.surface,
         borderWidth: 1,
-        borderColor: unread ? colors.brand100 : colors.sand200,
+        borderColor: unread ? colors.brand : colors.line,
         opacity: pressed ? 0.85 : 1,
       })}>
       {isGroup ? (
-        <View style={{ width: 48, height: 48, borderRadius: radius.md, backgroundColor: colors.brand100, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="people-outline" size={22} color={colors.brand700} />
+        <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="people-outline" size={22} color={colors.brand} />
         </View>
       ) : (
         <Avatar label={initials(c.title)} size={48} />
       )}
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-          <Text weight={unread ? 'bold' : 'semibold'} color={colors.brand900} numberOfLines={1} style={{ flex: 1 }}>
+          <Text weight={unread ? 'bold' : 'semibold'} color={colors.ink} numberOfLines={1} style={{ flex: 1 }}>
             {c.title}
           </Text>
-          <Text variant="caption" color={unread ? colors.brand700 : colors.textSubtle}>
+          <Text variant="caption" color={unread ? colors.brand : colors.subtle}>
             {relativeStamp(c.last_message_at)}
           </Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-          <Text variant="small" color={unread ? colors.text : colors.textMuted} numberOfLines={1} style={{ flex: 1 }}>
+          <Text variant="small" color={unread ? colors.text : colors.muted} numberOfLines={1} style={{ flex: 1 }}>
             {preview}
           </Text>
           {unread ? (
-            <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.brand700, alignItems: 'center', justifyContent: 'center' }}>
-              <Text variant="caption" weight="bold" color={colors.white}>
+            <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.btn, alignItems: 'center', justifyContent: 'center' }}>
+              <Text variant="caption" weight="bold" color={colors.onBrand}>
                 {c.unread_count > 99 ? '99+' : c.unread_count}
               </Text>
             </View>

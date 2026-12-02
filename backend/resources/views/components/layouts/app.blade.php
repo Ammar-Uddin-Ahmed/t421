@@ -9,6 +9,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="color-scheme" content="light dark">
+    {{-- Apply the stored (or system) theme before first paint so there is no light flash in dark mode. --}}
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem('lisan-theme'); } catch (e) {}
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
     <title>{{ $title ? $title.' · ' : '' }}{{ $isRtl ? $brand['name_ar'] : $brand['name'] }}</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,22 +31,22 @@
 </head>
 <body class="min-h-screen flex flex-col">
 @unless($bare)
-    <header class="sticky top-0 z-40 border-b border-sand-200 bg-white/90 backdrop-blur" x-data="{ open: false }">
+    <header class="sticky top-0 z-40 border-b border-sand-200 bg-surface/90 backdrop-blur" x-data="{ open: false }">
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">
                 <x-logo-mark class="h-9 w-9" />
                 <span class="flex items-baseline gap-2">
-                    <span class="text-lg font-extrabold tracking-tight text-brand-900">Lisan</span>
-                    <span class="font-arabic text-base font-semibold text-brand-700">لسان</span>
+                    <span class="text-lg font-extrabold tracking-tight text-ink">Lisan</span>
+                    <span class="font-arabic text-base font-semibold text-link">لسان</span>
                 </span>
             </a>
 
             <nav class="hidden items-center gap-1 md:flex">
-                <a href="{{ route('tracks.show', 'professionals') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-pro-50 hover:text-pro-700 {{ request()->is('tracks/professionals') ? 'text-pro-700' : '' }}">{{ __('Lisan Pro') }}</a>
-                <a href="{{ route('tracks.show', 'quran') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-quran-50 hover:text-quran-700 {{ request()->is('tracks/quran') ? 'text-quran-700' : '' }}">{{ __('Lisan Quran') }}</a>
+                <a href="{{ route('tracks.show', 'professionals') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-pro-50 hover:text-pro-ink {{ request()->is('tracks/professionals') ? 'text-pro-ink' : '' }}">{{ __('Lisan Pro') }}</a>
+                <a href="{{ route('tracks.show', 'quran') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-quran-50 hover:text-quran-ink {{ request()->is('tracks/quran') ? 'text-quran-ink' : '' }}">{{ __('Lisan Quran') }}</a>
                 @auth
-                    <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-sand-100 {{ request()->routeIs('dashboard', 'learn.*') ? 'text-brand-700' : '' }}">{{ __('My learning') }}</a>
-                    <a href="{{ route('chat') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-sand-100 {{ request()->routeIs('chat') ? 'text-brand-700' : '' }}">{{ __('Messages') }}</a>
+                    <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-sand-100 {{ request()->routeIs('dashboard', 'learn.*') ? 'text-link' : '' }}">{{ __('My learning') }}</a>
+                    <a href="{{ route('chat') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-sand-100 {{ request()->routeIs('chat') ? 'text-link' : '' }}">{{ __('Messages') }}</a>
                 @endauth
             </nav>
 
@@ -43,10 +55,16 @@
                     <x-lisan-icon name="globe" class="h-4 w-4" />
                     <span class="{{ $isRtl ? '' : 'font-arabic' }}">{{ $isRtl ? 'English' : 'عربي' }}</span>
                 </a>
+                <button type="button" x-data="{ dark: document.documentElement.dataset.theme === 'dark' }"
+                        @click="dark = ! dark; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; try { localStorage.setItem('lisan-theme', dark ? 'dark' : 'light'); } catch (e) {}"
+                        class="btn btn-ghost min-h-9 px-2" x-bind:aria-label="dark ? '{{ __('Switch to light mode') }}' : '{{ __('Switch to dark mode') }}'" x-bind:title="dark ? '{{ __('Switch to light mode') }}' : '{{ __('Switch to dark mode') }}'">
+                    <x-lisan-icon name="moon" class="h-5 w-5" x-show="! dark" />
+                    <x-lisan-icon name="sun" class="h-5 w-5" x-cloak x-show="dark" />
+                </button>
                 @auth
                     <div class="relative" x-data="{ menu: false }" @click.outside="menu = false">
                         <button @click="menu = !menu" class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-700 text-sm font-semibold text-white">{{ auth()->user()->initials() }}</button>
-                        <div x-cloak x-show="menu" x-transition class="absolute end-0 mt-2 w-56 rounded-card border border-sand-200 bg-white p-1.5 shadow-lg">
+                        <div x-cloak x-show="menu" x-transition class="absolute end-0 mt-2 w-56 rounded-card border border-sand-200 bg-surface p-1.5 shadow-lg">
                             <div class="px-3 py-2">
                                 <p class="text-sm font-semibold">{{ auth()->user()->name }}</p>
                                 <p class="truncate text-xs text-muted">{{ auth()->user()->email }}</p>
@@ -65,7 +83,7 @@
                 <button class="md:hidden btn btn-ghost min-h-9 px-2" @click="open = !open" aria-label="Menu"><x-lisan-icon name="menu" class="h-5 w-5" /></button>
             </div>
         </div>
-        <div x-cloak x-show="open" class="border-t border-sand-200 bg-white px-4 py-3 md:hidden">
+        <div x-cloak x-show="open" class="border-t border-sand-200 bg-surface px-4 py-3 md:hidden">
             <a href="{{ route('tracks.show', 'professionals') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('Lisan Pro') }}</a>
             <a href="{{ route('tracks.show', 'quran') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('Lisan Quran') }}</a>
             @auth
@@ -81,7 +99,7 @@
 
     @if (session('status') || session('error'))
         <div class="mx-auto mt-4 w-full max-w-7xl px-4 sm:px-6">
-            <div @class(['rounded-lg px-4 py-3 text-sm font-medium', 'bg-quran-50 text-quran-700 border border-quran-100' => session('status'), 'bg-red-50 text-danger border border-red-100' => session('error')])>
+            <div @class(['rounded-lg px-4 py-3 text-sm font-medium', 'bg-quran-50 text-quran-ink border border-quran-100' => session('status'), 'bg-danger/10 text-danger border border-danger/20' => session('error')])>
                 {{ session('status') ?? session('error') }}
             </div>
         </div>
@@ -92,10 +110,10 @@
     </main>
 
 @unless($bare)
-    <footer class="mt-16 border-t border-sand-200 bg-white">
+    <footer class="mt-16 border-t border-sand-200 bg-surface">
         <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-4">
             <div class="md:col-span-2">
-                <div class="flex items-center gap-2.5"><x-logo-mark class="h-8 w-8" /><span class="font-extrabold text-brand-900">Lisan · لسان</span></div>
+                <div class="flex items-center gap-2.5"><x-logo-mark class="h-8 w-8" /><span class="font-extrabold text-ink">Lisan · لسان</span></div>
                 <p class="mt-3 max-w-sm text-sm text-muted">{{ __('Arabic for professionals and for understanding the Quran — weekly live classes with your own tutor.') }}</p>
                 <div class="mt-4 flex items-center gap-2 text-xs text-muted">
                     <span class="pill bg-sand-100 text-ink">mada</span><span class="pill bg-sand-100 text-ink">VISA</span><span class="pill bg-sand-100 text-ink">Mastercard</span><span class="pill bg-sand-100 text-ink">Apple Pay</span>

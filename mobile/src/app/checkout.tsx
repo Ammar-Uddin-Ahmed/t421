@@ -17,7 +17,7 @@ import { EmptyState, LoadingState } from '@/components/States';
 import { Text } from '@/components/Text';
 import { longDate, money2 } from '@/lib/format';
 import { runHostedCheckout } from '@/lib/payments';
-import { colors, radius, shadow, space, trackPalette } from '@/theme';
+import { space, useShadow, useTheme, useTrackPalette } from '@/theme';
 
 type MethodOption = { value: PaymentMethod; icon: IconName; badge: string; badgeColor: string };
 
@@ -29,6 +29,7 @@ const METHODS: MethodOption[] = [
 ];
 
 export default function Checkout() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const { cohortId, slug } = useLocalSearchParams<{ cohortId: string; slug?: string }>();
   const course = useCourse(slug);
@@ -49,7 +50,8 @@ export default function Checkout() {
   const o = order.data;
   const c = o?.course ?? course.data;
   const cohort = o?.cohort ?? course.data?.cohorts?.find((x) => String(x.id) === cohortId);
-  const p = trackPalette(course.data?.track?.code ?? c?.track?.code);
+  const p = useTrackPalette(course.data?.track?.code ?? c?.track?.code);
+  const shadow = useShadow();
 
   const pay = async () => {
     if (!o) return;
@@ -98,17 +100,17 @@ export default function Checkout() {
   }
 
   return (
-    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.sand50 }}>
-      <ScrollView contentContainerStyle={{ padding: space.md, gap: space.lg, paddingBottom: space.xxl }}>
+    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.bg }}>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: space.lg + 4, paddingBottom: space.xxl }}>
         {/* Order summary */}
         <View>
-          <Text variant="title" weight="bold" color={colors.brand900} style={{ marginBottom: space.sm }}>
+          <Text variant="title" weight="bold" color={colors.ink} style={{ marginBottom: space.sm }}>
             {t('checkout.summary')}
           </Text>
           <Card style={{ gap: space.md }}>
             <View style={{ gap: 6 }}>
               <TrackBadge code={course.data?.track?.code ?? c?.track?.code} />
-              <Text variant="bodyLg" weight="semibold" color={colors.brand900}>
+              <Text variant="bodyLg" weight="bold" color={colors.ink}>
                 {c?.title}
               </Text>
               <Text variant="caption" muted>
@@ -116,8 +118,8 @@ export default function Checkout() {
               </Text>
             </View>
             {cohort ? (
-              <View style={{ backgroundColor: p.tint, borderRadius: radius.sm, padding: space.sm, gap: 2 }}>
-                <Text variant="small" weight="semibold" color={p.main}>
+              <View style={{ backgroundColor: p.tint, borderRadius: 14, padding: space.sm + 2, gap: 2 }}>
+                <Text variant="small" weight="bold" color={p.text}>
                   {t('checkout.cohort')}: {cohort.name}
                 </Text>
                 <Text variant="small" color={colors.text}>
@@ -130,13 +132,13 @@ export default function Checkout() {
             <SummaryLine label={t('checkout.subtotal')} value={money2(o.subtotal)} />
             <SummaryLine label={t('checkout.vat', { rate: Number(o.vat_rate || 15).toString() })} value={money2(o.vat_amount)} />
             <Divider />
-            <SummaryLine label={t('checkout.total')} value={money2(o.total)} strong color={p.main} />
+            <SummaryLine label={t('checkout.total')} value={money2(o.total)} strong color={p.text} />
           </Card>
         </View>
 
         {/* Method picker */}
         <View>
-          <Text variant="title" weight="bold" color={colors.brand900} style={{ marginBottom: space.sm }}>
+          <Text variant="title" weight="bold" color={colors.ink} style={{ marginBottom: space.sm }}>
             {t('checkout.method')}
           </Text>
           <View style={{ gap: space.sm }}>
@@ -153,22 +155,22 @@ export default function Checkout() {
                     alignItems: 'center',
                     gap: space.sm,
                     padding: space.md,
-                    borderRadius: radius.md,
-                    borderWidth: selected ? 2 : 1,
-                    borderColor: selected ? colors.brand700 : colors.sand200,
-                    backgroundColor: colors.white,
+                    borderRadius: 16,
+                    borderWidth: 1.5,
+                    borderColor: selected ? colors.btn : colors.line,
+                    backgroundColor: selected ? colors.brandSoft : colors.surface,
                     opacity: pressed ? 0.9 : 1,
                   })}>
-                  <View style={{ width: 52, height: 34, borderRadius: 6, backgroundColor: m.badgeColor, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 2 }}>
-                    {m.value === 'applepay' ? <Icon name="logo-apple" size={14} color={colors.white} /> : null}
-                    <Text variant="caption" weight="bold" color={colors.white} style={{ letterSpacing: 0.3 }}>
+                  <View style={{ width: 56, height: 34, borderRadius: 8, backgroundColor: m.badgeColor, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 2 }}>
+                    {m.value === 'applepay' ? <Icon name="logo-apple" size={14} color={colors.onBrand} /> : null}
+                    <Text variant="caption" weight="bold" color={colors.onBrand} style={{ letterSpacing: 0.3 }}>
                       {m.badge}
                     </Text>
                   </View>
-                  <Text weight="medium" style={{ flex: 1 }}>
+                  <Text weight="semibold" style={{ flex: 1 }}>
                     {t(`checkout.${m.value}`)}
                   </Text>
-                  <Icon name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={selected ? colors.brand700 : colors.textSubtle} />
+                  <Icon name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={selected ? colors.btn : colors.subtle} />
                 </Pressable>
               );
             })}
@@ -176,7 +178,7 @@ export default function Checkout() {
         </View>
 
         <View style={{ flexDirection: 'row', gap: space.xs, alignItems: 'flex-start' }}>
-          <Icon name="lock-closed-outline" size={16} color={colors.textMuted} />
+          <Icon name="lock-closed-outline" size={16} color={colors.muted} />
           <Text variant="small" muted style={{ flex: 1 }}>
             {t('checkout.secure')}
           </Text>
@@ -189,7 +191,7 @@ export default function Checkout() {
         <FormError message={payError} />
       </ScrollView>
 
-      <View style={{ padding: space.md, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.sand200, ...shadow.raised }}>
+      <View style={{ paddingHorizontal: 20, paddingVertical: space.md, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.line, ...shadow.card }}>
         <Button
           title={paying ? t('checkout.opening') : t('checkout.pay', { amount: money2(o.total) })}
           icon={method === 'applepay' ? 'logo-apple' : 'lock-closed-outline'}

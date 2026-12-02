@@ -17,7 +17,7 @@
                 @if ($order->invoice)<a href="{{ route('invoices.download', $order->invoice) }}" class="btn btn-secondary btn-lg"><x-lisan-icon name="download" class="h-4 w-4" />{{ __('Download invoice') }}</a>@endif
             </div>
         @else
-            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-danger"><x-lisan-icon name="x" class="h-8 w-8" /></div>
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-danger/10 text-danger"><x-lisan-icon name="x" class="h-8 w-8" /></div>
             <h1 class="mt-5 text-2xl font-extrabold">{{ __('Payment not completed') }}</h1>
             <p class="mt-2 text-muted">{{ $payment?->failure_reason ?? __('The payment was cancelled or declined. No money was taken.') }}</p>
             <div class="mt-8 flex justify-center gap-3">

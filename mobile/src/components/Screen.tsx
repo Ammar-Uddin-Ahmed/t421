@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { colors, space } from '@/theme';
+import { space, useTheme } from '@/theme';
 
 import { Text } from './Text';
 
@@ -16,6 +16,8 @@ type Props = {
   contentStyle?: StyleProp<ViewStyle>;
   background?: string;
   footer?: ReactNode;
+  /** Reserve room for the floating tab bar. */
+  tabs?: boolean;
 };
 
 /** Page shell: warm sand background, safe areas, 16px gutters, optional pull-to-refresh and sticky footer. */
@@ -26,17 +28,19 @@ export function Screen({
   onRefresh,
   edges = ['top'],
   contentStyle,
-  background = colors.sand50,
+  background,
   footer,
+  tabs,
 }: Props) {
+  const colors = useTheme();
   return (
-    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: background }}>
+    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: background ?? colors.bg }}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={[{ padding: space.md, paddingBottom: space.xxl, gap: space.lg }, contentStyle]}
+          contentContainerStyle={[{ padding: 20, paddingTop: space.md, paddingBottom: tabs ? 110 : space.xxl, gap: space.lg + 4 }, contentStyle]}
           keyboardShouldPersistTaps="handled"
           refreshControl={
-            onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brand700} colors={[colors.brand700]} /> : undefined
+            onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.btn} colors={[colors.btn]} /> : undefined
           }>
           {children}
         </ScrollView>
@@ -50,10 +54,11 @@ export function Screen({
 
 /** Large page title used at the top of tab screens. */
 export function PageHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
+  const colors = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.sm }}>
       <View style={{ flex: 1 }}>
-        <Text variant="h2" weight="bold" color={colors.brand900}>
+        <Text variant="h2" weight="bold" color={colors.ink} style={{ letterSpacing: -0.6 }}>
           {title}
         </Text>
         {subtitle ? (

@@ -4,59 +4,153 @@
  */
 import type { TextStyle } from 'react-native';
 
-export const colors = {
-  brand900: '#0B2733', // Ink: headlines, dark surfaces
-  brand700: '#0E5E6F', // Lisan Teal: primary actions, links, focus
-  brand500: '#1A8A9E', // hover / highlights
-  brand100: '#DCEFF2', // tinted backgrounds, selected rows
-  sand50: '#FAF7F2', // page background (Paper)
-  sand100: '#F4EFE6',
-  sand200: '#EDE6DA', // borders, dividers
-  white: '#FFFFFF',
-  text: '#14212B',
-  textMuted: '#5B6770',
-  textSubtle: '#8A949B',
+export type ColorSet = {
+  // legacy names (semantic mapping)
+  brand900: string; // ink: headlines
+  brand700: string; // brand: text / icons / links
+  brand500: string;
+  brand100: string; // brandSoft
+  sand50: string; // bg
+  sand100: string; // surface2
+  sand200: string; // line
+  white: string; // surface
+  text: string;
+  textMuted: string;
+  textSubtle: string;
+  success: string;
+  successTint: string;
+  warning: string;
+  warningTint: string;
+  danger: string;
+  dangerTint: string;
+  overlay: string;
+  // new semantic names
+  bg: string;
+  surface: string;
+  surface2: string;
+  line: string;
+  ink: string;
+  muted: string;
+  subtle: string;
+  brand: string;
+  btn: string; // primary button background (white text)
+  brandSoft: string;
+  onBrand: string; // always white
+  gold: string;
+  goldSoft: string;
+  pro: string;
+  proText: string;
+  proSoft: string;
+  quran: string;
+  quranText: string;
+  quranSoft: string;
+  shadowColor: string;
+};
+
+const common = { onBrand: '#FFFFFF', quran: '#0F7B5F' };
+
+export const lightColors: ColorSet = {
+  ...common,
+  bg: '#F7F3EA',
+  surface: '#FFFFFF',
+  surface2: '#F1EBDF',
+  line: '#E5DCCB',
+  ink: '#0F1D26',
+  text: '#0F1D26',
+  muted: '#58656E',
+  subtle: '#87929A',
+  brand: '#0E5E6F',
+  btn: '#0E5E6F',
+  brandSoft: '#DCEFF2',
+  pro: '#3346A8',
+  proText: '#3346A8',
+  proSoft: '#E4E8FB',
+  quranText: '#0B604A',
+  quranSoft: '#DDF3EA',
+  gold: '#C8963E',
+  goldSoft: '#F6ECD9',
   success: '#1E8E4E',
   successTint: '#E3F4EA',
-  warning: '#C27C0E',
+  warning: '#B86F08',
   warningTint: '#FBF0DC',
   danger: '#C2362F',
   dangerTint: '#FBE6E4',
   overlay: 'rgba(11, 39, 51, 0.45)',
-} as const;
+  shadowColor: '11, 39, 51',
+  brand900: '#0F1D26',
+  brand700: '#0E5E6F',
+  brand500: '#1A8A9E',
+  brand100: '#DCEFF2',
+  sand50: '#F7F3EA',
+  sand100: '#F1EBDF',
+  sand200: '#E5DCCB',
+  white: '#FFFFFF',
+  textMuted: '#58656E',
+  textSubtle: '#87929A',
+};
+
+export const darkColors: ColorSet = {
+  ...common,
+  bg: '#0B161D',
+  surface: '#112029',
+  surface2: '#182B36',
+  line: '#233A47',
+  ink: '#E9F0F2',
+  text: '#E9F0F2',
+  muted: '#9BACB4',
+  subtle: '#71838D',
+  brand: '#5CC4D6',
+  btn: '#137487',
+  brandSoft: '#0F2F38',
+  pro: '#4457C4',
+  proText: '#A9B3F6',
+  proSoft: '#1A2150',
+  quranText: '#63D6B0',
+  quranSoft: '#0E2F27',
+  gold: '#D9A94E',
+  goldSoft: '#33290F',
+  success: '#4CC57E',
+  successTint: '#10291C',
+  warning: '#E6A23C',
+  warningTint: '#33250A',
+  danger: '#EF6A62',
+  dangerTint: '#3A1714',
+  overlay: 'rgba(0, 0, 0, 0.6)',
+  shadowColor: '0, 0, 0',
+  brand900: '#E9F0F2',
+  brand700: '#5CC4D6',
+  brand500: '#5CC4D6',
+  brand100: '#0F2F38',
+  sand50: '#0B161D',
+  sand100: '#182B36',
+  sand200: '#233A47',
+  white: '#112029',
+  textMuted: '#9BACB4',
+  textSubtle: '#71838D',
+};
+
+/** Default (light) set for non-React callers. Components should use `useTheme()`. */
+export const colors = lightColors;
 
 export type TrackCode = 'pro' | 'quran';
 
 export type TrackPalette = {
   code: TrackCode;
-  main: string; // accent (buttons, badges)
+  main: string; // accent fill (buttons, badges)
+  text: string; // accent used as text/icon on surfaces
   tint: string; // background tint
-  deep: string; // hero background
+  deep: string; // hero background (gradient mid)
+  from: string; // gradient start
+  to: string; // gradient end
   accent: string; // secondary ornament
   onMain: string;
 };
 
-export const tracks: Record<TrackCode, TrackPalette> = {
-  pro: {
-    code: 'pro',
-    main: '#3346A8', // pro-600
-    tint: '#E4E8FB', // pro-100
-    deep: '#1F2C73',
-    accent: '#8C9BE8',
-    onMain: '#FFFFFF',
-  },
-  quran: {
-    code: 'quran',
-    main: '#0F7B5F', // quran-600
-    tint: '#DDF3EA', // quran-100
-    deep: '#0A4F3E',
-    accent: '#C8963E', // gold-500
-    onMain: '#FFFFFF',
-  },
-};
-
-export function trackPalette(code?: string | null): TrackPalette {
-  return code === 'quran' ? tracks.quran : tracks.pro;
+export function trackPalette(code?: string | null, c: ColorSet = lightColors): TrackPalette {
+  if (code === 'quran') {
+    return { code: 'quran', main: c.quran, text: c.quranText, tint: c.quranSoft, deep: '#0A4F3E', from: '#0F7B5F', to: '#082B27', accent: c.gold, onMain: '#FFFFFF' };
+  }
+  return { code: 'pro', main: c.pro, text: c.proText, tint: c.proSoft, deep: '#1C2766', from: '#3346A8', to: '#0B2733', accent: '#8C9BE8', onMain: '#FFFFFF' };
 }
 
 export const gold = '#C8963E';
@@ -74,17 +168,21 @@ export const space = {
 } as const;
 
 export const radius = {
-  sm: 8, // inputs, buttons
-  md: 14, // cards
-  lg: 24, // hero panels
+  sm: 12, // inputs, buttons
+  md: 20, // cards
+  lg: 26, // hero panels
   pill: 9999,
 } as const;
 
-/** Prefer borders to heavy shadows; `card` is the brand's shadow-sm. */
-export const shadow = {
-  card: { boxShadow: '0px 1px 2px rgba(11, 39, 51, 0.06), 0px 2px 8px rgba(11, 39, 51, 0.04)' },
-  raised: { boxShadow: '0px 8px 24px rgba(11, 39, 51, 0.12)' },
-} as const;
+/** Soft shadows; deeper in dark mode. */
+export function makeShadow(isDark: boolean) {
+  const rgb = isDark ? '0, 0, 0' : '11, 39, 51';
+  return {
+    card: { boxShadow: `0px 1px 2px rgba(${rgb}, ${isDark ? 0.3 : 0.06}), 0px 4px 14px rgba(${rgb}, ${isDark ? 0.25 : 0.05})` },
+    raised: { boxShadow: `0px 10px 28px rgba(${rgb}, ${isDark ? 0.45 : 0.14})` },
+  } as const;
+}
+export const shadow = makeShadow(false);
 
 export type FontWeightName = 'regular' | 'medium' | 'semibold' | 'bold';
 
@@ -143,5 +241,7 @@ export function textStyle(variant: TypeVariant, weight: FontWeightName, arabic: 
   };
 }
 
-export const theme = { colors, tracks, space, radius, shadow, typeScale };
+export const theme = { colors, space, radius, shadow, typeScale };
 export default theme;
+
+export { AppThemeProvider, useTheme, useThemeContext, useTrackPalette, useShadow, type ThemeMode } from './ThemeProvider';

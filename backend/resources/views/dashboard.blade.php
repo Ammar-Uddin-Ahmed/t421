@@ -28,7 +28,7 @@
                                 @if ($nextSession->tutor)<p class="mt-1 text-sm text-white/80">{{ __('with :name', ['name' => $nextSession->tutor->name]) }}</p>@endif
                             </div>
                             @if ($nextSession->isJoinable())
-                                <a href="{{ route('live.join', $nextSession) }}" target="_blank" class="btn btn-lg bg-white text-ink hover:bg-sand-100"><x-lisan-icon name="video" class="h-5 w-5" />{{ __('Join class') }}</a>
+                                <a href="{{ route('live.join', $nextSession) }}" target="_blank" class="btn btn-white btn-lg"><x-lisan-icon name="video" class="h-5 w-5" />{{ __('Join class') }}</a>
                             @else
                                 <span class="rounded-lg bg-white/10 px-4 py-3 text-center text-xs text-white/80">{{ __('Join opens 10 minutes before the start') }}</span>
                             @endif
@@ -47,7 +47,7 @@
                                     <x-track-badge :track="$enrollment->course->track" />
                                     <span class="text-xs text-muted">{{ $enrollment->cohort->name }}</span>
                                 </div>
-                                <h3 class="mt-3 font-bold group-hover:text-brand-700">{{ $enrollment->course->tr('title') }}</h3>
+                                <h3 class="mt-3 font-bold group-hover:text-link">{{ $enrollment->course->tr('title') }}</h3>
                                 <p class="mt-1 text-xs text-muted">{{ $enrollment->cohort->scheduleLabel() }}</p>
                                 <div class="mt-4">
                                     <div class="flex justify-between text-xs"><span class="text-muted">{{ __('Progress') }}</span><span class="font-semibold">{{ $enrollment->progress_percent }}%</span></div>
@@ -79,7 +79,7 @@
                             <li class="py-3">
                                 <p class="text-sm font-semibold">{{ $session->title }}</p>
                                 <p class="text-xs text-muted">{{ $session->cohort->course->tr('title') }}</p>
-                                <p class="mt-1 text-xs text-brand-700">{{ $session->starts_at->timezone($user->timezone)->locale(app()->getLocale())->translatedFormat('D j M · H:i') }}</p>
+                                <p class="mt-1 text-xs text-link">{{ $session->starts_at->timezone($user->timezone)->locale(app()->getLocale())->translatedFormat('D j M · H:i') }}</p>
                             </li>
                         @empty
                             <li class="py-3 text-sm text-muted">{{ __('No other classes scheduled.') }}</li>
@@ -88,7 +88,7 @@
                 </section>
 
                 <section class="card p-5">
-                    <div class="flex items-center justify-between"><h2 class="font-bold">{{ __('Messages') }}</h2><a href="{{ route('chat') }}" class="text-xs font-semibold text-brand-700">{{ __('Open chat') }}</a></div>
+                    <div class="flex items-center justify-between"><h2 class="font-bold">{{ __('Messages') }}</h2><a href="{{ route('chat') }}" class="text-xs font-semibold text-link">{{ __('Open chat') }}</a></div>
                     <ul class="mt-3 space-y-3">
                         @forelse ($conversations as $conversation)
                             @php($unread = $conversation->unreadCountFor($user))

@@ -12,7 +12,7 @@
             <p class="mt-4 text-xl text-white/90">{{ $track->tr('tagline') }}</p>
             <p class="mt-2 max-w-2xl text-white/75">{{ $track->tr('description') }}</p>
             @if ($isQuran)
-                <p class="quran-text mt-6 text-2xl text-gold-100" dir="rtl">إِنَّا جَعَلْنَاهُ قُرْآنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ</p>
+                <p class="quran-text mt-6 text-2xl text-gold-soft" dir="rtl">إِنَّا جَعَلْنَاهُ قُرْآنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ</p>
             @endif
         </div>
     </section>

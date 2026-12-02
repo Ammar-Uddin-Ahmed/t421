@@ -11,11 +11,12 @@ import { Icon, type IconName } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { setLanguage, useDirection, type Language } from '@/i18n';
 import { prefsStorage } from '@/lib/storage';
-import { colors, radius, shadow, space, tracks } from '@/theme';
+import { radius, space, trackPalette, useShadow, useTheme, useTrackPalette } from '@/theme';
 
 const TOTAL = 3;
 
 export default function Welcome() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const { lang } = useDirection();
   const [step, setStep] = useState(0);
@@ -56,11 +57,11 @@ export default function Welcome() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.sand50 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={{ paddingHorizontal: space.md, paddingTop: space.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         {step > 0 ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => goTo(step - 1)} hitSlop={12} style={{ padding: 4 }}>
-            <Icon name="arrow-back" size={22} color={colors.brand900} directional />
+          <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => goTo(step - 1)} hitSlop={12} style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="arrow-back" size={22} color={colors.ink} directional />
           </Pressable>
         ) : (
           <Wordmark />
@@ -71,13 +72,13 @@ export default function Welcome() {
       <ScrollView contentContainerStyle={{ padding: space.md, gap: space.lg, paddingBottom: space.xl }}>
         {step === 0 ? (
           <>
-            <View style={{ backgroundColor: colors.brand900, borderRadius: radius.lg, padding: space.lg, gap: space.sm, overflow: 'hidden' }}>
-              <View style={{ position: 'absolute', end: -30, top: -30, width: 140, height: 140, borderRadius: 70, backgroundColor: colors.brand700 }} />
+            <View style={{ backgroundColor: '#0B2733', borderRadius: 28, padding: space.lg + 4, gap: space.sm, overflow: 'hidden' }}>
+              <View style={{ position: 'absolute', end: -30, top: -30, width: 140, height: 140, borderRadius: 70, backgroundColor: '#0E5E6F' }} />
               <View style={{ position: 'absolute', end: 40, bottom: -50, width: 100, height: 100, borderRadius: 50, backgroundColor: colors.brand500, opacity: 0.35 }} />
-              <Text arabic variant="h2" weight="bold" color={colors.white}>
+              <Text arabic variant="h2" weight="bold" color={colors.onBrand}>
                 تكلّمها… وافهمها
               </Text>
-              <Text variant="title" weight="semibold" color={colors.brand100}>
+              <Text variant="title" weight="semibold" color="#DCEFF2">
                 Speak it. Understand it.
               </Text>
               <Text color="rgba(255,255,255,0.8)" style={{ marginTop: space.xs }}>
@@ -135,7 +136,7 @@ export default function Welcome() {
         ) : null}
       </ScrollView>
 
-      <View style={{ padding: space.md, gap: space.xs, borderTopWidth: 1, borderTopColor: colors.sand200, backgroundColor: colors.sand50 }}>
+      <View style={{ padding: space.md, gap: space.xs, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.bg }}>
         {step < TOTAL - 1 ? (
           <Button
             title={t('common.continue')}
@@ -144,7 +145,7 @@ export default function Welcome() {
             iconPosition="end"
             full
             disabled={step === 1 && !track}
-            color={track ? tracks[track].main : undefined}
+            color={track ? trackPalette(track, colors).main : undefined}
             variant={step === 1 && track ? 'track' : 'primary'}
             onPress={() => goTo(step + 1)}
           />
@@ -158,20 +159,22 @@ export default function Welcome() {
 }
 
 function StepDots({ step }: { step: number }) {
+  const colors = useTheme();
   const { t } = useTranslation();
   return (
     <View accessibilityLabel={t('onboarding.step', { current: step + 1, total: TOTAL })} style={{ flexDirection: 'row', gap: 6 }}>
       {Array.from({ length: TOTAL }).map((_, i) => (
-        <View key={i} style={{ width: i === step ? 22 : 8, height: 8, borderRadius: 4, backgroundColor: i <= step ? colors.brand700 : colors.sand200 }} />
+        <View key={i} style={{ width: 28, height: 5, borderRadius: 3, backgroundColor: i <= step ? colors.btn : colors.line }} />
       ))}
     </View>
   );
 }
 
 function StepTitle({ title, hint }: { title: string; hint: string }) {
+  const colors = useTheme();
   return (
     <View style={{ gap: 4 }}>
-      <Text variant="h3" weight="bold" color={colors.brand900}>
+      <Text variant="h2" weight="bold" color={colors.ink} style={{ letterSpacing: -0.6 }}>
         {title}
       </Text>
       <Text muted>{hint}</Text>
@@ -196,6 +199,8 @@ function OptionRow({
   loading?: boolean;
   onPress: () => void;
 }) {
+  const colors = useTheme();
+  const shadow = useShadow();
   return (
     <Pressable
       accessibilityRole="radio"
@@ -207,33 +212,34 @@ function OptionRow({
           alignItems: 'center',
           gap: space.sm,
           padding: space.md,
-          borderRadius: radius.md,
-          borderWidth: selected ? 2 : 1,
-          borderColor: selected ? colors.brand700 : colors.sand200,
-          backgroundColor: selected ? '#F3FAFB' : colors.white,
+          borderRadius: 18,
+          borderWidth: selected ? 1.5 : 1.5,
+          borderColor: selected ? colors.btn : colors.line,
+          backgroundColor: selected ? colors.brandSoft : colors.surface,
           opacity: pressed ? 0.9 : 1,
         },
         shadow.card,
       ]}>
-      <View style={{ width: 40, height: 40, borderRadius: radius.sm, backgroundColor: colors.brand100, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={20} color={colors.brand700} />
+      <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={20} color={colors.brand} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text arabic={arabic} weight="semibold" color={colors.brand900}>
+        <Text arabic={arabic} weight="bold" color={colors.ink}>
           {title}
         </Text>
         <Text arabic={arabic} variant="small" muted>
           {subtitle}
         </Text>
       </View>
-      <Icon name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={selected ? colors.brand700 : colors.textSubtle} />
+      <Icon name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={selected ? colors.brand : colors.subtle} />
     </Pressable>
   );
 }
 
 function TrackCard({ code, selected, onPress }: { code: TrackCode; selected: boolean; onPress: () => void }) {
+  const colors = useTheme();
   const { t } = useTranslation();
-  const p = tracks[code];
+  const p = useTrackPalette(code);
   const isQuran = code === 'quran';
   return (
     <Pressable
@@ -241,8 +247,8 @@ function TrackCard({ code, selected, onPress }: { code: TrackCode; selected: boo
       accessibilityState={{ checked: selected }}
       onPress={onPress}
       style={({ pressed }) => ({
-        borderRadius: radius.lg,
-        backgroundColor: p.main,
+        borderRadius: 26,
+        backgroundColor: p.deep,
         padding: space.lg,
         minHeight: 168,
         overflow: 'hidden',
@@ -259,24 +265,24 @@ function TrackCard({ code, selected, onPress }: { code: TrackCode; selected: boo
         </>
       ) : (
         <>
-          <View style={{ position: 'absolute', end: -30, top: -30, width: 140, height: 140, borderRadius: 70, backgroundColor: p.deep, opacity: 0.6 }} />
+          <View style={{ position: 'absolute', end: -30, top: -30, width: 140, height: 140, borderRadius: 70, backgroundColor: p.from, opacity: 0.8 }} />
           <View style={{ position: 'absolute', end: 50, bottom: -40, width: 90, height: 90, borderRadius: 45, backgroundColor: p.accent, opacity: 0.35 }} />
         </>
       )}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 }}>
-          <Text arabic variant="small" weight="semibold" color={colors.white}>
+          <Text arabic variant="small" weight="semibold" color={colors.onBrand}>
             {isQuran ? 'لسان القرآن' : 'لسان المهني'}
           </Text>
         </View>
         {selected ? (
-          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="checkmark" size={18} color={p.main} />
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="checkmark" size={18} color={p.text} />
           </View>
         ) : null}
       </View>
       <View style={{ marginTop: 'auto', paddingTop: space.lg, gap: 4 }}>
-        <Text variant="h3" weight="bold" color={colors.white}>
+        <Text variant="h3" weight="bold" color={colors.onBrand}>
           {t(`tracks.${code}`)}
         </Text>
         <Text weight="semibold" color={isQuran ? '#F2DDB4' : '#DCE2FF'}>

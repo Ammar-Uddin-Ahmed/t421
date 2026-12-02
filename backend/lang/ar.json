@@ -238,5 +238,7 @@
     "You will be redirected to our test payment page to complete your payment. No real money is charged.": "سيتم تحويلك إلى صفحة الدفع التجريبية لإتمام الدفع. لن يتم خصم أي مبلغ حقيقي.",
     "Test payment mode": "وضع الدفع التجريبي",
     "Secure online payment": "دفع إلكتروني آمن",
-    "Paying with": "الدفع عبر"
+    "Paying with": "الدفع عبر",
+    "Switch to light mode": "التبديل إلى الوضع الفاتح",
+    "Switch to dark mode": "التبديل إلى الوضع الداكن"
 }

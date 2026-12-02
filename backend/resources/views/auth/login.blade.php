@@ -1,5 +1,7 @@
 <x-layouts.app :title="__('Log in')">
-    <div class="mx-auto flex max-w-md flex-col px-4 py-16">
+    <div class="mx-auto grid max-w-6xl lg:grid-cols-2 lg:gap-12 lg:px-6 lg:py-10">
+    <x-auth-panel />
+    <div class="mx-auto flex w-full max-w-md flex-col justify-center px-4 py-16">
         <div class="text-center">
             <x-logo-mark class="mx-auto h-12 w-12" />
             <h1 class="mt-4 text-2xl font-extrabold">{{ __('Welcome back') }}</h1>
@@ -17,9 +19,9 @@
                 <label class="label" for="password">{{ __('Password') }}</label>
                 <input id="password" name="password" type="password" required class="input" autocomplete="current-password">
             </div>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remember" class="rounded border-sand-300 text-brand-700"> {{ __('Remember me') }}</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remember" class="rounded border-sand-300 text-link"> {{ __('Remember me') }}</label>
             <button class="btn btn-primary w-full">{{ __('Log in') }}</button>
-            <p class="text-center text-sm text-muted">{{ __('New to Lisan?') }} <a href="{{ route('register') }}" class="font-semibold text-brand-700">{{ __('Create an account') }}</a></p>
+            <p class="text-center text-sm text-muted">{{ __('New to Lisan?') }} <a href="{{ route('register') }}" class="font-semibold text-link">{{ __('Create an account') }}</a></p>
         </form>
 
         @if (app()->environment('local'))
@@ -28,8 +30,9 @@
                 <ul class="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
                     <li>student@lisan.test</li><li>imran@lisan.test</li><li>amina@lisan.test</li><li>david@lisan.test</li>
                 </ul>
-                <p class="mt-3">{{ __('Staff sign in at') }} <a href="{{ url('/admin/login') }}" class="font-semibold text-brand-700" dir="ltr">/admin</a> · <a href="{{ url('/tutor/login') }}" class="font-semibold text-brand-700" dir="ltr">/tutor</a></p>
+                <p class="mt-3">{{ __('Staff sign in at') }} <a href="{{ url('/admin/login') }}" class="font-semibold text-link" dir="ltr">/admin</a> · <a href="{{ url('/tutor/login') }}" class="font-semibold text-link" dir="ltr">/tutor</a></p>
             </div>
         @endif
+    </div>
     </div>
 </x-layouts.app>

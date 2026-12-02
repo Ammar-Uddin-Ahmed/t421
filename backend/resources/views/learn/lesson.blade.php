@@ -20,19 +20,19 @@
             <p>{{ $lesson->tr('content') }}</p>
             @if ($isQuran)
                 <div class="mt-6 rounded-card bg-quran-50 p-5 text-center">
-                    <p class="quran-text text-3xl text-quran-700" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+                    <p class="quran-text text-3xl text-quran-ink" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
                     <div class="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
                         @foreach ([['بِسْمِ', 'In the name'], ['ٱللَّهِ', 'of Allah'], ['ٱلرَّحْمَٰنِ', 'the Most Gracious'], ['ٱلرَّحِيمِ', 'the Most Merciful']] as [$ar, $en])
-                            <div class="rounded-lg bg-white p-2"><p class="quran-text text-lg text-quran-700">{{ $ar }}</p><p class="text-xs text-muted">{{ __($en) }}</p></div>
+                            <div class="rounded-lg bg-surface p-2"><p class="quran-text text-lg text-quran-ink">{{ $ar }}</p><p class="text-xs text-muted">{{ __($en) }}</p></div>
                         @endforeach
                     </div>
                 </div>
             @else
                 <div class="mt-6 rounded-card bg-pro-50 p-5">
-                    <p class="text-sm font-semibold text-pro-700">{{ __('Key phrases') }}</p>
+                    <p class="text-sm font-semibold text-pro-ink">{{ __('Key phrases') }}</p>
                     <ul class="mt-3 grid gap-2 sm:grid-cols-2">
                         @foreach ([['صباح الخير', 'Good morning'], ['تشرفت بمعرفتك', 'Pleased to meet you'], ['هل يمكننا تحديد موعد؟', 'Can we set an appointment?'], ['سأرسل لك بريداً إلكترونياً', 'I will send you an email']] as [$ar, $en])
-                            <li class="rounded-lg bg-white p-3"><p class="font-arabic text-lg font-semibold" dir="rtl">{{ $ar }}</p><p class="text-xs text-muted">{{ __($en) }}</p></li>
+                            <li class="rounded-lg bg-surface p-3"><p class="font-arabic text-lg font-semibold" dir="rtl">{{ $ar }}</p><p class="text-xs text-muted">{{ __($en) }}</p></li>
                         @endforeach
                     </ul>
                 </div>

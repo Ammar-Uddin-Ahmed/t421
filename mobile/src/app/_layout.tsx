@@ -6,11 +6,11 @@ import {
 } from '@expo-google-fonts/ibm-plex-sans-arabic';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, useFonts } from '@expo-google-fonts/inter';
 import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { initLanguage, useDirection } from '@/i18n';
-import { colors, fontFamily, setFontsAvailable } from '@/theme';
+import { AppThemeProvider, fontFamily, setFontsAvailable, useTheme, useThemeContext } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // Web: completes the hosted-checkout popup when it lands back on /payment-result.
@@ -38,12 +38,8 @@ if (Platform.OS !== 'web') {
   AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
 }
 
-const navTheme = {
-  ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: colors.sand50, card: colors.sand50, primary: colors.brand700, text: colors.brand900, border: colors.sand200 },
-};
-
 function RootNavigator() {
+  const colors = useTheme();
   const { status } = useAuth();
   const { t } = useTranslation();
   const { isArabic } = useDirection();
@@ -58,12 +54,12 @@ function RootNavigator() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.sand50 },
+        headerStyle: { backgroundColor: colors.bg },
         headerShadowVisible: false,
-        headerTintColor: colors.brand900,
-        headerTitleStyle: { fontFamily: fontFamily('semibold', isArabic), color: colors.brand900 },
+        headerTintColor: colors.ink,
+        headerTitleStyle: { fontFamily: fontFamily('semibold', isArabic), color: colors.ink },
         headerBackButtonDisplayMode: 'minimal',
-        contentStyle: { backgroundColor: colors.sand50 },
+        contentStyle: { backgroundColor: colors.bg },
       }}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -78,6 +74,22 @@ function RootNavigator() {
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>
+  );
+}
+
+function NavThemeShell({ children }: { children: ReactNode }) {
+  const colors = useTheme();
+  const { isDark } = useThemeContext();
+  const base = isDark ? DarkTheme : DefaultTheme;
+  const navTheme = useMemo(
+    () => ({ ...base, dark: isDark, colors: { ...base.colors, background: colors.bg, card: colors.bg, primary: colors.brand, text: colors.ink, border: colors.line } }),
+    [base, isDark, colors],
+  );
+  return (
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      {children}
+    </ThemeProvider>
   );
 }
 
@@ -108,12 +120,13 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider value={navTheme}>
+        <AppThemeProvider>
+          <NavThemeShell>
           <AuthProvider>
-            <StatusBar style="dark" />
             <RootNavigator />
           </AuthProvider>
-        </ThemeProvider>
+          </NavThemeShell>
+        </AppThemeProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
   );

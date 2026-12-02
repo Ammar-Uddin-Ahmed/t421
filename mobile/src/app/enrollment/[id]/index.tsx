@@ -17,9 +17,10 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { Text } from '@/components/Text';
 import { useJoinSession } from '@/hooks/useJoinSession';
 import { useNow } from '@/hooks/useNow';
-import { colors, radius, space, trackPalette, type TrackPalette } from '@/theme';
+import { space, type TrackPalette, useTheme, useTrackPalette } from '@/theme';
 
 export default function EnrollmentScreen() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const enrollmentId = Number(id);
@@ -27,13 +28,13 @@ export default function EnrollmentScreen() {
   const complete = useCompleteLesson(enrollmentId);
   const { join, joiningId } = useJoinSession();
   const now = useNow(30_000);
+  const p = useTrackPalette(query.data?.course.track?.code);
   const [opening, setOpening] = useState(false);
 
   if (query.isLoading) return <LoadingState style={{ flex: 1 }} />;
   if (!query.data) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
 
   const e = query.data;
-  const p = trackPalette(e.course.track?.code);
   const allLessons = e.modules.flatMap((m) => m.lessons);
   const done = allLessons.filter((l) => l.completed).length;
   const upcoming = e.sessions.filter((s) => sessionPhase(s, now) !== 'ended');
@@ -61,14 +62,14 @@ export default function EnrollmentScreen() {
       <Stack.Screen options={{ title: e.course.title }} />
 
       {/* Header card */}
-      <View style={{ backgroundColor: p.main, borderRadius: radius.lg, padding: space.lg, gap: space.sm, overflow: 'hidden' }}>
+      <View style={{ backgroundColor: p.deep, borderRadius: 28, padding: space.lg, gap: space.sm, overflow: 'hidden' }}>
         {e.course.track?.code === 'quran' ? (
           <View style={{ position: 'absolute', end: 18, top: 18, width: 52, height: 52, borderWidth: 2, borderColor: p.accent, borderRadius: 10, transform: [{ rotate: '45deg' }] }} />
         ) : (
-          <View style={{ position: 'absolute', end: -40, top: -40, width: 150, height: 150, borderRadius: 75, backgroundColor: p.deep, opacity: 0.55 }} />
+          <View style={{ position: 'absolute', end: -40, top: -40, width: 180, height: 180, borderRadius: 90, backgroundColor: p.from, opacity: 0.75 }} />
         )}
         <TrackBadge code={e.course.track?.code} inverted />
-        <Text variant="h3" weight="bold" color={colors.white}>
+        <Text variant="h3" weight="bold" color={colors.onBrand} style={{ letterSpacing: -0.4 }}>
           {e.course.title}
         </Text>
         <Text variant="small" color="rgba(255,255,255,0.85)">
@@ -76,14 +77,14 @@ export default function EnrollmentScreen() {
         </Text>
         <View style={{ gap: 6, marginTop: space.xs }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text variant="small" weight="semibold" color={colors.white}>
+            <Text variant="small" weight="semibold" color={colors.onBrand}>
               {t('enrollment.progress', { percent: e.progress_percent })}
             </Text>
             <Text variant="small" color="rgba(255,255,255,0.85)">
               {t('enrollment.lessonsDone', { done, total: allLessons.length })}
             </Text>
           </View>
-          <ProgressBar value={e.progress_percent} color={colors.white} height={8} />
+          <ProgressBar value={e.progress_percent} color={colors.gold} height={8} track="rgba(255,255,255,0.22)" />
         </View>
       </View>
 
@@ -91,7 +92,7 @@ export default function EnrollmentScreen() {
       <Card style={{ gap: space.md }}>
         {e.cohort.tutor ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <Avatar label={e.cohort.tutor.initials} size={44} color={p.main} background={p.tint} />
+            <Avatar label={e.cohort.tutor.initials} size={44} color={p.text} background={p.tint} />
             <View style={{ flex: 1 }}>
               <Text variant="caption" muted>
                 {t('common.tutor')}
@@ -149,7 +150,7 @@ export default function EnrollmentScreen() {
                 {i > 0 ? <Divider /> : null}
                 <ListRow
                   icon={materialIcon(m.type)}
-                  iconColor={p.main}
+                  iconColor={p.text}
                   iconBg={p.tint}
                   title={m.title}
                   subtitle={m.type.toUpperCase()}
@@ -205,6 +206,7 @@ function ModuleBlock({
   onOpen: (l: EnrollmentLesson) => void;
   onComplete: (l: EnrollmentLesson) => void;
 }) {
+  const colors = useTheme();
   const { t } = useTranslation();
   const done = module.lessons.filter((l) => l.completed).length;
   const [open, setOpen] = useState(done < module.lessons.length);
@@ -219,31 +221,31 @@ function ModuleBlock({
           style={{
             width: 30,
             height: 30,
-            borderRadius: 8,
+            borderRadius: 10,
             backgroundColor: done === module.lessons.length ? palette.main : palette.tint,
             alignItems: 'center',
             justifyContent: 'center',
           }}>
           {done === module.lessons.length ? (
-            <Icon name="checkmark" size={16} color={colors.white} />
+            <Icon name="checkmark" size={16} color={colors.onBrand} />
           ) : (
-            <Text variant="small" weight="bold" color={palette.main}>
+            <Text variant="small" weight="bold" color={palette.text}>
               {index + 1}
             </Text>
           )}
         </View>
         <View style={{ flex: 1 }}>
-          <Text weight="semibold" color={colors.brand900}>
+          <Text weight="semibold" color={colors.ink}>
             {module.title}
           </Text>
           <Text variant="caption" muted>
             {done}/{module.lessons.length}
           </Text>
         </View>
-        <Icon name="chevron-down" size={18} color={colors.textMuted} style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }} />
+        <Icon name="chevron-down" size={18} color={colors.muted} style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }} />
       </Pressable>
       {open ? (
-        <View style={{ borderTopWidth: 1, borderTopColor: colors.sand200 }}>
+        <View style={{ borderTopWidth: 1, borderTopColor: colors.line }}>
           {module.lessons.map((l) => (
             <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm }}>
               <Pressable
@@ -253,11 +255,11 @@ function ModuleBlock({
                 disabled={l.completed}
                 hitSlop={8}
                 onPress={() => onComplete(l)}>
-                <Icon name={l.completed ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={l.completed ? palette.main : colors.textSubtle} />
+                <Icon name={l.completed ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={l.completed ? palette.text : colors.subtle} />
               </Pressable>
               <Pressable onPress={() => onOpen(l)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
                 <View style={{ flex: 1 }}>
-                  <Text variant="small" weight="medium" color={l.completed ? colors.textMuted : colors.text}>
+                  <Text variant="small" weight="semibold" color={l.completed ? colors.muted : colors.text}>
                     {l.title}
                   </Text>
                   {l.duration_minutes ? (
@@ -266,7 +268,7 @@ function ModuleBlock({
                     </Text>
                   ) : null}
                 </View>
-                <Icon name="chevron-forward" size={16} color={colors.textSubtle} directional />
+                <Icon name="chevron-forward" size={16} color={colors.subtle} directional />
               </Pressable>
             </View>
           ))}

@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 
 import type { LiveSession } from '@/api/types';
 import { countdown, dateTime } from '@/lib/format';
-import { colors, radius, space, trackPalette } from '@/theme';
+import { space, useShadow, useTheme, useTrackPalette } from '@/theme';
 
 import { Button } from './Button';
-import { Avatar, Card, MetaItem, TrackBadge } from './primitives';
+import { Avatar, Card, HeroGlow, MetaItem, TrackBadge } from './primitives';
 import { Text } from './Text';
 
 export type SessionPhase = 'live' | 'upcoming' | 'ended';
@@ -48,8 +48,9 @@ function PulseDot({ color }: { color: string }) {
 }
 
 export function StatusDot({ phase }: { phase: SessionPhase }) {
+  const colors = useTheme();
   const { t } = useTranslation();
-  const color = phase === 'live' ? colors.success : phase === 'upcoming' ? colors.warning : colors.textSubtle;
+  const color = phase === 'live' ? colors.success : phase === 'upcoming' ? colors.warning : colors.subtle;
   const label = phase === 'live' ? t('live.liveNow') : phase === 'upcoming' ? t('live.scheduled') : t('live.ended');
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -74,17 +75,21 @@ type Props = {
 };
 
 export function SessionCard({ session, now, onJoin, joining, onRecording, featured, trackCode, courseTitle }: Props) {
+  const colors = useTheme();
   const { t } = useTranslation();
   const code = trackCode ?? session.cohort?.track_code;
-  const p = trackPalette(code);
+  const p = useTrackPalette(code);
   const phase = sessionPhase(session, now);
+  const shadow = useShadow();
   const joinable = phase !== 'ended' && canJoin(session, now);
   const title = courseTitle ?? session.cohort?.course_title;
 
   if (featured) {
     return (
-      <View style={{ borderRadius: radius.lg, backgroundColor: p.deep, padding: space.lg, gap: space.md, overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', top: -40, end: -40, width: 160, height: 160, borderRadius: 80, backgroundColor: p.main, opacity: 0.6 }} />
+      <View style={{ borderRadius: 28, backgroundColor: p.deep, padding: space.lg - 2, gap: space.md - 4, overflow: 'hidden', ...shadow.raised }}>
+        <View style={{ position: 'absolute', top: -60, end: -50, width: 200, height: 200, borderRadius: 100, backgroundColor: p.from, opacity: 0.7 }} />
+        <View style={{ position: 'absolute', bottom: -70, start: -40, width: 160, height: 160, borderRadius: 80, backgroundColor: p.to, opacity: 0.8 }} />
+        <HeroGlow />
         {code === 'quran' ? (
           <View style={{ position: 'absolute', top: 24, end: 24, width: 44, height: 44, borderRadius: 10, borderWidth: 2, borderColor: p.accent, transform: [{ rotate: '45deg' }], opacity: 0.8 }} />
         ) : null}
@@ -95,7 +100,7 @@ export function SessionCard({ session, now, onJoin, joining, onRecording, featur
           <Text variant="caption" weight="semibold" color="rgba(255,255,255,0.75)">
             {t('home.nextLive').toUpperCase()}
           </Text>
-          <Text variant="h3" weight="bold" color={colors.white}>
+          <Text variant="h3" weight="bold" color={colors.onBrand}>
             {session.title}
           </Text>
           {title ? (
@@ -109,7 +114,7 @@ export function SessionCard({ session, now, onJoin, joining, onRecording, featur
             <Text variant="small" color="rgba(255,255,255,0.85)">
               {dateTime(session.starts_at)}
             </Text>
-            <Text variant="title" weight="bold" color={colors.white}>
+            <Text variant="title" weight="bold" color={colors.onBrand}>
               {phase === 'live' ? t('live.liveNow') : t('live.startsIn', { time: countdown(session.starts_at, now) })}
             </Text>
           </View>
@@ -117,6 +122,7 @@ export function SessionCard({ session, now, onJoin, joining, onRecording, featur
             title={t('live.join')}
             icon="videocam"
             variant="secondary"
+            style={{ borderRadius: 14 }}
             onPress={() => onJoin(session.id)}
             disabled={!joinable}
             loading={joining}
@@ -139,7 +145,7 @@ export function SessionCard({ session, now, onJoin, joining, onRecording, featur
         <TrackBadge code={code} />
       </View>
       <View>
-        <Text variant="bodyLg" weight="semibold" color={colors.brand900}>
+        <Text variant="bodyLg" weight="semibold" color={colors.ink}>
           {session.title}
         </Text>
         {title ? (
@@ -155,7 +161,7 @@ export function SessionCard({ session, now, onJoin, joining, onRecording, featur
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, marginTop: space.xxs }}>
         {session.tutor ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, flex: 1 }}>
-            <Avatar label={session.tutor.initials} size={28} color={p.main} background={p.tint} />
+            <Avatar label={session.tutor.initials} size={28} color={p.text} background={p.tint} />
             <Text variant="small" numberOfLines={1} style={{ flexShrink: 1 }}>
               {session.tutor.name}
             </Text>

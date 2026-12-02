@@ -5,7 +5,7 @@
         <h1 class="mt-3 text-2xl font-extrabold">{{ __('Checkout') }}</h1>
 
         @if ($lastFailed)
-            <div class="mt-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-danger">
+            <div class="mt-4 rounded-lg border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">
                 {{ __('Your last payment attempt was not completed') }}@if ($lastFailed->failure_reason): {{ $lastFailed->failure_reason }}@endif. {{ __('Please try again or use another method.') }}
             </div>
         @endif
