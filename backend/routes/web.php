@@ -11,6 +11,7 @@ use App\Http\Controllers\Web\LearnController;
 use App\Http\Controllers\Web\PaymentWebhookController;
 use App\Http\Controllers\Web\QuizController;
 use App\Http\Controllers\Web\SandboxPaymentController;
+use App\Http\Controllers\Web\TeachController;
 use App\Livewire\ChatRoom;
 use Illuminate\Support\Facades\Route;
 
@@ -64,6 +65,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/leaderboard', LeaderboardController::class)->name('leaderboard');
     Route::get('/live/{liveSession}/join', [LearnController::class, 'join'])->name('live.join');
     Route::post('/learn/{enrollment}/message-tutor', [LearnController::class, 'messageTutor'])->name('learn.message-tutor');
+
+    Route::get('/teach', [TeachController::class, 'index'])->name('teach.index');
+    Route::get('/teach/cohorts/{cohort}', [TeachController::class, 'cohort'])->name('teach.cohort');
 
     Route::get('/chat/{conversation?}', ChatRoom::class)->name('chat');
 
