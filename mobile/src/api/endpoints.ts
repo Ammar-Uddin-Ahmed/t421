@@ -5,6 +5,7 @@ import type {
   Course,
   Dialect,
   EnrollmentDetail,
+  EnrollmentPath,
   EnrollmentSummary,
   Envelope,
   GamificationSummary,
@@ -17,6 +18,9 @@ import type {
   Order,
   Payment,
   PaymentMethod,
+  PhraseCompletion,
+  ProgressSummary,
+  SettingsInput,
   LessonPhrases,
   Phrase,
   Quiz,
@@ -53,6 +57,8 @@ export const Api = {
     show_on_leaderboard: boolean;
   }>) => unwrap(patch<Envelope<User>>('me', input)),
 
+  updateSettings: (input: SettingsInput) => unwrap(patch<Envelope<User>>('me/settings', input)),
+
   // Catalog (public)
   tracks: () => unwrap(get<Envelope<Track[]>>('tracks')),
   courses: (params: { track?: TrackCode; level?: string; audience?: string; q?: string }) =>
@@ -71,6 +77,7 @@ export const Api = {
   // Learning
   enrollments: () => unwrap(get<Envelope<EnrollmentSummary[]>>('enrollments')),
   enrollment: (id: number) => unwrap(get<Envelope<EnrollmentDetail>>(`enrollments/${id}`)),
+  enrollmentPath: (id: number) => unwrap(get<Envelope<EnrollmentPath>>(`enrollments/${id}/path`)),
   completeLesson: (enrollmentId: number, lessonId: number) =>
     post<{ progress_percent: number; points_awarded: number; gamification: GamificationSummary }>(
       `enrollments/${enrollmentId}/lessons/${lessonId}/complete`,
@@ -79,6 +86,7 @@ export const Api = {
   // Speaking phrases (published and reviewed only)
   lessonPhrases: (lessonId: number, dialect?: string) =>
     unwrap(get<Envelope<LessonPhrases>>(`lessons/${lessonId}/phrases`, dialect ? { dialect } : undefined)),
+  completePhrase: (phraseId: number) => post<PhraseCompletion>(`phrases/${phraseId}/complete`, { mode: 'listen' }),
   phraseVariant: (phraseId: number, dialect: string) =>
     unwrap(get<Envelope<Phrase>>(`phrases/${phraseId}/variants/${encodeURIComponent(dialect)}`)),
 
@@ -86,7 +94,7 @@ export const Api = {
   quiz: (lessonId: number) => unwrap(get<Envelope<Quiz>>(`lessons/${lessonId}/quiz`)),
   submitQuiz: (lessonId: number, answers: Record<number, number>) =>
     post<QuizResult>(`lessons/${lessonId}/quiz/attempts`, { answers }),
-  progress: () => unwrap(get<Envelope<GamificationSummary>>('me/progress')),
+  progress: () => unwrap(get<Envelope<ProgressSummary>>('me/progress')),
   leaderboard: (period: LeaderboardPeriod) =>
     get<Envelope<{ period: LeaderboardPeriod; entries: LeaderboardEntry[] }>>('leaderboard', { period }).then((r) => r.data),
 

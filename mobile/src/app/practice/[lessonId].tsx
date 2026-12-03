@@ -1,18 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/auth/AuthProvider';
-import { useDialects, usePhraseVariant, usePhrases } from '@/api/hooks';
+import { useCompletePhrase, useDialects, usePhraseVariant, usePhrases, useProgress } from '@/api/hooks';
 import { PhraseCard, type AccentOption } from '@/components/PhraseParts';
 import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { useDirection } from '@/i18n';
-import { Card } from '@/ui';
+import { Card, Text } from '@/ui';
 
 /**
  * Speaking practice, listen-and-read mode (design mobile-03). One phrase at a time, in the learner's accent. Choosing another
- * accent fetches the variant of the current phrase only and applies to the later phrases too. Finish returns to the lesson,
- * where "Mark as complete" lives: phrase completion tracking (G2) is not built, so nothing is recorded here.
+ * accent fetches the variant of the current phrase only and applies to the later phrases too. Next phrase and Finish record the
+ * phrase being left (mode 'listen', once per phrase per session) for the daily goal; a failure is only logged and never blocks
+ * navigation. No praise, no confetti: the only feedback is a plain "N of M phrases today" line from the daily goal.
  */
 export default function Practice() {
   const { t } = useTranslation();
@@ -26,6 +27,9 @@ export default function Practice() {
   const [chosen, setChosen] = useState<string | undefined>();
   const [index, setIndex] = useState(0);
   const [tipsHidden, setTipsHidden] = useState(false);
+  const complete = useCompletePhrase();
+  const progress = useProgress();
+  const recorded = useRef(new Set<number>());
 
   const phrases = usePhrases(dialects.isLoading ? undefined : lessonNumber, profileCode);
   const list = phrases.data?.phrases ?? [];
@@ -38,6 +42,15 @@ export default function Practice() {
     if (enrollmentId) router.replace({ pathname: '/enrollment/[id]/lesson/[lessonId]', params: { id: enrollmentId, lessonId: String(lessonNumber) } });
     else if (router.canGoBack()) router.back();
     else router.replace('/');
+  };
+
+  const recordAndLeave = (phraseId: number, finish: boolean) => {
+    if (!recorded.current.has(phraseId)) {
+      recorded.current.add(phraseId);
+      complete.mutate(phraseId);
+    }
+    if (finish) leave();
+    else setIndex(index + 1);
   };
 
   if (phrases.isLoading || dialects.isLoading) return <V2Screen><V2Loading /></V2Screen>;
@@ -76,11 +89,16 @@ export default function Practice() {
         accentLoading={!!wanted && variant.isFetching}
         accentError={!!wanted && variant.isError}
         step={{ current: Math.min(index + 1, list.length), total: list.length }}
-        onNext={() => (index + 1 >= list.length ? leave() : setIndex(index + 1))}
+        onNext={() => recordAndLeave(base.id, index + 1 >= list.length)}
         onClose={leave}
         tipsHidden={tipsHidden}
         onSkipTips={() => setTipsHidden(true)}
       />
+      {progress.data?.daily_goal ? (
+        <Text variant="sm" tone="muted" style={{ textAlign: 'center' }}>
+          {t('home.goalCount', { done: progress.data.daily_goal.done, target: progress.data.daily_goal.target })}
+        </Text>
+      ) : null}
     </V2Screen>
   );
 }

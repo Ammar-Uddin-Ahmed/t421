@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +23,9 @@ export default function Courses() {
   const { isRTL } = useDirection();
   const { user } = useAuth();
   const tracks = useTracks();
-  const [track, setTrack] = useState<TrackCode>('pro');
+  const { track: trackParam } = useLocalSearchParams<{ track?: string }>();
+  const fromParam = trackParam === 'quran' || trackParam === 'pro' ? trackParam : null;
+  const [track, setTrack] = useState<TrackCode>(fromParam ?? 'pro');
   const [level, setLevel] = useState<string>('');
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
@@ -31,12 +33,14 @@ export default function Courses() {
 
   // Default segment: onboarding choice, else the profile's preferred track.
   useEffect(() => {
+    // /courses?track=quran starts on that track (the Home shortcut); without the param the default below applies.
+    if (fromParam) return;
     prefsStorage.get().then((p) => {
       if (p.track) return setTrack(p.track);
       const preferred = tracks.data?.find((tr) => tr.id === user?.profile?.preferred_track_id)?.code;
       if (preferred) setTrack(preferred);
     });
-  }, [tracks.data, user?.profile?.preferred_track_id]);
+  }, [tracks.data, user?.profile?.preferred_track_id, fromParam]);
 
   useEffect(() => {
     const id = setTimeout(() => setQ(search.trim()), 350);

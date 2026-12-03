@@ -8,17 +8,20 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Cohort, Course, LiveSession, Order, Payment, Phrase, Track } from '@/api/types';
+import type { Cohort, Course, DailyGoal, LiveSession, Order, Payment, Phrase, TeacherPreference, Track, WeekDay } from '@/api/types';
 import { MethodList, METHODS, OrderSummary } from '@/components/CheckoutParts';
 import { AiBanner, AiMessageList, ReplyChips, ReplyInput, type AiMessage } from '@/components/AiTutorParts';
 import { Bubble, type UiMessage } from '@/components/ChatParts';
+import { DailyGoalCard, StreakCard } from '@/components/GoalStreak';
 import { CourseCard } from '@/components/CourseCard';
 import { ExpertCard, ExpertFilters, NO_FILTERS, type ExpertFilterState } from '@/components/ExpertParts';
 import { KidsHome } from '@/components/KidsParts';
 import { PaymentResultView, type PaymentPhase } from '@/components/PaymentParts';
 import { PhraseCard, type AccentOption } from '@/components/PhraseParts';
+import { GoalRow, GraceRow, Group, QuietRow, TeacherPrefRow } from '@/components/SettingsRows';
 import { SessionCard } from '@/components/SessionCard';
-import { useTheme } from '@/theme';
+import { DirectionOverrideContext } from '@/i18n';
+import { ThemeScope, useTheme } from '@/theme';
 import { Button, Text } from '@/ui';
 
 const asTrack = (code: 'pro' | 'quran', name: string) => ({ id: code === 'pro' ? 1 : 2, code, slug: code, name, name_en: name, name_ar: name }) as unknown as Track;
@@ -195,6 +198,71 @@ const ACCENTS: AccentOption[] = [
   ...['Iraqi', 'Moroccan', 'Sudanese', 'Yemeni', 'Jordanian', 'Tunisian'].map((label) => ({ code: label.toLowerCase(), label })),
 ];
 
+const day = (date: string, state: WeekDay['state']): WeekDay => ({ date, state });
+/** Monday to Sunday: done, grace, missed (quiet), done, done, today, future. */
+const WEEK_MIXED: WeekDay[] = [day('2026-11-30', 'done'), day('2026-12-01', 'grace'), day('2026-12-02', 'missed'), day('2026-12-03', 'done'), day('2026-12-04', 'done'), day('2026-12-05', 'today'), day('2026-12-06', 'future')];
+const WEEK_NEW: WeekDay[] = [day('2026-11-30', 'missed'), day('2026-12-01', 'missed'), day('2026-12-02', 'missed'), day('2026-12-03', 'missed'), day('2026-12-04', 'missed'), day('2026-12-05', 'today'), day('2026-12-06', 'future')];
+const goal = (done: number, target: number): DailyGoal => ({ target, done, remaining: Math.max(0, target - done), date: '2026-12-05' });
+
+/** Fixture panel: a theme and a direction, like the UI kit screen. */
+function Panel({ mode, dir, children }: { mode: 'light' | 'dark'; dir: 'ltr' | 'rtl'; children: React.ReactNode }) {
+  return (
+    <ThemeScope mode={mode}>
+      <PanelBody dir={dir}>{children}</PanelBody>
+    </ThemeScope>
+  );
+}
+function PanelBody({ dir, children }: { dir: 'ltr' | 'rtl'; children: React.ReactNode }) {
+  const c = useTheme();
+  return (
+    <DirectionOverrideContext.Provider value={dir}>
+      <View style={{ direction: dir, backgroundColor: c.paper, borderRadius: 20, borderWidth: 1, borderColor: c.line, padding: 16, gap: 12 }}>{children}</View>
+    </DirectionOverrideContext.Provider>
+  );
+}
+
+function HomeGoalFixtures({ quiet }: { quiet: boolean }) {
+  return (
+    <>
+      <Text variant="cap" tone="muted">
+        {quiet ? 'QUIET MODE ON: ring only, no streak, no praise' : 'QUIET MODE OFF'}
+      </Text>
+      <DailyGoalCard goal={goal(0, 3)} quiet={quiet} />
+      <DailyGoalCard goal={goal(2, 3)} quiet={quiet} />
+      <DailyGoalCard goal={goal(3, 3)} quiet={quiet} />
+      {quiet ? null : (
+        <>
+          <StreakCard week={WEEK_MIXED} streak={12} />
+          <StreakCard week={WEEK_NEW} streak={0} />
+        </>
+      )}
+    </>
+  );
+}
+
+function MeRowsFixtures() {
+  const [quiet, setQuiet] = useState(false);
+  const [grace, setGrace] = useState(true);
+  const [target, setTarget] = useState(3);
+  const [pref, setPref] = useState<TeacherPreference>('women');
+  return (
+    <>
+      <Group>
+        <GoalRow value={target} onChange={setTarget} />
+        <QuietRow value={quiet} onChange={setQuiet} />
+        <GraceRow value={grace} onChange={setGrace} />
+      </Group>
+      <Group>
+        <TeacherPrefRow value={pref} onChange={setPref} />
+      </Group>
+      <Group>
+        <GoalRow value={1} onChange={() => {}} disabled />
+        <QuietRow value onChange={() => {}} disabled />
+      </Group>
+    </>
+  );
+}
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: 12 }}>
@@ -294,6 +362,20 @@ export default function DevPreviews() {
         <View style={{ backgroundColor: c.kidsGround, borderRadius: 28, padding: 20 }}>
           <KidsHome name="Zaid" points={840} adventure={{ title: 'Fruit Island', arabic: 'تفاح', stars: 2 }} onPlay={noop} onMatch={noop} onSay={noop} onParent={noop} />
         </View>
+      </Section>
+
+      <Section title="HOME daily goal and streak week (G2/G3): 0, 2 and 3 of 3; done, grace, missed, today, future; light LTR">
+        <Panel mode="light" dir="ltr"><HomeGoalFixtures quiet={false} /></Panel>
+      </Section>
+      <Section title="HOME with quiet mode ON: goal ring only (no streak, no goal-reached wording); light LTR">
+        <Panel mode="light" dir="ltr"><HomeGoalFixtures quiet /></Panel>
+      </Section>
+      <Section title="HOME daily goal and streak week: dark RTL">
+        <Panel mode="dark" dir="rtl"><HomeGoalFixtures quiet={false} /></Panel>
+      </Section>
+      <Section title="ME rows: Calm and privacy, Live sessions, disabled while saving (light LTR, then dark RTL)">
+        <Panel mode="light" dir="ltr"><MeRowsFixtures /></Panel>
+        <Panel mode="dark" dir="rtl"><MeRowsFixtures /></Panel>
       </Section>
 
       <Section title="SPEAKING LESSON (design mobile-03): tip shown, no audio yet. Fixture phrase">

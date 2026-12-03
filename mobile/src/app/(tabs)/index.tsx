@@ -2,9 +2,10 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { useLiveSessions } from '@/api/hooks';
-import type { EnrollmentSummary, LiveSession } from '@/api/types';
+import { useLiveSessions, useProgress } from '@/api/hooks';
+import type { EnrollmentSummary, LiveSession, PathUnit } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
+import { DailyGoalCard, StreakCard } from '@/components/GoalStreak';
 import { MessageButton } from '@/components/MessageButton';
 import { ProgressCard } from '@/components/ProgressCard';
 import { canJoin, sessionPhase } from '@/components/SessionCard';
@@ -14,9 +15,15 @@ import { useJoinSession } from '@/hooks/useJoinSession';
 import { useNow } from '@/hooks/useNow';
 import { countdown, dateTime } from '@/lib/format';
 import { features } from '@/lib/features';
-import { buildPath, pathWindow } from '@/lib/learning';
 import { onDark, useTheme } from '@/theme';
-import { Avatar, Button, Card, Chip, HeroPanel, IconTile, Meter, PathTimeline, ProgressRing, SettingsRow, Text, type PathNode } from '@/ui';
+import { Avatar, Button, Card, Chip, HeroPanel, Icon, IconTile, LogoMark, Meter, PathTimeline, SettingsRow, Text, type PathNode } from '@/ui';
+
+/** Keeps the path short on a phone: the last finished unit, the current one and the next two. */
+function pathWindow(units: PathUnit[]): PathUnit[] {
+  const nowAt = units.findIndex((u) => u.state === 'now');
+  if (nowAt === -1) return units.slice(-3);
+  return units.slice(Math.max(0, nowAt - 1), nowAt + 3);
+}
 
 function greetingKey(): 'home.greetMorning' | 'home.greetAfternoon' | 'home.greetEvening' {
   const h = new Date().getHours();
@@ -32,6 +39,8 @@ export default function Home() {
   const upcoming = useLiveSessions('upcoming');
   const { join, joiningId } = useJoinSession();
   const now = useNow(30_000);
+  const progress = useProgress();
+  const quiet = user?.profile?.quiet_mode === true;
 
   const nextSession = upcoming.data?.find((s) => sessionPhase(s, now) !== 'ended');
   const firstName = user?.name?.split(' ')[0] ?? '';
@@ -41,7 +50,11 @@ export default function Home() {
   const onRefresh = () => {
     void enrollments.refetch();
     void upcoming.refetch();
-    if (current.active) void current.detail.refetch();
+    void progress.refetch();
+    if (current.active) {
+      void current.detail.refetch();
+      void current.path.refetch();
+    }
     if (user && user.id === 0) void refreshUser().catch(() => {});
   };
 
@@ -63,9 +76,14 @@ export default function Home() {
 
       <ContinueCard current={current} />
 
+      {features.daily_goal && progress.data?.daily_goal ? <DailyGoalCard goal={progress.data.daily_goal} quiet={quiet} onPress={() => router.navigate('/speak')} /> : null}
+
+      {/* Quiet mode: no streak card, no streak or points chips, no goal-reached wording. */}
+      {features.grace_days && !quiet && progress.data?.week ? <StreakCard week={progress.data.week} streak={progress.data.current_streak} /> : null}
+
       <ProgressCard />
 
-      {features.daily_goal || features.voice_commands || features.ai_tutor || features.expert_booking || features.kids_mode ? <FlaggedRows /> : null}
+      {features.voice_commands || features.ai_tutor || features.expert_booking || features.kids_mode ? <FlaggedRows /> : null}
 
       <YourPath current={current} />
 
@@ -81,6 +99,8 @@ export default function Home() {
           <V2Empty icon="calendar" title={t('home.noLive')} />
         </Card>
       )}
+
+      <QuranShortcut />
 
       {/* Your courses */}
       <View>
@@ -111,6 +131,30 @@ export default function Home() {
   );
 }
 
+/** Shortcut to the Lisan Quran track: opens Courses already filtered to it. Not a Quran reader (that waits for the Tanzil import). */
+function QuranShortcut() {
+  const { t } = useTranslation();
+  const c = useTheme();
+  return (
+    <Card
+      onPress={() => router.push({ pathname: '/courses', params: { track: 'quran' } })}
+      accessibilityLabel={t('tracks.quran') + ', ' + t('tracks.quranTagline')}
+      padding={14}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, backgroundColor: c.emT, borderColor: c.em }}>
+      <LogoMark size={44} variant="em" />
+      <View style={{ flex: 1 }}>
+        <Text weight="semibold" tone="em">
+          {t('tracks.quran')}
+        </Text>
+        <Text variant="sm" tone="muted">
+          {t('tracks.quranTagline')}
+        </Text>
+      </View>
+      <Icon name="chevron" size={20} color={c.emX} />
+    </Card>
+  );
+}
+
 type Current = ReturnType<typeof useCurrentLesson>;
 
 /** Continue card: the next lesson of the active enrollment. Real data only; no active enrollment means a Browse prompt. */
@@ -118,6 +162,8 @@ function ContinueCard({ current }: { current: Current }) {
   const { t } = useTranslation();
   if (current.isLoading) return <V2Loading />;
   if (current.enrollments.isError && !current.enrollments.data) return <V2Error error={current.enrollments.error} onRetry={() => current.enrollments.refetch()} />;
+
+  if (current.active && current.path.isError && !current.path.data) return <V2Error error={current.path.error} onRetry={() => current.path.refetch()} />;
 
   if (!current.next || !current.href) {
     return (
@@ -163,22 +209,22 @@ function GoldMeter({ value, label }: { value: number; label: string }) {
   );
 }
 
-/** Your path (computed client-side from the enrollment modules and lessons: see lib/learning.ts). */
+/** Your path, from GET /enrollments/{id}/path (unit states come from the server). */
 function YourPath({ current }: { current: Current }) {
   const { t } = useTranslation();
   const detail = current.detail.data;
-  if (!current.active || !detail) return null;
-  const units = pathWindow(buildPath(detail.modules));
+  if (!current.active || current.units.length === 0) return null;
+  const units = pathWindow(current.units);
   if (units.length === 0) return null;
   const href = current.href;
   const nodes: PathNode[] = units.map((u) => ({
-    key: String(u.moduleId),
+    key: String(u.id),
     title: u.title,
-    meta: u.state === 'done' ? t('home.complete') : u.state === 'now' ? t('home.pathStep', { current: Math.min(u.done + 1, u.total), total: u.total }) : t('home.locked'),
-    state: u.state,
+    meta: u.state === 'complete' ? t('home.complete') : u.state === 'now' ? t('home.pathStep', { current: Math.min(u.completed_steps + 1, u.total_steps), total: u.total_steps }) : t('home.locked'),
+    state: u.state === 'complete' ? 'done' : u.state,
     onPress: u.state === 'now' && href ? () => router.push(href) : undefined,
   }));
-  const dialect = detail.course.dialect?.name;
+  const dialect = detail?.course.dialect?.name;
   return (
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, gap: 8 }}>
@@ -192,18 +238,12 @@ function YourPath({ current }: { current: Current }) {
   );
 }
 
-/** Daily goal and voice hint exist only behind their flags (both off). They have no backend yet, so they show no numbers. */
+/** Rows that exist only behind their flags (all off): AI tutor, experts, kids, voice hint. They have no backend yet. */
 function FlaggedRows() {
   const { t } = useTranslation();
   const c = useTheme();
   return (
     <View style={{ gap: 12 }}>
-      {features.daily_goal ? (
-        <Card padding={14} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <ProgressRing value={0} size={52} stroke={6} tone="teal" label={t('home.dailyGoal')} />
-          <Text weight="semibold">{t('home.dailyGoal')}</Text>
-        </Card>
-      ) : null}
       {features.ai_tutor ? <SettingsRow icon="bulb" tone="ind" label={t('ai.title')} onPress={() => router.push('/ai-tutor')} /> : null}
       {features.expert_booking ? <SettingsRow icon="group" tone="ind" label={t('experts.title')} onPress={() => router.push('/experts')} /> : null}
       {features.kids_mode ? <SettingsRow icon="star" tone="gold" label={t('kids.title')} onPress={() => router.push('/kids')} /> : null}

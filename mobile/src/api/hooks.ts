@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Alert, Platform } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { currentLanguage } from '@/i18n';
 
 import { Api } from './endpoints';
-import type { EnrollmentDetail, LeaderboardPeriod, TrackCode } from './types';
+import { ApiError } from './client';
+import type { EnrollmentDetail, LeaderboardPeriod, ProgressSummary, SettingsInput, TrackCode, User } from './types';
 
 /** Localised resources are cached per language so a switch never shows stale strings. */
 const lang = () => currentLanguage();
@@ -21,6 +23,7 @@ export const qk = {
   invoices: () => ['invoices'] as const,
   dialects: () => ['dialects', lang()] as const,
   progress: () => ['progress'] as const,
+  path: (id: number) => ['path', lang(), id] as const,
   leaderboard: (period: LeaderboardPeriod) => ['leaderboard', period] as const,
   quiz: (lessonId: number) => ['quiz', lang(), lessonId] as const,
   phrases: (lessonId: number, dialect: string) => ['phrases', lessonId, dialect] as const,
@@ -79,6 +82,60 @@ export function useProgress() {
   return useQuery({ queryKey: qk.progress(), queryFn: Api.progress, enabled: !!user });
 }
 
+/** The learning path of one enrollment (units and steps with their states, from the server). */
+export function useEnrollmentPath(id: number | undefined) {
+  return useQuery({ queryKey: qk.path(id ?? 0), queryFn: () => Api.enrollmentPath(id!), enabled: !!id });
+}
+
+/** Keeps the cached progress (which also holds the week and daily goal) when a response carries only the summary. */
+function mergeSummary(qc: ReturnType<typeof useQueryClient>, summary: Partial<ProgressSummary>) {
+  qc.setQueryData<ProgressSummary | undefined>(qk.progress(), (old) => (old ? { ...old, ...summary } : old));
+  qc.invalidateQueries({ queryKey: qk.progress() });
+}
+
+function alertError(title: string, message: string) {
+  if (Platform.OS === 'web') window.alert(message);
+  else Alert.alert(title, message);
+}
+
+/**
+ * PATCH /me/settings with an optimistic update of the signed-in user, rolled back on failure (an error alert is shown).
+ * `errorTitle`/`errorBody` are the already-translated texts. Rows should be disabled while `isPending`.
+ */
+export function useUpdateSettings(errorTitle: string, errorBody: string) {
+  const { user, setUserLocal } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: SettingsInput) => Api.updateSettings(input),
+    onMutate: (input) => {
+      const prev: User | null = user;
+      if (prev) setUserLocal({ ...prev, profile: { ...(prev.profile ?? ({} as NonNullable<User['profile']>)), ...input } });
+      return { prev };
+    },
+    onError: (e, _input, ctx) => {
+      if (ctx?.prev) setUserLocal(ctx.prev);
+      alertError(errorTitle, e instanceof ApiError && e.message ? e.message : errorBody);
+    },
+    onSuccess: (saved, input) => {
+      setUserLocal(saved);
+      if (input.daily_goal !== undefined || input.grace_days_enabled !== undefined) qc.invalidateQueries({ queryKey: qk.progress() });
+    },
+  });
+}
+
+/** Records a listened phrase (mode 'listen') and refreshes the daily goal. Failures are logged and never block navigation. */
+export function useCompletePhrase() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (phraseId: number) => Api.completePhrase(phraseId),
+    onSuccess: (res) => {
+      qc.setQueryData<ProgressSummary | undefined>(qk.progress(), (old) => (old ? { ...old, ...res.gamification, daily_goal: res.daily_goal } : old));
+      qc.invalidateQueries({ queryKey: qk.progress() });
+    },
+    onError: (e) => console.warn('phrase completion not recorded', e),
+  });
+}
+
 export function useLeaderboard(period: LeaderboardPeriod) {
   return useQuery({ queryKey: qk.leaderboard(period), queryFn: () => Api.leaderboard(period) });
 }
@@ -93,7 +150,7 @@ export function useSubmitQuiz(lessonId: number) {
   return useMutation({
     mutationFn: (answers: Record<number, number>) => Api.submitQuiz(lessonId, answers),
     onSuccess: (res) => {
-      qc.setQueryData(qk.progress(), res.gamification);
+      mergeSummary(qc, res.gamification);
       qc.invalidateQueries({ queryKey: ['quiz'] });
       qc.invalidateQueries({ queryKey: ['leaderboard'] });
     },
@@ -129,8 +186,9 @@ export function useCompleteLesson(enrollmentId: number) {
     },
     onSuccess: (res) => {
       qc.setQueryData<EnrollmentDetail>(qk.enrollment(enrollmentId), (d) => (d ? { ...d, progress_percent: res.progress_percent } : d));
-      qc.setQueryData(qk.progress(), res.gamification);
+      mergeSummary(qc, res.gamification);
       qc.invalidateQueries({ queryKey: ['enrollments'] });
+      qc.invalidateQueries({ queryKey: ['path'] });
       qc.invalidateQueries({ queryKey: ['leaderboard'] });
     },
   });

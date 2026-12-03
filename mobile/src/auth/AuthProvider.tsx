@@ -16,6 +16,8 @@ type AuthState = {
   logout: () => Promise<void>;
   updateProfile: (input: Parameters<typeof Api.updateMe>[0]) => Promise<User>;
   refreshUser: () => Promise<void>;
+  /** Replaces the cached user (optimistic settings updates and rollbacks). */
+  setUserLocal: (user: User) => void;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -110,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ status, user, login, register, logout, updateProfile, refreshUser }),
+    () => ({ status, user, login, register, logout, updateProfile, refreshUser, setUserLocal: setUser }),
     [status, user, login, register, logout, updateProfile, refreshUser],
   );
 

@@ -34,6 +34,7 @@ export const ICONS = {
   gauge: [{ t: 'path', d: 'M4 18a8 8 0 1116 0' }, { t: 'path', d: 'M12 18l-4-4' }],
   bulb: [{ t: 'path', d: 'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 11c.7.6 1 1.3 1 2h5c0-.7.3-1.4 1-2A6 6 0 0012 3z' }],
   'chevron-down': [{ t: 'path', d: 'M6 9l6 6 6-6' }],
+  minus: [{ t: 'path', d: 'M5 12h14' }],
   plus: [{ t: 'path', d: 'M12 5v14M5 12h14' }],
   'eye-off': [{ t: 'path', d: 'M3 3l18 18M10 6.2A9 9 0 0121 12a9 9 0 01-2.4 3.4M6.5 7A9 9 0 003 12a9 9 0 009 6 9 9 0 003-.5' }],
   info: [{ t: 'circle', cx: 12, cy: 12, r: 9 }, { t: 'path', d: 'M12 8v5M12 16h.01' }],

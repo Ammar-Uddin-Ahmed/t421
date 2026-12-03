@@ -5,10 +5,11 @@ import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-nativ
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
-import { useDialects, useInvoices, useOrders, useProgress, useTracks } from '@/api/hooks';
+import { useDialects, useInvoices, useOrders, useProgress, useTracks, useUpdateSettings } from '@/api/hooks';
 import type { Invoice, LearnerType, Order } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { useUnreadCount } from '@/components/MessageButton';
+import { GoalRow, GraceRow, Group, QuietRow, TeacherPrefRow } from '@/components/SettingsRows';
 import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { setLanguage, useDirection, type Language } from '@/i18n';
 import { API_ORIGIN } from '@/lib/config';
@@ -39,14 +40,6 @@ function Cap({ children }: { children: string }) {
   );
 }
 
-function Group({ children }: { children: React.ReactNode }) {
-  return (
-    <Card padding={0} style={{ paddingHorizontal: 14, paddingVertical: 2 }}>
-      {children}
-    </Card>
-  );
-}
-
 export default function Profile() {
   const c = useTheme();
   const { t } = useTranslation();
@@ -58,6 +51,7 @@ export default function Profile() {
   const orders = useOrders();
   const invoices = useInvoices();
   const progress = useProgress();
+  const settings = useUpdateSettings(t('common.errorTitle'), t('common.errorBody'));
   const unread = useUnreadCount();
 
   const [editing, setEditing] = useState(false);
@@ -71,6 +65,11 @@ export default function Profile() {
   const preferredTrackId = user?.profile?.preferred_track_id ?? null;
   const dialectId = user?.profile?.dialect_id ?? null;
   const showOnLeaderboard = user?.profile?.show_on_leaderboard ?? true;
+  const quietMode = user?.profile?.quiet_mode ?? false;
+  const graceEnabled = user?.profile?.grace_days_enabled ?? true;
+  const teacherPref = user?.profile?.teacher_gender_preference ?? 'any';
+  const dailyGoal = user?.profile?.daily_goal ?? 3;
+  const saving_ = settings.isPending;
   const dialectName = dialects.data?.find((d) => d.id === dialectId)?.name;
 
   const saveDetails = async () => {
@@ -178,8 +177,9 @@ export default function Profile() {
 
       <Cap>{t('profile.calmPrivacy')}</Cap>
       <Group>
-        {features.quiet_mode_settings ? <SettingsRow label={t('profile.quietMode')} sublabel={t('profile.quietModeHint')} trailing={<Switch value={false} onValueChange={() => {}} label={t('profile.quietMode')} disabled />} /> : null}
-        {features.grace_days ? <SettingsRow label={t('profile.graceDays')} sublabel={t('profile.graceDaysHint')} trailing={<Switch value={false} onValueChange={() => {}} label={t('profile.graceDays')} disabled />} /> : null}
+        {features.daily_goal ? <GoalRow value={dailyGoal} onChange={(v) => settings.mutate({ daily_goal: v })} disabled={saving_} /> : null}
+        {features.quiet_mode_settings ? <QuietRow value={quietMode} onChange={(v) => settings.mutate({ quiet_mode: v })} disabled={saving_} /> : null}
+        {features.grace_days ? <GraceRow value={graceEnabled} onChange={(v) => settings.mutate({ grace_days_enabled: v })} disabled={saving_} /> : null}
         <SettingsRow
           label={t('play.showOnBoard')}
           sublabel={t('play.showOnBoardHint')}
@@ -191,7 +191,7 @@ export default function Profile() {
         <>
           <Cap>{t('profile.liveSessions')}</Cap>
           <Group>
-            {features.teacher_preference ? <SettingsRow label={t('profile.teacherPref')} onPress={() => {}} /> : null}
+            {features.teacher_preference ? <TeacherPrefRow value={teacherPref} onChange={(v) => settings.mutate({ teacher_gender_preference: v })} disabled={saving_} /> : null}
             {features.kids_mode ? <SettingsRow label={t('profile.family')} onPress={() => {}} /> : null}
           </Group>
         </>

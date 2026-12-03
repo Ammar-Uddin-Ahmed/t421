@@ -20,6 +20,22 @@ export type GamificationSummary = {
   longest_streak: number;
 };
 
+export type WeekDayState = 'done' | 'grace' | 'today' | 'future' | 'missed';
+export type WeekDay = { date: string; state: WeekDayState };
+export type DailyGoal = { target: number; done: number; remaining: number; date: string };
+/** GET /me/progress: the gamification summary plus the streak week and the daily goal. */
+export type ProgressSummary = GamificationSummary & { week: WeekDay[]; daily_goal: DailyGoal };
+
+export type PathState = 'complete' | 'now' | 'locked';
+export type PathStepState = 'complete' | 'now' | 'locked' | 'open';
+export type PathStep = { id: number; title: string; state: PathStepState; duration_minutes: number | null; has_phrases: boolean };
+export type PathUnit = { id: number; title: string; state: PathState; completed_steps: number; total_steps: number; steps: PathStep[] };
+export type EnrollmentPath = { enrollment_id: number; sequential_unlock: boolean; current_lesson_id: number | null; units: PathUnit[] };
+
+export type TeacherPreference = 'any' | 'women' | 'men';
+export type SettingsInput = Partial<{ quiet_mode: boolean; grace_days_enabled: boolean; teacher_gender_preference: TeacherPreference; daily_goal: number }>;
+export type PhraseCompletion = { recorded: boolean; points_awarded: number; daily_goal: DailyGoal; gamification: GamificationSummary };
+
 export type QuizQuestion = { id: number; prompt: string; options: { index: number; text: string }[] };
 
 export type Quiz = {
@@ -60,6 +76,10 @@ export type User = {
     arabic_level: string | null;
     dialect_id: number | null;
     show_on_leaderboard: boolean;
+    quiet_mode?: boolean;
+    grace_days_enabled?: boolean;
+    teacher_gender_preference?: TeacherPreference;
+    daily_goal?: number;
     company_name: string | null;
     institute_name: string | null;
   } | null;
