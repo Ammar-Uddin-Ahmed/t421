@@ -5,13 +5,9 @@ import { useTheme } from '@/theme';
 export const unstable_settings = { anchor: 'welcome' };
 
 export default function AuthLayout() {
-  const colors = useTheme();
+  const c = useTheme();
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: colors.bg },
-      }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper } }}>
       <Stack.Screen name="welcome" />
       <Stack.Screen name="login" />
       <Stack.Screen name="register" />

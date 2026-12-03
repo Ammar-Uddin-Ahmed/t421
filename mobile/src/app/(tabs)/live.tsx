@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next';
 
 import { useLiveSessions } from '@/api/hooks';
 import { PageHeader, Screen } from '@/components/Screen';
-import { SegmentedControl } from '@/components/SegmentedControl';
 import { SessionCard } from '@/components/SessionCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { useJoinSession } from '@/hooks/useJoinSession';
 import { useNow } from '@/hooks/useNow';
 import { space } from '@/theme';
+import { SegmentedControl } from '@/ui';
 
 export default function Live() {
   const { t } = useTranslation();
@@ -23,6 +23,7 @@ export default function Live() {
     <Screen tabs refreshing={sessions.isRefetching} onRefresh={() => sessions.refetch()}>
       <PageHeader title={t('live.title')} />
       <SegmentedControl
+        label={t('live.title')}
         value={scope}
         onChange={setScope}
         options={[
@@ -48,7 +49,7 @@ export default function Live() {
           ))}
         </View>
       ) : (
-        <EmptyState icon="videocam-outline" title={scope === 'upcoming' ? t('live.emptyUpcoming') : t('live.emptyPast')} />
+        <EmptyState icon="video" title={scope === 'upcoming' ? t('live.emptyUpcoming') : t('live.emptyPast')} />
       )}
     </Screen>
   );

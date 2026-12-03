@@ -207,3 +207,11 @@ export const typeStyles = {
   kpi: { size: 32, line: 35, weight: 'semibold', tracking: -0.02 },
   tab: { size: 11, line: 14, weight: 'medium', tracking: 0 },
 } as const;
+
+/** Payment-brand marks (checkout). These are the schemes' own colours, not Lisan tokens, so they live here and nowhere else. */
+export const paymentBrands = {
+  mada: '#1D9A5B',
+  visa: '#1A1F71',
+  mastercard: '#EB001B',
+  applepay: '#000000',
+} as const;

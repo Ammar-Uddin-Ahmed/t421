@@ -1,170 +1,288 @@
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { useEnrollments, useLiveSessions } from '@/api/hooks';
-import type { EnrollmentSummary } from '@/api/types';
+import { useLiveSessions } from '@/api/hooks';
+import type { EnrollmentSummary, LiveSession } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { Icon, type IconName } from '@/components/Icon';
-import { Avatar, Card, ProgressBar, SectionHeader, TrackBadge } from '@/components/primitives';
+import { MessageButton } from '@/components/MessageButton';
 import { ProgressCard } from '@/components/ProgressCard';
-import { Screen } from '@/components/Screen';
-import { SessionCard, sessionPhase } from '@/components/SessionCard';
-import { EmptyState, ErrorState, LoadingState } from '@/components/States';
-import { Text } from '@/components/Text';
+import { canJoin, sessionPhase } from '@/components/SessionCard';
+import { SectionTitle, V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
+import { useCurrentLesson } from '@/hooks/useCurrentLesson';
 import { useJoinSession } from '@/hooks/useJoinSession';
 import { useNow } from '@/hooks/useNow';
-import { space, useTheme, useTrackPalette } from '@/theme';
+import { countdown, dateTime } from '@/lib/format';
+import { features } from '@/lib/features';
+import { buildPath, pathWindow } from '@/lib/learning';
+import { onDark, useTheme } from '@/theme';
+import { Avatar, Button, Card, Chip, HeroPanel, IconTile, Meter, PathTimeline, ProgressRing, SettingsRow, Text, type PathNode } from '@/ui';
 
-function greetingKey(): 'home.morning' | 'home.afternoon' | 'home.evening' {
+function greetingKey(): 'home.greetMorning' | 'home.greetAfternoon' | 'home.greetEvening' {
   const h = new Date().getHours();
-  if (h < 12) return 'home.morning';
-  if (h < 17) return 'home.afternoon';
-  return 'home.evening';
+  if (h < 12) return 'home.greetMorning';
+  if (h < 17) return 'home.greetAfternoon';
+  return 'home.greetEvening';
 }
 
 export default function Home() {
-  const colors = useTheme();
   const { t } = useTranslation();
   const { user, refreshUser } = useAuth();
-  const enrollments = useEnrollments();
+  const current = useCurrentLesson();
   const upcoming = useLiveSessions('upcoming');
   const { join, joiningId } = useJoinSession();
   const now = useNow(30_000);
 
-  const next = upcoming.data?.find((s) => sessionPhase(s, now) !== 'ended');
+  const nextSession = upcoming.data?.find((s) => sessionPhase(s, now) !== 'ended');
   const firstName = user?.name?.split(' ')[0] ?? '';
+  const enrollments = current.enrollments;
 
   const refreshing = (enrollments.isRefetching || upcoming.isRefetching) && !enrollments.isLoading;
   const onRefresh = () => {
     void enrollments.refetch();
     void upcoming.refetch();
+    if (current.active) void current.detail.refetch();
     if (user && user.id === 0) void refreshUser().catch(() => {});
   };
 
   return (
-    <Screen tabs refreshing={refreshing} onRefresh={onRefresh}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+    <V2Screen refreshing={refreshing} onRefresh={onRefresh}>
+      {/* Top bar: avatar, greeting, messages */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+        <Avatar initials={user?.initials || '·'} size="m" me label={user?.name} />
         <View style={{ flex: 1 }}>
-          <Text variant="h2" weight="bold" color={colors.ink} style={{ letterSpacing: -0.6 }}>
-            {t(greetingKey(), { name: firstName })}
+          <Text variant="sm" tone="muted">
+            {t(greetingKey())}
           </Text>
-          <Text muted>{t('home.subtitle')}</Text>
+          <Text weight="semibold" numberOfLines={1} style={{ fontSize: 23, lineHeight: 28 }}>
+            {firstName}
+          </Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('tabs.profile')} onPress={() => router.navigate('/profile')}>
-          <Avatar label={user?.initials || '·'} size={46} color={colors.onBrand} background={colors.btn} />
-        </Pressable>
+        <MessageButton />
       </View>
+
+      <ContinueCard current={current} />
 
       <ProgressCard />
 
+      {features.daily_goal || features.voice_commands ? <FlaggedRows /> : null}
+
+      <YourPath current={current} />
+
       {/* Next live class */}
       {upcoming.isLoading ? (
-        <LoadingState style={{ paddingVertical: space.lg }} />
+        <V2Loading />
       ) : upcoming.isError && !upcoming.data ? (
-        <Card>
-          <ErrorState error={upcoming.error} onRetry={() => upcoming.refetch()} />
-        </Card>
-      ) : next ? (
-        <SessionCard session={next} now={now} featured onJoin={join} joining={joiningId === next.id} />
+        <V2Error error={upcoming.error} onRetry={() => upcoming.refetch()} />
+      ) : nextSession ? (
+        <LiveCard session={nextSession} now={now} onJoin={join} joining={joiningId === nextSession.id} />
       ) : (
         <Card>
-          <EmptyState icon="videocam-outline" title={t('home.noLive')} />
+          <V2Empty icon="calendar" title={t('home.noLive')} />
         </Card>
       )}
 
-      {/* My courses */}
+      {/* Your courses */}
       <View>
-        <SectionHeader title={t('home.myCourses')} />
+        <SectionTitle title={t('home.yourCourses')} action={t('common.seeAll')} onAction={() => router.push('/courses')} />
         {enrollments.isLoading ? (
-          <LoadingState style={{ paddingVertical: space.lg }} />
+          <V2Loading />
         ) : enrollments.isError && !enrollments.data ? (
-          <ErrorState error={enrollments.error} onRetry={() => enrollments.refetch()} />
+          <V2Error error={enrollments.error} onRetry={() => enrollments.refetch()} />
         ) : enrollments.data && enrollments.data.length > 0 ? (
-          <View style={{ gap: space.sm }}>
+          <View style={{ gap: 10 }}>
             {enrollments.data.map((e) => (
               <EnrollmentRow key={e.id} enrollment={e} />
             ))}
           </View>
         ) : (
           <Card>
-            <EmptyState icon="book-outline" title={t('home.noCourses')} action={t('home.browse')} onAction={() => router.navigate('/courses')} />
+            <V2Empty icon="book" title={t('home.noCourses')} action={t('home.browse')} onAction={() => router.push('/courses')} />
           </Card>
         )}
       </View>
 
       {/* Quick links */}
-      <View>
-        <SectionHeader title={t('home.quickLinks')} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          <QuickLink icon="search" label={t('home.qlCourses')} onPress={() => router.navigate('/courses')} />
-          <QuickLink icon="chatbubble-ellipses-outline" label={t('home.qlChat')} onPress={() => router.navigate('/chat')} />
-          <QuickLink icon="calendar-outline" label={t('home.qlLive')} onPress={() => router.navigate('/live')} />
-          <QuickLink icon="receipt-outline" label={t('home.qlInvoices')} onPress={() => router.navigate('/profile')} />
-        </View>
-      </View>
-    </Screen>
+      <Card padding={0} style={{ paddingHorizontal: 14 }}>
+        <SettingsRow icon="search" label={t('home.qlCourses')} onPress={() => router.push('/courses')} />
+        <SettingsRow icon="message" tone="ind" label={t('chat.title')} onPress={() => router.push('/chat')} />
+      </Card>
+    </V2Screen>
   );
 }
 
-function EnrollmentRow({ enrollment }: { enrollment: EnrollmentSummary }) {
-  const colors = useTheme();
+type Current = ReturnType<typeof useCurrentLesson>;
+
+/** Continue card: the next lesson of the active enrollment. Real data only; no active enrollment means a Browse prompt. */
+function ContinueCard({ current }: { current: Current }) {
   const { t } = useTranslation();
-  const code = enrollment.course.track?.code;
-  const p = useTrackPalette(code);
+  if (current.isLoading) return <V2Loading />;
+  if (current.enrollments.isError && !current.enrollments.data) return <V2Error error={current.enrollments.error} onRetry={() => current.enrollments.refetch()} />;
+
+  if (!current.next || !current.href) {
+    return (
+      <Card>
+        <V2Empty icon="book" title={t('home.noLesson')} action={t('home.browse')} onAction={() => router.push('/courses')} />
+      </Card>
+    );
+  }
+  const { lesson, unit } = current.next;
+  const href = current.href;
+  const stepLabel = t('home.stepOf', { current: unit.done, total: unit.total });
   return (
-    <Card
-      onPress={() => router.push({ pathname: '/enrollment/[id]', params: { id: String(enrollment.id) } })}
-      accessibilityLabel={enrollment.course.title}
-      style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center', borderRadius: 20 }}>
-      <View style={{ width: 5, alignSelf: 'stretch', borderRadius: 4, backgroundColor: p.main }} />
-      <View style={{ flex: 1, gap: 6 }}>
-        <TrackBadge code={code} />
-        <Text weight="bold" color={colors.ink} numberOfLines={2}>
-          {enrollment.course.title}
+    <HeroPanel padding={18} style={{ borderRadius: 24, gap: 10 }}>
+      <Chip tone="dark" label={t('home.unitStep', { n: unit.index, title: unit.title })} />
+      <Text variant="h2" tone="onFill" style={{ lineHeight: 30 }}>
+        {lesson.title}
+      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ flex: 1 }}>
+          <GoldMeter value={unit.total ? (unit.done / unit.total) * 100 : 0} label={stepLabel} />
+        </View>
+        <Text variant="sm" color={onDark.soft} style={{ fontVariant: ['tabular-nums'] }}>
+          {stepLabel}
         </Text>
-        <Text variant="small" muted numberOfLines={1}>
-          {enrollment.cohort.schedule_label}
+      </View>
+      <Button label={t('common.continue')} variant="gold" press full onPress={() => router.push(href)} />
+    </HeroPanel>
+  );
+}
+
+/** Gold bar on a translucent track, for use on the teal panel (the reference's "meter gold dark"). */
+function GoldMeter({ value, label }: { value: number; label: string }) {
+  const c = useTheme();
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(value) }}
+      style={{ height: 8, borderRadius: 99, backgroundColor: onDark.track, overflow: 'hidden' }}>
+      <View style={{ width: `${Math.max(0, Math.min(100, value))}%`, height: '100%', borderRadius: 99, backgroundColor: c.gold }} />
+    </View>
+  );
+}
+
+/** Your path (computed client-side from the enrollment modules and lessons: see lib/learning.ts). */
+function YourPath({ current }: { current: Current }) {
+  const { t } = useTranslation();
+  const detail = current.detail.data;
+  if (!current.active || !detail) return null;
+  const units = pathWindow(buildPath(detail.modules));
+  if (units.length === 0) return null;
+  const href = current.href;
+  const nodes: PathNode[] = units.map((u) => ({
+    key: String(u.moduleId),
+    title: u.title,
+    meta: u.state === 'done' ? t('home.complete') : u.state === 'now' ? t('home.pathStep', { current: Math.min(u.done + 1, u.total), total: u.total }) : t('home.locked'),
+    state: u.state,
+    onPress: u.state === 'now' && href ? () => router.push(href) : undefined,
+  }));
+  const dialect = detail.course.dialect?.name;
+  return (
+    <View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, gap: 8 }}>
+        <Text variant="h3" accessibilityRole="header">
+          {t('home.yourPath')}
         </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <View style={{ flex: 1 }}>
-            <ProgressBar value={enrollment.progress_percent} color={p.main} />
-          </View>
-          <Text variant="caption" weight="bold" color={p.text}>
-            {t('home.progress', { percent: enrollment.progress_percent })}
+        {dialect ? <Chip tone="teal" label={dialect} /> : null}
+      </View>
+      <PathTimeline nodes={nodes} nowLabel={t('home.now')} />
+    </View>
+  );
+}
+
+/** Daily goal and voice hint exist only behind their flags (both off). They have no backend yet, so they show no numbers. */
+function FlaggedRows() {
+  const { t } = useTranslation();
+  const c = useTheme();
+  return (
+    <View style={{ gap: 12 }}>
+      {features.daily_goal ? (
+        <Card padding={14} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <ProgressRing value={0} size={52} stroke={6} tone="teal" label={t('home.dailyGoal')} />
+          <Text weight="semibold">{t('home.dailyGoal')}</Text>
+        </Card>
+      ) : null}
+      {features.voice_commands ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.line2, backgroundColor: c.card }}>
+          <IconTile icon="mic" tone="teal" size={32} />
+          <Text variant="sm" tone="muted" style={{ flex: 1 }}>
+            {t('home.voiceHint')}
           </Text>
         </View>
+      ) : null}
+    </View>
+  );
+}
+
+function LiveCard({ session, now, onJoin, joining }: { session: LiveSession; now: number; onJoin: (id: number) => void; joining: boolean }) {
+  const { t } = useTranslation();
+  const phase = sessionPhase(session, now);
+  const joinable = phase !== 'ended' && canJoin(session, now);
+  const title = session.cohort?.course_title;
+  return (
+    <Card style={{ gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <IconTile icon="calendar" tone={phase === 'live' ? 'ok' : 'teal'} size={44} />
+        <View style={{ flex: 1 }}>
+          <Text variant="cap" tone="muted">
+            {t('home.nextLive')}
+          </Text>
+          <Text weight="semibold" numberOfLines={2}>
+            {session.title}
+          </Text>
+          {title ? (
+            <Text variant="sm" tone="muted" numberOfLines={1}>
+              {title}
+            </Text>
+          ) : null}
+        </View>
       </View>
-      <Icon name="chevron-forward" size={18} color={colors.subtle} directional />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text variant="sm" tone="muted">
+            {dateTime(session.starts_at)}
+          </Text>
+          <Text weight="semibold" tone={phase === 'live' ? 'ok' : 'ink'}>
+            {phase === 'live' ? t('live.liveNow') : t('live.startsIn', { time: countdown(session.starts_at, now) })}
+          </Text>
+        </View>
+        <Button label={t('live.join')} icon="video" size="sm" disabled={!joinable} loading={joining} onPress={() => onJoin(session.id)} accessibilityLabel={`${t('live.join')} ${session.title}`} />
+      </View>
+      {!joinable && phase === 'upcoming' ? (
+        <Text variant="sm" tone="muted">
+          {t('live.opensSoon')}
+        </Text>
+      ) : null}
     </Card>
   );
 }
 
-function QuickLink({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
-  const colors = useTheme();
+function EnrollmentRow({ enrollment }: { enrollment: EnrollmentSummary }) {
+  const { t } = useTranslation();
+  const quran = enrollment.course.track?.code === 'quran';
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => ({
-        flexBasis: '47%',
-        flexGrow: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.sm,
-        padding: 12,
-        borderRadius: 18,
-        backgroundColor: colors.surface,
-        borderWidth: 1,
-        borderColor: colors.line,
-        opacity: pressed ? 0.85 : 1,
-      })}>
-      <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={18} color={colors.brand} />
+    <Card
+      onPress={() => router.push({ pathname: '/enrollment/[id]', params: { id: String(enrollment.id) } })}
+      accessibilityLabel={enrollment.course.title}
+      padding={14}
+      style={{ gap: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Chip tone={quran ? 'em' : 'teal'} label={quran ? t('tracks.quran') : t('tracks.pro')} />
+          <Text weight="semibold" numberOfLines={2}>
+            {enrollment.course.title}
+          </Text>
+          <Text variant="sm" tone="muted" numberOfLines={1}>
+            {enrollment.cohort.schedule_label}
+          </Text>
+        </View>
+        <Text variant="sm" weight="semibold" tone="teal">
+          {t('home.progress', { percent: enrollment.progress_percent })}
+        </Text>
       </View>
-      <Text variant="small" weight="bold" color={colors.ink} style={{ flex: 1 }}>
-        {label}
-      </Text>
-    </Pressable>
+      <Meter value={enrollment.progress_percent} tone={quran ? 'em' : 'teal'} label={t('home.progress', { percent: enrollment.progress_percent })} />
+    </Card>
   );
 }

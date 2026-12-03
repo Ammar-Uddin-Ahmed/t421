@@ -9,6 +9,9 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { LeaderboardEntry, Quiz, QuizResult } from '@/api/types';
+import { QuizQuestionsView, QuizResultView } from '@/components/QuizViews';
+import { RanksBoard } from '@/components/RanksView';
 import { DirectionOverrideContext } from '@/i18n';
 import { quranFontFamily, radii, ThemeScope, useTheme, type ColorSet } from '@/theme';
 import {
@@ -324,6 +327,57 @@ function Icons() {
   );
 }
 
+/* Fixtures for the screen previews below: sample data lives only in this kit file. */
+const FIX_QUIZ: Quiz = {
+  id: 1,
+  title: 'At the market',
+  pass_percent: 70,
+  points_reward: 40,
+  best_score_percent: null,
+  passed: false,
+  questions: [
+    { id: 1, prompt: 'How do you ask the price?', options: [{ index: 0, text: 'بكم؟' }, { index: 1, text: 'وين؟' }, { index: 2, text: 'ليش؟' }] },
+    { id: 2, prompt: 'Which means "too expensive"?', options: [{ index: 0, text: 'غالي' }, { index: 1, text: 'رخيص' }] },
+    { id: 3, prompt: 'Say "a little less"', options: [{ index: 0, text: 'أكثر شوي' }, { index: 1, text: 'أقل شوي' }] },
+    { id: 4, prompt: 'Fourth question', options: [{ index: 0, text: 'A' }, { index: 1, text: 'B' }] },
+  ],
+};
+const FIX_ANSWERS = { 1: 0, 2: 1 };
+const FIX_RESULT: QuizResult = {
+  score_percent: 75,
+  passed: true,
+  pass_percent: 70,
+  points_awarded: 40,
+  results: [
+    { question_id: 1, chosen_index: 0, correct_index: 0, is_correct: true, explanation: null },
+    { question_id: 2, chosen_index: 1, correct_index: 0, is_correct: false, explanation: null },
+    { question_id: 3, chosen_index: 1, correct_index: 1, is_correct: true, explanation: null },
+    { question_id: 4, chosen_index: 0, correct_index: 0, is_correct: true, explanation: null },
+  ],
+  gamification: { points: 1240, level: 4, level_progress_percent: 74, points_to_next_level: 160, current_streak: 12, longest_streak: 12 },
+};
+const FIX_BOARD: LeaderboardEntry[] = [
+  { rank: 1, name: 'Bilal H.', points: 1320, level: 5, is_me: false },
+  { rank: 2, name: 'Sara A.', points: 1260, level: 4, is_me: false },
+  { rank: 3, name: 'Amina K.', points: 1240, level: 4, is_me: true },
+  { rank: 4, name: 'Omar M.', points: 1190, level: 4, is_me: false },
+  { rank: 5, name: 'Noor K.', points: 1040, level: 3, is_me: false },
+  { rank: 6, name: 'Yusuf R.', points: 985, level: 3, is_me: false },
+];
+
+function ScreenPreviews() {
+  return (
+    <View style={{ gap: 24 }}>
+      <Text variant="cap" tone="muted">Quiz questions (one answered, fixture)</Text>
+      <QuizQuestionsView quiz={{ ...FIX_QUIZ, questions: FIX_QUIZ.questions.slice(0, 2) }} answers={FIX_ANSWERS} onAnswer={() => {}} />
+      <Text variant="cap" tone="muted">Quiz result (fixture: 3 right, 1 wrong)</Text>
+      <QuizResultView quiz={FIX_QUIZ} result={FIX_RESULT} onContinue={() => {}} onRetry={() => {}} />
+      <Text variant="cap" tone="muted">Ranks (fixture)</Text>
+      <RanksBoard entries={FIX_BOARD} />
+    </View>
+  );
+}
+
 function Panel({ mode }: { mode: 'light' | 'dark' }) {
   return (
     <ThemeScope mode={mode}>
@@ -344,6 +398,7 @@ function PanelBody({ mode }: { mode: 'light' | 'dark' }) {
           <Text variant="sm" tone="muted">Values from lisan2.css</Text>
         )}
       </View>
+      <Section title="Screen previews (fixture data)"><ScreenPreviews /></Section>
       <Section title="Colour tokens"><Swatches /></Section>
       <Section title="English (LTR)">
         <DirectionOverrideContext.Provider value="ltr">

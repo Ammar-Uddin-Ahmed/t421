@@ -1,0 +1,230 @@
+/**
+ * Dev-only previews of the course, checkout, payment, chat and live screens, built from FIXTURE data kept in this file only
+ * (sample names and numbers are allowed here). Not linked from anywhere; open /dev-previews in a development build.
+ * The language and theme follow the app settings (the screenshot tool sets them); the direction follows the language.
+ */
+import { Redirect } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import type { Cohort, Course, LiveSession, Order, Payment, Track } from '@/api/types';
+import { MethodList, METHODS, OrderSummary } from '@/components/CheckoutParts';
+import { Bubble, type UiMessage } from '@/components/ChatParts';
+import { CourseCard } from '@/components/CourseCard';
+import { PaymentResultView, type PaymentPhase } from '@/components/PaymentParts';
+import { SessionCard } from '@/components/SessionCard';
+import { useTheme } from '@/theme';
+import { Button, Text } from '@/ui';
+
+const asTrack = (code: 'pro' | 'quran', name: string) => ({ id: code === 'pro' ? 1 : 2, code, slug: code, name, name_en: name, name_ar: name }) as unknown as Track;
+
+const cohort = (over: Partial<Cohort> = {}): Cohort => ({
+  id: 1,
+  name: 'Evening cohort',
+  starts_on: '2027-01-10',
+  ends_on: null,
+  weekly_day: 1,
+  weekly_day_name: 'Monday',
+  weekly_time: '19:00',
+  timezone: 'Asia/Riyadh',
+  schedule_label: 'Mondays 19:00',
+  session_minutes: 60,
+  capacity: 20,
+  seats_left: 7,
+  status: 'open',
+  is_enrollable: true,
+  ...over,
+});
+
+const course = (over: Partial<Course>): Course => ({
+  id: 1,
+  slug: 'sample',
+  title: 'Sample course',
+  title_en: 'Sample course',
+  title_ar: 'دورة تجريبية',
+  summary: 'A short fixture summary of what the course covers.',
+  level: 'beginner',
+  level_label: 'Beginner',
+  audience: null,
+  duration_weeks: 8,
+  price: '1200',
+  vat_amount: '180',
+  price_with_vat: '1380',
+  currency: 'SAR',
+  cover_image: null,
+  lessons_count: 12,
+  track: asTrack('pro', 'Lisan Pro'),
+  next_cohort: cohort(),
+  ...over,
+});
+
+const COURSES: { course: Course; enrolled?: boolean }[] = [
+  { course: course({ id: 1, title: 'Business Arabic Foundations', title_en: 'Business Arabic Foundations', title_ar: 'أساسيات العربية للأعمال' }) },
+  {
+    course: course({
+      id: 2,
+      title: 'Quranic Vocabulary',
+      title_en: 'Quranic Vocabulary',
+      title_ar: 'مفردات قرآنية',
+      level: 'intermediate',
+      level_label: 'Intermediate',
+      price_with_vat: '690',
+      track: asTrack('quran', 'Lisan Quran'),
+      next_cohort: null,
+    }),
+  },
+  { course: course({ id: 3, title: 'Gulf Workplace Communication', title_en: 'Gulf Workplace Communication', title_ar: 'التواصل في بيئة العمل', level: 'advanced', level_label: 'Advanced' }), enrolled: true },
+];
+
+const ORDER: Order = {
+  number: 'LSN-2027-0042',
+  status: 'pending',
+  status_label: 'Pending',
+  subtotal: '1200.00',
+  vat_rate: '15',
+  vat_amount: '180.00',
+  total: '1380.00',
+  refunded_amount: '0',
+  currency: 'SAR',
+  paid_at: null,
+  created_at: null,
+};
+
+const PAYMENT: Payment = {
+  id: 1,
+  order_number: ORDER.number,
+  gateway: 'test',
+  method: 'visa',
+  amount: '1380.00',
+  currency: 'SAR',
+  status: 'captured',
+  checkout_url: null,
+  card_brand: 'visa',
+  card_last4: '4242',
+  failure_reason: null,
+  paid_at: null,
+};
+
+const NOW = Date.now();
+const iso = (offsetMin: number) => new Date(NOW + offsetMin * 60_000).toISOString();
+const session = (id: number, title: string, startMin: number, over: Partial<LiveSession> = {}): LiveSession => ({
+  id,
+  title,
+  agenda: null,
+  starts_at: iso(startMin),
+  ends_at: iso(startMin + 60),
+  duration_minutes: 60,
+  provider: 'jitsi',
+  status: 'scheduled',
+  is_live: false,
+  is_joinable: false,
+  recording_url: null,
+  tutor: { id: 1, name: 'Sample Tutor', initials: 'ST' },
+  cohort: { id: 1, name: 'Evening cohort', course_title: 'Business Arabic Foundations', track_code: 'pro' },
+  ...over,
+});
+
+const SESSIONS: { label: string; s: LiveSession }[] = [
+  { label: 'Live now', s: session(1, 'Week 4 live class', -20, { status: 'live', is_live: true, is_joinable: true }) },
+  { label: 'Starts in (join opens soon)', s: session(2, 'Week 5 live class', 60 * 50) },
+  { label: 'Join opens within 10 minutes', s: session(3, 'Week 6 live class', 8, { cohort: { id: 2, name: 'Quran cohort', course_title: 'Quranic Vocabulary', track_code: 'quran' } }) },
+  { label: 'Ended', s: session(4, 'Week 3 live class', -60 * 24 * 3, { status: 'ended' }) },
+  { label: 'Ended with recording', s: session(5, 'Week 2 live class', -60 * 24 * 10, { status: 'ended', recording_url: 'https://example.test/recording' }) },
+];
+
+const user = (id: number, name: string, role: string) => ({ id, name, role });
+const msg = (id: number, body: string, mine: boolean, who: ReturnType<typeof user>, over: Partial<UiMessage> = {}): UiMessage => ({
+  id,
+  conversation_id: 1,
+  body,
+  created_at: iso(-60 + id),
+  is_mine: mine,
+  user: who,
+  ...over,
+});
+const TUTOR = user(2, 'Omar Al-Harbi', 'tutor');
+const ME = user(1, 'Sarah M.', 'student');
+const PEER = user(3, 'Layla K.', 'student');
+const MESSAGES: { m: UiMessage; showName: boolean }[] = [
+  { m: msg(1, 'Welcome everyone. Please read the lesson before Monday.', false, TUTOR), showName: true },
+  { m: msg(2, 'Thank you. Will the recording be shared?', true, ME), showName: false },
+  { m: msg(3, 'Yes, after each class.', false, TUTOR), showName: true },
+  { m: msg(4, 'I have a question about lesson 2.', false, PEER), showName: true },
+  { m: msg(5, 'This one did not send.', true, ME, { failed: true }), showName: false },
+  { m: msg(6, 'Sending…', true, ME, { pending: true }), showName: false },
+];
+
+const PHASES: { phase: PaymentPhase; payment: Payment | null }[] = [
+  { phase: 'checking', payment: null },
+  { phase: 'success', payment: PAYMENT },
+  { phase: 'failed', payment: { ...PAYMENT, status: 'failed', failure_reason: 'Card declined by the bank' } },
+  { phase: 'pending', payment: { ...PAYMENT, status: 'pending' } },
+];
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: 12 }}>
+      <Text variant="cap" tone="muted">
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
+export default function DevPreviews() {
+  const insets = useSafeAreaInsets();
+  const c = useTheme();
+  const [method, setMethod] = useState<'mada' | 'visa' | 'mastercard' | 'applepay'>('mada');
+  if (!__DEV__) return <Redirect href="/" />;
+  const noop = () => {};
+  return (
+    <ScrollView style={{ backgroundColor: c.paper }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 40, gap: 36 }}>
+      <Text variant="h1">Dev previews (fixtures)</Text>
+
+      <Section title="COURSE LIST: pro, quran, enrolled">
+        <View style={{ gap: 16 }}>
+          {COURSES.map((x) => (
+            <CourseCard key={x.course.id} course={x.course} enrolled={x.enrolled} onPress={noop} />
+          ))}
+        </View>
+      </Section>
+
+      <Section title="CHECKOUT: summary, methods, pay">
+        <OrderSummary order={ORDER} title="Business Arabic Foundations" trackCode="pro" cohort={cohort()} />
+        <MethodList methods={METHODS} value={method} onChange={setMethod} />
+        <Button label="Pay SAR 1,380.00" icon="lock" size="lg" press full onPress={noop} />
+      </Section>
+
+      <Section title="PAYMENT RESULT: checking, success, failed, pending">
+        {PHASES.map((p) => (
+          <View key={p.phase} style={{ height: 640, borderWidth: 1, borderColor: c.line, borderRadius: 20, overflow: 'hidden' }}>
+            <PaymentResultView phase={p.phase} order={{ ...ORDER, course: COURSES[0].course }} payment={p.payment} onGoToCourse={noop} onRetry={noop} onCheckAgain={noop} onHome={noop} />
+          </View>
+        ))}
+      </Section>
+
+      <Section title="CONVERSATION: human messages, failed-send retry">
+        <View style={{ gap: 8 }}>
+          {MESSAGES.map((x) => (
+            <Bubble key={x.m.id} message={x.m} showName={x.showName} onRetry={noop} />
+          ))}
+        </View>
+      </Section>
+
+      <Section title="LIVE: live now, starts in, opens soon, ended, recording">
+        <View style={{ gap: 16 }}>
+          {SESSIONS.map((x) => (
+            <View key={x.s.id} style={{ gap: 6 }}>
+              <Text variant="sm" tone="muted">
+                {x.label}
+              </Text>
+              <SessionCard session={x.s} now={NOW} onJoin={noop} onRecording={noop} />
+            </View>
+          ))}
+        </View>
+      </Section>
+    </ScrollView>
+  );
+}

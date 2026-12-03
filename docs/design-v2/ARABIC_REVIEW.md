@@ -54,3 +54,18 @@ Local environment only (`/dev/ui-kit`). Digits are Western, as in the design.
 | Weekday letters | ن ث ر خ ج س ح |
 
 Wording is now unified in `ARABIC_GLOSSARY.md` (one glossary for both apps, checked by `node docs/design-v2/check-arabic-glossary.mjs`): Locked = مقفل and Incorrect = غير صحيح everywhere. The whole glossary, plus every string above, still goes to a native Arabic speaker before release.
+
+## Phase 3: mobile screens (new strings, need native review)
+Reported by the two mobile engineers. Anything already in the glossary is not repeated.
+
+| Area | Arabic used (English meaning) |
+|---|---|
+| Speak tab | استمع واقرأ (Listen and read) · افتح درسك الحالي وتابع معه. (Open your current lesson and continue) · افتح الدرس (Open lesson) · لا يوجد درس للتمرين بعد (No lesson to practise yet) · سجّل في دورة وسيظهر درسك التالي هنا. (Enrol in a course and your next lesson will appear here) |
+| Ranks | يمكنك إخفاء نفسك من كل اللوحات من صفحة «أنا». (You can hide yourself from every board on the Me page) · أخفِني (Hide me) |
+| Home | صباح الخير / مساء الخير (greetings, no name) · دوراتك (Your courses) · الوحدة {n} · {title} · {current} من {total} · الخطوة {current} من {total} · باقي {count} (left) · اختر دورة لتبدأ مسارك. (Pick a course to start your path) · قل «ابدأ الدرس» لاستخدام صوتك. (flag off) |
+| Onboarding | أيّ لهجة عربية تريد أن تتحدّثها؟ (Which Arabic do you want to speak?) · اختر واحدة لتبدأ. يمكنك تغييرها لاحقًا من صفحة «أنا». · عرض الكل ({count}) · لهجات أخرى |
+| Quiz | اضغط مطولًا للتحدث (flag off) · لقد نجحت (You passed) · لم تنجح بعد (Not yet) · {correct} من {total} صحيحة · درجة النجاح {percent}% · إجاباتك · الإجابة الصحيحة · بلا إجابة · نتائج الاختبار مجانية دائمًا. تُمنح النقاط مرة واحدة لكل اختبار. |
+| Me | الهدوء والخصوصية · الحصص المباشرة · الرسائل · الوضع الهادئ (glossary) · بلا احتفالات أو ثناء أو تذكيرات السلسلة · أيام سماح السلسلة · حافظ على سلسلتك في الأيام التي تفوتك · تفضيل المعلّم · ملفات العائلة والأطفال · الحزم دون اتصال · اللهجة · {count} غير مقروءة |
+| Courses and lessons | المسار (Track) · جرّب بحثًا أو مستوى آخر. · التالي (Up next) · عبارات للتدرّب (Phrases to practise) · لا تتوفر عبارات التدرّب لهذا الدرس بعد. |
+
+Notes: Western digits and the Western percent sign "%" are used everywhere (the app and web strings were normalised). "نتائج الاختبار مجانية دائمًا" ("Quiz results are always free") comes from the design reference (mobile-04); it is only true for as long as results are never paywalled: confirm the product claim before release.

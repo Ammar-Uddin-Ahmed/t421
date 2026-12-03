@@ -35,6 +35,7 @@ export function ProgressRing({
   size = 84,
   stroke = 8,
   tone = 'gold',
+  onPanel = false,
   label,
   children,
 }: {
@@ -42,6 +43,8 @@ export function ProgressRing({
   size?: number;
   stroke?: number;
   tone?: MeterTone;
+  /** Track drawn translucent, for a ring sitting on a teal, emerald or ink hero panel. */
+  onPanel?: boolean;
   label?: string;
   children?: ReactNode;
 }) {
@@ -60,7 +63,7 @@ export function ProgressRing({
       style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <View style={{ position: 'absolute', width: size, height: size, transform: isRTL ? [{ scaleX: -1 }] : undefined }}>
       <Svg width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={tone === 'dark' ? onDark.track : c.track} strokeWidth={stroke} fill="none" />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={tone === 'dark' || onPanel ? onDark.track : c.track} strokeWidth={stroke} fill="none" />
         <Circle
           cx={size / 2}
           cy={size / 2}

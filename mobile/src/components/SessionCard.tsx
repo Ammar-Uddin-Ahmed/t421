@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Animated, View } from 'react-native';
+import { AccessibilityInfo, Animated, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { LiveSession } from '@/api/types';
 import { countdown, dateTime } from '@/lib/format';
-import { space, useShadow, useTheme, useTrackPalette } from '@/theme';
+import { onDark, useTheme } from '@/theme';
+import { Avatar, Button, Card, HeroPanel, Icon, Text } from '@/ui';
 
-import { Button } from './Button';
-import { Avatar, Card, HeroGlow, MetaItem, TrackBadge } from './primitives';
-import { Text } from './Text';
+import { MetaLine, TrackLabel } from './CourseParts';
 
 export type SessionPhase = 'live' | 'upcoming' | 'ended';
 
@@ -27,9 +26,22 @@ export function canJoin(s: LiveSession, now: number): boolean {
   return s.is_joinable || (now >= start - 10 * 60_000 && now <= end && s.status !== 'cancelled' && s.status !== 'ended');
 }
 
+/** Pulsing dot for "live now". Still when the system asks to reduce motion. */
 function PulseDot({ color }: { color: string }) {
   const [scale] = useState(() => new Animated.Value(1));
+  const [reduce, setReduce] = useState(false);
   useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(setReduce)
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
+    return () => sub.remove();
+  }, []);
+  useEffect(() => {
+    if (reduce) {
+      scale.setValue(1);
+      return;
+    }
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(scale, { toValue: 1.8, duration: 800, useNativeDriver: true }),
@@ -38,7 +50,7 @@ function PulseDot({ color }: { color: string }) {
     );
     loop.start();
     return () => loop.stop();
-  }, [scale]);
+  }, [scale, reduce]);
   return (
     <View style={{ width: 10, height: 10, alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View style={{ position: 'absolute', width: 10, height: 10, borderRadius: 5, backgroundColor: color, opacity: 0.3, transform: [{ scale }] }} />
@@ -47,15 +59,16 @@ function PulseDot({ color }: { color: string }) {
   );
 }
 
-export function StatusDot({ phase }: { phase: SessionPhase }) {
-  const colors = useTheme();
+/** Status marker: a dot plus a word, never colour alone. */
+export function StatusDot({ phase, onPanel = false }: { phase: SessionPhase; onPanel?: boolean }) {
+  const c = useTheme();
   const { t } = useTranslation();
-  const color = phase === 'live' ? colors.success : phase === 'upcoming' ? colors.warning : colors.subtle;
+  const color = onPanel ? c.onBrand : phase === 'live' ? c.ok : phase === 'upcoming' ? c.goldX : c.ink2;
   const label = phase === 'live' ? t('live.liveNow') : phase === 'upcoming' ? t('live.scheduled') : t('live.ended');
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       {phase === 'live' ? <PulseDot color={color} /> : <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />}
-      <Text variant="caption" weight="semibold" color={color}>
+      <Text variant="sm" weight="semibold" color={color}>
         {label}
       </Text>
     </View>
@@ -74,55 +87,48 @@ type Props = {
   courseTitle?: string | null;
 };
 
+/** Live class card (v2). Join opens 10 minutes before the start; ended classes offer the recording when there is one. */
 export function SessionCard({ session, now, onJoin, joining, onRecording, featured, trackCode, courseTitle }: Props) {
-  const colors = useTheme();
+  const c = useTheme();
   const { t } = useTranslation();
   const code = trackCode ?? session.cohort?.track_code;
-  const p = useTrackPalette(code);
+  const quran = code === 'quran';
   const phase = sessionPhase(session, now);
-  const shadow = useShadow();
   const joinable = phase !== 'ended' && canJoin(session, now);
   const title = courseTitle ?? session.cohort?.course_title;
+  const when = phase === 'live' ? t('live.liveNow') : t('live.startsIn', { time: countdown(session.starts_at, now) });
 
   if (featured) {
     return (
-      <View style={{ borderRadius: 28, backgroundColor: p.deep, padding: space.lg - 2, gap: space.md - 4, overflow: 'hidden', ...shadow.raised }}>
-        <View style={{ position: 'absolute', top: -60, end: -50, width: 200, height: 200, borderRadius: 100, backgroundColor: p.from, opacity: 0.7 }} />
-        <View style={{ position: 'absolute', bottom: -70, start: -40, width: 160, height: 160, borderRadius: 80, backgroundColor: p.to, opacity: 0.8 }} />
-        <HeroGlow />
-        {code === 'quran' ? (
-          <View style={{ position: 'absolute', top: 24, end: 24, width: 44, height: 44, borderRadius: 10, borderWidth: 2, borderColor: p.accent, transform: [{ rotate: '45deg' }], opacity: 0.8 }} />
-        ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <TrackBadge code={code} inverted />
-        </View>
+      <HeroPanel tone={quran ? 'em' : 'teal'} padding={20} style={{ gap: 12 }}>
+        <TrackLabel code={code} onPanel />
         <View style={{ gap: 2 }}>
-          <Text variant="caption" weight="semibold" color="rgba(255,255,255,0.75)">
-            {t('home.nextLive').toUpperCase()}
+          <Text variant="cap" color={onDark.text2}>
+            {t('home.nextLive')}
           </Text>
-          <Text variant="h3" weight="bold" color={colors.onBrand}>
+          <Text variant="h2" color={c.onBrand}>
             {session.title}
           </Text>
           {title ? (
-            <Text color="rgba(255,255,255,0.85)" numberOfLines={1}>
+            <Text color={onDark.soft} numberOfLines={1}>
               {title}
             </Text>
           ) : null}
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="small" color="rgba(255,255,255,0.85)">
+            <Text variant="sm" color={onDark.soft}>
               {dateTime(session.starts_at)}
             </Text>
-            <Text variant="title" weight="bold" color={colors.onBrand}>
-              {phase === 'live' ? t('live.liveNow') : t('live.startsIn', { time: countdown(session.starts_at, now) })}
+            <Text variant="h3" color={c.onBrand}>
+              {when}
             </Text>
           </View>
           <Button
-            title={t('live.join')}
-            icon="videocam"
-            variant="secondary"
-            style={{ borderRadius: 14 }}
+            label={t('live.join')}
+            icon="video"
+            variant="gold"
+            press
             onPress={() => onJoin(session.id)}
             disabled={!joinable}
             loading={joining}
@@ -130,39 +136,37 @@ export function SessionCard({ session, now, onJoin, joining, onRecording, featur
           />
         </View>
         {!joinable && phase === 'upcoming' ? (
-          <Text variant="caption" color="rgba(255,255,255,0.7)">
+          <Text variant="sm" color={onDark.text2}>
             {t('live.opensSoon')}
           </Text>
         ) : null}
-      </View>
+      </HeroPanel>
     );
   }
 
   return (
-    <Card style={{ gap: space.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Card style={{ gap: 12, padding: 16, borderColor: phase === 'live' ? c.ok : c.line, borderWidth: phase === 'live' ? 2 : 1 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <StatusDot phase={phase} />
-        <TrackBadge code={code} />
+        <TrackLabel code={code} />
       </View>
-      <View>
-        <Text variant="bodyLg" weight="semibold" color={colors.ink}>
-          {session.title}
-        </Text>
+      <View style={{ gap: 2 }}>
+        <Text variant="h3">{session.title}</Text>
         {title ? (
-          <Text variant="small" muted numberOfLines={1}>
+          <Text variant="sm" tone="muted" numberOfLines={1}>
             {title}
           </Text>
         ) : null}
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
-        <MetaItem icon="calendar-outline" label={dateTime(session.starts_at)} />
-        <MetaItem icon="time-outline" label={t('common.minutes', { count: session.duration_minutes })} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
+        <MetaLine icon="calendar" label={dateTime(session.starts_at)} />
+        <MetaLine icon="gauge" label={t('common.minutes', { count: session.duration_minutes })} />
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, marginTop: space.xxs }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         {session.tutor ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, flex: 1 }}>
-            <Avatar label={session.tutor.initials} size={28} color={p.text} background={p.tint} />
-            <Text variant="small" numberOfLines={1} style={{ flexShrink: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+            <Avatar initials={session.tutor.initials} size="s" label={session.tutor.name} />
+            <Text variant="sm" numberOfLines={1} style={{ flexShrink: 1 }}>
               {session.tutor.name}
             </Text>
           </View>
@@ -171,28 +175,37 @@ export function SessionCard({ session, now, onJoin, joining, onRecording, featur
         )}
         {phase === 'ended' ? (
           session.recording_url && onRecording ? (
-            <Button title={t('live.recording')} size="sm" variant="secondary" icon="play-circle-outline" onPress={() => onRecording(session.recording_url!)} />
+            <Button label={t('live.recording')} size="sm" variant="quiet" icon="play" onPress={() => onRecording(session.recording_url!)} />
           ) : null
         ) : (
-          <View style={{ alignItems: 'flex-end', gap: 2 }}>
+          <View style={{ alignItems: 'flex-end', gap: 4 }}>
             <Button
-              title={t('live.join')}
+              label={t('live.join')}
               size="sm"
-              variant="track"
-              color={p.main}
-              icon="videocam"
+              variant={quran ? 'em' : 'primary'}
+              press
+              icon="video"
               disabled={!joinable}
               loading={joining}
+              accessibilityLabel={`${t('live.join')} ${session.title}`}
               onPress={() => onJoin(session.id)}
             />
             {phase === 'upcoming' ? (
-              <Text variant="caption" muted>
-                {t('live.startsIn', { time: countdown(session.starts_at, now) })}
+              <Text variant="sm" tone="muted" style={{ fontSize: 12, lineHeight: 16 }}>
+                {when}
               </Text>
             ) : null}
           </View>
         )}
       </View>
+      {phase === 'upcoming' && !joinable ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Icon name="info" size={16} color={c.ink2} />
+          <Text variant="sm" tone="muted" style={{ flex: 1 }}>
+            {t('live.opensSoon')}
+          </Text>
+        </View>
+      ) : null}
     </Card>
   );
 }

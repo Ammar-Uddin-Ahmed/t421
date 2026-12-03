@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { HeaderBack } from '@/components/HeaderBack';
 import { initLanguage, useDirection } from '@/i18n';
 import { AppThemeProvider, fontFamily, setFontsAvailable, useTheme, useThemeContext } from '@/theme';
 
@@ -58,6 +59,8 @@ function RootNavigator() {
       }}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="courses" options={{ title: '', headerLeft: () => <HeaderBack /> }} />
+        <Stack.Screen name="chat" options={{ title: '', headerLeft: () => <HeaderBack /> }} />
         <Stack.Screen name="course/[slug]" options={{ title: '' }} />
         <Stack.Screen name="checkout" options={{ title: t('checkout.title') }} />
         <Stack.Screen name="payment-result" options={{ headerShown: false, gestureEnabled: false }} />

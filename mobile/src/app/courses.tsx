@@ -7,28 +7,27 @@ import { useCourses, useEnrollments, useTracks } from '@/api/hooks';
 import type { TrackCode } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { CourseCard } from '@/components/CourseCard';
-import { Icon } from '@/components/Icon';
-import { Chip } from '@/components/primitives';
 import { PageHeader, Screen } from '@/components/Screen';
-import { SegmentedControl } from '@/components/SegmentedControl';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
-import { Text } from '@/components/Text';
 import { useDirection } from '@/i18n';
 import { prefsStorage } from '@/lib/storage';
-import { space, textStyle, trackPalette, useTheme, useTrackPalette } from '@/theme';
+import { onDark, space, useTheme } from '@/theme';
+import { Chip, HeroPanel, Icon, SegmentedControl, Text } from '@/ui';
 
 const LEVELS = ['', 'beginner', 'intermediate', 'advanced'] as const;
 
+/** Courses: reachable from Home (not a tab any more). Search, track and level filters, then the course cards. */
 export default function Courses() {
-  const colors = useTheme();
+  const c = useTheme();
   const { t } = useTranslation();
-  const { isArabic, isRTL } = useDirection();
+  const { isRTL } = useDirection();
   const { user } = useAuth();
   const tracks = useTracks();
   const [track, setTrack] = useState<TrackCode>('pro');
   const [level, setLevel] = useState<string>('');
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
+  const [focused, setFocused] = useState(false);
 
   // Default segment: onboarding choice, else the profile's preferred track.
   useEffect(() => {
@@ -47,7 +46,7 @@ export default function Courses() {
   const courses = useCourses(track, level, q);
   const enrollments = useEnrollments();
   const enrolledCourseIds = useMemo(() => new Set(enrollments.data?.map((e) => e.course.id) ?? []), [enrollments.data]);
-  const p = useTrackPalette(track);
+  const quran = track === 'quran';
   const meta = tracks.data?.find((tr) => tr.code === track);
 
   const changeTrack = (code: TrackCode) => {
@@ -59,59 +58,56 @@ export default function Courses() {
     <Screen tabs refreshing={courses.isRefetching} onRefresh={() => courses.refetch()}>
       <PageHeader title={t('courses.title')} />
       <SegmentedControl
+        label={t('courses.track')}
         value={track}
         onChange={changeTrack}
         options={[
-          { value: 'pro', label: t('tracks.pro'), color: trackPalette('pro', colors).main },
-          { value: 'quran', label: t('tracks.quran'), color: trackPalette('quran', colors).main },
+          { value: 'pro', label: t('tracks.pro') },
+          { value: 'quran', label: t('tracks.quran') },
         ]}
       />
 
-      {/* Track hero: each world has its own colour and ornament */}
-      <View style={{ backgroundColor: p.deep, borderRadius: 26, padding: space.lg, overflow: 'hidden', gap: 4 }}>
-        {track === 'quran' ? (
-          <View style={{ position: 'absolute', end: 18, top: 18, width: 56, height: 56, borderWidth: 2, borderColor: p.accent, borderRadius: 10, transform: [{ rotate: '45deg' }] }} />
-        ) : (
-          <View style={{ position: 'absolute', end: -30, top: -40, width: 160, height: 160, borderRadius: 80, backgroundColor: p.from, opacity: 0.7 }} />
-        )}
-        <Text arabic variant="small" weight="semibold" color={track === 'quran' ? '#F2DDB4' : '#DCE2FF'}>
-          {track === 'quran' ? 'لسان القرآن' : 'لسان المهني'}
+      <HeroPanel tone={quran ? 'em' : 'teal'} padding={20} style={{ gap: 4 }}>
+        <Text arabic variant="sm" weight="semibold" color={onDark.soft}>
+          {t(quran ? 'tracks.quran' : 'tracks.pro', { lng: 'ar' })}
         </Text>
-        <Text variant="h3" weight="bold" color={colors.onBrand} style={{ letterSpacing: -0.4 }}>
+        <Text variant="h2" color={c.onBrand}>
           {meta?.tagline ?? t(`tracks.${track}Tagline`)}
         </Text>
-        <Text variant="small" color="rgba(255,255,255,0.85)" style={{ maxWidth: 420 }}>
+        <Text variant="sm" color={onDark.soft}>
           {meta?.description ?? t(`tracks.${track}Body`)}
         </Text>
-      </View>
+      </HeroPanel>
 
       <View style={{ gap: space.sm }}>
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            gap: space.xs,
-            backgroundColor: colors.surface,
-            borderWidth: 1,
-            borderColor: colors.line,
+            gap: 10,
+            backgroundColor: c.card,
+            borderWidth: focused ? 2 : 1.5,
+            borderColor: focused ? c.teal : c.line2,
             borderRadius: 16,
-            paddingHorizontal: space.md - 2,
-            minHeight: 48,
+            paddingHorizontal: 16,
+            minHeight: 52,
           }}>
-          <Icon name="search" size={18} color={colors.muted} />
+          <Icon name="search" size={20} color={c.ink2} />
           <TextInput
             value={search}
             onChangeText={setSearch}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             placeholder={t('courses.searchPlaceholder')}
-            placeholderTextColor={colors.subtle}
+            placeholderTextColor={c.ink2}
             returnKeyType="search"
             accessibilityLabel={t('courses.searchPlaceholder')}
-            style={[textStyle('body', 'regular', isArabic), { flex: 1, paddingVertical: 8, color: colors.text, textAlign: isRTL ? 'right' : 'left' }]}
+            style={{ flex: 1, minHeight: 48, fontSize: 15, color: c.ink, textAlign: isRTL ? 'right' : 'left' }}
           />
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.xs }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} accessibilityLabel={t('courses.level')}>
           {LEVELS.map((lv) => (
-            <Chip key={lv || 'all'} label={t(lv ? `levels.${lv}` : 'levels.all')} selected={level === lv} color={p.main} onPress={() => setLevel(lv)} />
+            <Chip key={lv || 'all'} label={t(lv ? `levels.${lv}` : 'levels.all')} selected={level === lv} onPress={() => setLevel(lv)} />
           ))}
         </ScrollView>
       </View>
@@ -122,17 +118,17 @@ export default function Courses() {
         <ErrorState error={courses.error} onRetry={() => courses.refetch()} />
       ) : courses.data && courses.data.length > 0 ? (
         <View style={{ gap: space.md }}>
-          {courses.data.map((c) => (
+          {courses.data.map((course) => (
             <CourseCard
-              key={c.id}
-              course={c}
-              enrolled={enrolledCourseIds.has(c.id)}
-              onPress={() => router.push({ pathname: '/course/[slug]', params: { slug: c.slug } })}
+              key={course.id}
+              course={course}
+              enrolled={enrolledCourseIds.has(course.id)}
+              onPress={() => router.push({ pathname: '/course/[slug]', params: { slug: course.slug } })}
             />
           ))}
         </View>
       ) : (
-        <EmptyState icon="book-outline" title={t('courses.empty')} tint={p.tint} iconColor={p.text} />
+        <EmptyState icon="book" title={t('courses.empty')} body={q || level ? t('courses.emptyHint') : undefined} />
       )}
     </Screen>
   );

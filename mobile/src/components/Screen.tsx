@@ -3,8 +3,7 @@ import { RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { space, useTheme } from '@/theme';
-
-import { Text } from './Text';
+import { Text } from '@/ui';
 
 type Props = {
   children: ReactNode;
@@ -20,7 +19,7 @@ type Props = {
   tabs?: boolean;
 };
 
-/** Page shell: warm sand background, safe areas, 16px gutters, optional pull-to-refresh and sticky footer. */
+/** Page shell: paper background, safe areas, 16px gutters, optional pull-to-refresh and sticky footer. */
 export function Screen({
   children,
   scroll = true,
@@ -52,17 +51,16 @@ export function Screen({
   );
 }
 
-/** Large page title used at the top of tab screens. */
+/** Large page title used at the top of tab screens (v2 h1). */
 export function PageHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
-  const colors = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.sm }}>
       <View style={{ flex: 1 }}>
-        <Text variant="h2" weight="bold" color={colors.ink} style={{ letterSpacing: -0.6 }}>
+        <Text variant="h1" accessibilityRole="header">
           {title}
         </Text>
         {subtitle ? (
-          <Text muted style={{ marginTop: 2 }}>
+          <Text variant="sm" tone="muted" style={{ marginTop: 2 }}>
             {subtitle}
           </Text>
         ) : null}

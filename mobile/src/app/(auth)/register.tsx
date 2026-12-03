@@ -1,26 +1,25 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
 import { useTracks } from '@/api/hooks';
 import { useAuth } from '@/auth/AuthProvider';
 import { AuthShell, FormError } from '@/components/AuthShell';
-import { Button } from '@/components/Button';
-import { Pill } from '@/components/primitives';
-import { Text } from '@/components/Text';
-import { TextField } from '@/components/TextField';
 import { useDirection } from '@/i18n';
+import { accentPref } from '@/lib/accentPref';
 import { prefsStorage, type Prefs } from '@/lib/storage';
-import { space, trackPalette, useTheme } from '@/theme';
+import { Button, Chip, Text, TextField } from '@/ui';
 
 export default function Register() {
-  const colors = useTheme();
   const { t } = useTranslation();
   const { lang } = useDirection();
-  const { register } = useAuth();
+  const { register, updateProfile } = useAuth();
   const tracks = useTracks();
+  const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const confirmRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [prefs, setPrefs] = useState<Prefs>({});
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -52,6 +51,15 @@ export default function Register() {
         preferred_track_id: trackId,
       });
       await prefsStorage.merge({ onboardingStep: 0 });
+      const dialectId = await accentPref.get();
+      if (dialectId !== null) {
+        try {
+          await updateProfile({ dialect_id: dialectId });
+        } catch {
+          // the learner can change the accent later in Me
+        }
+        await accentPref.set(null);
+      }
     } catch (e) {
       if (e instanceof ApiError) {
         setError(e);
@@ -63,25 +71,31 @@ export default function Register() {
     }
   };
 
-  const p = prefs.track ? trackPalette(prefs.track, colors) : null;
-
   return (
     <AuthShell title={t('auth.registerTitle')} subtitle={t('auth.registerSubtitle')}>
       {prefs.track || prefs.learnerType ? (
-        <View style={{ gap: space.xs }}>
-          <Text variant="caption" muted weight="semibold">
-            {t('auth.yourChoices').toUpperCase()}
-          </Text>
-          <View style={{ flexDirection: 'row', gap: space.xs, flexWrap: 'wrap' }}>
-            {prefs.track && p ? <Pill label={t(`tracks.${prefs.track}`)} color={p.text} background={p.tint} /> : null}
-            {prefs.learnerType ? <Pill label={t(`learnerTypes.${prefs.learnerType}`)} /> : null}
+        <View style={{ gap: 8 }}>
+          <Text variant="cap" tone="muted">{t('auth.yourChoices')}</Text>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            {prefs.track ? <Chip tone={prefs.track === 'quran' ? 'em' : 'teal'} label={t(`tracks.${prefs.track}`)} /> : null}
+            {prefs.learnerType ? <Chip tone="dim" label={t(`learnerTypes.${prefs.learnerType}`)} /> : null}
           </View>
         </View>
       ) : null}
-      <View style={{ gap: space.md }}>
+      <View style={{ gap: 16 }}>
         <FormError message={formError} />
-        <TextField label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" textContentType="name" error={error?.field('name')} />
         <TextField
+          label={t('auth.name')}
+          value={name}
+          onChangeText={setName}
+          autoComplete="name"
+          textContentType="name"
+          returnKeyType="next"
+          onSubmitEditing={() => emailRef.current?.focus()}
+          error={error?.field('name')}
+        />
+        <TextField
+          inputRef={emailRef}
           label={t('auth.email')}
           value={email}
           onChangeText={setEmail}
@@ -89,25 +103,40 @@ export default function Register() {
           keyboardType="email-address"
           autoComplete="email"
           textContentType="emailAddress"
+          returnKeyType="next"
+          onSubmitEditing={() => passwordRef.current?.focus()}
           error={error?.field('email')}
         />
         <TextField
+          inputRef={passwordRef}
           label={t('auth.password')}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
           autoComplete="new-password"
           textContentType="newPassword"
-          hint={t('auth.passwordHint')}
+          returnKeyType="next"
+          onSubmitEditing={() => confirmRef.current?.focus()}
+          helper={t('auth.passwordHint')}
           error={error?.field('password')}
         />
-        <TextField label={t('auth.passwordConfirm')} value={confirm} onChangeText={setConfirm} secureTextEntry onSubmitEditing={submit} />
-        <Button title={t('auth.register')} onPress={submit} loading={busy} full size="lg" />
+        <TextField
+          inputRef={confirmRef}
+          label={t('auth.passwordConfirm')}
+          value={confirm}
+          onChangeText={setConfirm}
+          secureTextEntry
+          autoComplete="new-password"
+          textContentType="newPassword"
+          returnKeyType="go"
+          onSubmitEditing={submit}
+        />
+        <Button label={t('auth.register')} onPress={submit} loading={busy} full size="lg" press />
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
-        <Text muted>{t('auth.haveAccount')}</Text>
-        <Pressable accessibilityRole="link" onPress={() => router.replace('/login')}>
-          <Text weight="semibold" color={colors.brand}>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <Text tone="muted">{t('auth.haveAccount')}</Text>
+        <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: "center" }} onPress={() => router.replace('/login')}>
+          <Text weight="semibold" tone="teal">
             {t('auth.signIn')}
           </Text>
         </Pressable>

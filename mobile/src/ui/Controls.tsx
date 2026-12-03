@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, TextInput, View, type KeyboardTypeOptions, type TextInputProps } from 'react-native';
 
 import { useDirection } from '@/i18n';
@@ -182,6 +182,7 @@ export function TextField({
   label,
   helper,
   error,
+  inputRef,
   ...input
 }: {
   label: string;
@@ -198,6 +199,10 @@ export function TextField({
   testID?: string;
   onSubmitEditing?: () => void;
   returnKeyType?: TextInputProps['returnKeyType'];
+  /** iOS autofill hint (username, emailAddress, password, newPassword ...). */
+  textContentType?: TextInputProps['textContentType'];
+  /** Ref to the underlying input, for moving focus to the next field. */
+  inputRef?: Ref<ComponentRef<typeof TextInput>>;
 }) {
   const c = useTheme();
   const { isRTL } = useDirection();
@@ -209,6 +214,7 @@ export function TextField({
       </Text>
       <TextInput
         {...input}
+        ref={inputRef}
         accessibilityLabel={label}
         placeholderTextColor={c.ink2}
         onFocus={() => setFocused(true)}

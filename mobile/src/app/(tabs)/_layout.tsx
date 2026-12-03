@@ -1,67 +1,55 @@
+import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useTranslation } from 'react-i18next';
 
-import { useConversations } from '@/api/hooks';
-import { Icon, type IconName } from '@/components/Icon';
-import { useDirection } from '@/i18n';
-import { fontFamily, makeShadow, useThemeContext } from '@/theme';
+import { useCurrentLesson } from '@/hooks/useCurrentLesson';
+import { useTheme } from '@/theme';
+import { TabBar, type IconName, type TabItem } from '@/ui';
 
-function tabIcon(active: IconName, inactive: IconName) {
-  return function TabIcon({ focused, color }: { focused: boolean; color: unknown }) {
-    return <Icon name={focused ? active : inactive} size={22} color={typeof color === 'string' ? color : undefined} />;
-  };
-}
-
-/** Floating rounded tab bar (inset 14px, 66px high, active tab gets a brand-soft pill). */
+/**
+ * Home, Live, Speak (centre mic), Ranks, Me. The v2 TabBar mirrors in right-to-left layouts by itself (it is a row).
+ * Courses and Chat are root stack routes (src/app/courses.tsx, chat.tsx; same URLs /courses and /chat). Courses is one tap from
+ * Home; Chat is the message icon on Home and a row in Me.
+ */
 export default function TabsLayout() {
   const { t } = useTranslation();
-  const { isArabic } = useDirection();
-  const { colors, isDark } = useThemeContext();
-  // Light polling keeps the unread badge fresh; the Chat screen polls faster while open.
-  const conversations = useConversations(30_000);
-  const unread = conversations.data?.reduce((sum, c) => sum + (c.unread_count || 0), 0) ?? 0;
+  const c = useTheme();
+  const current = useCurrentLesson();
+
+  const items: TabItem[] = [
+    { key: 'index', label: t('tabs.home'), icon: 'home' },
+    { key: 'live', label: t('tabs.live'), icon: 'calendar' },
+    { key: 'speak', label: t('tabs.speak'), icon: 'mic' as IconName, mic: true },
+    { key: 'ranks', label: t('tabs.ranks'), icon: 'trophy' },
+    { key: 'profile', label: t('tabs.me'), icon: 'user' },
+  ];
 
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.brand,
-        tabBarInactiveTintColor: colors.subtle,
-        tabBarActiveBackgroundColor: colors.brandSoft,
-        tabBarStyle: {
-          position: 'absolute',
-          start: 14,
-          end: 14,
-          bottom: 14,
-          height: 66,
-          borderRadius: 26,
-          backgroundColor: colors.surface,
-          borderWidth: 1,
-          borderColor: colors.line,
-          borderTopWidth: 1,
-          borderTopColor: colors.line,
-          paddingHorizontal: 6,
-          paddingTop: 0,
-          paddingBottom: 0,
-          ...makeShadow(isDark).raised,
-        },
-        tabBarItemStyle: { borderRadius: 18, marginVertical: 7, marginHorizontal: 2 },
-        tabBarLabelStyle: { fontFamily: fontFamily('semibold', isArabic), fontSize: 10.5 },
-        sceneStyle: { backgroundColor: colors.bg },
-      }}>
-      <Tabs.Screen name="index" options={{ title: t('tabs.home'), tabBarIcon: tabIcon('home', 'home-outline') }} />
-      <Tabs.Screen name="courses" options={{ title: t('tabs.courses'), tabBarIcon: tabIcon('book', 'book-outline') }} />
-      <Tabs.Screen name="live" options={{ title: t('tabs.live'), tabBarIcon: tabIcon('videocam', 'videocam-outline') }} />
-      <Tabs.Screen
-        name="chat"
-        options={{
-          title: t('tabs.chat'),
-          tabBarIcon: tabIcon('chatbubbles', 'chatbubbles-outline'),
-          tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
-          tabBarBadgeStyle: { backgroundColor: colors.danger, color: colors.onBrand, fontSize: 10 },
-        }}
-      />
-      <Tabs.Screen name="profile" options={{ title: t('tabs.profile'), tabBarIcon: tabIcon('person-circle', 'person-circle-outline') }} />
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.paper } }}
+      tabBar={({ state }) => (
+        <TabBar
+          items={items}
+          activeKey={state.routes[state.index]?.name ?? 'index'}
+          onPress={(key) => {
+            // Speak opens the current lesson in listen-and-read mode; with no lesson it shows an honest empty state.
+            if (key === 'speak' && current.href) {
+              router.push(current.href);
+              return;
+            }
+            if (key === 'index') router.navigate('/');
+            else if (key === 'live') router.navigate('/live');
+            else if (key === 'speak') router.navigate('/speak');
+            else if (key === 'ranks') router.navigate('/ranks');
+            else if (key === 'profile') router.navigate('/profile');
+          }}
+        />
+      )}>
+      <Tabs.Screen name="index" />
+      <Tabs.Screen name="live" />
+      <Tabs.Screen name="speak" />
+      <Tabs.Screen name="ranks" />
+      <Tabs.Screen name="profile" />
     </Tabs>
   );
 }

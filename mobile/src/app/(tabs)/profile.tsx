@@ -1,27 +1,23 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, Switch, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
-import { useDialects, useInvoices, useOrders, useTracks } from '@/api/hooks';
+import { useDialects, useInvoices, useOrders, useProgress, useTracks } from '@/api/hooks';
 import type { Invoice, LearnerType, Order } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { Button } from '@/components/Button';
-import { Icon } from '@/components/Icon';
-import { Avatar, Card, Chip, Divider, Pill, SectionHeader } from '@/components/primitives';
-import { PageHeader, Screen } from '@/components/Screen';
-import { SegmentedControl } from '@/components/SegmentedControl';
-import { EmptyState, ErrorState, LoadingState } from '@/components/States';
-import { Text } from '@/components/Text';
-import { TextField } from '@/components/TextField';
+import { useUnreadCount } from '@/components/MessageButton';
+import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { setLanguage, useDirection, type Language } from '@/i18n';
 import { API_ORIGIN } from '@/lib/config';
+import { features } from '@/lib/features';
 import { longDate, money2 } from '@/lib/format';
 import { openInvoicePdf } from '@/lib/invoices';
 import { prefsStorage } from '@/lib/storage';
-import { space, trackPalette, useTheme, useThemeContext } from '@/theme';
+import { useTheme, useThemeContext } from '@/theme';
+import { Avatar, Button, Card, Chip, IconTile, SegmentedControl, SettingsRow, Switch, Text, TextField, type ChipTone } from '@/ui';
 
 const LEARNER_TYPES: LearnerType[] = ['professional', 'child', 'general'];
 
@@ -35,8 +31,24 @@ function confirm(title: string, message: string, cancel: string): Promise<boolea
   );
 }
 
+function Cap({ children }: { children: string }) {
+  return (
+    <Text variant="cap" tone="muted" accessibilityRole="header" style={{ marginTop: 4 }}>
+      {children}
+    </Text>
+  );
+}
+
+function Group({ children }: { children: React.ReactNode }) {
+  return (
+    <Card padding={0} style={{ paddingHorizontal: 14, paddingVertical: 2 }}>
+      {children}
+    </Card>
+  );
+}
+
 export default function Profile() {
-  const colors = useTheme();
+  const c = useTheme();
   const { t } = useTranslation();
   const { lang } = useDirection();
   const { mode, setMode } = useThemeContext();
@@ -45,6 +57,8 @@ export default function Profile() {
   const dialects = useDialects();
   const orders = useOrders();
   const invoices = useInvoices();
+  const progress = useProgress();
+  const unread = useUnreadCount();
 
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.name ?? '');
@@ -57,6 +71,7 @@ export default function Profile() {
   const preferredTrackId = user?.profile?.preferred_track_id ?? null;
   const dialectId = user?.profile?.dialect_id ?? null;
   const showOnLeaderboard = user?.profile?.show_on_leaderboard ?? true;
+  const dialectName = dialects.data?.find((d) => d.id === dialectId)?.name;
 
   const saveDetails = async () => {
     setSaving(true);
@@ -110,58 +125,49 @@ export default function Profile() {
   const onRefresh = () => {
     void orders.refetch();
     void invoices.refetch();
+    void progress.refetch();
     void refreshUser().catch(() => {});
   };
 
   return (
-    <Screen tabs refreshing={refreshing} onRefresh={onRefresh}>
-      <PageHeader title={t('profile.title')} />
-
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <Avatar label={user?.initials || '·'} size={64} color={colors.onBrand} background={colors.btn} />
+    <V2Screen refreshing={refreshing} onRefresh={onRefresh} gap={12}>
+      {/* Header */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Avatar initials={user?.initials || '·'} size="l" me label={user?.name} />
         <View style={{ flex: 1 }}>
-          <Text variant="title" weight="bold" color={colors.ink} style={{ letterSpacing: -0.3 }}>
+          <Text weight="semibold" numberOfLines={1} style={{ fontSize: 21, lineHeight: 26 }}>
             {user?.name}
           </Text>
-          <Text variant="small" muted>
+          <Text variant="sm" tone="muted" numberOfLines={1}>
             {user?.email}
           </Text>
-          {learnerType ? <Pill label={t(`learnerTypes.${learnerType}`)} style={{ marginTop: 6 }} /> : null}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+            {progress.data ? <Chip tone="ok" label={t('play.level', { level: progress.data.level })} /> : null}
+            {progress.data ? <Chip tone="gold" label={String(progress.data.points)} /> : null}
+            {learnerType ? <Chip tone="dim" label={t(`learnerTypes.${learnerType}`)} /> : null}
+          </View>
         </View>
-      </Card>
-
-      {/* Details */}
-      <View>
-        <SectionHeader title={t('profile.details')} action={editing ? undefined : t('profile.edit')} onAction={() => setEditing(true)} />
-        <Card style={{ gap: space.md }}>
-          {editing ? (
-            <>
-              <TextField label={t('profile.name')} value={name} onChangeText={setName} error={error?.field('name')} />
-              <TextField label={t('profile.phone')} value={phone} onChangeText={setPhone} keyboardType="phone-pad" error={error?.field('phone')} />
-              <View style={{ flexDirection: 'row', gap: space.sm }}>
-                <Button title={t('common.cancel')} variant="secondary" onPress={() => setEditing(false)} style={{ flex: 1 }} />
-                <Button title={t('common.save')} onPress={saveDetails} loading={saving} style={{ flex: 1 }} />
-              </View>
-            </>
-          ) : (
-            <>
-              <DetailRow label={t('profile.name')} value={user?.name} />
-              <Divider />
-              <DetailRow label={t('profile.email')} value={user?.email} />
-              <Divider />
-              <DetailRow label={t('profile.phone')} value={user?.phone || '—'} />
-            </>
-          )}
-        </Card>
       </View>
 
+      {/* Quick rows */}
+      <Group>
+        <SettingsRow
+          icon="message"
+          tone="ind"
+          label={t('profile.messages')}
+          sublabel={unread > 0 ? t('profile.unreadCount', { count: unread }) : undefined}
+          onPress={() => router.push('/chat')}
+        />
+        <SettingsRow icon="language" label={t('profile.accentRow')} sublabel={dialectName ?? t('play.noAccent')} />
+        {features.offline_packs ? <SettingsRow icon="download" tone="em" label={t('profile.offlinePacks')} onPress={() => {}} /> : null}
+      </Group>
+
       {dialects.data && dialects.data.length > 0 ? (
-        <View>
-          <SectionHeader title={t('play.accent')} />
-          <Text variant="small" muted style={{ marginBottom: space.xs }}>
+        <View style={{ gap: 8 }}>
+          <Text variant="sm" tone="muted">
             {t('play.accentHint')}
           </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             <Chip label={t('play.noAccent')} selected={dialectId === null} onPress={() => quickUpdate({ dialect_id: null })} />
             {dialects.data.map((d) => (
               <Chip key={d.id} label={d.name} selected={dialectId === d.id} onPress={() => quickUpdate({ dialect_id: d.id })} />
@@ -170,68 +176,93 @@ export default function Profile() {
         </View>
       ) : null}
 
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <View style={{ flex: 1 }}>
-          <Text weight="bold" color={colors.ink}>
-            {t('play.showOnBoard')}
-          </Text>
-          <Text variant="small" muted>
-            {t('play.showOnBoardHint')}
-          </Text>
-        </View>
-        <Switch
-          accessibilityLabel={t('play.showOnBoard')}
-          value={showOnLeaderboard}
-          onValueChange={(value) => quickUpdate({ show_on_leaderboard: value })}
+      <Cap>{t('profile.calmPrivacy')}</Cap>
+      <Group>
+        {features.quiet_mode_settings ? <SettingsRow label={t('profile.quietMode')} sublabel={t('profile.quietModeHint')} trailing={<Switch value={false} onValueChange={() => {}} label={t('profile.quietMode')} disabled />} /> : null}
+        {features.grace_days ? <SettingsRow label={t('profile.graceDays')} sublabel={t('profile.graceDaysHint')} trailing={<Switch value={false} onValueChange={() => {}} label={t('profile.graceDays')} disabled />} /> : null}
+        <SettingsRow
+          label={t('play.showOnBoard')}
+          sublabel={t('play.showOnBoardHint')}
+          trailing={<Switch value={showOnLeaderboard} onValueChange={(value) => quickUpdate({ show_on_leaderboard: value })} label={t('play.showOnBoard')} />}
         />
+      </Group>
+
+      {features.teacher_preference || features.kids_mode ? (
+        <>
+          <Cap>{t('profile.liveSessions')}</Cap>
+          <Group>
+            {features.teacher_preference ? <SettingsRow label={t('profile.teacherPref')} onPress={() => {}} /> : null}
+            {features.kids_mode ? <SettingsRow label={t('profile.family')} onPress={() => {}} /> : null}
+          </Group>
+        </>
+      ) : null}
+
+      {/* Details */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
+        <Cap>{t('profile.details')}</Cap>
+        {editing ? null : <Button label={t('profile.edit')} variant="link" size="sm" onPress={() => setEditing(true)} />}
+      </View>
+      <Card style={{ gap: 14 }}>
+        {editing ? (
+          <>
+            <TextField label={t('profile.name')} value={name} onChangeText={setName} error={error?.field('name')} />
+            <TextField label={t('profile.phone')} value={phone} onChangeText={setPhone} keyboardType="phone-pad" error={error?.field('phone')} />
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={{ flex: 1 }}>
+                <Button label={t('common.cancel')} variant="quiet" full onPress={() => setEditing(false)} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Button label={t('common.save')} full loading={saving} onPress={saveDetails} />
+              </View>
+            </View>
+          </>
+        ) : (
+          <>
+            <DetailRow label={t('profile.name')} value={user?.name} />
+            <DetailRow label={t('profile.email')} value={user?.email} />
+            <DetailRow label={t('profile.phone')} value={user?.phone || '—'} />
+          </>
+        )}
       </Card>
 
-      {/* Language */}
-      <View>
-        <SectionHeader title={t('profile.language')} />
-        <SegmentedControl
-          value={lang}
-          onChange={changeLanguage}
-          options={[
-            { value: 'en', label: 'English' },
-            { value: 'ar', label: 'العربية' },
-          ]}
-        />
-      </View>
+      <Cap>{t('profile.language')}</Cap>
+      <SegmentedControl
+        label={t('profile.language')}
+        value={lang}
+        onChange={changeLanguage}
+        options={[
+          { value: 'en', label: 'English' },
+          { value: 'ar', label: 'العربية' },
+        ]}
+      />
 
-      {/* Appearance */}
-      <View>
-        <SectionHeader title={t('profile.appearance')} />
-        <SegmentedControl
-          value={mode}
-          onChange={setMode}
-          options={[
-            { value: 'system', label: t('profile.themeSystem') },
-            { value: 'light', label: t('profile.themeLight') },
-            { value: 'dark', label: t('profile.themeDark') },
-          ]}
-        />
-      </View>
+      <Cap>{t('profile.appearance')}</Cap>
+      <SegmentedControl
+        label={t('profile.appearance')}
+        value={mode}
+        onChange={setMode}
+        options={[
+          { value: 'system', label: t('profile.themeSystem'), icon: 'circle-half' },
+          { value: 'light', label: t('profile.themeLight'), icon: 'sun' },
+          { value: 'dark', label: t('profile.themeDark'), icon: 'moon' },
+        ]}
+      />
 
-      {/* Learner type & track */}
-      <View>
-        <SectionHeader title={t('profile.learnerType')} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
-          {LEARNER_TYPES.map((lt) => (
-            <Chip key={lt} label={t(`learnerTypes.${lt}`)} selected={learnerType === lt} onPress={() => quickUpdate({ learner_type: lt })} />
-          ))}
-        </View>
+      <Cap>{t('profile.learnerType')}</Cap>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {LEARNER_TYPES.map((lt) => (
+          <Chip key={lt} label={t(`learnerTypes.${lt}`)} selected={learnerType === lt} onPress={() => quickUpdate({ learner_type: lt })} />
+        ))}
       </View>
 
       {tracks.data ? (
-        <View>
-          <SectionHeader title={t('profile.preferredTrack')} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+        <>
+          <Cap>{t('profile.preferredTrack')}</Cap>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {tracks.data.map((tr) => (
               <Chip
                 key={tr.id}
                 label={t(`tracks.${tr.code}`)}
-                color={trackPalette(tr.code, colors).main}
                 selected={preferredTrackId === tr.id}
                 onPress={() => {
                   void prefsStorage.merge({ track: tr.code });
@@ -240,92 +271,83 @@ export default function Profile() {
               />
             ))}
           </View>
-        </View>
+        </>
       ) : null}
 
       {/* Orders */}
-      <View>
-        <SectionHeader title={t('profile.orders')} />
-        {orders.isLoading ? (
-          <LoadingState style={{ paddingVertical: space.md }} />
-        ) : orders.isError && !orders.data ? (
-          <ErrorState error={orders.error} onRetry={() => orders.refetch()} />
-        ) : orders.data && orders.data.length > 0 ? (
-          <Card padded={false}>
-            {orders.data.map((o, i) => (
-              <View key={o.number}>
-                {i > 0 ? <Divider /> : null}
-                <OrderRow order={o} />
-              </View>
-            ))}
-          </Card>
-        ) : (
-          <EmptyState icon="card-outline" title={t('profile.noOrders')} />
-        )}
-      </View>
+      <Cap>{t('profile.orders')}</Cap>
+      {orders.isLoading ? (
+        <V2Loading padded={false} />
+      ) : orders.isError && !orders.data ? (
+        <V2Error error={orders.error} onRetry={() => orders.refetch()} />
+      ) : orders.data && orders.data.length > 0 ? (
+        <Card padding={0} style={{ paddingHorizontal: 14 }}>
+          {orders.data.map((o, i) => (
+            <View key={o.number} style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.line }}>
+              <OrderRow order={o} />
+            </View>
+          ))}
+        </Card>
+      ) : (
+        <Card>
+          <V2Empty icon="card" title={t('profile.noOrders')} />
+        </Card>
+      )}
 
       {/* Invoices */}
-      <View>
-        <SectionHeader title={t('profile.invoices')} />
-        {invoices.isLoading ? (
-          <LoadingState style={{ paddingVertical: space.md }} />
-        ) : invoices.isError && !invoices.data ? (
-          <ErrorState error={invoices.error} onRetry={() => invoices.refetch()} />
-        ) : invoices.data && invoices.data.length > 0 ? (
-          <Card padded={false}>
-            {invoices.data.map((inv, i) => (
-              <View key={inv.number}>
-                {i > 0 ? <Divider /> : null}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${inv.number} ${t('profile.openPdf')}`}
-                  onPress={() => openPdf(inv)}
-                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, opacity: pressed ? 0.7 : 1 })}>
-                  <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name="document-text-outline" size={18} color={colors.brand} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text weight="semibold">{inv.number}</Text>
-                    <Text variant="small" muted>
-                      {longDate(inv.issued_at)} · {money2(inv.total)}
-                    </Text>
-                  </View>
-                  {openingPdf === inv.number ? (
-                    <ActivityIndicator color={colors.brand} />
-                  ) : (
-                    <Pill label={t('profile.openPdf')} icon="download-outline" />
-                  )}
-                </Pressable>
+      <Cap>{t('profile.invoices')}</Cap>
+      {invoices.isLoading ? (
+        <V2Loading padded={false} />
+      ) : invoices.isError && !invoices.data ? (
+        <V2Error error={invoices.error} onRetry={() => invoices.refetch()} />
+      ) : invoices.data && invoices.data.length > 0 ? (
+        <Card padding={0} style={{ paddingHorizontal: 14 }}>
+          {invoices.data.map((inv, i) => (
+            <Pressable
+              key={inv.number}
+              accessibilityRole="button"
+              accessibilityLabel={`${inv.number} ${t('profile.openPdf')}`}
+              onPress={() => openPdf(inv)}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.line, opacity: pressed ? 0.85 : 1 })}>
+              <IconTile icon="receipt" />
+              <View style={{ flex: 1 }}>
+                <Text weight="medium">{inv.number}</Text>
+                <Text variant="sm" tone="muted">
+                  {longDate(inv.issued_at)} · {money2(inv.total)}
+                </Text>
               </View>
-            ))}
-          </Card>
-        ) : (
-          <EmptyState icon="receipt-outline" title={t('profile.noInvoices')} />
-        )}
-      </View>
+              {openingPdf === inv.number ? <ActivityIndicator color={c.teal} /> : <Chip tone="teal" icon="download" label={t('profile.openPdf')} />}
+            </Pressable>
+          ))}
+        </Card>
+      ) : (
+        <Card>
+          <V2Empty icon="receipt" title={t('profile.noInvoices')} />
+        </Card>
+      )}
 
-      <Button title={t('profile.logout')} variant="secondary" icon="log-out-outline" iconDirectional onPress={doLogout} full />
-      {__DEV__ ? <Button title="UI kit (dev only)" variant="secondary" icon="color-palette-outline" onPress={() => router.push('/ui-kit')} full /> : null}
+      <Button label={t('profile.logout')} icon="logout" variant="quiet" full onPress={doLogout} />
+      {__DEV__ ? <Button label="UI kit (dev only)" icon="grid" variant="quiet" full onPress={() => router.push('/ui-kit')} /> : null}
 
       <View style={{ alignItems: 'center', gap: 2 }}>
-        <Text variant="caption" muted>
+        <Text variant="sm" tone="muted">
           {t('profile.version', { version: Constants.expoConfig?.version ?? '1.0.0' })}
         </Text>
-        <Text variant="caption" color={colors.subtle}>
+        <Text variant="sm" tone="muted">
           {t('profile.server')}: {API_ORIGIN}
         </Text>
       </View>
-    </Screen>
+    </V2Screen>
   );
 }
 
 function DetailRow({ label, value }: { label: string; value?: string | null }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md }}>
-      <Text variant="small" muted>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 16 }}>
+      <Text variant="sm" tone="muted">
         {label}
       </Text>
-      <Text variant="small" weight="semibold" style={{ flexShrink: 1 }} numberOfLines={1}>
+      <Text variant="sm" weight="semibold" style={{ flexShrink: 1 }} numberOfLines={1}>
         {value}
       </Text>
     </View>
@@ -333,22 +355,17 @@ function DetailRow({ label, value }: { label: string; value?: string | null }) {
 }
 
 function OrderRow({ order }: { order: Order }) {
-  const colors = useTheme();
   const { t } = useTranslation();
-  const statusColor =
-    order.status === 'paid' ? [colors.success, colors.successTint]
-    : order.status === 'pending' ? [colors.warning, colors.warningTint]
-    : order.status === 'failed' || order.status === 'cancelled' ? [colors.danger, colors.dangerTint]
-    : [colors.muted, colors.surface2];
+  const tone: ChipTone = order.status === 'paid' ? 'ok' : order.status === 'pending' ? 'gold' : order.status === 'failed' || order.status === 'cancelled' ? 'bad' : 'dim';
   return (
-    <View style={{ padding: space.md, gap: 4 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>
-        <Text weight="semibold" numberOfLines={1} style={{ flex: 1 }}>
+    <View style={{ paddingVertical: 12, gap: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <Text weight="medium" numberOfLines={1} style={{ flex: 1 }}>
           {order.course?.title ?? order.number}
         </Text>
-        <Pill label={t(`orderStatus.${order.status}`, { defaultValue: order.status_label })} color={statusColor[0]} background={statusColor[1]} />
+        <Chip tone={tone} label={t(`orderStatus.${order.status}`, { defaultValue: order.status_label })} />
       </View>
-      <Text variant="small" muted>
+      <Text variant="sm" tone="muted">
         {order.number} · {longDate(order.created_at)} · {money2(order.total)}
       </Text>
     </View>
