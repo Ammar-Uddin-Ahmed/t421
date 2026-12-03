@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { radius, space, useShadow, useTheme, useTrackPalette } from '@/theme';
+import { onFill, radius, space, useShadow, useTheme, useTrackPalette } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -104,7 +104,7 @@ export function TrackBadge({ code, inverted }: { code?: string | null; inverted?
           width: 16,
           height: 16,
           borderRadius: 5,
-          backgroundColor: inverted ? '#FFFFFF' : p.main,
+          backgroundColor: inverted ? colors.onBrand : p.main,
           alignItems: 'center',
           justifyContent: 'center',
           borderWidth: code === 'quran' ? 1 : 0,
@@ -117,6 +117,20 @@ export function TrackBadge({ code, inverted }: { code?: string | null; inverted?
       <Text variant="caption" weight="bold" color={inverted ? colors.onBrand : p.text}>
         {label}
       </Text>
+      {code === 'quran' ? null : (
+        // Pro is teal like the rest of the Arabic app, so a small gold chip keeps it recognisable.
+        <View
+          style={{
+            backgroundColor: inverted ? colors.gold : colors.goldT,
+            borderRadius: radius.pill,
+            paddingHorizontal: 6,
+            paddingVertical: 1,
+          }}>
+          <Text variant="caption" weight="bold" color={inverted ? colors.ink : colors.goldX} style={{ fontSize: 10, lineHeight: 13 }}>
+            PRO
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -267,7 +281,7 @@ export function Chip({ label, selected, onPress, color }: { label: string; selec
 }
 
 /** Decorative glow circles for gradient heroes (stand-in for the eight-point-star pattern). */
-export function HeroGlow({ color = '#FFFFFF' }: { color?: string }) {
+export function HeroGlow({ color = onFill }: { color?: string }) {
   return (
     <>
       <View pointerEvents="none" style={{ position: 'absolute', top: -50, end: -40, width: 170, height: 170, borderRadius: 85, backgroundColor: color, opacity: 0.12 }} />

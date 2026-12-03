@@ -6,116 +6,224 @@
 @source '../../app/**/*.php';
 
 /*
- * Lisan design tokens — see docs/02-brand-and-design-system.md
- * Light and dark palettes live in the --c-* variables below. The <html data-theme="light|dark"> attribute is set
- * before first paint by the inline script in components/layouts/app.blade.php (stored choice, else system).
+ * Lisan design v2 tokens: the single source of colour, shape and type for the web portal.
+ * Light values are copied from docs/lisan-design-v2/reference/lisan2.css (same variable names) and must match the
+ * design. The mobile app uses the same values in mobile/src/theme/tokens.ts.
+ *
+ * Every colour has exactly one job:
+ *   teal   primary actions, selected state, hero panels      gold   points, rewards, the microphone
+ *   flame  streaks only                                      em     Quran track only
+ *   ind    AI and experts only                               ok/bad correct / incorrect
+ * The -t colours are tints (backgrounds). The -x colours are text on those tints. -d is the "press" base.
+ *
+ * <html data-theme="light|dark"> is set before first paint by the inline script in components/layouts/app.blade.php
+ * (stored choice, else system).
  */
 :root {
     color-scheme: light;
 
-    --c-bg: #f7f3ea;
-    --c-surface: #ffffff;
-    --c-surface-2: #f1ebdf;
-    --c-line: #e5dccb;
-    --c-line-strong: #d6ccb8;
-    --c-ink: #0f1d26;
-    --c-muted: #58656e;
-    --c-link: #0e5e6f;
-    --c-brand-700: #0e5e6f;
-    --c-brand-800: #0b4a58;
-    --c-brand-50: #eef7f9;
-    --c-brand-100: #dceff2;
-    --c-pro-ink: #27378a;
-    --c-pro-50: #f2f4fd;
-    --c-pro-100: #e4e8fb;
-    --c-quran-ink: #0b604a;
-    --c-quran-50: #effaf5;
-    --c-quran-100: #ddf3ea;
-    --c-gold-100: #f6ecd9;
-    --c-success: #1e8e4e;
-    --c-warning: #b86f08;
-    --c-danger: #c2362f;
-    --c-shadow: 0 1px 2px rgb(11 39 51 / 0.05), 0 10px 28px -12px rgb(11 39 51 / 0.16);
-    --c-shadow-lg: 0 2px 4px rgb(11 39 51 / 0.06), 0 24px 48px -16px rgb(11 39 51 / 0.28);
+    --ink: #0e2a33;
+    --ink2: #4b5b62;
+    --paper: #f8f5ef;
+    --card: #ffffff;
+    --sunk: #f2ede4;
+    --line: #e7e0d4;
+    --line2: #d6ccba;
+    --track: #ece6db;
+
+    --teal: #0e5e6f;
+    --teal-d: #0a4552;
+    --teal-t: #e4f0f1;
+    --teal-t2: #c6e0e4;
+    --teal-x: #0b4e5c;
+    --teal-ink: #0e5e6f; /* teal as text or an icon on paper or card (links) */
+
+    --gold: #c8963e;
+    --gold-d: #9a6f24;
+    --gold-t: #f7eedb;
+    --gold-x: #77510f;
+
+    --flame: #c2410c;
+    --flame-t: #fcebe1;
+    --flame-x: #9a3412;
+
+    --em: #0f7b5f;
+    --em-d: #0b5e48;
+    --em-t: #e2f2ea;
+    --em-x: #0a5743;
+
+    --ind: #3b4bb0;
+    --ind-t: #e9ecfa;
+    --ind-x: #2f3c93;
+
+    --ok: #17794a;
+    --ok-t: #e3f3e9;
+    --bad: #b4361a;
+    --bad-t: #fbe8e1;
+
+    --kids-ground: #fff4dd;
+    --kids-shadow: #efd9a8;
+    --quran-ground: #fbf8ef;
+
+    --sh-card: 0 1px 2px rgb(14 42 51 / 0.05);
+    --sh-lift: 0 2px 4px rgb(14 42 51 / 0.06), 0 24px 48px -16px rgb(14 42 51 / 0.28);
 }
 
+/*
+ * NOT IN DESIGN. The v2 design has no dark palette. These values are derived from the light tokens (same hue per
+ * role, inverted lightness, text-on-fill pairs kept at WCAG AA) and are shown next to the light values on the
+ * UI-kit page for review. Keep them identical to darkTokens in mobile/src/theme/tokens.ts.
+ */
 :root[data-theme='dark'] {
     color-scheme: dark;
 
-    --c-bg: #0b161d;
-    --c-surface: #112029;
-    --c-surface-2: #182b36;
-    --c-line: #233a47;
-    --c-line-strong: #2f4b5a;
-    --c-ink: #e9f0f2;
-    --c-muted: #9bacb4;
-    --c-link: #5cc4d6;
-    --c-brand-700: #137487;
-    --c-brand-800: #0f5f70;
-    --c-brand-50: #0f2f38;
-    --c-brand-100: #12404c;
-    --c-pro-ink: #a9b3f6;
-    --c-pro-50: #161d45;
-    --c-pro-100: #1a2150;
-    --c-quran-ink: #63d6b0;
-    --c-quran-50: #0c2923;
-    --c-quran-100: #0e2f27;
-    --c-gold-100: #33290f;
-    --c-success: #4cc57e;
-    --c-warning: #e6a23c;
-    --c-danger: #ef6a62;
-    --c-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -10px rgb(0 0 0 / 0.6);
-    --c-shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -16px rgb(0 0 0 / 0.7);
+    --ink: #e9f0f2;
+    --ink2: #9fb0b7;
+    --paper: #0b1a20;
+    --card: #12262e;
+    --sunk: #0e2027;
+    --line: #24404a;
+    --line2: #33525d;
+    --track: #1d343d;
+
+    --teal: #137487;
+    --teal-d: #0e5e6f;
+    --teal-t: #0f2f38;
+    --teal-t2: #14414c;
+    --teal-x: #8ed6e3;
+    --teal-ink: #5cc4d6;
+
+    --gold: #d9a94e;
+    --gold-d: #a97420;
+    --gold-t: #33290f;
+    --gold-x: #f0d28f;
+
+    --flame: #e8602c;
+    --flame-t: #3a1d10;
+    --flame-x: #ff9d6e;
+
+    --em: #0f7b5f;
+    --em-d: #0a5743;
+    --em-t: #0e2f27;
+    --em-x: #63d6b0;
+
+    --ind: #4457c4;
+    --ind-t: #1a2150;
+    --ind-x: #a9b3f6;
+
+    --ok: #4cc57e;
+    --ok-t: #10291c;
+    --bad: #ef6a62;
+    --bad-t: #3a1714;
+
+    --kids-ground: #2a2315;
+    --kids-shadow: #3d3320;
+    --quran-ground: #0e1f1b;
+
+    --sh-card: 0 1px 2px rgb(0 0 0 / 0.4);
+    --sh-lift: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -16px rgb(0 0 0 / 0.7);
 }
 
-/* Colours that change with the theme. `inline` keeps utilities pointing at the live variable. */
+/* v2 colours as utilities (bg-teal, text-ink2, border-line ...). `inline` keeps them pointing at the live variable. */
 @theme inline {
-    --color-sand-50: var(--c-bg);
-    --color-sand-100: var(--c-surface-2);
-    --color-sand-200: var(--c-line);
-    --color-sand-300: var(--c-line-strong);
-    --color-surface: var(--c-surface);
-    --color-ink: var(--c-ink);
-    --color-muted: var(--c-muted);
-    --color-link: var(--c-link);
-    --color-brand-700: var(--c-brand-700);
-    --color-brand-800: var(--c-brand-800);
-    --color-brand-50: var(--c-brand-50);
-    --color-brand-100: var(--c-brand-100);
-    --color-pro-ink: var(--c-pro-ink);
-    --color-pro-50: var(--c-pro-50);
-    --color-pro-100: var(--c-pro-100);
-    --color-quran-ink: var(--c-quran-ink);
-    --color-quran-50: var(--c-quran-50);
-    --color-quran-100: var(--c-quran-100);
-    --color-gold-100: var(--c-gold-100);
-    --color-success: var(--c-success);
-    --color-warning: var(--c-warning);
-    --color-danger: var(--c-danger);
-    --shadow-sm: var(--c-shadow);
-    --shadow-lg: var(--c-shadow-lg);
+    --color-ink: var(--ink);
+    --color-ink2: var(--ink2);
+    --color-paper: var(--paper);
+    --color-card: var(--card);
+    --color-sunk: var(--sunk);
+    --color-line: var(--line);
+    --color-line2: var(--line2);
+    --color-track: var(--track);
+
+    --color-teal: var(--teal);
+    --color-teal-d: var(--teal-d);
+    --color-teal-t: var(--teal-t);
+    --color-teal-t2: var(--teal-t2);
+    --color-teal-x: var(--teal-x);
+    --color-link: var(--teal-ink);
+
+    --color-gold: var(--gold);
+    --color-gold-d: var(--gold-d);
+    --color-gold-t: var(--gold-t);
+    --color-gold-x: var(--gold-x);
+
+    --color-flame: var(--flame);
+    --color-flame-t: var(--flame-t);
+    --color-flame-x: var(--flame-x);
+
+    --color-em: var(--em);
+    --color-em-d: var(--em-d);
+    --color-em-t: var(--em-t);
+    --color-em-x: var(--em-x);
+
+    --color-ind: var(--ind);
+    --color-ind-t: var(--ind-t);
+    --color-ind-x: var(--ind-x);
+
+    --color-ok: var(--ok);
+    --color-ok-t: var(--ok-t);
+    --color-bad: var(--bad);
+    --color-bad-t: var(--bad-t);
+
+    --color-kids-ground: var(--kids-ground);
+    --color-quran-ground: var(--quran-ground);
+
+    --shadow-sm: var(--sh-card);
+    --shadow-lg: var(--sh-lift);
 }
 
-/* Colours and type that are the same in both themes (gradients, track accents, brand ink). */
-@theme {
-    --font-sans: 'Inter', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
-    --font-arabic: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-quran: 'Amiri Quran', 'Amiri', serif;
+/*
+ * Legacy colour names, kept so views that are not migrated yet keep working and now render in v2 colours.
+ * Lisan Pro is teal like the rest of the Arabic app; indigo (ind) is only for AI and experts.
+ * These aliases are removed at the end of the v2 work (docs/design-v2/PROGRESS.md).
+ */
+@theme inline {
+    --color-surface: var(--card);
+    --color-muted: var(--ink2);
+    --color-sand-50: var(--paper);
+    --color-sand-100: var(--sunk);
+    --color-sand-200: var(--line);
+    --color-sand-300: var(--line2);
 
-    --color-brand-900: #0b2733;
+    --color-brand-700: var(--teal);
+    --color-brand-800: var(--teal-d);
+    --color-brand-50: var(--teal-t);
+    --color-brand-100: var(--teal-t2);
+
+    --color-pro-600: var(--teal);
+    --color-pro-700: var(--teal-d);
+    --color-pro-ink: var(--teal-x);
+    --color-pro-50: var(--teal-t);
+    --color-pro-100: var(--teal-t2);
+
+    --color-quran-600: var(--em);
+    --color-quran-700: var(--em-d);
+    --color-quran-ink: var(--em-x);
+    --color-quran-50: var(--em-t);
+    --color-quran-100: var(--em-t);
+
+    --color-gold-500: var(--gold);
+    --color-gold-100: var(--gold-t);
+
+    --color-success: var(--ok);
+    --color-danger: var(--bad);
+    --color-warning: var(--gold-d);
+}
+
+/* Type, plus the few colours that stay the same in both themes (text on dark hero panels). */
+@theme {
+    /* Readex Pro for all interface text, Latin and Arabic. Amiri for Quran text and fully vowelled examples only. */
+    --font-sans: 'Readex Pro', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-arabic: 'Readex Pro', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    --font-quran: 'Amiri', 'Traditional Arabic', 'Times New Roman', serif;
+
+    --color-brand-900: #0e2a33; /* ink on dark hero panels; does not flip in dark mode */
     --color-brand-600: #137487;
     --color-brand-500: #1a8a9e;
+    --color-mist: #c6e0e4; /* light text on dark hero panels */
+    --color-gold-soft: #f7eedb;
 
-    --color-pro-700: #27378a;
-    --color-pro-600: #3346a8;
-
-    --color-quran-700: #0b604a;
-    --color-quran-600: #0f7b5f;
-
-    --color-gold-500: #c8963e;
-    --color-mist: #dceff2;
-    --color-gold-soft: #f6ecd9;
-
+    /* Radius: 12 small controls and inputs, 14 buttons (16 large), 20 cards, 24 to 28 hero panels, 999 chips. */
     --radius-card: 20px;
     --radius-hero: 28px;
 }
@@ -126,7 +234,7 @@
     }
 
     body {
-        @apply bg-sand-50 text-ink;
+        @apply bg-paper text-ink;
     }
 
     /* Arabic needs more vertical room for diacritics and reads better a step larger. */
@@ -140,7 +248,7 @@
         letter-spacing: 0;
     }
 
-    /* Mirror directional icons in RTL. */
+    /* Mirror directional icons in RTL. Play, mic and search are not directional and never get .rtl-flip. */
     html[dir='rtl'] .rtl-flip {
         transform: scaleX(-1);
     }
@@ -150,42 +258,42 @@
     }
 
     ::selection {
-        background: color-mix(in srgb, var(--c-link) 28%, transparent);
+        background: color-mix(in srgb, var(--teal-ink) 28%, transparent);
     }
 }
 
 @layer components {
     .btn {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-sand-50 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[14px] px-5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
     }
     .btn-primary {
-        @apply bg-brand-700 text-white hover:bg-brand-800;
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(11 39 51 / 0.18);
+        @apply bg-teal text-white hover:bg-teal-d;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(14 42 51 / 0.18);
     }
     .btn-secondary {
-        @apply border border-sand-300 bg-surface text-ink hover:bg-sand-100;
+        @apply border border-line2 bg-card text-ink hover:bg-sunk;
     }
     .btn-ghost {
-        @apply text-link hover:bg-brand-50;
+        @apply text-link hover:bg-teal-t;
     }
     .btn-pro {
-        @apply bg-pro-600 text-white hover:bg-pro-700;
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(11 39 51 / 0.18);
+        @apply bg-teal text-white hover:bg-teal-d;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(14 42 51 / 0.18);
     }
     .btn-quran {
-        @apply bg-quran-600 text-white hover:bg-quran-700;
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(11 39 51 / 0.18);
+        @apply bg-em text-white hover:bg-em-d;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(14 42 51 / 0.18);
     }
     .btn-lg {
-        @apply min-h-13 rounded-2xl px-7 text-base;
+        @apply min-h-14 rounded-2xl px-7 text-base;
     }
 
     .card {
-        @apply rounded-card border border-sand-200 bg-surface shadow-sm;
+        @apply rounded-card border border-line bg-card shadow-sm;
     }
 
     .input {
-        @apply block min-h-11.5 w-full rounded-xl border border-sand-300 bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none;
+        @apply block min-h-11.5 w-full rounded-xl border border-line2 bg-card px-3.5 py-2.5 text-sm text-ink placeholder:text-ink2/70 focus:border-teal focus:ring-2 focus:ring-teal/30 focus:outline-none;
     }
     .label {
         @apply mb-1.5 block text-sm font-semibold text-ink;
@@ -200,23 +308,66 @@
         line-height: 2.2;
     }
 
-    /* Eight-point star from Arabic geometry; place on an absolutely positioned layer inside a dark hero. */
+    /*
+     * Eight-point star lattice: the logo star, outlined, tiled every 56px, white 1px stroke at 11% opacity.
+     * Put it on an absolutely positioned layer inside a teal, emerald or ink hero panel (see <x-star-pattern />).
+     */
     .star-pattern {
-        opacity: 0.09;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='white' stroke-width='1'%3E%3Crect x='16' y='16' width='32' height='32'/%3E%3Crect x='16' y='16' width='32' height='32' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
-        background-size: 64px 64px;
-        -webkit-mask-image: radial-gradient(120% 90% at 100% 0%, #000 0, transparent 75%);
-        mask-image: radial-gradient(120% 90% at 100% 0%, #000 0, transparent 75%);
+        opacity: 0.11;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='white' stroke-width='0.7'%3E%3Cpath d='M8 8h24v24H8z'/%3E%3Cpath d='M20 3l17 17-17 17L3 20z'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 56px 56px;
         pointer-events: none;
     }
 
-    /* Gold highlighter under a key phrase. */
-    .uline {
-        background: linear-gradient(transparent 72%, rgb(200 150 62 / 0.55) 72%);
-        padding-inline: 2px;
+    /*
+     * Logo mark: a filled eight-point star with a white ل in the centre. Size it with width/height classes;
+     * the glyph scales with the box. Variants: default teal, --em (Quran track), --gold (rewards), --light (on dark panels).
+     */
+    .logo-star {
+        position: relative;
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2.4rem;
+        height: 2.4rem;
+        container-type: size;
+        color: var(--teal);
+    }
+    .logo-star svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        fill: currentColor;
+        stroke: none;
+    }
+    .logo-star b {
+        position: relative;
+        margin-top: -2cqmin;
+        color: #fff;
+        font-family: var(--font-sans);
+        font-size: 50cqmin;
+        font-weight: 600;
+        line-height: 1;
+    }
+    .logo-star--em {
+        color: var(--em);
+    }
+    .logo-star--gold {
+        color: var(--gold);
+    }
+    .logo-star--gold b {
+        color: var(--ink);
+    }
+    .logo-star--light {
+        color: #fff;
+    }
+    .logo-star--light b {
+        color: var(--teal);
     }
 
-    /* Primary action on a dark gradient hero: stays white in both themes. */
+    /* Primary action on a dark hero panel: stays white in both themes. */
     .btn-white {
         @apply bg-white text-brand-900 hover:bg-[#eef7f9];
         box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.35);

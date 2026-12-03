@@ -1,6 +1,6 @@
 @props(['title' => null, 'track' => null, 'bare' => false])
 @php
-    $isRtl = app()->getLocale() === 'ar';
+    $isRtl = in_array(app()->getLocale(), config('lisan.rtl_locales'), true);
     $brand = config('lisan.brand');
 @endphp
 <!DOCTYPE html>
@@ -25,7 +25,7 @@
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>

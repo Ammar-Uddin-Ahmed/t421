@@ -8,8 +8,9 @@ import { prefsStorage } from '@/lib/storage';
 
 import ar from './ar';
 import en from './en';
+import { isRtlLanguage, type Language } from './locales';
 
-export type Language = 'en' | 'ar';
+export { enabledLanguages, isRtlLanguage, LOCALES, type Language } from './locales';
 
 function deviceLanguage(): Language {
   try {
@@ -29,7 +30,7 @@ i18n.use(initReactI18next).init({
 
 function applyWebDirection(lang: Language) {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-  document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+  document.documentElement.setAttribute('dir', isRtlLanguage(lang) ? 'rtl' : 'ltr');
   document.documentElement.setAttribute('lang', lang);
 }
 
@@ -42,7 +43,7 @@ export async function initLanguage(): Promise<Language> {
   if (Platform.OS !== 'web') {
     I18nManager.allowRTL(true);
     // If the layout direction doesn't match yet (e.g. a reload failed), it applies on the next launch.
-    if (I18nManager.isRTL !== (lang === 'ar')) I18nManager.forceRTL(lang === 'ar');
+    if (I18nManager.isRTL !== isRtlLanguage(lang)) I18nManager.forceRTL(isRtlLanguage(lang));
   }
   return lang;
 }
@@ -64,7 +65,7 @@ export async function setLanguage(lang: Language): Promise<void> {
     return;
   }
 
-  const wantRTL = lang === 'ar';
+  const wantRTL = isRtlLanguage(lang);
   I18nManager.allowRTL(true);
   I18nManager.forceRTL(wantRTL);
   if (I18nManager.isRTL === wantRTL) return;
@@ -90,7 +91,7 @@ export async function setLanguage(lang: Language): Promise<void> {
 export function useDirection() {
   const { i18n: inst } = useTranslation();
   const lang: Language = inst.language === 'ar' ? 'ar' : 'en';
-  const isRTL = Platform.OS === 'web' ? lang === 'ar' : I18nManager.isRTL;
+  const isRTL = Platform.OS === 'web' ? isRtlLanguage(lang) : I18nManager.isRTL;
   return { lang, isRTL, isArabic: lang === 'ar' };
 }
 

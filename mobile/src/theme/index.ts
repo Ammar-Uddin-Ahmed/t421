@@ -1,19 +1,24 @@
 /**
- * Lisan design tokens (docs/02-brand-and-design-system.md).
- * Web and mobile share the same token names so designers and engineers speak one language.
+ * Lisan theme module. Values come from ./tokens (design v2). Legacy colour names (brand700, sand50, white ...)
+ * are kept as aliases so screens that have not been migrated yet keep working; they are removed at the end of the
+ * v2 work (see docs/design-v2/PROGRESS.md).
  */
 import type { TextStyle } from 'react-native';
 
-export type ColorSet = {
-  // legacy names (semantic mapping)
-  brand900: string; // ink: headlines
-  brand700: string; // brand: text / icons / links
+import { darkTokens, lightTokens, onFill, radii, type V2Tokens } from './tokens';
+
+export * from './tokens';
+
+type LegacyColors = {
+  // legacy names (aliases)
+  brand900: string;
+  brand700: string;
   brand500: string;
-  brand100: string; // brandSoft
-  sand50: string; // bg
-  sand100: string; // surface2
-  sand200: string; // line
-  white: string; // surface
+  brand100: string;
+  sand50: string;
+  sand100: string;
+  sand200: string;
+  white: string;
   text: string;
   textMuted: string;
   textSubtle: string;
@@ -23,20 +28,16 @@ export type ColorSet = {
   warningTint: string;
   danger: string;
   dangerTint: string;
-  overlay: string;
-  // new semantic names
+  // semantic names
   bg: string;
   surface: string;
   surface2: string;
-  line: string;
-  ink: string;
   muted: string;
   subtle: string;
-  brand: string;
+  brand: string; // teal as text / icon on surfaces
   btn: string; // primary button background (white text)
   brandSoft: string;
   onBrand: string; // always white
-  gold: string;
   goldSoft: string;
   pro: string;
   proText: string;
@@ -47,87 +48,54 @@ export type ColorSet = {
   shadowColor: string;
 };
 
-const common = { onBrand: '#FFFFFF', quran: '#0F7B5F' };
+export type ColorSet = V2Tokens & LegacyColors;
 
-export const lightColors: ColorSet = {
-  ...common,
-  bg: '#F7F3EA',
-  surface: '#FFFFFF',
-  surface2: '#F1EBDF',
-  line: '#E5DCCB',
-  ink: '#0F1D26',
-  text: '#0F1D26',
-  muted: '#58656E',
-  subtle: '#87929A',
-  brand: '#0E5E6F',
-  btn: '#0E5E6F',
-  brandSoft: '#DCEFF2',
-  pro: '#3346A8',
-  proText: '#3346A8',
-  proSoft: '#E4E8FB',
-  quranText: '#0B604A',
-  quranSoft: '#DDF3EA',
-  gold: '#C8963E',
-  goldSoft: '#F6ECD9',
-  success: '#1E8E4E',
-  successTint: '#E3F4EA',
-  warning: '#B86F08',
-  warningTint: '#FBF0DC',
-  danger: '#C2362F',
-  dangerTint: '#FBE6E4',
-  overlay: 'rgba(11, 39, 51, 0.45)',
-  shadowColor: '11, 39, 51',
-  brand900: '#0F1D26',
-  brand700: '#0E5E6F',
-  brand500: '#1A8A9E',
-  brand100: '#DCEFF2',
-  sand50: '#F7F3EA',
-  sand100: '#F1EBDF',
-  sand200: '#E5DCCB',
-  white: '#FFFFFF',
-  textMuted: '#58656E',
-  textSubtle: '#87929A',
-};
+function buildColors(t: V2Tokens): ColorSet {
+  return {
+    ...t,
+    // legacy aliases
+    brand900: t.ink,
+    brand700: t.tealInk,
+    brand500: t.tealT2,
+    brand100: t.tealT,
+    sand50: t.paper,
+    sand100: t.sunk,
+    sand200: t.line,
+    white: t.card,
+    text: t.ink,
+    textMuted: t.ink2,
+    textSubtle: t.ink2,
+    success: t.ok,
+    successTint: t.okT,
+    warning: t.goldD,
+    warningTint: t.goldT,
+    danger: t.bad,
+    dangerTint: t.badT,
+    // semantic names
+    bg: t.paper,
+    surface: t.card,
+    surface2: t.sunk,
+    muted: t.ink2,
+    subtle: t.ink2,
+    brand: t.tealInk,
+    btn: t.teal,
+    brandSoft: t.tealT,
+    onBrand: onFill,
+    goldSoft: t.goldT,
+    // Lisan Pro is teal like the rest of the Arabic app; indigo (`ind`) is only for AI and experts.
+    pro: t.teal,
+    proText: t.tealX,
+    proSoft: t.tealT,
+    quran: t.em,
+    quranText: t.emX,
+    quranSoft: t.emT,
+    shadowColor: t.shadowRgb,
+  };
+}
 
-export const darkColors: ColorSet = {
-  ...common,
-  bg: '#0B161D',
-  surface: '#112029',
-  surface2: '#182B36',
-  line: '#233A47',
-  ink: '#E9F0F2',
-  text: '#E9F0F2',
-  muted: '#9BACB4',
-  subtle: '#71838D',
-  brand: '#5CC4D6',
-  btn: '#137487',
-  brandSoft: '#0F2F38',
-  pro: '#4457C4',
-  proText: '#A9B3F6',
-  proSoft: '#1A2150',
-  quranText: '#63D6B0',
-  quranSoft: '#0E2F27',
-  gold: '#D9A94E',
-  goldSoft: '#33290F',
-  success: '#4CC57E',
-  successTint: '#10291C',
-  warning: '#E6A23C',
-  warningTint: '#33250A',
-  danger: '#EF6A62',
-  dangerTint: '#3A1714',
-  overlay: 'rgba(0, 0, 0, 0.6)',
-  shadowColor: '0, 0, 0',
-  brand900: '#E9F0F2',
-  brand700: '#5CC4D6',
-  brand500: '#5CC4D6',
-  brand100: '#0F2F38',
-  sand50: '#0B161D',
-  sand100: '#182B36',
-  sand200: '#233A47',
-  white: '#112029',
-  textMuted: '#9BACB4',
-  textSubtle: '#71838D',
-};
+export const lightColors: ColorSet = buildColors(lightTokens);
+/** Dark values are NOT IN DESIGN: derived in ./tokens, pending review. */
+export const darkColors: ColorSet = buildColors(darkTokens);
 
 /** Default (light) set for non-React callers. Components should use `useTheme()`. */
 export const colors = lightColors;
@@ -139,7 +107,7 @@ export type TrackPalette = {
   main: string; // accent fill (buttons, badges)
   text: string; // accent used as text/icon on surfaces
   tint: string; // background tint
-  deep: string; // hero background (gradient mid)
+  deep: string; // hero panel background
   from: string; // gradient start
   to: string; // gradient end
   accent: string; // secondary ornament
@@ -148,12 +116,12 @@ export type TrackPalette = {
 
 export function trackPalette(code?: string | null, c: ColorSet = lightColors): TrackPalette {
   if (code === 'quran') {
-    return { code: 'quran', main: c.quran, text: c.quranText, tint: c.quranSoft, deep: '#0A4F3E', from: '#0F7B5F', to: '#082B27', accent: c.gold, onMain: '#FFFFFF' };
+    return { code: 'quran', main: c.em, text: c.emX, tint: c.emT, deep: c.em, from: c.em, to: c.emD, accent: c.gold, onMain: onFill };
   }
-  return { code: 'pro', main: c.pro, text: c.proText, tint: c.proSoft, deep: '#1C2766', from: '#3346A8', to: '#0B2733', accent: '#8C9BE8', onMain: '#FFFFFF' };
+  return { code: 'pro', main: c.teal, text: c.tealX, tint: c.tealT, deep: c.teal, from: c.teal, to: c.tealD, accent: c.tealT2, onMain: onFill };
 }
 
-export const gold = '#C8963E';
+export const gold = lightTokens.gold;
 
 /** 4-pt grid: 4, 8, 12, 16, 24, 32, 48, 64 */
 export const space = {
@@ -168,15 +136,15 @@ export const space = {
 } as const;
 
 export const radius = {
-  sm: 12, // inputs, buttons
-  md: 20, // cards
-  lg: 26, // hero panels
-  pill: 9999,
+  sm: radii.input, // inputs, small controls
+  md: radii.card, // cards
+  lg: radii.panel, // hero panels
+  pill: radii.pill,
 } as const;
 
-/** Soft shadows; deeper in dark mode. */
+/** Soft shadows; deeper in dark mode. v2 prefers borders to blur shadows, so use sparingly. */
 export function makeShadow(isDark: boolean) {
-  const rgb = isDark ? '0, 0, 0' : '11, 39, 51';
+  const rgb = isDark ? darkTokens.shadowRgb : lightTokens.shadowRgb;
   return {
     card: { boxShadow: `0px 1px 2px rgba(${rgb}, ${isDark ? 0.3 : 0.06}), 0px 4px 14px rgba(${rgb}, ${isDark ? 0.25 : 0.05})` },
     raised: { boxShadow: `0px 10px 28px rgba(${rgb}, ${isDark ? 0.45 : 0.14})` },
@@ -186,19 +154,15 @@ export const shadow = makeShadow(false);
 
 export type FontWeightName = 'regular' | 'medium' | 'semibold' | 'bold';
 
-const latinFamilies: Record<FontWeightName, string> = {
-  regular: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
+/** Readex Pro for all interface text, Latin and Arabic. Amiri for Quran text and fully vowelled examples only. */
+const uiFamilies: Record<FontWeightName, string> = {
+  regular: 'ReadexPro_400Regular',
+  medium: 'ReadexPro_500Medium',
+  semibold: 'ReadexPro_600SemiBold',
+  bold: 'ReadexPro_700Bold',
 };
 
-const arabicFamilies: Record<FontWeightName, string> = {
-  regular: 'IBMPlexSansArabic_400Regular',
-  medium: 'IBMPlexSansArabic_500Medium',
-  semibold: 'IBMPlexSansArabic_600SemiBold',
-  bold: 'IBMPlexSansArabic_700Bold',
-};
+const quranFamilies = { regular: 'Amiri_400Regular', bold: 'Amiri_700Bold' } as const;
 
 let fontsAvailable = true;
 /** Called by the root layout when Google Fonts fail to load, so we fall back to the system font. */
@@ -206,12 +170,19 @@ export function setFontsAvailable(value: boolean) {
   fontsAvailable = value;
 }
 
-export function fontFamily(weight: FontWeightName, arabic: boolean): string | undefined {
+/** `arabic` is kept for existing callers; Readex Pro covers both scripts. */
+export function fontFamily(weight: FontWeightName, _arabic?: boolean): string | undefined {
   if (!fontsAvailable) return undefined;
-  return (arabic ? arabicFamilies : latinFamilies)[weight];
+  return uiFamilies[weight];
 }
 
-/** Type scale in px (0.75 … 3 rem). Arabic body is set one step larger with taller line-height. */
+/** Amiri, for Quran text and fully vowelled example sentences only. Never use it for interface text. */
+export function quranFontFamily(weight: 'regular' | 'bold' = 'regular'): string | undefined {
+  if (!fontsAvailable) return undefined;
+  return quranFamilies[weight];
+}
+
+/** Legacy type scale (px) still used by screens that have not been migrated. v2 sizes are `typeStyles` in ./tokens. */
 export const typeScale = {
   caption: { size: 12, line: 16, arLine: 20 },
   small: { size: 14, line: 20, arLine: 24 },

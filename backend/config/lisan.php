@@ -15,6 +15,9 @@ return [
 
     'locales' => ['en', 'ar'],
 
+    // Locales laid out right-to-left. Urdu is listed so a future lang/ur.json mirrors correctly; it is not offered yet.
+    'rtl_locales' => ['ar', 'ur'],
+
     'gamification' => [
         'lesson_points' => 10,   // one-time reward per completed lesson
         'level_step' => 100,     // points per level
