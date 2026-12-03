@@ -138,6 +138,9 @@ class UserResource extends Resource
                             ->numeric()
                             ->minValue(0)
                             ->default(0),
+                        Toggle::make('is_content_reviewer')
+                            ->label(__('Content reviewer'))
+                            ->helperText(__('May publish phrase content as a qualified reviewer.')),
                     ]),
             ]);
     }

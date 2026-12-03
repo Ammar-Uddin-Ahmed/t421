@@ -5,6 +5,10 @@
         <h1 class="mt-2 text-[28px] font-semibold leading-tight">{{ $lesson->tr('title') }}</h1>
         <p class="mt-1 text-[14px] text-ink2">{{ $lesson->module->tr('title') }} · {{ $lesson->duration_minutes }} {{ __('min') }}</p>
 
+        @if (! empty($practice))
+            <x-learn.phrase-practice :practice="$practice" />
+        @endif
+
         <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" class="mt-6 flex aspect-video items-center justify-center">
             @if ($lesson->video_url)
                 <iframe src="{{ $lesson->video_url }}" title="{{ __('Lesson video') }}" class="h-full w-full rounded-[28px]" allowfullscreen></iframe>

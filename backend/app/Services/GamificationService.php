@@ -9,7 +9,6 @@ use App\Models\StudentProfile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Points, levels and streaks. Rewards are one-time per subject (a lesson or a quiz),
@@ -142,11 +141,7 @@ class GamificationService
 
     private function displayName(string $name): string
     {
-        $parts = preg_split('/\s+/', trim($name)) ?: [$name];
-        $first = $parts[0];
-        $lastInitial = count($parts) > 1 ? ' '.Str::upper(mb_substr(end($parts), 0, 1)).'.' : '';
-
-        return $first.$lastInitial;
+        return User::shortDisplayName($name);
     }
 
     private function profileFor(User $user): StudentProfile

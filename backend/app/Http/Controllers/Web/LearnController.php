@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\PhraseResource;
+use App\Models\Dialect;
 use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\LiveSession;
 use App\Services\ChatService;
 use App\Services\GamificationService;
 use App\Services\LiveSessionService;
+use App\Services\PhraseService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,7 +31,7 @@ class LearnController extends Controller
         ]);
     }
 
-    public function lesson(Request $request, Enrollment $enrollment, Lesson $lesson): View
+    public function lesson(Request $request, Enrollment $enrollment, Lesson $lesson, PhraseService $phrases): View
     {
         $this->authorizeEnrollment($request, $enrollment);
         abort_unless($lesson->module->course_id === $enrollment->course_id, 404);
@@ -45,7 +48,62 @@ class LearnController extends Controller
             'next' => $lessons[$index + 1] ?? null,
             'isCompleted' => $enrollment->completedLessons()->whereKey($lesson->id)->exists(),
             'hasQuiz' => $lesson->quiz()->where('is_published', true)->exists(),
+            'practice' => $this->phrasePractice($lesson, $request, $phrases),
         ]);
+    }
+
+    /**
+     * Published phrases of the lesson for the listen-and-read section, every accent included so the
+     * learner can switch accent on the page. Null when nothing is published.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function phrasePractice(Lesson $lesson, Request $request, PhraseService $phrases): ?array
+    {
+        $codes = $phrases->availableDialects($lesson);
+        if ($codes === []) {
+            return null;
+        }
+
+        $profileAccent = $request->user()->studentProfile?->dialect?->code;
+        $default = in_array($profileAccent, $codes, true) ? $profileAccent
+            : (in_array(PhraseService::FALLBACK_ACCENT, $codes, true) ? PhraseService::FALLBACK_ACCENT : $codes[0]);
+
+        $items = [];
+        foreach ($phrases->forLesson($lesson, $default, $request->user()) as $variant) {
+            $data = (new PhraseResource($variant))->resolve($request);
+            $items[$data['id']] = [
+                'id' => $data['id'], 'meaning' => $data['meaning'], 'tip' => $data['tip'], 'fallback' => $data['accent_used'],
+                'variants' => [$data['accent_used'] => $this->variantPayload($data)],
+            ];
+        }
+        foreach ($codes as $code) {
+            foreach ($phrases->forLesson($lesson, $code, $request->user()) as $variant) {
+                $data = (new PhraseResource($variant))->resolve($request);
+                if ($data['accent_used'] === $code) {
+                    $items[$data['id']]['variants'][$code] = $this->variantPayload($data);
+                }
+            }
+        }
+
+        return [
+            'accents' => Dialect::whereIn('code', $codes)->orderBy('sort')->orderBy('id')->get()
+                ->map(fn (Dialect $d): array => ['code' => $d->code, 'label' => $d->tr('name')])->all(),
+            'default' => $default,
+            'phrases' => array_values($items),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data  PhraseResource output
+     * @return array<string, mixed>
+     */
+    private function variantPayload(array $data): array
+    {
+        return [
+            'text_ar' => $data['text_ar'], 'transliteration' => $data['transliteration'], 'audio_url' => $data['audio_url'],
+            'reviewer' => $data['reviewer'], 'words' => $data['words'],
+        ];
     }
 
     public function complete(Request $request, Enrollment $enrollment, Lesson $lesson, GamificationService $gamification): RedirectResponse

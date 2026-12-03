@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Dev\PhrasePreviewController;
 use App\Http\Controllers\Dev\UiKitController;
 use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AuthController;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 // Design v2 component showcase: local development only.
 if (app()->environment('local')) {
     Route::get('/dev/ui-kit', UiKitController::class)->name('dev.ui-kit');
+    Route::get('/dev/phrases', PhrasePreviewController::class)->name('dev.phrases');
 }
 
 // Public site & catalog

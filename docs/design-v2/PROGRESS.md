@@ -89,3 +89,9 @@ Branch: `design-v2` (created from `f98cafe`, the Phase 3 commit). Plan: `docs/de
 - Surah names and other metadata from Tanzil's `quran-data.xml`, only fields actually in the file. Missing fields (for example Meccan/Medinan) stay out and are reported.
 - Word-by-word glosses: hidden on the home and track pages; lesson glosses are authored lesson content, show the reviewer's name, and nothing goes live until a qualified teacher has reviewed it.
 - Commercial use of the Tanzil text: you will confirm separately; not blocking.
+
+## G1 phrase content and the speaking lesson (approved 4 Dec 2026)
+- [x] Backend G1: tables lesson_phrases, phrase_variants, phrase_words, tutor_profiles.is_content_reviewer; review rule enforced in the database (PostgreSQL CHECK, verified by a rolled-back insert) and in the application; editing reviewed content sends it back to draft; PhraseService; read-only API (`GET /api/v1/lessons/{lesson}/phrases`, `GET /api/v1/phrases/{phrase}/variants/{dialect}`); admin phrase editor with Publish/Unpublish; demo phrases seeded as drafts only. Migration applied to the LOCAL dev database only.
+- [x] Mobile speaking lesson (listen-and-read) at `/practice/[lessonId]`, entry on the lesson screen and the Speak tab; web "Practise phrases" section on the lesson page. Both appear only when published phrases exist.
+- [ ] Not built: audio playback (needs `expo-audio`, approval), Hold to speak and feedback card (voice scoring), phrase completion tracking (G2), Quran phrases.
+- Decisions applied: D reviewer = admins and tutors with the flag; E credential = free text; F no Quran columns; G build-time flags.

@@ -8,6 +8,7 @@ use App\Http\Resources\CourseResource;
 use App\Http\Resources\LiveSessionResource;
 use App\Models\Enrollment;
 use App\Models\Lesson;
+use App\Models\LessonPhrase;
 use App\Services\GamificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,6 +39,10 @@ class LearningController extends Controller
 
         $enrollment->load(['course.track', 'course.modules.lessons.quiz', 'course.materials', 'cohort.tutor', 'cohort.liveSessions.tutor', 'cohort.conversation']);
         $done = $enrollment->completedLessons()->pluck('lessons.id')->all();
+        $lessonsWithPhrases = LessonPhrase::query()
+            ->whereIn('lesson_id', $enrollment->course->modules->flatMap->lessons->pluck('id'))
+            ->whereHas('variants', fn ($q) => $q->published())
+            ->pluck('lesson_id')->all();
 
         return response()->json(['data' => [
             'id' => $enrollment->id,
@@ -56,6 +61,7 @@ class LearningController extends Controller
                     'duration_minutes' => $l->duration_minutes,
                     'completed' => in_array($l->id, $done, true),
                     'has_quiz' => (bool) $l->quiz?->is_published,
+                    'has_phrases' => in_array($l->id, $lessonsWithPhrases, true),
                 ]),
             ]),
             'materials' => $enrollment->course->materials->map(fn ($m) => [

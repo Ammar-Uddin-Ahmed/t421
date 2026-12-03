@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\DialectController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\LearningController;
 use App\Http\Controllers\Api\V1\LiveSessionController;
+use App\Http\Controllers\Api\V1\PhraseController;
 use App\Http\Controllers\Api\V1\ProgressController;
 use App\Http\Controllers\Api\V1\QuizController;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         // Quizzes, points and leaderboard
         Route::get('lessons/{lesson}/quiz', [QuizController::class, 'show'])->name('quizzes.show');
         Route::post('lessons/{lesson}/quiz/attempts', [QuizController::class, 'attempt'])->middleware('throttle:30,1')->name('quizzes.attempt');
+        // Speaking phrases (published, reviewed content only)
+        Route::get('lessons/{lesson}/phrases', [PhraseController::class, 'index'])->name('phrases.index');
+        Route::get('phrases/{phrase}/variants/{dialect:code}', [PhraseController::class, 'variant'])->withoutScopedBindings()->name('phrases.variant');
         Route::get('me/progress', [ProgressController::class, 'show'])->name('progress.show');
         Route::get('leaderboard', [ProgressController::class, 'leaderboard'])->name('leaderboard.index');
 

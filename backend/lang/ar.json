@@ -309,5 +309,22 @@
     "Status": "الحالة",
     "On track": "على المسار",
     "Slowing": "يتباطأ",
-    "No activity yet": "لا نشاط بعد"
+    "No activity yet": "لا نشاط بعد",
+    "Practise phrases": "تدرّب على العبارات",
+    "Listen and read": "استمع واقرأ",
+    "Step :n of :m": "الخطوة :n من :m",
+    "Reviewed by :name": "راجعه :name",
+    "Hear it in": "استمع بلهجة",
+    "Other accents": "لهجات أخرى",
+    "Not yet reviewed in this accent. Showing :accent.": "لم تُراجع هذه العبارة بهذه اللهجة بعد. المعروض: :accent.",
+    "Listen": "استمع",
+    "Slow down": "أبطئ",
+    "No audio yet": "لا يوجد تسجيل صوتي بعد",
+    "Previous phrase": "العبارة السابقة",
+    "Next phrase": "العبارة التالية",
+    "Word by word": "كلمة بكلمة",
+    "Word meanings checked by the reviewer.": "معاني الكلمات راجعها المراجع.",
+    "Optional grammar tip": "نصيحة نحوية اختيارية",
+    "This tip never blocks your progress.": "هذه النصيحة لا تمنع تقدمك أبداً.",
+    "Skip tips": "تخطَّ النصائح"
 }

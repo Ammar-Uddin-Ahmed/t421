@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements FilamentUser
@@ -65,6 +66,25 @@ class User extends Authenticatable implements FilamentUser
     public function isTutor(): bool
     {
         return $this->role === UserRole::Tutor;
+    }
+
+    /** Admins, and tutors flagged as content reviewers, may publish phrase content. */
+    public function canReviewContent(): bool
+    {
+        if (! $this->is_active) {
+            return false;
+        }
+
+        return $this->isAdmin() || ($this->isTutor() && (bool) $this->tutorProfile?->is_content_reviewer);
+    }
+
+    /** The name other learners may see: "First L.". */
+    public static function shortDisplayName(string $name): string
+    {
+        $parts = preg_split('/\s+/', trim($name)) ?: [$name];
+        $lastInitial = count($parts) > 1 ? ' '.Str::upper(mb_substr(end($parts), 0, 1)).'.' : '';
+
+        return $parts[0].$lastInitial;
     }
 
     public function isStudent(): bool

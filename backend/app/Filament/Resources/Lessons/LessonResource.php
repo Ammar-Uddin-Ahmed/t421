@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Lessons;
 use App\Filament\Resources\Lessons\Pages\CreateLesson;
 use App\Filament\Resources\Lessons\Pages\EditLesson;
 use App\Filament\Resources\Lessons\Pages\ListLessons;
+use App\Filament\Resources\Lessons\RelationManagers\PhrasesRelationManager;
 use App\Filament\Support\AdminNavigationGroup;
 use App\Models\CourseModule;
 use App\Models\Lesson;
@@ -141,6 +142,13 @@ class LessonResource extends Resource
                 EditAction::make(),
                 DeleteAction::make(),
             ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            PhrasesRelationManager::class,
+        ];
     }
 
     public static function getPages(): array
