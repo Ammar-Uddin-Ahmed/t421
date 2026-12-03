@@ -118,23 +118,24 @@ export function KpiCard({ label, value, note, noteTone = 'muted' }: { label: str
 export type StreakDay = { label: string; initial: string; state: 'done' | 'grace' | 'today' | 'future' };
 
 /**
- * Seven-day streak row. Flame colours are for streaks only. A grace day shows a shield and the word "Grace", a done day a
- * flame, so state never relies on colour alone.
+ * Seven-day streak row, matching the "Streak" card on web-2-learner-dashboard.html. Flame colours are for streaks only.
+ *   done   = solid flame disc with a check
+ *   grace  = card disc outlined in flame with a shield; its caption is `graceLabel` in flame-x
+ *   today  = flame tint with the day letter, ringed (2px card gap, then 2px flame)
+ *   future = sunk disc with the day letter
+ * State is carried by the icon and the spoken label as well as colour.
  */
-export function StreakWeek({ days, graceLabel }: { days: StreakDay[]; graceLabel: string }) {
+export function StreakWeek({ days, graceLabel, todayLabel }: { days: StreakDay[]; graceLabel: string; todayLabel: string }) {
   const c = useTheme();
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+    <View style={{ flexDirection: 'row', gap: 6 }}>
       {days.map((d, i) => {
         const done = d.state === 'done';
         const grace = d.state === 'grace';
         const today = d.state === 'today';
+        const caption = grace ? graceLabel : today ? todayLabel : d.label;
         return (
-          <View
-            key={i}
-            accessible
-            accessibilityLabel={grace ? `${d.label}, ${graceLabel}` : d.label}
-            style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+          <View key={i} accessible accessibilityLabel={`${d.label}, ${caption}`} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
             <View
               style={{
                 width: 32,
@@ -143,21 +144,27 @@ export function StreakWeek({ days, graceLabel }: { days: StreakDay[]; graceLabel
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: done ? c.flame : grace ? c.card : today ? c.flameT : c.sunk,
-                borderWidth: grace ? 2 : today ? 2 : 0,
-                borderColor: grace ? c.flame : today ? c.flame : undefined,
+                borderWidth: grace ? 2 : 0,
+                borderColor: grace ? c.flame : undefined,
               }}>
+              {today ? (
+                <>
+                  <View pointerEvents="none" style={{ position: 'absolute', top: -2, start: -2, end: -2, bottom: -2, borderRadius: 18, borderWidth: 2, borderColor: c.card }} />
+                  <View pointerEvents="none" style={{ position: 'absolute', top: -4, start: -4, end: -4, bottom: -4, borderRadius: 20, borderWidth: 2, borderColor: c.flame }} />
+                </>
+              ) : null}
               {done ? (
-                <Icon name="flame" size={16} color={c.onBrand} />
+                <Icon name="check" size={16} color={c.onBrand} />
               ) : grace ? (
-                <Icon name="shield-check" size={16} color={c.flameX} />
+                <Icon name="shield" size={16} color={c.flameX} />
               ) : (
                 <Text weight="semibold" color={today ? c.flameX : c.ink2} style={{ fontSize: 12, lineHeight: 14 }}>
                   {d.initial}
                 </Text>
               )}
             </View>
-            <Text variant="cap" color={grace ? c.flameX : today ? c.ink : c.ink2} style={{ fontSize: 11, lineHeight: 14 }}>
-              {grace ? graceLabel : d.label}
+            <Text variant="cap" color={grace ? c.flameX : today ? c.ink : c.ink2} style={{ fontSize: 11, lineHeight: 14, letterSpacing: 0.2 }}>
+              {caption}
             </Text>
           </View>
         );

@@ -15,7 +15,7 @@ Nothing here is used in product screens yet: these are UI-kit sample strings (de
 | Top | الأول | podium label |
 | You | أنت | the reference tab uses «أنا» for "Me"; the podium needs "You" |
 | Correct | صحيح | |
-| Missed | خطأ | |
+| Incorrect | غير صحيح | decision: pairs with صحيح; feminine غير صحيحة with a feminine noun |
 | Name | الاسم | |
 | Enter your name | أدخل اسمك | |
 | As it appears on your ID | كما يظهر في هويتك | |
@@ -24,7 +24,7 @@ Nothing here is used in product screens yet: these are UI-kit sample strings (de
 | Quiet mode | الوضع الهادئ | |
 | No confetti, praise or streak reminders | بلا احتفالات أو ثناء أو تذكيرات السلسلة | |
 | Active this week | نشطون هذا الأسبوع | |
-| Weekdays (short) | إثنين، ثلاثاء، أربعاء، خميس، جمعة، سبت، أحد (single-letter initials: ن ث ر خ ج س ح) | abbreviations are a guess; check which short forms learners expect |
+| Weekdays | الإثنين، الثلاثاء، الأربعاء، الخميس، الجمعة، السبت، الأحد (single-letter initials: ن ث ر خ ج س ح) | initials are a guess; check which learners expect |
 
 ## Brand text kept in Latin on purpose
 - "PRO" on the gold chip next to Lisan Pro (web and app). It is a brand badge, not a translated word.
@@ -44,7 +44,7 @@ Local environment only (`/dev/ui-kit`). Digits are Western, as in the design.
 | Notifications | التنبيهات |
 | Daily reminder | تذكير يومي |
 | Correct / Incorrect | صحيح / غير صحيح |
-| Complete / Now / Locked | مكتمل / الآن / مقفل (the reference uses «مغلق» for Locked; align one way or the other) |
+| Complete / Now / Locked | مكتمل / الآن / مقفل (decision: مقفل everywhere) |
 | Step 3 of 5 | الخطوة 3 من 5 |
 | Top / You | الأول / أنت |
 | Students / Average / This week | الطلاب / المتوسط / هذا الأسبوع |
@@ -53,4 +53,4 @@ Local environment only (`/dev/ui-kit`). Digits are Western, as in the design.
 | Done / Grace day / Today / Upcoming | تم / يوم سماح / اليوم / قادم |
 | Weekday letters | ن ث ر خ ج س ح |
 
-Inconsistency to settle: mobile kit uses «مغلق» (reference) and web kit «مقفل» for "Locked"; and the mobile kit says «خطأ» where the web kit says «غير صحيح». Pick one wording per concept before product screens use them.
+Wording is now unified in `ARABIC_GLOSSARY.md` (one glossary for both apps, checked by `node docs/design-v2/check-arabic-glossary.mjs`): Locked = مقفل and Incorrect = غير صحيح everywhere. The whole glossary, plus every string above, still goes to a native Arabic speaker before release.

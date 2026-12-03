@@ -7,7 +7,7 @@
         'complete' => 'مكتمل', 'now' => 'الآن', 'locked' => 'مقفل', 'step' => 'الخطوة 3 من 5', 'top' => 'الأول', 'you' => 'أنت',
         'students' => 'الطلاب', 'avg' => 'المتوسط', 'week' => 'هذا الأسبوع', 'class' => 'الصف', 'friends' => 'الأصدقاء', 'school' => 'المدرسة',
         'unit' => 'الوحدة 2', 'price' => 'بكم هذا؟', 'done' => 'تم', 'grace' => 'يوم سماح', 'today' => 'اليوم', 'next' => 'قادم',
-        'days' => ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'], 'reply' => 'أهلاً! وش تبي تشرب؟', 'mine' => 'أبي قهوة لو سمحت',
+        'days' => ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'], 'streak' => ['الإثنين', 'الثلاثاء', 'الأربعاء', 'يوم سماح', 'الجمعة', 'اليوم', 'الأحد'], 'reply' => 'أهلاً! وش تبي تشرب؟', 'mine' => 'أبي قهوة لو سمحت',
         'reply_en' => 'Welcome! What would you like to drink?', 'mine_en' => 'I want a coffee please', 'level_n' => 'المستوى 4',
     ] : [
         'continue' => 'Continue', 'home' => 'Home', 'live' => 'Live', 'level' => 'Level', 'ranks' => 'Ranks', 'me' => 'Me',
@@ -16,11 +16,11 @@
         'complete' => 'Complete', 'now' => 'Now', 'locked' => 'Locked', 'step' => 'Step 3 of 5', 'top' => 'Top', 'you' => 'You',
         'students' => 'Students', 'avg' => 'Average', 'week' => 'This week', 'class' => 'Class', 'friends' => 'Friends', 'school' => 'School',
         'unit' => 'Unit 2', 'price' => 'Ask for the price', 'done' => 'Done', 'grace' => 'Grace day', 'today' => 'Today', 'next' => 'Upcoming',
-        'days' => ['M', 'T', 'W', 'T', 'F', 'S', 'S'], 'reply' => 'Welcome! What would you like to drink?', 'mine' => 'I want a coffee please',
+        'days' => ['M', 'T', 'W', 'T', 'F', 'S', 'S'], 'streak' => ['Mon', 'Tue', 'Wed', 'Grace', 'Fri', 'Today', 'Sun'], 'reply' => 'Welcome! What would you like to drink?', 'mine' => 'I want a coffee please',
         'reply_en' => null, 'mine_en' => null, 'level_n' => 'Level 4',
     ];
     $id = 'k'.($ar ? 'ar' : 'en').'-'.substr(md5((string) microtime(true).random_int(0, 99999)), 0, 6);
-    $weekStates = ['done', 'done', 'grace', 'done', 'today', 'upcoming', 'upcoming'];
+    $weekStates = ['done', 'done', 'done', 'grace', 'done', 'today', 'upcoming'];
     $weekTexts = ['done' => $t['done'], 'grace' => $t['grace'], 'today' => $t['today'], 'upcoming' => $t['next']];
 @endphp
 <div class="flex min-w-0 flex-col gap-8">
@@ -111,7 +111,11 @@
         <h3 class="{{ $h }}">Segmented (tabs, radio, links)</h3>
         <div class="flex flex-col gap-3">
             <x-ui.segmented :label="$t['ranks']" :items="[['label' => $t['friends']], ['label' => $t['class'], 'selected' => true], ['label' => $t['school']]]" />
-            <x-ui.segmented :label="$t['ranks']" mode="radio" :items="[['label' => $t['friends'], 'selected' => true], ['label' => $t['school']]]" />
+            <div x-data="{ tab: 0 }" x-on:segment-change="tab = $event.detail.index" class="flex flex-col gap-2">
+                <x-ui.segmented :label="$t['ranks']" mode="tabs" :items="[['label' => $t['friends'], 'selected' => true, 'controls' => $id.'-p0'], ['label' => $t['school'], 'controls' => $id.'-p1']]" />
+                <div role="tabpanel" id="{{ $id }}-p0" x-show="tab === 0" class="text-sm text-ink2">{{ $t['friends'] }}</div>
+                <div role="tabpanel" id="{{ $id }}-p1" x-show="tab === 1" x-cloak class="text-sm text-ink2">{{ $t['school'] }}</div>
+            </div>
             <x-ui.segmented :label="$t['home']" mode="links" :items="[['label' => $t['home'], 'href' => '#', 'selected' => true], ['label' => $t['live'], 'href' => '#']]" />
         </div>
     </section>
@@ -160,7 +164,7 @@
     <section>
         <h3 class="{{ $h }}">Streak week</h3>
         <x-ui.card class="!p-4">
-            <x-ui.streak-week :label="$t['week']" :days="collect($t['days'])->map(fn ($d, $i) => ['label' => $d, 'state' => $weekStates[$i], 'text' => $weekTexts[$weekStates[$i]]])->all()" />
+            <x-ui.streak-week :label="$t['week']" :days="collect($t['streak'])->map(fn ($d, $i) => ['label' => $d, 'initial' => $t['days'][$i], 'state' => $weekStates[$i], 'text' => $weekTexts[$weekStates[$i]]])->all()" />
         </x-ui.card>
     </section>
 

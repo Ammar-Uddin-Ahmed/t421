@@ -21,7 +21,10 @@ Branch: `design-v2` (created from `f98cafe`, the Phase 3 commit). Plan: `docs/de
 - [x] Mobile components (`mobile/src/ui`) and the dev-only UI-kit screen (`src/app/ui-kit.tsx`, link in Profile): en and ar (mirrored), light and dark side by side
 - [x] Web components (`resources/views/components/ui`) and the UI-kit page (`/dev/ui-kit`, local only): en and ar (mirrored), light and dark side by side
 - [x] 61-icon set shared by both platforms (45 from the design, 16 extras for existing features)
-- [ ] Known gaps: ring and meter fill direction does not mirror on web; segmented control has no arrow-key navigation on web; mobile TabBar is presentational and is wired to the navigator in Phase 3; streak-week on web is my design (not in the reference)
+- [x] Shared Arabic glossary (`glossary.ar.json`, `ARABIC_GLOSSARY.md`) with a check script: `node docs/design-v2/check-arabic-glossary.mjs`. Locked = مقفل, Incorrect = غير صحيح everywhere; the reference was updated to match.
+- [x] Streak week matches the reference "Streak" card (done = solid flame with a check, grace = outlined with a shield, today = ringed) on web and mobile
+- [x] Progress ring mirrors in RTL (web and mobile); segmented control is a group of buttons with aria-pressed (tabs mode with arrow keys only for tab panels)
+- [ ] Mobile TabBar is presentational; it is wired to the navigator in Phase 3
 
 ## Phase 3: Mobile, Built screens
 - [ ] Tab bar with centre mic
@@ -77,6 +80,11 @@ Branch: `design-v2` (created from `f98cafe`, the Phase 3 commit). Plan: `docs/de
 - Mobile: legacy colour aliases in `src/theme/index.ts` (`brand900`, `brand700`, `brand500`, `brand100`, `sand50/100/200`, `white`, `text`, `textMuted`, `textSubtle`, `success*`, `warning*`, `danger*`); legacy `typeScale`; `BrandMark.tsx`; packages `@expo-google-fonts/inter` and `@expo-google-fonts/ibm-plex-sans-arabic` (no longer loaded).
 - Web: legacy colour aliases in `app.css` (`sand-*`, `brand-*`, `pro-*`, `quran-*`, `gold-100/500`, `success`, `danger`, `warning`, `muted`, `surface`, `mist`, `gold-soft`); `components/logo-mark.blade.php`; weight 800 headings (Readex Pro has 400 to 700).
 - Stray hex values still in screens, to be replaced as each screen migrates: mobile `(auth)/welcome.tsx`, `(tabs)/courses.tsx`, `checkout.tsx` (payment brand colours).
+
+## Decisions (4 Dec 2026, after Phase 2)
+- Arabic wording: one shared glossary for both apps; مقفل for Locked and غير صحيح for Incorrect. `ARABIC_REVIEW.md` and the glossary still go to a native Arabic speaker before release.
+- Do not leave servers or other background processes running after a check.
+- G1 to G3: proposals in `BACKEND_PROPOSALS_G1_G3.md`; nothing written or run until approved. G4 to G11 wait.
 
 ## Quran decisions (4 Dec 2026)
 - Tanzil Uthmani, **XML** (each verse tagged with surah and ayah). Pause marks ON, sajdah signs ON, rub-el-hizb OFF, sequential tanweens OFF. Tatweel-below-superscript-alef: import both variants locally, keep whichever renders correctly in Amiri on iOS, Android and web, with screenshots. Downloaded file committed unchanged with its SHA-256.

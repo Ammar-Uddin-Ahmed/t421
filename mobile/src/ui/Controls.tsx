@@ -10,7 +10,10 @@ import { Text } from './Text';
 import { IconTile } from './Surfaces';
 import type { Tone } from './tones';
 
-/** Segmented control: sunk track, 44px options, the selected one is a white card. Reads as a radio group. */
+/**
+ * Segmented control: sunk track, 44px options, the selected one is a white card. A group of buttons where one is pressed
+ * (selected state), not a radio group and not tabs. If it ever switches tab panels, use the tab role and arrow keys instead.
+ */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -24,19 +27,16 @@ export function SegmentedControl<T extends string>({
 }) {
   const c = useTheme();
   return (
-    <View
-      accessibilityRole="radiogroup"
-      accessibilityLabel={label}
-      style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 14, backgroundColor: c.sunk }}>
+    <View accessibilityLabel={label} style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 14, backgroundColor: c.sunk }}>
       {options.map((o) => {
         const on = o.value === value;
         return (
           <Pressable
             key={o.value}
             onPress={() => onChange(o.value)}
-            accessibilityRole="radio"
+            accessibilityRole="button"
             accessibilityLabel={o.label}
-            accessibilityState={{ checked: on }}
+            accessibilityState={{ selected: on }}
             style={{
               flex: 1,
               minHeight: layout.touchTarget,

@@ -46,19 +46,19 @@ type Lang = 'en' | 'ar';
 const S = {
   en: {
     cont: 'Continue', claim: 'Claim 20 points', notNow: 'Not now', home: 'Home', live: 'Live', speak: 'Speak', ranks: 'Ranks', me: 'Me',
-    level: 'Level 4', goal: 'Daily goal', path: 'Your path', complete: 'Complete', now: 'Now', locked: 'Locked', greetings: 'Greetings',
+    level: 'Level 4', goal: 'Daily goal', path: 'Your path', complete: 'Complete', now: 'Now', locked: 'Locked', today: 'Today', greetings: 'Greetings',
     market: 'At the market', gulf: 'Saudi / Gulf', streak: '12 day streak', points: '1,240 points', grace: 'Grace', top: 'Top', you: 'You',
-    correct: 'Correct', missed: 'Missed', name: 'Name', nameErr: 'Enter your name', helper: 'As it appears on your ID', step: 'Step 3 of 5',
+    correct: 'Correct', missed: 'Incorrect', name: 'Name', nameErr: 'Enter your name', helper: 'As it appears on your ID', step: 'Step 3 of 5',
     msgAi: 'Welcome! What would you like to drink?', msgMe: 'I want a coffee please', ai: 'AI', back: 'Back', search: 'Search', settings: 'Quiet mode',
     settingsSub: 'No confetti, praise or streak reminders', students: 'Active this week',
   },
   ar: {
     // From the design reference (mobile-11): cont, home, live, speak, ranks, me, level, goal, path, complete, now, locked, greetings, market, gulf, step.
-    // Everything else on this line is NEW and needs native review (see docs/design-v2/ARABIC_REVIEW.md).
+    // Wording follows docs/design-v2/ARABIC_GLOSSARY.md (one glossary for both apps). Everything not in the reference is NEW and needs native review (docs/design-v2/ARABIC_REVIEW.md).
     cont: 'تابع', claim: 'احصل على 20 نقطة', notNow: 'ليس الآن', home: 'الرئيسية', live: 'مباشر', speak: 'تحدّث', ranks: 'الترتيب', me: 'أنا',
-    level: 'المستوى 4', goal: 'الهدف اليومي', path: 'مسارك', complete: 'مكتمل', now: 'الآن', locked: 'مغلق', greetings: 'التحيات',
+    level: 'المستوى 4', goal: 'الهدف اليومي', path: 'مسارك', complete: 'مكتمل', now: 'الآن', locked: 'مقفل', today: 'اليوم', greetings: 'التحيات',
     market: 'في السوق', gulf: 'السعودية / الخليج', streak: '12 يومًا متتاليًا', points: '1,240 نقطة', grace: 'يوم سماح', top: 'الأول', you: 'أنت',
-    correct: 'صحيح', missed: 'خطأ', name: 'الاسم', nameErr: 'أدخل اسمك', helper: 'كما يظهر في هويتك', step: '2 من 5',
+    correct: 'صحيح', missed: 'غير صحيح', name: 'الاسم', nameErr: 'أدخل اسمك', helper: 'كما يظهر في هويتك', step: '2 من 5',
     msgAi: 'أهلاً! وش تبي تشرب؟', msgMe: 'أبي قهوة لو سمحت', ai: 'AI', back: 'رجوع', search: 'بحث', settings: 'الوضع الهادئ',
     settingsSub: 'بلا احتفالات أو ثناء أو تذكيرات السلسلة', students: 'نشطون هذا الأسبوع',
   },
@@ -69,10 +69,10 @@ const DAYS = {
     { label: 'Mon', initial: 'M' }, { label: 'Tue', initial: 'T' }, { label: 'Wed', initial: 'W' }, { label: 'Thu', initial: 'T' },
     { label: 'Fri', initial: 'F' }, { label: 'Sat', initial: 'S' }, { label: 'Sun', initial: 'S' },
   ],
-  // NEW Arabic (weekday abbreviations), needs native review.
+  // NEW Arabic (weekday names and initials), needs native review.
   ar: [
-    { label: 'إثنين', initial: 'ن' }, { label: 'ثلاثاء', initial: 'ث' }, { label: 'أربعاء', initial: 'ر' }, { label: 'خميس', initial: 'خ' },
-    { label: 'جمعة', initial: 'ج' }, { label: 'سبت', initial: 'س' }, { label: 'أحد', initial: 'ح' },
+    { label: 'الإثنين', initial: 'ن' }, { label: 'الثلاثاء', initial: 'ث' }, { label: 'الأربعاء', initial: 'ر' }, { label: 'الخميس', initial: 'خ' },
+    { label: 'الجمعة', initial: 'ج' }, { label: 'السبت', initial: 'س' }, { label: 'الأحد', initial: 'ح' },
   ],
 } as const;
 
@@ -257,6 +257,7 @@ function Samples({ lang }: { lang: Lang }) {
         <Card>
           <StreakWeek
             graceLabel={t.grace}
+            todayLabel={t.today}
             days={DAYS[lang].map((d, i) => ({ ...d, state: (['done', 'done', 'done', 'grace', 'done', 'today', 'future'] as const)[i] }))}
           />
         </Card>

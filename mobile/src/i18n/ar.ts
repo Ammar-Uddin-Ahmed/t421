@@ -6,7 +6,7 @@ const ar: Shape<Resources> = {
   common: {
     appName: 'لسان',
     tagline: 'تكلّمها… وافهمها',
-    continue: 'متابعة',
+    continue: 'تابع',
     back: 'رجوع',
     retry: 'حاول مرة أخرى',
     cancel: 'إلغاء',
