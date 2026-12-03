@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Dev\DashboardCardsPreviewController;
 use App\Http\Controllers\Dev\PhrasePreviewController;
 use App\Http\Controllers\Dev\UiKitController;
 use App\Http\Controllers\Web\AccountController;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Route;
 if (app()->environment('local')) {
     Route::get('/dev/ui-kit', UiKitController::class)->name('dev.ui-kit');
     Route::get('/dev/phrases', PhrasePreviewController::class)->name('dev.phrases');
+    Route::get('/dev/dashboard-cards', DashboardCardsPreviewController::class)->name('dev.dashboard-cards');
 }
 
 // Public site & catalog
@@ -64,6 +66,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/learn/{enrollment}', [LearnController::class, 'show'])->name('learn.show');
     Route::get('/learn/{enrollment}/lessons/{lesson}', [LearnController::class, 'lesson'])->name('learn.lesson');
     Route::post('/learn/{enrollment}/lessons/{lesson}/complete', [LearnController::class, 'complete'])->name('learn.complete');
+    Route::post('/learn/{enrollment}/lessons/{lesson}/phrases/{phrase}/complete', [LearnController::class, 'completePhrase'])->middleware('throttle:120,1')->name('learn.phrase.complete');
     Route::get('/learn/{enrollment}/lessons/{lesson}/quiz', [QuizController::class, 'show'])->name('learn.quiz');
     Route::post('/learn/{enrollment}/lessons/{lesson}/quiz', [QuizController::class, 'attempt'])->middleware('throttle:30,1')->name('learn.quiz.attempt');
     Route::get('/leaderboard', LeaderboardController::class)->name('leaderboard');

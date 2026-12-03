@@ -7,12 +7,14 @@ use App\Http\Resources\PhraseResource;
 use App\Models\Dialect;
 use App\Models\Enrollment;
 use App\Models\Lesson;
+use App\Models\LessonPhrase;
 use App\Models\LiveSession;
 use App\Services\ChatService;
 use App\Services\GamificationService;
 use App\Services\LiveSessionService;
 use App\Services\PhraseService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -48,7 +50,7 @@ class LearnController extends Controller
             'next' => $lessons[$index + 1] ?? null,
             'isCompleted' => $enrollment->completedLessons()->whereKey($lesson->id)->exists(),
             'hasQuiz' => $lesson->quiz()->where('is_published', true)->exists(),
-            'practice' => $this->phrasePractice($lesson, $request, $phrases),
+            'practice' => $this->phrasePractice($enrollment, $lesson, $request, $phrases),
         ]);
     }
 
@@ -58,7 +60,7 @@ class LearnController extends Controller
      *
      * @return array<string, mixed>|null
      */
-    private function phrasePractice(Lesson $lesson, Request $request, PhraseService $phrases): ?array
+    private function phrasePractice(Enrollment $enrollment, Lesson $lesson, Request $request, PhraseService $phrases): ?array
     {
         $codes = $phrases->availableDialects($lesson);
         if ($codes === []) {
@@ -90,6 +92,7 @@ class LearnController extends Controller
             'accents' => Dialect::whereIn('code', $codes)->orderBy('sort')->orderBy('id')->get()
                 ->map(fn (Dialect $d): array => ['code' => $d->code, 'label' => $d->tr('name')])->all(),
             'default' => $default,
+            'completeUrl' => route('learn.phrase.complete', [$enrollment, $lesson, 'PHRASE']),
             'phrases' => array_values($items),
         ];
     }
@@ -125,6 +128,18 @@ class LearnController extends Controller
         return $next
             ? redirect()->route('learn.lesson', [$enrollment, $next])->with('status', $message)
             : redirect()->route('learn.show', $enrollment)->with('status', $message);
+    }
+
+    /** Records that the learner went through a phrase on the lesson page (listen mode). Idempotent per phrase per day. */
+    public function completePhrase(Request $request, Enrollment $enrollment, Lesson $lesson, LessonPhrase $phrase, PhraseService $phrases, GamificationService $gamification): JsonResponse
+    {
+        $this->authorizeEnrollment($request, $enrollment);
+        abort_unless($lesson->module->course_id === $enrollment->course_id && $phrase->lesson_id === $lesson->id, 404);
+        abort_unless($phrase->variants()->published()->exists(), 404);
+
+        $recorded = $phrases->complete($request->user(), $phrase, 'listen');
+
+        return response()->json(['recorded' => $recorded, 'daily_goal' => $gamification->dailyGoal($request->user())]);
     }
 
     public function join(Request $request, LiveSession $liveSession, LiveSessionService $live): RedirectResponse

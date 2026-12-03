@@ -10,7 +10,7 @@
 
         <div class="mt-8 grid gap-6 lg:grid-cols-3">
             <div class="min-w-0 space-y-6 lg:col-span-2">
-                <x-progress-card :progress="$progress" />
+                <x-progress-card :progress="$progress" :quiet="$quietMode" />
 
                 {{-- Next live session --}}
                 @if ($nextSession)
@@ -71,6 +71,8 @@
             </div>
 
             <aside class="min-w-0 space-y-6">
+                <x-dashboard.streak-goal-cards :streak-card="$streakCard" :daily-goal="$dailyGoal" :streak="$progress['current_streak']" :quiet="$quietMode" />
+
                 <x-ui.card>
                     <div class="flex items-center justify-between"><h2 class="text-[17px] font-semibold">{{ __('Upcoming classes') }}</h2><x-ui.icon name="calendar" class="h-5 w-5 text-ink2" /></div>
                     <ul class="mt-3 divide-y divide-line">

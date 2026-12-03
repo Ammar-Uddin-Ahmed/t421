@@ -343,5 +343,15 @@
     "No preference": "بلا تفضيل",
     "Women teachers": "معلمات",
     "Men teachers": "معلمون",
-    "Only you can see this.": "أنت وحدك ترى هذا."
+    "Only you can see this.": "أنت وحدك ترى هذا.",
+    "Streak": "السلسلة",
+    "Today": "اليوم",
+    "Grace day": "يوم سماح",
+    "No activity": "لا نشاط",
+    "Upcoming": "قادم",
+    ":day used a grace day, so your streak is safe.": "استُخدم يوم سماح في :day، فسلسلتك بأمان.",
+    ":days used grace days, so your streak is safe.": "استُخدمت أيام سماح في :days، فسلسلتك بأمان.",
+    ":count phrase left|:count phrases left": "{1} بقيت عبارة واحدة|{2} بقيت عبارتان|[3,10] بقيت :count عبارات|[11,*] بقيت :count عبارة",
+    "Daily goal reached": "اكتمل الهدف اليومي",
+    "Finish": "إنهاء"
 }

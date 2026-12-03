@@ -37,13 +37,19 @@ class DashboardController extends Controller
 
         $conversations = $user->conversations()->with(['latestMessage.user', 'participants'])->orderByDesc('last_message_at')->limit(4)->get();
 
+        $user->load('studentProfile.preferredTrack');
+        $progress = $gamification->summary($user);
+
         return view('dashboard', [
-            'user' => $user->load('studentProfile.preferredTrack'),
+            'user' => $user,
+            'quietMode' => (bool) $user->studentProfile?->quiet_mode,
+            'streakCard' => $gamification->weekCard($progress['week'], app()->getLocale()),
+            'dailyGoal' => $gamification->dailyGoal($user),
             'enrollments' => $enrollments,
             'nextSession' => $nextSessions->first(),
             'upcomingSessions' => $nextSessions->skip(1),
             'conversations' => $conversations,
-            'progress' => $gamification->summary($user),
+            'progress' => $progress,
         ]);
     }
 }

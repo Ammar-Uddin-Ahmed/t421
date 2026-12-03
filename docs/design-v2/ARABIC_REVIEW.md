@@ -113,3 +113,6 @@ Wording notes for the reviewer: «انطقها» (Say it) and «راجعه :name
 ## G2/G3 web account settings and Quran credits (new strings, need native review)
 - **Learning settings (web Account page):** إعدادات التعلّم · عبارات للتدرّب عليها كل يوم. · بلا احتفالات أو عبارات تشجيع أو تذكيرات بالسلسلة. · أيام السماح · حافظ على سلسلتك عندما يفوتك يوم. تُستخدم تلقائيًا. · تفضيل المعلم · بلا تفضيل · معلمات · معلمون · أنت وحدك ترى هذا. (Daily goal and Quiet mode use the glossary words.)
 - **Credits page (`/credits`):** حول المنصة والاعتمادات · نص القرآن · نص القرآن: مشروع تنزيل، tanzil.net (CC BY 3.0) · يُعرض نص القرآن كما نشره مشروع تنزيل تمامًا، ولا يُغيَّر أبدًا. · إشعار حقوق النشر من ملف بيانات تنزيل
+
+## Web dashboard cards and phrase completion (new strings, need native review)
+السلسلة · اليوم · يوم سماح · لا نشاط · قادم · استُخدم يوم سماح في :day، فسلسلتك بأمان. · استُخدمت أيام سماح في :days، فسلسلتك بأمان. · بقيت … عبارة (plural forms of "N phrases left") · اكتمل الهدف اليومي · إنهاء.

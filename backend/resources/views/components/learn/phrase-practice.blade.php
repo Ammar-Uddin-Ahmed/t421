@@ -2,7 +2,7 @@
 {{-- Web-3 speaking lesson, listen-and-read mode. Reviewed (published) content only; scoring and the microphone are Later.
      $practice = ['accents' => [['code', 'label']], 'default' => code, 'phrases' => [['id', 'meaning', 'tip', 'fallback' => code,
        'variants' => [code => ['text_ar', 'transliteration', 'audio_url', 'reviewer' => ['name', 'credential'], 'words' => [['text_ar', 'gloss']]]]]]]
-     Switching accent and moving between phrases is client-side only; nothing is saved. --}}
+     Switching accent is client-side only. Leaving a phrase (Next, Previous, Finish) posts completion once per phrase per page view to $practice['completeUrl'] (URL with the word PHRASE for the id); failures are ignored. No praise. --}}
 @php
     $accents = $practice['accents'];
     $segments = collect($accents)->map(fn ($a) => ['label' => $a['label'], 'value' => $a['code'], 'selected' => $a['code'] === $practice['default']])->all();
@@ -22,7 +22,17 @@
         label(code) { return (this.accents.find(a => a.code === code) || {}).label || code; },
         others() { return this.accents.filter(a => a.code !== this.shownCode && this.phrase.variants[a.code]); },
         reviewer() { const r = this.variant.reviewer; if (!r || !r.name) { return ''; } return @js(__('Reviewed by :name')).replace(':name', '⁨' + r.name + '⁩') + (r.credential ? ', ' + r.credential : ''); },
-        go(step) { this.index = Math.max(0, Math.min(this.phrases.length - 1, this.index + step)); },
+        completeUrl: @js($practice['completeUrl'] ?? null),
+        csrf: @js(csrf_token()),
+        recorded: {},
+        finished: false,
+        record(p) {
+            if (! this.completeUrl || this.recorded[p.id]) { return; }
+            this.recorded[p.id] = true;
+            try { fetch(this.completeUrl.replace('PHRASE', p.id), { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'X-CSRF-TOKEN': this.csrf, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } }).catch(() => {}); } catch (e) {}
+        },
+        finish() { this.record(this.phrase); this.finished = true; },
+        go(step) { this.record(this.phrase); this.index = Math.max(0, Math.min(this.phrases.length - 1, this.index + step)); },
         play(rate) { const el = this.$refs.audio; if (!el) { return; } el.playbackRate = rate; el.currentTime = 0; el.play(); }
     }">
     <div class="rounded-[28px] border border-line bg-card p-5 sm:p-8">
@@ -69,7 +79,7 @@
 
         <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
             <x-ui.button variant="quiet" icon="chevron" class="[&>svg]:rotate-180 rtl:[&>svg]:rotate-0" x-bind:disabled="index === 0" x-on:click="go(-1)" x-bind:class="index === 0 && 'cursor-not-allowed opacity-50'">{{ __('Previous phrase') }}</x-ui.button>
-            <x-ui.button variant="primary" press iconEnd="chevron" class="rtl:[&>svg:last-child]:rotate-180" x-bind:disabled="index === phrases.length - 1" x-on:click="go(1)" x-bind:class="index === phrases.length - 1 && 'cursor-not-allowed opacity-50'">{{ __('Next phrase') }}</x-ui.button>
+            <x-ui.button variant="primary" press iconEnd="chevron" class="rtl:[&>svg:last-child]:rotate-180" x-bind:disabled="finished || (index === phrases.length - 1 && ! completeUrl)" x-on:click="index === phrases.length - 1 ? finish() : go(1)" x-bind:class="(finished || (index === phrases.length - 1 && ! completeUrl)) && 'cursor-not-allowed opacity-50'"><span x-text="index === phrases.length - 1 ? @js(__('Finish')) : @js(__('Next phrase'))">{{ __('Next phrase') }}</span></x-ui.button>
         </div>
     </div>
 

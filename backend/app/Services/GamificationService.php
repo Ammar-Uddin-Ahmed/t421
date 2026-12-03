@@ -153,6 +153,43 @@ class GamificationService
     }
 
     /**
+     * The summary's week shaped for the streak card: a label, a day initial, a ui state and screen-reader words per day,
+     * plus the sentence about grace days (null unless the week actually contains one). A missed day looks like an upcoming one: never red.
+     *
+     * @param  array<int, array{date: string, state: string}>  $week
+     * @return array{days: array<int, array{label: string, initial: string, state: string, text: string}>, graceSentence: string|null}
+     */
+    public function weekCard(array $week, string $locale): array
+    {
+        $days = [];
+        $graceDays = [];
+
+        foreach ($week as $entry) {
+            $date = CarbonImmutable::parse($entry['date'])->locale($locale);
+            $short = $date->translatedFormat('D');
+            [$ui, $label, $text] = match ($entry['state']) {
+                'done' => ['done', $short, __('Done')],
+                'grace' => ['grace', __('Grace day'), __('Grace day')],
+                'today' => ['today', __('Today'), __('Today')],
+                'missed' => ['upcoming', $short, __('No activity')],
+                default => ['upcoming', $short, __('Upcoming')],
+            };
+            if ($entry['state'] === 'grace') {
+                $graceDays[] = $date->translatedFormat('l');
+            }
+            $days[] = ['label' => $label, 'initial' => mb_substr($short, 0, 1), 'state' => $ui, 'text' => $text];
+        }
+
+        $sentence = match (count($graceDays)) {
+            0 => null,
+            1 => __(':day used a grace day, so your streak is safe.', ['day' => $graceDays[0]]),
+            default => __(':days used grace days, so your streak is safe.', ['days' => implode($locale === 'ar' ? '، ' : ', ', $graceDays)]),
+        };
+
+        return ['days' => $days, 'graceSentence' => $sentence];
+    }
+
+    /**
      * The days strictly between the last active day and today.
      *
      * @return array<int, string> Y-m-d
