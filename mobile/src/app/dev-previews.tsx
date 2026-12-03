@@ -10,8 +10,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Cohort, Course, LiveSession, Order, Payment, Track } from '@/api/types';
 import { MethodList, METHODS, OrderSummary } from '@/components/CheckoutParts';
+import { AiBanner, AiMessageList, ReplyChips, ReplyInput, type AiMessage } from '@/components/AiTutorParts';
 import { Bubble, type UiMessage } from '@/components/ChatParts';
 import { CourseCard } from '@/components/CourseCard';
+import { ExpertCard, ExpertFilters, NO_FILTERS, type ExpertFilterState } from '@/components/ExpertParts';
+import { KidsHome } from '@/components/KidsParts';
 import { PaymentResultView, type PaymentPhase } from '@/components/PaymentParts';
 import { SessionCard } from '@/components/SessionCard';
 import { useTheme } from '@/theme';
@@ -162,6 +165,13 @@ const PHASES: { phase: PaymentPhase; payment: Payment | null }[] = [
   { phase: 'pending', payment: { ...PAYMENT, status: 'pending' } },
 ];
 
+/** Fixture conversation for the AI tutor layout (text from the design reference). The shipped screen has no sample conversation. */
+const AI_MESSAGES: AiMessage[] = [
+  { id: 1, from: 'ai', text: 'أهلاً! وش تبي تشرب؟', translation: 'Welcome! What would you like to drink?' },
+  { id: 2, from: 'me', text: 'أبي قهوة لو سمحت', translation: 'I want a coffee please', clarity: 95 },
+  { id: 3, from: 'ai', text: 'عربية ولا سعودية؟', translation: 'Arabic or Saudi coffee?' },
+];
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: 12 }}>
@@ -177,6 +187,8 @@ export default function DevPreviews() {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const [method, setMethod] = useState<'mada' | 'visa' | 'mastercard' | 'applepay'>('mada');
+  const [filters, setFilters] = useState<ExpertFilterState>(NO_FILTERS);
+  const [slot, setSlot] = useState('Thu 7:00 PM');
   if (!__DEV__) return <Redirect href="/" />;
   const noop = () => {};
   return (
@@ -223,6 +235,41 @@ export default function DevPreviews() {
               <SessionCard session={x.s} now={NOW} onJoin={noop} onRecording={noop} />
             </View>
           ))}
+        </View>
+      </Section>
+
+      <Section title="AI TUTOR (flag ai_tutor): banner, bubbles with AI avatar, chips, input. Fixture conversation">
+        <View style={{ gap: 14 }}>
+          <AiBanner note="Scenario reviewed by Layla K." />
+          <AiMessageList messages={AI_MESSAGES} />
+          <ReplyChips suggestions={['سعودية، شكراً']} onSuggestion={noop} onHint={noop} onSlower={noop} />
+          <ReplyInput onMic={noop} />
+        </View>
+      </Section>
+
+      <Section title="EXPERTS (flag expert_booking): filters and expert cards. Fixture experts, prices and times">
+        <ExpertFilters value={filters} onChange={setFilters} accents={['Saudi / Gulf', 'Egyptian']} />
+        <ExpertCard
+          initials="LK"
+          name="Layla K."
+          bio="Native Gulf speaker · Riyadh"
+          rating={4.9}
+          ratingCount={212}
+          gender="women"
+          languages="English, Arabic"
+          slots={['Thu 7:00 PM', 'Fri 4:30 PM', 'Sat 10:00 AM']}
+          selectedSlot={slot}
+          onSlot={setSlot}
+          priceLabel="$14"
+          priceUnit="30 min"
+          onBook={noop}
+        />
+        <ExpertCard initials="FA" name="Faisal A." bio="Native Gulf speaker · Jeddah" rating={4.8} ratingCount={167} gender="men" languages="Small groups" priceLabel="$9" priceUnit="30 min group" onSeeTimes={noop} />
+      </Section>
+
+      <Section title="KIDS (flag kids_mode): kid home with a fixture adventure. Team up stays disabled">
+        <View style={{ backgroundColor: c.kidsGround, borderRadius: 28, padding: 20 }}>
+          <KidsHome name="Zaid" points={840} adventure={{ title: 'Fruit Island', arabic: 'تفاح', stars: 2 }} onPlay={noop} onMatch={noop} onSay={noop} onParent={noop} />
         </View>
       </Section>
     </ScrollView>

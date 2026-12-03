@@ -33,10 +33,10 @@ Branch: `design-v2` (created from `f98cafe`, the Phase 3 commit). Plan: `docs/de
 - [ ] Open: full light/dark by en/ar check of every screen on a real device; quiz with live data (demo data has none)
 
 ## Phase 4: Mobile, Designed and Later screens
-- [ ] 07 Live sessions
-- [ ] 08 Kids mode
-- [ ] 09 Quran reader
-- [ ] 06 AI tutor shell (flag off)
+- [~] 07 Live sessions: current sessions restyled in Phase 3; expert UI is a flag-gated shell with an empty state (no expert data; G6)
+- [~] 08 Kids mode: flag-gated shell, social features disabled with the consent notice (G7)
+- [ ] 09 Quran reader: blocked on the Tanzil import and your decisions
+- [x] 06 AI tutor shell (flag off, AI labelling in place)
 
 ## Phase 5: Web, Built pages
 - [x] Landing (copy changes in LANDING_COPY_CHANGES.md; real course fees, no Free/Plus)
@@ -45,8 +45,9 @@ Branch: `design-v2` (created from `f98cafe`, the Phase 3 commit). Plan: `docs/de
 - [x] Pages not in the design: track, course, login, register, checkout, result, account, chat, my course, quiz, leaderboard, 403, test payment
 
 ## Phase 6: Web, Designed pages
-- [ ] Teacher and parent view
-- [ ] Embassy portal
+- [~] Teacher view: /teach for tutors, read-only, real data only (parent tab, speaking scores, assignments, export and nudges need data that does not exist)
+- [ ] Parent view: waits for G7 (parent accounts and consent)
+- [ ] Embassy portal: waits for G8 (organisations)
 
 ## Phase 7: Arabic and accessibility pass
 - [ ] Every screen checked in ar (mirrored) and en

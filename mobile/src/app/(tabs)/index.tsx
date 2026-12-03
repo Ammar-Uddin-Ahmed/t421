@@ -65,7 +65,7 @@ export default function Home() {
 
       <ProgressCard />
 
-      {features.daily_goal || features.voice_commands ? <FlaggedRows /> : null}
+      {features.daily_goal || features.voice_commands || features.ai_tutor || features.expert_booking || features.kids_mode ? <FlaggedRows /> : null}
 
       <YourPath current={current} />
 
@@ -204,6 +204,9 @@ function FlaggedRows() {
           <Text weight="semibold">{t('home.dailyGoal')}</Text>
         </Card>
       ) : null}
+      {features.ai_tutor ? <SettingsRow icon="bulb" tone="ind" label={t('ai.title')} onPress={() => router.push('/ai-tutor')} /> : null}
+      {features.expert_booking ? <SettingsRow icon="group" tone="ind" label={t('experts.title')} onPress={() => router.push('/experts')} /> : null}
+      {features.kids_mode ? <SettingsRow icon="star" tone="gold" label={t('kids.title')} onPress={() => router.push('/kids')} /> : null}
       {features.voice_commands ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.line2, backgroundColor: c.card }}>
           <IconTile icon="mic" tone="teal" size={32} />

@@ -76,11 +76,11 @@ export function HeroPanel({
 }
 
 /** 40px rounded tile holding an icon, in a tone's tint. */
-export function IconTile({ icon, tone = 'teal', size = 40 }: { icon: IconName; tone?: Tone; size?: number }) {
+export function IconTile({ icon, tone = 'teal', size = 40, round = false }: { icon: IconName; tone?: Tone; size?: number; round?: boolean }) {
   const c = useTheme();
   const t = toneColors(c, tone);
   return (
-    <View style={{ width: size, height: size, borderRadius: 12, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderRadius: round ? size / 2 : 12, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={icon} size={Math.round(size / 2)} color={t.fg} />
     </View>
   );

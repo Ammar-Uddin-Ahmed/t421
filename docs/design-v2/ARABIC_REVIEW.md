@@ -92,3 +92,12 @@ Notes: Western digits and the Western percent sign "%" are used everywhere (the 
 | Switch conversation | تبديل المحادثة |
 
 Existing product wording kept on purpose: "Not correct" stays «غير صحيحة» in quizzes (feminine form agrees with «إجابة»; accepted by the glossary).
+
+## Phase 4: flag-gated mobile shells (new strings, need native review)
+The exact wording is in `mobile/src/i18n/ar.ts` under `ai`, `experts` and `kids`. None appear in the default build (flags are off).
+- **AI tutor:** المدرّب الذكي · الردود من ذكاء اصطناعي وليست من شخص. (AI labelling, legally important: review first) · ذكاء اصطناعي · تلميح · أعد ببطء · ردّك · قل ردّك · وضوح {{percent}}% · unavailable title and body.
+- **Experts:** جلسات الخبراء · لهجة · معلّمات فقط · معلّمون فقط · فردي · مجموعة صغيرة · موثّق · معلّمة · معلّم · احجز · عرض المواعيد · empty title and body · rating text.
+- **Kids:** الأطفال · أهلاً! · هيا نلعب · مغامرة اليوم · العب · طابقها · قلها · العب مع فريق · ولي الأمر · الأصدقاء والمسابقات تحتاج إلى موافقة أحد الوالدين (consent text: review first) · coming-soon title and body.
+
+## Phase 6 (part): web teacher view (new strings, need native review)
+الصفوف (Classes) · لوحة المعلم · قائمة المعلم · عرض المعلم · ليس لديك صفوف بعد · learner counts (plural forms: لا يوجد متعلمون | متعلم واحد | متعلمان | :count متعلمين | :count متعلمًا) · كل الصفوف · المتعلمون المسجلون · النشطون هذا الأسبوع · من :count · متوسط التقدم · يحتاج إلى تذكير · لا نشاط منذ :days أيام · تقدم المتعلمين · لا يوجد متعلمون مسجلون في هذا الصف بعد. · المتعلم · الدروس المنجزة · آخر نشاط · الحالة · على المسار · يتباطأ · لا نشاط بعد.
