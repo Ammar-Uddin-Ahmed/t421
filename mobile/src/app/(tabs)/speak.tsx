@@ -35,7 +35,18 @@ export default function Speak() {
           <Text variant="sm" color={onDark.soft}>
             {t('speak.listenReadBody')}
           </Text>
-          <Button label={t('speak.open')} variant="gold" press full icon="play-fill" onPress={() => router.push(href)} />
+          <Button
+            label={current.next.lesson.has_phrases ? t('speaking.practise') : t('speak.open')}
+            variant="gold"
+            press
+            full
+            icon="play-fill"
+            onPress={() =>
+              current.next?.lesson.has_phrases && current.active
+                ? router.push({ pathname: '/practice/[lessonId]', params: { lessonId: String(current.next.lesson.id), enrollmentId: String(current.active.id) } })
+                : router.push(href)
+            }
+          />
         </HeroPanel>
       ) : (
         <Card>

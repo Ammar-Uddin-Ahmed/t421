@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Cohort, Course, LiveSession, Order, Payment, Track } from '@/api/types';
+import type { Cohort, Course, LiveSession, Order, Payment, Phrase, Track } from '@/api/types';
 import { MethodList, METHODS, OrderSummary } from '@/components/CheckoutParts';
 import { AiBanner, AiMessageList, ReplyChips, ReplyInput, type AiMessage } from '@/components/AiTutorParts';
 import { Bubble, type UiMessage } from '@/components/ChatParts';
@@ -16,6 +16,7 @@ import { CourseCard } from '@/components/CourseCard';
 import { ExpertCard, ExpertFilters, NO_FILTERS, type ExpertFilterState } from '@/components/ExpertParts';
 import { KidsHome } from '@/components/KidsParts';
 import { PaymentResultView, type PaymentPhase } from '@/components/PaymentParts';
+import { PhraseCard, type AccentOption } from '@/components/PhraseParts';
 import { SessionCard } from '@/components/SessionCard';
 import { useTheme } from '@/theme';
 import { Button, Text } from '@/ui';
@@ -172,6 +173,28 @@ const AI_MESSAGES: AiMessage[] = [
   { id: 3, from: 'ai', text: 'عربية ولا سعودية؟', translation: 'Arabic or Saudi coffee?' },
 ];
 
+/** Fixture phrase for the speaking lesson layout (Gulf variant). The shipped screen has no sample phrases. */
+const PHRASE: Phrase = {
+  id: 1,
+  meaning: 'How much is this?',
+  text_ar: 'بكم هذا؟',
+  transliteration: 'bikam haatha?',
+  audio_url: null,
+  tip: 'In Gulf Arabic you can use كم alone for the price.',
+  accent_used: 'saudi-gulf',
+  reviewer: { name: 'Layla K.', credential: 'native Gulf speaker', reviewed_at: '2026-11-20T09:00:00Z' },
+  words: [
+    { position: 1, text_ar: 'بكم', gloss: 'how much' },
+    { position: 2, text_ar: 'هذا', gloss: 'this (masculine)' },
+  ],
+};
+const ACCENTS: AccentOption[] = [
+  { code: 'saudi-gulf', label: 'Gulf' },
+  { code: 'egyptian', label: 'Egyptian' },
+  { code: 'levantine', label: 'Levantine' },
+  ...['Iraqi', 'Moroccan', 'Sudanese', 'Yemeni', 'Jordanian', 'Tunisian'].map((label) => ({ code: label.toLowerCase(), label })),
+];
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: 12 }}>
@@ -271,6 +294,23 @@ export default function DevPreviews() {
         <View style={{ backgroundColor: c.kidsGround, borderRadius: 28, padding: 20 }}>
           <KidsHome name="Zaid" points={840} adventure={{ title: 'Fruit Island', arabic: 'تفاح', stars: 2 }} onPlay={noop} onMatch={noop} onSay={noop} onParent={noop} />
         </View>
+      </Section>
+
+      <Section title="SPEAKING LESSON (design mobile-03): tip shown, no audio yet. Fixture phrase">
+        <PhraseCard phrase={PHRASE} accents={ACCENTS} activeAccent="saudi-gulf" onAccent={noop} step={{ current: 2, total: 5 }} onNext={noop} onClose={noop} onSkipTips={noop} />
+      </Section>
+
+      <Section title="SPEAKING LESSON: word by word open, tips skipped, audio url present (still disabled), last step">
+        <PhraseCard
+          phrase={{ ...PHRASE, audio_url: 'https://example.test/audio.mp3' }}
+          accents={ACCENTS.slice(0, 3)}
+          activeAccent="egyptian"
+          onAccent={noop}
+          step={{ current: 5, total: 5 }}
+          onNext={noop}
+          tipsHidden
+          wordsDefaultOpen
+        />
       </Section>
     </ScrollView>
   );

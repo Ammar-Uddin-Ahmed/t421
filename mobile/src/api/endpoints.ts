@@ -17,6 +17,8 @@ import type {
   Order,
   Payment,
   PaymentMethod,
+  LessonPhrases,
+  Phrase,
   Quiz,
   QuizResult,
   Track,
@@ -73,6 +75,12 @@ export const Api = {
     post<{ progress_percent: number; points_awarded: number; gamification: GamificationSummary }>(
       `enrollments/${enrollmentId}/lessons/${lessonId}/complete`,
     ),
+
+  // Speaking phrases (published and reviewed only)
+  lessonPhrases: (lessonId: number, dialect?: string) =>
+    unwrap(get<Envelope<LessonPhrases>>(`lessons/${lessonId}/phrases`, dialect ? { dialect } : undefined)),
+  phraseVariant: (phraseId: number, dialect: string) =>
+    unwrap(get<Envelope<Phrase>>(`phrases/${phraseId}/variants/${encodeURIComponent(dialect)}`)),
 
   // Quizzes, points and leaderboard
   quiz: (lessonId: number) => unwrap(get<Envelope<Quiz>>(`lessons/${lessonId}/quiz`)),

@@ -67,6 +67,7 @@ function RootNavigator() {
         <Stack.Screen name="enrollment/[id]/index" options={{ title: '' }} />
         <Stack.Screen name="enrollment/[id]/lesson/[lessonId]" options={{ title: t('enrollment.lesson') }} />
         <Stack.Screen name="conversation/[id]" options={{ title: t('chat.title') }} />
+        <Stack.Screen name="practice/[lessonId]" options={{ headerShown: false }} />
         <Stack.Screen name="quiz/[lessonId]" options={{ title: t('play.quizTitle') }} />
         <Stack.Screen name="leaderboard" options={{ title: t('play.leaderboard') }} />
       </Stack.Protected>

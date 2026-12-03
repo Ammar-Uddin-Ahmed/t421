@@ -23,6 +23,8 @@ export const qk = {
   progress: () => ['progress'] as const,
   leaderboard: (period: LeaderboardPeriod) => ['leaderboard', period] as const,
   quiz: (lessonId: number) => ['quiz', lang(), lessonId] as const,
+  phrases: (lessonId: number, dialect: string) => ['phrases', lessonId, dialect] as const,
+  phraseVariant: (phraseId: number, dialect: string) => ['phrase-variant', phraseId, dialect] as const,
 };
 
 export function useTracks() {
@@ -131,5 +133,26 @@ export function useCompleteLesson(enrollmentId: number) {
       qc.invalidateQueries({ queryKey: ['enrollments'] });
       qc.invalidateQueries({ queryKey: ['leaderboard'] });
     },
+  });
+}
+
+/** Published, reviewed phrases of a lesson for one accent (the server falls back to the learner's accent when none is given). */
+export function usePhrases(lessonId: number | undefined, dialectCode?: string) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: qk.phrases(lessonId ?? 0, dialectCode ?? ''),
+    queryFn: () => Api.lessonPhrases(lessonId!, dialectCode),
+    enabled: !!user && !!lessonId,
+    staleTime: 60_000,
+  });
+}
+
+/** One phrase in another accent. Disabled until a code is given. */
+export function usePhraseVariant(phraseId: number | undefined, dialectCode: string | undefined) {
+  return useQuery({
+    queryKey: qk.phraseVariant(phraseId ?? 0, dialectCode ?? ''),
+    queryFn: () => Api.phraseVariant(phraseId!, dialectCode!),
+    enabled: !!phraseId && !!dialectCode,
+    staleTime: 60_000,
   });
 }

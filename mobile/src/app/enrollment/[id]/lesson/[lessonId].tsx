@@ -7,24 +7,30 @@ import { useCompleteLesson, useEnrollment } from '@/api/hooks';
 import { MetaLine, TrackLabel } from '@/components/CourseParts';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
-import { features } from '@/lib/features';
 import { onDark, useTheme } from '@/theme';
-import { Button, Card, Chip, HeroPanel, Icon, SoftCard, Text } from '@/ui';
+import { Button, Card, Chip, HeroPanel, Icon, Text } from '@/ui';
 
-/**
- * Phrase practice card. Needs phrase data (accents, reviewer, audio) that does not exist yet (proposal G1), so it is behind
- * `voice_scoring`, which is off. With the flag on it shows an honest empty state; there is no "Hold to speak" until scoring exists.
- */
-function PhrasePractice() {
+/** Entry to the speaking practice. Shown only when the server says the lesson has published, reviewed phrases. */
+function PhrasePractice({ enrollmentId, lessonId }: { enrollmentId: number; lessonId: number }) {
   const { t } = useTranslation();
-  if (!features.voice_scoring) return null;
   return (
-    <SoftCard>
-      <Text variant="h3">{t('lesson.phrasesTitle')}</Text>
-      <Text variant="sm" tone="muted">
-        {t('lesson.phrasesEmpty')}
+    <HeroPanel padding={18} style={{ borderRadius: 24, gap: 10 }}>
+      <Chip tone="dark" icon="speaker" label={t('speak.listenRead')} />
+      <Text variant="h2" tone="onFill" style={{ lineHeight: 30 }}>
+        {t('speaking.practise')}
       </Text>
-    </SoftCard>
+      <Text variant="sm" color={onDark.soft}>
+        {t('speaking.practiseBody')}
+      </Text>
+      <Button
+        label={t('speaking.practise')}
+        variant="gold"
+        press
+        full
+        icon="play-fill"
+        onPress={() => router.push({ pathname: '/practice/[lessonId]', params: { lessonId: String(lessonId), enrollmentId: String(enrollmentId) } })}
+      />
+    </HeroPanel>
   );
 }
 
@@ -115,7 +121,7 @@ export default function LessonView() {
         </Card>
       ) : null}
 
-      <PhrasePractice />
+      {lesson.has_phrases ? <PhrasePractice enrollmentId={e.id} lessonId={lesson.id} /> : null}
 
       {lesson.has_quiz ? (
         <Button label={t('play.takeQuiz')} icon="clipboard" variant="quiet" press onPress={() => router.push({ pathname: '/quiz/[lessonId]', params: { lessonId: String(lesson.id) } })} />

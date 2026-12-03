@@ -197,6 +197,8 @@ export type EnrollmentLesson = {
   duration_minutes: number | null;
   completed: boolean;
   has_quiz: boolean;
+  /** Set by the server when the lesson has published, reviewed practice phrases. */
+  has_phrases?: boolean;
 };
 
 export type EnrollmentDetail = {
@@ -243,3 +245,19 @@ export type Invoice = {
 };
 
 export type ValidationErrors = Record<string, string[]>;
+
+/** Speaking-lesson phrases (proposal G1). Only published, reviewed content is ever returned. */
+export type PhraseWord = { position: number; text_ar: string | null; gloss: string };
+export type PhraseReviewer = { name: string; credential: string | null; reviewed_at: string | null };
+export type Phrase = {
+  id: number;
+  meaning: string;
+  text_ar: string;
+  transliteration: string | null;
+  audio_url: string | null;
+  tip: string | null;
+  accent_used: string;
+  reviewer: PhraseReviewer;
+  words: PhraseWord[];
+};
+export type LessonPhrases = { lesson_id: number; dialect: string; available_dialects: string[]; phrases: Phrase[] };
