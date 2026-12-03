@@ -1,108 +1,119 @@
-<x-layouts.app :title="$course->tr('title')">
+<x-layouts.learner :title="$course->tr('title')">
     @php($isQuran = $course->track->isQuran())
     @php($cohort = $enrollment->cohort)
-    <section class="border-b border-sand-200 bg-surface">
-        <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-            <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><x-lisan-icon name="chevron" class="h-4 w-4 rotate-180" />{{ __('My learning') }}</a>
-            <div class="mt-3 flex flex-wrap items-end justify-between gap-6">
-                <div>
-                    <x-track-badge :track="$course->track" />
-                    <h1 class="mt-2 text-2xl font-extrabold sm:text-3xl">{{ $course->tr('title') }}</h1>
-                    <p class="mt-1 text-sm text-muted">{{ $cohort->name }} · {{ $cohort->scheduleLabel() }}</p>
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+        <a href="{{ route('dashboard') }}" class="inline-flex min-h-[44px] items-center gap-1 text-[14px] font-medium text-ink2 no-underline hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"><x-ui.icon name="chevron" class="h-4 w-4 rotate-180 rtl:rotate-0" />{{ __('My learning') }}</a>
+
+        <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" class="mt-2 p-6 sm:p-8">
+            <div class="flex flex-wrap items-end justify-between gap-6">
+                <div class="min-w-0">
+                    <x-ui.chip tone="dark">{{ $course->track->tr('name') }}</x-ui.chip>
+                    <h1 class="mt-3 text-[28px] font-semibold leading-tight sm:text-[32px]">{{ $course->tr('title') }}</h1>
+                    <p class="mt-1 text-[14px] text-white/85">{{ $cohort->name }} · {{ $cohort->scheduleLabel() }}</p>
                 </div>
                 <div class="w-full max-w-xs">
-                    <div class="flex justify-between text-sm"><span class="text-muted">{{ __('Your progress') }}</span><span class="font-bold">{{ $enrollment->progress_percent }}%</span></div>
-                    <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-sand-200"><div @class(['h-full rounded-full', 'bg-quran-600' => $isQuran, 'bg-pro-600' => ! $isQuran]) style="width: {{ max(2, $enrollment->progress_percent) }}%"></div></div>
+                    <div class="mb-2 flex justify-between text-[14px]"><span class="text-white/85">{{ __('Your progress') }}</span><span class="font-semibold tabular-nums">{{ $enrollment->progress_percent }}%</span></div>
+                    <x-ui.meter :value="max(2, $enrollment->progress_percent)" tone="dark" :label="__('Your progress')" />
                 </div>
             </div>
-        </div>
-    </section>
+        </x-ui.hero-panel>
+    </div>
 
-    <div class="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-3">
-        <div class="space-y-4 lg:col-span-2">
-            <h2 class="text-lg font-bold">{{ __('Lessons') }}</h2>
+    <div class="mx-auto grid max-w-6xl gap-8 px-4 pb-8 sm:px-6 lg:grid-cols-3">
+        <div class="min-w-0 space-y-4 lg:col-span-2">
+            <h2 class="text-[20px] font-semibold">{{ __('Lessons') }}</h2>
+            @php($nextLessonId = null)
+            @foreach ($course->modules as $module)
+                @foreach ($module->lessons as $lesson)
+                    @if ($nextLessonId === null && ! in_array($lesson->id, $completedIds, true))@php($nextLessonId = $lesson->id)@endif
+                @endforeach
+            @endforeach
             @foreach ($course->modules as $i => $module)
-                <div class="card overflow-hidden">
-                    <div class="flex items-center justify-between border-b border-sand-200 bg-sand-50/70 px-5 py-3">
-                        <p class="font-semibold">{{ __('Module :n', ['n' => $i + 1]) }} · {{ $module->tr('title') }}</p>
-                        <span class="text-xs text-muted">{{ $module->lessons->whereIn('id', $completedIds)->count() }}/{{ $module->lessons->count() }}</span>
+                <x-ui.card class="overflow-hidden !p-0">
+                    <div class="flex items-center justify-between gap-3 border-b border-line bg-sunk px-5 py-3">
+                        <h3 class="font-semibold">{{ __('Module :n', ['n' => $i + 1]) }} · {{ $module->tr('title') }}</h3>
+                        <span class="text-[13px] tabular-nums text-ink2">{{ $module->lessons->whereIn('id', $completedIds)->count() }}/{{ $module->lessons->count() }}</span>
                     </div>
-                    <ul class="divide-y divide-sand-200">
+                    <ul class="divide-y divide-line">
                         @foreach ($module->lessons as $lesson)
                             @php($done = in_array($lesson->id, $completedIds, true))
+                            @php($isNext = $lesson->id === $nextLessonId)
                             <li>
-                                <a href="{{ route('learn.lesson', [$enrollment, $lesson]) }}" class="flex items-center gap-3 px-5 py-3 hover:bg-sand-50">
-                                    <span @class(['flex h-7 w-7 shrink-0 items-center justify-center rounded-full border', 'border-success bg-success text-white' => $done, 'border-sand-300 text-muted' => ! $done])>
-                                        <x-lisan-icon :name="$done ? 'check' : 'play'" class="h-3.5 w-3.5" />
+                                <a href="{{ route('learn.lesson', [$enrollment, $lesson]) }}" @if ($isNext) aria-current="step" @endif class="flex min-h-[60px] items-center gap-3 px-5 py-2 text-ink no-underline hover:bg-sunk focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal">
+                                    <span @class(['flex h-9 w-9 shrink-0 items-center justify-center rounded-full', 'bg-ok text-white' => $done, 'bg-teal text-white shadow-[0_0_0_4px_var(--teal-t)]' => $isNext, 'bg-sunk text-ink2' => ! $done && ! $isNext])>
+                                        <x-ui.icon :name="$done ? 'check' : 'play'" class="h-4 w-4" />
                                     </span>
-                                    <span class="flex-1 text-sm {{ $done ? 'text-muted' : 'font-medium' }}">{{ $lesson->tr('title') }}</span>
-                                    <span class="text-xs text-muted">{{ $lesson->duration_minutes }} {{ __('min') }}</span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-[15px] {{ $done ? 'text-ink2' : 'font-medium' }}">{{ $lesson->tr('title') }}</span>
+                                        <span class="block text-[13px] text-ink2">{{ $done ? __('Done') : ($isNext ? __('Next lesson') : '') }}</span>
+                                    </span>
+                                    <span class="text-[13px] tabular-nums text-ink2">{{ $lesson->duration_minutes }} {{ __('min') }}</span>
                                 </a>
                             </li>
                         @endforeach
                     </ul>
-                </div>
+                </x-ui.card>
             @endforeach
         </div>
 
-        <aside class="space-y-6">
+        <aside class="min-w-0 space-y-6">
             {{-- Tutor --}}
             @if ($cohort->tutor)
-                <section class="card p-5">
-                    <h2 class="text-sm font-semibold text-muted">{{ __('Your tutor') }}</h2>
+                <x-ui.card>
+                    <h2 class="text-[14px] font-semibold text-ink2">{{ __('Your tutor') }}</h2>
                     <div class="mt-3 flex items-center gap-3">
-                        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 font-bold text-white">{{ $cohort->tutor->initials() }}</span>
-                        <div><p class="font-bold">{{ $cohort->tutor->name }}</p><p class="text-xs text-muted">{{ $cohort->tutor->tutorProfile?->tr('headline') }}</p></div>
+                        <x-ui.avatar :initials="$cohort->tutor->initials()" size="l" />
+                        <div class="min-w-0"><p class="font-semibold">{{ $cohort->tutor->name }}</p><p class="text-[13px] text-ink2">{{ $cohort->tutor->tutorProfile?->tr('headline') }}</p></div>
                     </div>
                     <div class="mt-4 grid grid-cols-2 gap-2">
                         <form method="POST" action="{{ route('learn.message-tutor', $enrollment) }}">@csrf
-                            <button class="btn btn-secondary w-full"><x-lisan-icon name="chat" class="h-4 w-4" />{{ __('Message') }}</button>
+                            <x-ui.button type="submit" variant="quiet" size="sm" icon="chat" full>{{ __('Message') }}</x-ui.button>
                         </form>
                         @if ($cohort->conversation)
-                            <a href="{{ route('chat', $cohort->conversation) }}" class="btn btn-secondary"><x-lisan-icon name="users" class="h-4 w-4" />{{ __('Cohort') }}</a>
+                            <x-ui.button variant="quiet" size="sm" icon="group" full :href="route('chat', $cohort->conversation)">{{ __('Cohort') }}</x-ui.button>
                         @endif
                     </div>
-                </section>
+                </x-ui.card>
             @endif
 
             {{-- Live sessions --}}
-            <section class="card p-5">
-                <h2 class="font-bold">{{ __('Live classes') }}</h2>
+            <x-ui.card>
+                <h2 class="text-[17px] font-semibold">{{ __('Live classes') }}</h2>
                 <ul class="mt-3 space-y-2">
                     @foreach ($cohort->liveSessions->take(8) as $session)
                         @php($past = $session->endsAt()->isPast() || $session->status === \App\Enums\LiveSessionStatus::Ended)
-                        <li class="flex items-center justify-between gap-3 rounded-lg border border-sand-200 p-3 {{ $past ? 'opacity-60' : '' }}">
-                            <div>
-                                <p class="text-sm font-semibold">{{ $session->title }}</p>
-                                <p class="text-xs text-muted">{{ $session->starts_at->timezone(auth()->user()->timezone)->locale(app()->getLocale())->translatedFormat('D j M · H:i') }}</p>
+                        <li class="flex items-center justify-between gap-3 rounded-2xl bg-sunk p-3">
+                            <div class="min-w-0">
+                                <p class="text-[14.5px] font-semibold">{{ $session->title }}</p>
+                                <p class="text-[13px] text-ink2">{{ $session->starts_at->timezone(auth()->user()->timezone)->locale(app()->getLocale())->translatedFormat('D j M · H:i') }}</p>
                             </div>
                             @if ($session->isLiveNow() && $session->isJoinable())
-                                <a href="{{ route('live.join', $session) }}" target="_blank" class="btn {{ $isQuran ? 'btn-quran' : 'btn-pro' }} min-h-9 px-3 text-xs"><span class="h-2 w-2 animate-pulse rounded-full bg-green-300"></span>{{ __('Join') }}</a>
+                                <x-ui.button size="sm" variant="{{ $isQuran ? 'em' : 'primary' }}" :href="route('live.join', $session)" target="_blank"><span class="h-2 w-2 rounded-full bg-gold motion-safe:animate-pulse"></span>{{ __('Live now') }} · {{ __('Join') }}</x-ui.button>
                             @elseif ($session->isJoinable())
-                                <a href="{{ route('live.join', $session) }}" target="_blank" class="btn btn-secondary min-h-9 px-3 text-xs">{{ __('Join') }}</a>
+                                <x-ui.button size="sm" variant="quiet" :href="route('live.join', $session)" target="_blank">{{ __('Join') }}</x-ui.button>
                             @elseif ($past && $session->recording_url)
-                                <a href="{{ $session->recording_url }}" target="_blank" class="text-xs font-semibold text-link">{{ __('Recording') }}</a>
+                                <x-ui.chip tone="teal" :href="$session->recording_url" icon="play" target="_blank">{{ __('Recording') }}</x-ui.chip>
                             @elseif ($past)
-                                <span class="text-xs text-muted">{{ __('Ended') }}</span>
+                                <x-ui.chip tone="dim">{{ __('Ended') }}</x-ui.chip>
                             @else
-                                <span class="text-xs text-muted">{{ $session->starts_at->diffForHumans() }}</span>
+                                <span class="text-[13px] text-ink2">{{ $session->starts_at->diffForHumans() }}</span>
                             @endif
                         </li>
                     @endforeach
                 </ul>
-            </section>
+            </x-ui.card>
 
             {{-- Materials --}}
-            <section class="card p-5">
-                <h2 class="font-bold">{{ __('Materials') }}</h2>
-                <ul class="mt-3 space-y-2">
+            <x-ui.card>
+                <h2 class="text-[17px] font-semibold">{{ __('Materials') }}</h2>
+                <ul class="mt-2">
                     @forelse ($course->materials as $material)
-                        <li><a href="{{ $material->url }}" target="_blank" class="flex items-center gap-2 text-sm text-link hover:underline"><x-lisan-icon name="file" class="h-4 w-4" />{{ $material->title }}</a></li>
+                        <li><a href="{{ $material->url }}" target="_blank" class="flex min-h-[44px] items-center gap-2 text-[14.5px] font-medium text-teal-x focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"><x-ui.icon name="file" class="h-4 w-4" />{{ $material->title }}</a></li>
                     @empty
-                        <li class="text-sm text-muted">{{ __('No materials yet.') }}</li>
+                        <li class="py-2 text-[14px] text-ink2">{{ __('No materials yet.') }}</li>
                     @endforelse
                 </ul>
-            </section>
+            </x-ui.card>
         </aside>
     </div>
-</x-layouts.app>
+</x-layouts.learner>

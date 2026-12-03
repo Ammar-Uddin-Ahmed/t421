@@ -3,32 +3,30 @@
     $isQuran = $course->track->code === \App\Models\Track::QURAN;
     $cohort = $course->openCohorts->first();
 @endphp
-<a href="{{ route('courses.show', $course) }}" class="card group flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
-    <div @class(['relative h-36 overflow-hidden', 'bg-gradient-to-br from-quran-600 to-quran-700' => $isQuran, 'bg-gradient-to-br from-pro-600 to-brand-900' => ! $isQuran])>
-        <div class="star-pattern absolute inset-0"></div>
-        <div class="absolute bottom-3 start-4 end-4 flex items-end justify-between">
-            <span class="font-arabic text-2xl font-bold text-white/95 {{ $isQuran ? 'quran-text' : '' }}"><bdi>{{ $course->title_ar }}</bdi></span>
-            @if ($isQuran)<span class="h-2.5 w-2.5 rounded-full bg-gold-500"></span>@endif
+<a href="{{ route('courses.show', $course) }}" class="group flex flex-col overflow-hidden rounded-[20px] border border-line bg-card no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper">
+    <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" class="h-36 !rounded-none">
+        <div class="flex h-full items-end p-4">
+            <span class="font-arabic text-2xl font-bold text-white {{ $isQuran ? 'quran-text' : '' }}"><bdi>{{ $course->title_ar }}</bdi></span>@if ($isQuran)<span aria-hidden="true" class="h-2.5 w-2.5 rounded-full bg-gold"></span>@endif
         </div>
-    </div>
+    </x-ui.hero-panel>
     <div class="flex flex-1 flex-col p-5">
         <div class="flex flex-wrap items-center gap-2">
             <x-track-badge :track="$course->track" />
-            <span class="pill bg-sand-100 text-muted">{{ $course->level->label() }}</span>
-            @if ($course->audience === 'kids')<span class="pill bg-gold-100 text-gold-500">{{ __('Kids') }}</span>@endif
+            <x-ui.chip tone="dim">{{ $course->level->label() }}</x-ui.chip>
+            @if ($course->audience === 'kids')<x-ui.chip tone="gold">{{ __('Kids') }}</x-ui.chip>@endif
         </div>
-        <h3 class="mt-3 text-lg font-bold leading-snug text-ink group-hover:text-link">{{ $course->tr('title') }}</h3>
-        <p class="mt-1.5 line-clamp-2 text-sm text-muted">{{ $course->tr('summary') }}</p>
-        <div class="mt-4 flex items-center gap-4 text-xs text-muted">
-            <span class="flex items-center gap-1"><x-lisan-icon name="calendar" class="h-4 w-4" />{{ trans_choice(':count week|:count weeks', $course->duration_weeks) }}</span>
-            <span class="flex items-center gap-1"><x-lisan-icon name="video" class="h-4 w-4" />{{ __('Weekly live class') }}</span>
+        <h3 class="mt-3 text-[17px] font-semibold leading-[1.3] text-ink group-hover:text-teal-x">{{ $course->tr('title') }}</h3>
+        <p class="mt-1.5 line-clamp-2 text-[13.5px] leading-[1.45] text-ink2">{{ $course->tr('summary') }}</p>
+        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink2">
+            <span class="flex items-center gap-1"><x-ui.icon name="calendar" class="h-4 w-4" />{{ trans_choice(':count week|:count weeks', $course->duration_weeks) }}</span>
+            <span class="flex items-center gap-1"><x-ui.icon name="video" class="h-4 w-4" />{{ __('Weekly live class') }}</span>
         </div>
-        <div class="mt-auto flex items-end justify-between border-t border-sand-200 pt-4 mt-5">
+        <div class="mt-5 flex items-end justify-between border-t border-line pt-4">
             <div>
-                <p class="text-xs text-muted">{{ $cohort ? __('Next cohort: :date', ['date' => $cohort->starts_on->translatedFormat('j M')]) : __('New cohorts soon') }}</p>
-                <p class="text-lg font-extrabold text-ink"><x-money :amount="$course->price" /></p>
+                <p class="text-[13px] text-ink2">{{ $cohort ? __('Next cohort: :date', ['date' => $cohort->starts_on->translatedFormat('j M')]) : __('New cohorts soon') }}</p>
+                <p class="text-lg font-semibold text-ink tabular-nums"><x-money :amount="$course->price" /></p>
             </div>
-            <span @class(['flex h-9 w-9 items-center justify-center rounded-full text-white', 'bg-quran-600' => $isQuran, 'bg-pro-600' => ! $isQuran])><x-lisan-icon name="arrow" class="h-4 w-4" /></span>
+            <span aria-hidden="true" class="flex h-9 w-9 items-center justify-center rounded-full {{ $isQuran ? 'bg-em' : 'bg-teal' }} text-white"><x-ui.icon name="chevron" class="h-4 w-4" /></span>
         </div>
     </div>
 </a>

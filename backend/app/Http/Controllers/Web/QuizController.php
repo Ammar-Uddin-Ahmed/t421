@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\Quiz;
+use App\Services\GamificationService;
 use App\Services\QuizService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -13,7 +14,7 @@ use Illuminate\Http\Request;
 
 class QuizController extends Controller
 {
-    public function show(Request $request, Enrollment $enrollment, Lesson $lesson): View
+    public function show(Request $request, Enrollment $enrollment, Lesson $lesson, GamificationService $gamification): View
     {
         $quiz = $this->quizFor($request, $enrollment, $lesson);
         $quiz->load('questions');
@@ -24,6 +25,7 @@ class QuizController extends Controller
             'lesson' => $lesson,
             'quiz' => $quiz,
             'result' => session('quiz_result'),
+            'progress' => $gamification->summary($request->user()),
             'alreadyPassed' => $quiz->attempts()->where('user_id', $request->user()->id)->where('passed', true)->exists(),
         ]);
     }

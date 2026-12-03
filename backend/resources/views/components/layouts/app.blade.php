@@ -31,78 +31,85 @@
 </head>
 <body class="min-h-screen flex flex-col">
 @unless($bare)
-    <header class="sticky top-0 z-40 border-b border-sand-200 bg-surface/90 backdrop-blur" x-data="{ open: false }">
-        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                <x-logo-mark class="h-9 w-9" />
-                <span class="flex items-baseline gap-2">
-                    <span class="text-lg font-extrabold tracking-tight text-ink">Lisan</span>
-                    <span class="font-arabic text-base font-semibold text-link">لسان</span>
-                </span>
+    @php
+        $focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper';
+        $navLinks = [
+            ['label' => __('Lisan Pro'), 'href' => route('tracks.show', 'professionals'), 'active' => request()->is('tracks/professionals')],
+            ['label' => __('Lisan Quran'), 'href' => route('tracks.show', 'quran'), 'active' => request()->is('tracks/quran')],
+        ];
+        if (auth()->check()) {
+            $navLinks[] = ['label' => __('My learning'), 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard', 'learn.*')];
+            $navLinks[] = ['label' => __('Leaderboard'), 'href' => route('leaderboard'), 'active' => request()->routeIs('leaderboard')];
+            $navLinks[] = ['label' => __('Messages'), 'href' => route('chat'), 'active' => request()->routeIs('chat')];
+        }
+    @endphp
+    <header class="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur" x-data="{ open: false }">
+        <div class="mx-auto flex min-h-[76px] max-w-[1200px] flex-wrap items-center gap-x-7 gap-y-2 px-4 sm:px-8">
+            <a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center gap-2.5 text-[21px] font-semibold tracking-[-0.02em] text-ink no-underline {{ $focus }}">
+                <x-logo-star class="h-[38px] w-[38px]" />
+                <span>Lisan</span><span lang="ar" class="font-arabic text-base font-semibold text-teal-x">لسان</span>
             </a>
 
-            <nav class="hidden items-center gap-1 md:flex">
-                <a href="{{ route('tracks.show', 'professionals') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-pro-50 hover:text-pro-ink {{ request()->is('tracks/professionals') ? 'text-pro-ink' : '' }}">{{ __('Lisan Pro') }}</a>
-                <a href="{{ route('tracks.show', 'quran') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-quran-50 hover:text-quran-ink {{ request()->is('tracks/quran') ? 'text-quran-ink' : '' }}">{{ __('Lisan Quran') }}</a>
-                @auth
-                    <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-sand-100 {{ request()->routeIs('dashboard', 'learn.*') ? 'text-link' : '' }}">{{ __('My learning') }}</a>
-                    <a href="{{ route('leaderboard') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-sand-100 {{ request()->routeIs('leaderboard') ? 'text-link' : '' }}">{{ __('Leaderboard') }}</a>
-                    <a href="{{ route('chat') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-sand-100 {{ request()->routeIs('chat') ? 'text-link' : '' }}">{{ __('Messages') }}</a>
-                @endauth
+            <nav aria-label="{{ __('Main') }}" class="hidden flex-wrap gap-x-6 md:flex">
+                @foreach ($navLinks as $link)
+                    <a href="{{ $link['href'] }}" @if ($link['active']) aria-current="page" @endif
+                       class="relative inline-flex min-h-[44px] items-center text-[15px] no-underline {{ $focus }} {{ $link['active'] ? 'font-semibold text-teal-x' : 'font-medium text-ink' }}">{{ $link['label'] }}@if ($link['active'])<span aria-hidden="true" class="absolute inset-x-0 bottom-1.5 h-0.5 rounded-sm bg-teal"></span>@endif</a>
+                @endforeach
             </nav>
 
-            <div class="flex items-center gap-2">
-                <a href="{{ route('locale', $isRtl ? 'en' : 'ar') }}" class="btn btn-ghost min-h-9 px-3 text-sm" title="{{ __('Switch language') }}">
-                    <x-lisan-icon name="globe" class="h-4 w-4" />
-                    <span class="{{ $isRtl ? '' : 'font-arabic' }}">{{ $isRtl ? 'English' : 'عربي' }}</span>
+            <div class="ms-auto flex items-center gap-2">
+                <a href="{{ route('locale', $isRtl ? 'en' : 'ar') }}" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-[15px] font-medium text-ink no-underline {{ $focus }}" title="{{ __('Switch language') }}" hreflang="{{ $isRtl ? 'en' : 'ar' }}">
+                    <x-ui.icon name="language" class="h-5 w-5" />
+                    <span lang="{{ $isRtl ? 'en' : 'ar' }}">{{ $isRtl ? 'English' : 'العربية' }}</span>
                 </a>
                 <button type="button" x-data="{ dark: document.documentElement.dataset.theme === 'dark' }"
                         @click="dark = ! dark; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; try { localStorage.setItem('lisan-theme', dark ? 'dark' : 'light'); } catch (e) {}"
-                        class="btn btn-ghost min-h-9 px-2" x-bind:aria-label="dark ? '{{ __('Switch to light mode') }}' : '{{ __('Switch to dark mode') }}'" x-bind:title="dark ? '{{ __('Switch to light mode') }}' : '{{ __('Switch to dark mode') }}'">
-                    <x-lisan-icon name="moon" class="h-5 w-5" x-show="! dark" />
-                    <x-lisan-icon name="sun" class="h-5 w-5" x-cloak x-show="dark" />
+                        class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink {{ $focus }}" x-bind:aria-label="dark ? '{{ __('Switch to light mode') }}' : '{{ __('Switch to dark mode') }}'" x-bind:title="dark ? '{{ __('Switch to light mode') }}' : '{{ __('Switch to dark mode') }}'">
+                    <x-ui.icon name="moon" class="h-5 w-5" x-show="! dark" />
+                    <x-ui.icon name="sun" class="h-5 w-5" x-cloak x-show="dark" />
                 </button>
                 @auth
-                    <div class="relative" x-data="{ menu: false }" @click.outside="menu = false">
-                        <button @click="menu = !menu" class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-700 text-sm font-semibold text-white">{{ auth()->user()->initials() }}</button>
-                        <div x-cloak x-show="menu" x-transition class="absolute end-0 mt-2 w-56 rounded-card border border-sand-200 bg-surface p-1.5 shadow-lg">
+                    <div class="relative" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape.window="menu = false">
+                        <button type="button" @click="menu = !menu" x-bind:aria-expanded="menu" aria-haspopup="true" aria-label="{{ auth()->user()->name }}" class="inline-flex h-11 w-11 items-center justify-center rounded-full {{ $focus }}">
+                            <x-ui.avatar :initials="auth()->user()->initials()" />
+                        </button>
+                        <div x-cloak x-show="menu" x-transition class="absolute end-0 mt-2 w-60 rounded-[20px] border border-line bg-card p-1.5 shadow-lg">
                             <div class="px-3 py-2">
                                 <p class="text-sm font-semibold">{{ auth()->user()->name }}</p>
-                                <p class="truncate text-xs text-muted">{{ auth()->user()->email }}</p>
+                                <p class="truncate text-[13px] text-ink2" dir="ltr">{{ auth()->user()->email }}</p>
                             </div>
-                            <a href="{{ route('dashboard') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-sand-100">{{ __('My learning') }}</a>
-                            <a href="{{ route('account') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-sand-100">{{ __('Account & invoices') }}</a>
+                            <a href="{{ route('dashboard') }}" class="flex min-h-[44px] items-center rounded-xl px-3 text-sm no-underline hover:bg-sunk {{ $focus }}">{{ __('My learning') }}</a>
+                            <a href="{{ route('account') }}" class="flex min-h-[44px] items-center rounded-xl px-3 text-sm no-underline hover:bg-sunk {{ $focus }}">{{ __('Account & invoices') }}</a>
                             <form method="POST" action="{{ route('logout') }}">@csrf
-                                <button class="block w-full rounded-lg px-3 py-2 text-start text-sm text-danger hover:bg-sand-100">{{ __('Log out') }}</button>
+                                <button class="flex min-h-[44px] w-full items-center rounded-xl px-3 text-start text-sm font-medium text-bad hover:bg-sunk {{ $focus }}">{{ __('Log out') }}</button>
                             </form>
                         </div>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-ghost hidden min-h-9 sm:inline-flex">{{ __('Log in') }}</a>
-                    <a href="{{ route('register') }}" class="btn btn-primary min-h-9">{{ __('Get started') }}</a>
+                    <x-ui.button variant="quiet" size="sm" :href="route('login')" class="!hidden sm:!inline-flex">{{ __('Log in') }}</x-ui.button>
+                    <x-ui.button size="sm" :href="route('register')">{{ __('Get started') }}</x-ui.button>
                 @endauth
-                <button class="md:hidden btn btn-ghost min-h-9 px-2" @click="open = !open" aria-label="Menu"><x-lisan-icon name="menu" class="h-5 w-5" /></button>
+                <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink md:hidden {{ $focus }}" @click="open = !open" x-bind:aria-expanded="open" aria-controls="mobile-menu" aria-label="{{ __('Menu') }}"><x-ui.icon name="menu" class="h-6 w-6" /></button>
             </div>
         </div>
-        <div x-cloak x-show="open" class="border-t border-sand-200 bg-surface px-4 py-3 md:hidden">
-            <a href="{{ route('tracks.show', 'professionals') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('Lisan Pro') }}</a>
-            <a href="{{ route('tracks.show', 'quran') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('Lisan Quran') }}</a>
+        <nav id="mobile-menu" x-cloak x-show="open" aria-label="{{ __('Main') }}" class="border-t border-line bg-paper px-4 py-2 md:hidden">
+            @foreach ($navLinks as $link)
+                <a href="{{ $link['href'] }}" @if ($link['active']) aria-current="page" @endif class="flex min-h-[44px] items-center rounded-xl px-3 text-[15px] no-underline {{ $focus }} {{ $link['active'] ? 'font-semibold text-teal-x' : 'font-medium text-ink' }}">{{ $link['label'] }}</a>
+            @endforeach
             @auth
-                <a href="{{ route('dashboard') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('My learning') }}</a>
-                <a href="{{ route('leaderboard') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('Leaderboard') }}</a>
-                <a href="{{ route('chat') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('Messages') }}</a>
-                <a href="{{ route('account') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('Account & invoices') }}</a>
+                <a href="{{ route('account') }}" class="flex min-h-[44px] items-center rounded-xl px-3 text-[15px] font-medium text-ink no-underline {{ $focus }}">{{ __('Account & invoices') }}</a>
             @else
-                <a href="{{ route('login') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('Log in') }}</a>
+                <a href="{{ route('login') }}" class="flex min-h-[44px] items-center rounded-xl px-3 text-[15px] font-medium text-ink no-underline {{ $focus }}">{{ __('Log in') }}</a>
             @endauth
-        </div>
+        </nav>
     </header>
 @endunless
 
     @if (session('status') || session('error'))
-        <div class="mx-auto mt-4 w-full max-w-7xl px-4 sm:px-6">
-            <div @class(['rounded-lg px-4 py-3 text-sm font-medium', 'bg-quran-50 text-quran-ink border border-quran-100' => session('status'), 'bg-danger/10 text-danger border border-danger/20' => session('error')])>
-                {{ session('status') ?? session('error') }}
+        <div class="mx-auto mt-4 w-full max-w-[1200px] px-4 sm:px-8">
+            <div role="{{ session('error') ? 'alert' : 'status' }}" @class(['flex items-start gap-2 rounded-2xl px-4 py-3 text-sm font-medium', 'bg-ok-t text-ok' => session('status') && ! session('error'), 'bg-bad-t text-bad' => session('error')])>
+                <x-ui.icon :name="session('error') ? 'info' : 'check'" class="mt-0.5 h-4 w-4" />
+                <span>{{ session('error') ?? session('status') }}</span>
             </div>
         </div>
     @endif
@@ -112,28 +119,28 @@
     </main>
 
 @unless($bare)
-    <footer class="mt-16 border-t border-sand-200 bg-surface">
-        <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-4">
+    <footer class="mt-16 border-t border-line">
+        <div class="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:px-8 md:grid-cols-4">
             <div class="md:col-span-2">
-                <div class="flex items-center gap-2.5"><x-logo-mark class="h-8 w-8" /><span class="font-extrabold text-ink">Lisan · لسان</span></div>
-                <p class="mt-3 max-w-sm text-sm text-muted">{{ __('Arabic for professionals and for understanding the Quran — weekly live classes with your own tutor.') }}</p>
-                <div class="mt-4 flex items-center gap-2 text-xs text-muted">
-                    <span class="pill bg-sand-100 text-ink">mada</span><span class="pill bg-sand-100 text-ink">VISA</span><span class="pill bg-sand-100 text-ink">Mastercard</span><span class="pill bg-sand-100 text-ink">Apple Pay</span>
-                </div>
+                <a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center gap-2.5 text-lg font-semibold tracking-[-0.02em] text-ink no-underline"><x-logo-star class="h-[30px] w-[30px]" />Lisan <span lang="ar" class="font-arabic text-base text-teal-x">لسان</span></a>
+                <p class="mt-2 max-w-sm text-[13.5px] leading-snug text-ink2">{{ __('Arabic for professionals and for understanding the Quran — weekly live classes with your own tutor.') }}</p>
+                <ul class="mt-4 flex flex-wrap items-center gap-2" aria-label="{{ __('Payment methods') }}">
+                    @foreach (['mada', 'VISA', 'Mastercard', 'Apple Pay'] as $method)<li><x-ui.chip tone="dim" dir="ltr">{{ $method }}</x-ui.chip></li>@endforeach
+                </ul>
             </div>
             <div>
                 <p class="text-sm font-semibold">{{ __('Tracks') }}</p>
-                <ul class="mt-3 space-y-2 text-sm text-muted">
-                    <li><a href="{{ route('tracks.show', 'professionals') }}" class="hover:text-pro-600">{{ __('Lisan Pro') }}</a></li>
-                    <li><a href="{{ route('tracks.show', 'quran') }}" class="hover:text-quran-600">{{ __('Lisan Quran') }}</a></li>
+                <ul class="mt-2 text-[13.5px]">
+                    <li><a href="{{ route('tracks.show', 'professionals') }}" class="inline-flex min-h-[44px] items-center text-ink2 no-underline hover:text-ink">{{ __('Lisan Pro') }}</a></li>
+                    <li><a href="{{ route('tracks.show', 'quran') }}" class="inline-flex min-h-[44px] items-center text-ink2 no-underline hover:text-ink">{{ __('Lisan Quran') }}</a></li>
                 </ul>
             </div>
             <div>
                 <p class="text-sm font-semibold">{{ __('Company') }}</p>
-                <ul class="mt-3 space-y-2 text-sm text-muted">
+                <ul class="mt-3 space-y-2 text-[13.5px] text-ink2">
                     <li>{{ config('lisan.seller.name') }}</li>
-                    <li>{{ __('VAT no.') }} {{ config('lisan.seller.vat_number') }}</li>
-                    <li>{{ config('lisan.brand.support_email') }}</li>
+                    <li>{{ __('VAT no.') }} <bdi>{{ config('lisan.seller.vat_number') }}</bdi></li>
+                    <li><bdi>{{ config('lisan.brand.support_email') }}</bdi></li>
                 </ul>
             </div>
         </div>

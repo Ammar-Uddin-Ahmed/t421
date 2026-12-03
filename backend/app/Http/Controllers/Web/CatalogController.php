@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\Dialect;
 use App\Models\Track;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class CatalogController extends Controller
             ->get()
             ->keyBy('code');
 
-        return view('home', ['tracks' => $tracks]);
+        return view('home', ['tracks' => $tracks, 'dialects' => Dialect::active()->get()]);
     }
 
     public function track(Request $request, Track $track): View

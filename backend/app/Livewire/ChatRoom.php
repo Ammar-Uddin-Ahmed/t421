@@ -16,7 +16,7 @@ use Livewire\Component;
  * Learner chat: cohort group chats + private threads with tutors.
  * Real-time via Reverb (Echo) with a polling fallback so it always works in demos.
  */
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.learner')]
 class ChatRoom extends Component
 {
     public ?int $conversationId = null;

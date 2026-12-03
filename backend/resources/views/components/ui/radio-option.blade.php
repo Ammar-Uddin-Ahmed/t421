@@ -1,5 +1,5 @@
-@props(['name', 'value', 'label', 'sublabel' => null, 'checked' => false, 'disabled' => false, 'state' => null, 'stateLabel' => null])
-{{-- Lisan v2 radio option: a <label> (min 60px, radius 16) wrapping a real radio input. Props: name, value, label, sublabel, checked, disabled,
+@props(['name', 'value', 'label', 'sublabel' => null, 'checked' => false, 'disabled' => false, 'required' => false, 'state' => null, 'stateLabel' => null])
+{{-- Lisan v2 radio option: a <label> (min 60px, radius 16) wrapping a real radio input. Props: name, value, label, sublabel, checked, disabled, required (passed to the input so the browser enforces it),
      state null|good|bad (result after answering; also shows an icon and stateLabel text, e.g. "Correct" / "Incorrect", never colour alone).
      Put options of one question inside a <fieldset><legend> or role=radiogroup. --}}
 @php
@@ -10,8 +10,9 @@
     };
 @endphp
 <label {{ $attributes->class(['relative flex min-h-[60px] cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-2.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-paper', $surface, 'cursor-not-allowed opacity-60' => $disabled]) }}>
-    <input type="radio" class="peer sr-only" name="{{ $name }}" value="{{ $value }}" @checked($checked) @disabled($disabled)>
+    <input type="radio" class="peer sr-only" name="{{ $name }}" value="{{ $value }}" @checked($checked) @disabled($disabled) @required($required)>
     <span aria-hidden="true" class="h-[22px] w-[22px] flex-none rounded-full bg-card shadow-[inset_0_0_0_2px_var(--line2)] peer-checked:shadow-[inset_0_0_0_7px_var(--teal)]"></span>
+    @isset($mark){{ $mark }}@endisset
     <span class="min-w-0 flex-1">
         <span class="block text-[15px] font-medium">{{ $label }}</span>
         @if ($sublabel)<span class="block text-[13.5px] leading-snug text-ink2">{{ $sublabel }}</span>@endif

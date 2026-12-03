@@ -27,15 +27,10 @@ Branch: `design-v2` (created from `f98cafe`, the Phase 3 commit). Plan: `docs/de
 - [ ] Mobile TabBar is presentational; it is wired to the navigator in Phase 3
 
 ## Phase 3: Mobile, Built screens
-- [ ] Tab bar with centre mic
-- [ ] 01 Pick an accent
-- [ ] 02 Home
-- [ ] 03 Speaking lesson
-- [ ] 04 Quiz result
-- [ ] 05 Leaderboard
-- [ ] 10 Profile
-- [ ] 11 Arabic home
-- [ ] Screens not in the design: welcome, login, register, courses, course detail, checkout, payment result, chat, conversation, my course, live
+- [x] Tab bar with centre mic (Home, Live, Speak, Ranks, Me); Courses and Chat are root routes one tap from Home
+- [x] 01 Pick an accent (onboarding step) · [x] 02 Home · [~] 03 Speaking lesson (restyled lesson in listen-and-read mode; phrase UI waits for G1) · [x] 04 Quiz result · [x] 05 Leaderboard · [x] 10 Profile · [x] 11 Arabic home
+- [x] Screens not in the design restyled: welcome, login, register, courses, course detail, checkout, payment result, chat, conversation, my course, live (current sessions)
+- [ ] Open: full light/dark by en/ar check of every screen on a real device; quiz with live data (demo data has none)
 
 ## Phase 4: Mobile, Designed and Later screens
 - [ ] 07 Live sessions
@@ -44,10 +39,10 @@ Branch: `design-v2` (created from `f98cafe`, the Phase 3 commit). Plan: `docs/de
 - [ ] 06 AI tutor shell (flag off)
 
 ## Phase 5: Web, Built pages
-- [ ] Landing
-- [ ] Learner dashboard
-- [ ] Speaking lesson
-- [ ] Pages not in the design: track, course, login, register, checkout, result, account, chat, my course, 403, test payment
+- [x] Landing (copy changes in LANDING_COPY_CHANGES.md; real course fees, no Free/Plus)
+- [x] Learner dashboard (v2 sidebar layout; streak week and daily goal left out until G2/G3)
+- [~] Speaking lesson (current lesson restyled; phrase UI waits for G1)
+- [x] Pages not in the design: track, course, login, register, checkout, result, account, chat, my course, quiz, leaderboard, 403, test payment
 
 ## Phase 6: Web, Designed pages
 - [ ] Teacher and parent view

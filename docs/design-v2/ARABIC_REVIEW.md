@@ -69,3 +69,26 @@ Reported by the two mobile engineers. Anything already in the glossary is not re
 | Courses and lessons | المسار (Track) · جرّب بحثًا أو مستوى آخر. · التالي (Up next) · عبارات للتدرّب (Phrases to practise) · لا تتوفر عبارات التدرّب لهذا الدرس بعد. |
 
 Notes: Western digits and the Western percent sign "%" are used everywhere (the app and web strings were normalised). "نتائج الاختبار مجانية دائمًا" ("Quiz results are always free") comes from the design reference (mobile-04); it is only true for as long as results are never paywalled: confirm the product claim before release.
+
+## Phase 5: web pages (new strings, need native review)
+| English | Arabic used |
+|---|---|
+| Main (navigation label) | التنقل الرئيسي |
+| Menu | القائمة |
+| Payment methods | طرق الدفع |
+| Breadcrumb | مسار التصفح |
+| Arabic accents | اللهجات العربية |
+| Our tracks | مساراتنا |
+| Learn, meet, ask. | تعلّم والتقِ واسأل. |
+| For schools and embassies | للمدارس والسفارات |
+| Arabic for your whole team. | العربية لفريقك بأكمله. |
+| Tell us about your staff, students or families and we will help set up cohorts with a tutor for your group. | أخبرنا عن موظفيك أو طلابك أو عائلاتك، وسنساعدك في إعداد مجموعات مع معلم لفريقك. |
+| Talk to us | تواصل معنا |
+| Transparent pricing. | أسعار واضحة. |
+| Each course has one fee, shown before you enroll. A VAT invoice is issued automatically. | لكل دورة رسم واحد يظهر قبل التسجيل، وتصدر فاتورة ضريبية تلقائيًا. |
+| Create an account, pick a track and reserve your seat in the next cohort. | أنشئ حسابًا، واختر مسارًا، واحجز مقعدك في المجموعة القادمة. |
+| Unread | غير مقروءة |
+| Learner navigation | التنقل في التعلّم |
+| Switch conversation | تبديل المحادثة |
+
+Existing product wording kept on purpose: "Not correct" stays «غير صحيحة» in quizzes (feminine form agrees with «إجابة»; accepted by the glossary).

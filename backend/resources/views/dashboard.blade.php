@@ -1,114 +1,111 @@
-<x-layouts.app :title="__('My learning')">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+<x-layouts.learner :title="__('My learning')">
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <p class="text-sm text-muted">{{ __('Ahlan wa sahlan') }} 👋</p>
-                <h1 class="text-2xl font-extrabold sm:text-3xl">{{ __('Welcome back, :name', ['name' => \Illuminate\Support\Str::before($user->name, ' ')]) }}</h1>
+                <p class="text-[14px] text-ink2">{{ __('Ahlan wa sahlan') }} 👋</p>
+                <h1 class="text-[28px] font-semibold leading-tight sm:text-[34px]">{{ __('Welcome back, :name', ['name' => \Illuminate\Support\Str::before($user->name, ' ')]) }}</h1>
             </div>
-            <a href="{{ route('tracks.show', $user->studentProfile?->preferredTrack ?? 'professionals') }}" class="btn btn-secondary">{{ __('Browse courses') }}</a>
+            <x-ui.button variant="quiet" :href="route('tracks.show', $user->studentProfile?->preferredTrack ?? 'professionals')">{{ __('Browse courses') }}</x-ui.button>
         </div>
 
         <div class="mt-8 grid gap-6 lg:grid-cols-3">
-            <div class="space-y-6 lg:col-span-2">
+            <div class="min-w-0 space-y-6 lg:col-span-2">
                 <x-progress-card :progress="$progress" />
 
                 {{-- Next live session --}}
                 @if ($nextSession)
                     @php($isQuran = $nextSession->cohort->course->track->isQuran())
-                    <section @class(['relative overflow-hidden rounded-hero p-6 text-white sm:p-8', 'bg-gradient-to-br from-quran-600 to-quran-700' => $isQuran, 'bg-gradient-to-br from-pro-600 to-brand-900' => ! $isQuran])>
-                        <div class="absolute -end-12 -top-12 h-48 w-48 rounded-full bg-white/10"></div>
-                        <div class="relative flex flex-wrap items-center justify-between gap-6">
-                            <div>
+                    <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" class="p-6 sm:p-8">
+                        <div class="flex flex-wrap items-center justify-between gap-6">
+                            <div class="min-w-0">
                                 @if ($nextSession->isLiveNow())
-                                    <span class="pill bg-white/20 text-white"><span class="h-2 w-2 animate-pulse rounded-full bg-green-300"></span>{{ __('Live now') }}</span>
+                                    <x-ui.chip tone="dark"><span class="h-2 w-2 rounded-full bg-gold motion-safe:animate-pulse"></span>{{ __('Live now') }}</x-ui.chip>
                                 @else
-                                    <span class="pill bg-white/15 text-white"><x-lisan-icon name="calendar" class="h-3.5 w-3.5" />{{ __('Next live class') }}</span>
+                                    <x-ui.chip tone="dark" icon="calendar">{{ __('Next live class') }}</x-ui.chip>
                                 @endif
-                                <h2 class="mt-3 text-2xl font-extrabold">{{ $nextSession->title }}</h2>
-                                <p class="mt-1 text-white/80">{{ $nextSession->cohort->course->tr('title') }} · {{ $nextSession->cohort->name }}</p>
-                                <p class="mt-3 flex items-center gap-2 text-sm text-white/90"><x-lisan-icon name="clock" class="h-4 w-4" />{{ $nextSession->starts_at->timezone($user->timezone)->locale(app()->getLocale())->translatedFormat('l j M · H:i') }} <span class="text-white/60">({{ $nextSession->starts_at->diffForHumans() }})</span></p>
-                                @if ($nextSession->tutor)<p class="mt-1 text-sm text-white/80">{{ __('with :name', ['name' => $nextSession->tutor->name]) }}</p>@endif
+                                <h2 class="mt-3 text-[26px] font-semibold leading-tight">{{ $nextSession->title }}</h2>
+                                <p class="mt-1 text-white/85">{{ $nextSession->cohort->course->tr('title') }} · {{ $nextSession->cohort->name }}</p>
+                                <p class="mt-3 flex flex-wrap items-center gap-2 text-[14px] text-white/90"><x-ui.icon name="calendar" class="h-4 w-4" />{{ $nextSession->starts_at->timezone($user->timezone)->locale(app()->getLocale())->translatedFormat('l j M · H:i') }} <span class="text-white/70">({{ $nextSession->starts_at->diffForHumans() }})</span></p>
+                                @if ($nextSession->tutor)<p class="mt-1 text-[14px] text-white/85">{{ __('with :name', ['name' => $nextSession->tutor->name]) }}</p>@endif
                             </div>
                             @if ($nextSession->isJoinable())
-                                <a href="{{ route('live.join', $nextSession) }}" target="_blank" class="btn btn-white btn-lg"><x-lisan-icon name="video" class="h-5 w-5" />{{ __('Join class') }}</a>
+                                <x-ui.button variant="gold" size="lg" press icon="video" :href="route('live.join', $nextSession)" target="_blank">{{ __('Join class') }}</x-ui.button>
                             @else
-                                <span class="rounded-lg bg-white/10 px-4 py-3 text-center text-xs text-white/80">{{ __('Join opens 10 minutes before the start') }}</span>
+                                <p class="max-w-[220px] rounded-xl bg-white/15 px-4 py-3 text-center text-[13.5px] leading-snug text-white">{{ __('Join opens 10 minutes before the start') }}</p>
                             @endif
                         </div>
-                    </section>
+                    </x-ui.hero-panel>
                 @endif
 
                 {{-- My courses --}}
-                <section>
-                    <h2 class="text-lg font-bold">{{ __('My courses') }}</h2>
+                <section aria-labelledby="my-courses">
+                    <h2 id="my-courses" class="text-[20px] font-semibold">{{ __('My courses') }}</h2>
                     <div class="mt-4 grid gap-4 sm:grid-cols-2">
                         @forelse ($enrollments as $enrollment)
                             @php($isQuran = $enrollment->course->track->isQuran())
-                            <a href="{{ route('learn.show', $enrollment) }}" class="card group p-5 transition hover:shadow-md">
-                                <div class="flex items-center justify-between">
-                                    <x-track-badge :track="$enrollment->course->track" />
-                                    <span class="text-xs text-muted">{{ $enrollment->cohort->name }}</span>
+                            <a href="{{ route('learn.show', $enrollment) }}" class="group block rounded-[20px] border border-line bg-card p-5 text-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <x-ui.chip :tone="$isQuran ? 'em' : 'teal'">{{ $enrollment->course->track->tr('name') }}</x-ui.chip>
+                                    <span class="text-[13px] text-ink2">{{ $enrollment->cohort->name }}</span>
                                 </div>
-                                <h3 class="mt-3 font-bold group-hover:text-link">{{ $enrollment->course->tr('title') }}</h3>
-                                <p class="mt-1 text-xs text-muted">{{ $enrollment->cohort->scheduleLabel() }}</p>
+                                <h3 class="mt-3 text-[17px] font-semibold leading-snug group-hover:text-teal-x">{{ $enrollment->course->tr('title') }}</h3>
+                                <p class="mt-1 text-[13.5px] text-ink2">{{ $enrollment->cohort->scheduleLabel() }}</p>
                                 <div class="mt-4">
-                                    <div class="flex justify-between text-xs"><span class="text-muted">{{ __('Progress') }}</span><span class="font-semibold">{{ $enrollment->progress_percent }}%</span></div>
-                                    <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-sand-200">
-                                        <div @class(['h-full rounded-full', 'bg-quran-600' => $isQuran, 'bg-pro-600' => ! $isQuran]) style="width: {{ max(2, $enrollment->progress_percent) }}%"></div>
-                                    </div>
+                                    <div class="mb-1.5 flex justify-between text-[13px]"><span class="text-ink2">{{ __('Progress') }}</span><span class="font-semibold tabular-nums">{{ $enrollment->progress_percent }}%</span></div>
+                                    <x-ui.meter :value="max(2, $enrollment->progress_percent)" :tone="$isQuran ? 'em' : 'teal'" :label="__('Progress')" />
                                 </div>
                             </a>
                         @empty
-                            <div class="card col-span-full p-8 text-center">
-                                <x-lisan-icon name="book" class="mx-auto h-8 w-8 text-muted" />
+                            <x-ui.card class="col-span-full p-8 text-center">
+                                <x-ui.icon name="book" class="mx-auto h-8 w-8 text-ink2" />
                                 <p class="mt-3 font-semibold">{{ __('You are not enrolled in any course yet.') }}</p>
-                                <p class="mt-1 text-sm text-muted">{{ __('Pick a track and reserve your seat in the next cohort.') }}</p>
-                                <div class="mt-4 flex justify-center gap-2">
-                                    <a href="{{ route('tracks.show', 'professionals') }}" class="btn btn-pro">{{ __('Lisan Pro') }}</a>
-                                    <a href="{{ route('tracks.show', 'quran') }}" class="btn btn-quran">{{ __('Lisan Quran') }}</a>
+                                <p class="mt-1 text-[14px] text-ink2">{{ __('Pick a track and reserve your seat in the next cohort.') }}</p>
+                                <div class="mt-4 flex flex-wrap justify-center gap-2">
+                                    <x-ui.button :href="route('tracks.show', 'professionals')">{{ __('Lisan Pro') }}</x-ui.button>
+                                    <x-ui.button variant="em" :href="route('tracks.show', 'quran')">{{ __('Lisan Quran') }}</x-ui.button>
                                 </div>
-                            </div>
+                            </x-ui.card>
                         @endforelse
                     </div>
                 </section>
             </div>
 
-            <aside class="space-y-6">
-                <section class="card p-5">
-                    <div class="flex items-center justify-between"><h2 class="font-bold">{{ __('Upcoming classes') }}</h2><x-lisan-icon name="calendar" class="h-5 w-5 text-muted" /></div>
-                    <ul class="mt-3 divide-y divide-sand-200">
+            <aside class="min-w-0 space-y-6">
+                <x-ui.card>
+                    <div class="flex items-center justify-between"><h2 class="text-[17px] font-semibold">{{ __('Upcoming classes') }}</h2><x-ui.icon name="calendar" class="h-5 w-5 text-ink2" /></div>
+                    <ul class="mt-3 divide-y divide-line">
                         @forelse ($upcomingSessions as $session)
                             <li class="py-3">
-                                <p class="text-sm font-semibold">{{ $session->title }}</p>
-                                <p class="text-xs text-muted">{{ $session->cohort->course->tr('title') }}</p>
-                                <p class="mt-1 text-xs text-link">{{ $session->starts_at->timezone($user->timezone)->locale(app()->getLocale())->translatedFormat('D j M · H:i') }}</p>
+                                <p class="text-[14.5px] font-semibold">{{ $session->title }}</p>
+                                <p class="text-[13px] text-ink2">{{ $session->cohort->course->tr('title') }}</p>
+                                <p class="mt-1 text-[13px] font-medium text-teal-x">{{ $session->starts_at->timezone($user->timezone)->locale(app()->getLocale())->translatedFormat('D j M · H:i') }}</p>
                             </li>
                         @empty
-                            <li class="py-3 text-sm text-muted">{{ __('No other classes scheduled.') }}</li>
+                            <li class="py-3 text-[14px] text-ink2">{{ __('No other classes scheduled.') }}</li>
                         @endforelse
                     </ul>
-                </section>
+                </x-ui.card>
 
-                <section class="card p-5">
-                    <div class="flex items-center justify-between"><h2 class="font-bold">{{ __('Messages') }}</h2><a href="{{ route('chat') }}" class="text-xs font-semibold text-link">{{ __('Open chat') }}</a></div>
-                    <ul class="mt-3 space-y-3">
+                <x-ui.card>
+                    <div class="flex items-center justify-between gap-2"><h2 class="text-[17px] font-semibold">{{ __('Messages') }}</h2><a href="{{ route('chat') }}" class="inline-flex min-h-[44px] items-center text-[13.5px] font-semibold text-teal-x focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">{{ __('Open chat') }}</a></div>
+                    <ul class="mt-1 space-y-1">
                         @forelse ($conversations as $conversation)
                             @php($unread = $conversation->unreadCountFor($user))
                             <li>
-                                <a href="{{ route('chat', $conversation) }}" class="flex items-start gap-3 rounded-lg p-2 hover:bg-sand-50">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full {{ $conversation->type === 'direct' ? 'bg-brand-700' : 'bg-gold-500' }} text-white"><x-lisan-icon :name="$conversation->type === 'direct' ? 'chat' : 'users'" class="h-4 w-4" /></span>
+                                <a href="{{ route('chat', $conversation) }}" class="flex min-h-[44px] items-start gap-3 rounded-xl p-2 text-ink no-underline hover:bg-sunk focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">
+                                    <x-ui.icon-tile :icon="$conversation->type === 'direct' ? 'chat' : 'group'" :tone="$conversation->type === 'direct' ? 'teal' : 'gold'" :size="36" />
                                     <span class="min-w-0 flex-1">
-                                        <span class="flex items-center justify-between gap-2"><span class="truncate text-sm font-semibold">{{ $conversation->displayTitle($user) }}</span>@if ($unread)<span class="pill bg-brand-700 text-white">{{ $unread }}</span>@endif</span>
-                                        <span class="block truncate text-xs text-muted">{{ $conversation->latestMessage?->user?->name }}: {{ $conversation->latestMessage?->body }}</span>
+                                        <span class="flex items-center justify-between gap-2"><span class="truncate text-[14.5px] font-semibold">{{ $conversation->displayTitle($user) }}</span>@if ($unread)<x-ui.chip tone="on" class="!min-h-[22px] !px-2 !text-[12px]"><span class="sr-only">{{ __('Unread') }}</span>{{ $unread }}</x-ui.chip>@endif</span>
+                                        <span class="block truncate text-[13px] text-ink2">{{ $conversation->latestMessage ? $conversation->latestMessage->user?->name.': '.$conversation->latestMessage->body : __('No messages yet') }}</span>
                                     </span>
                                 </a>
                             </li>
                         @empty
-                            <li class="text-sm text-muted">{{ __('Your cohort chat appears here after you enroll.') }}</li>
+                            <li class="py-2 text-[14px] text-ink2">{{ __('Your cohort chat appears here after you enroll.') }}</li>
                         @endforelse
                     </ul>
-                </section>
+                </x-ui.card>
             </aside>
         </div>
     </div>
-</x-layouts.app>
+</x-layouts.learner>

@@ -1,65 +1,63 @@
-<x-layouts.app :title="$lesson->tr('title')">
+<x-layouts.learner :title="$lesson->tr('title')">
     @php($isQuran = $course->track->isQuran())
-    <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <a href="{{ route('learn.show', $enrollment) }}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><x-lisan-icon name="chevron" class="h-4 w-4 rotate-180" />{{ $course->tr('title') }}</a>
-        <h1 class="mt-3 text-2xl font-extrabold">{{ $lesson->tr('title') }}</h1>
-        <p class="mt-1 text-sm text-muted">{{ $lesson->module->tr('title') }} · {{ $lesson->duration_minutes }} {{ __('min') }}</p>
+    <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-10">
+        <a href="{{ route('learn.show', $enrollment) }}" class="inline-flex min-h-[44px] items-center gap-1 text-[14px] font-medium text-ink2 no-underline hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"><x-ui.icon name="chevron" class="h-4 w-4 rotate-180 rtl:rotate-0" />{{ $course->tr('title') }}</a>
+        <h1 class="mt-2 text-[28px] font-semibold leading-tight">{{ $lesson->tr('title') }}</h1>
+        <p class="mt-1 text-[14px] text-ink2">{{ $lesson->module->tr('title') }} · {{ $lesson->duration_minutes }} {{ __('min') }}</p>
 
-        <div @class(['mt-6 flex aspect-video items-center justify-center rounded-hero text-white', 'bg-gradient-to-br from-quran-600 to-quran-700' => $isQuran, 'bg-gradient-to-br from-pro-600 to-brand-900' => ! $isQuran])>
+        <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" class="mt-6 flex aspect-video items-center justify-center">
             @if ($lesson->video_url)
-                <iframe src="{{ $lesson->video_url }}" class="h-full w-full rounded-hero" allowfullscreen></iframe>
+                <iframe src="{{ $lesson->video_url }}" title="{{ __('Lesson video') }}" class="h-full w-full rounded-[28px]" allowfullscreen></iframe>
             @else
                 <div class="text-center">
-                    <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/20"><x-lisan-icon name="play" class="h-7 w-7" /></span>
-                    <p class="mt-3 text-sm text-white/80">{{ __('Lesson video') }}</p>
+                    <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/20"><x-ui.icon name="play" class="h-7 w-7" /></span>
+                    <p class="mt-3 text-[14px] text-white/85">{{ __('Lesson video') }}</p>
                 </div>
             @endif
-        </div>
+        </x-ui.hero-panel>
 
-        <article class="card mt-6 p-6 leading-relaxed">
+        <x-ui.card class="mt-6 p-6 leading-relaxed">
             <p>{{ $lesson->tr('content') }}</p>
             @if ($isQuran)
-                <div class="mt-6 rounded-card bg-quran-50 p-5 text-center">
-                    <p class="quran-text text-3xl text-quran-ink" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+                <div class="mt-6 rounded-[20px] bg-em-t p-5 text-center">
+                    <p class="quran-text text-3xl text-em-x" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
                     <div class="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
                         @foreach ([['بِسْمِ', 'In the name'], ['ٱللَّهِ', 'of Allah'], ['ٱلرَّحْمَٰنِ', 'the Most Gracious'], ['ٱلرَّحِيمِ', 'the Most Merciful']] as [$ar, $en])
-                            <div class="rounded-lg bg-surface p-2"><p class="quran-text text-lg text-quran-ink">{{ $ar }}</p><p class="text-xs text-muted">{{ __($en) }}</p></div>
+                            <div class="rounded-xl bg-card p-2"><p class="quran-text text-lg text-em-x">{{ $ar }}</p><p class="text-[13px] text-ink2">{{ __($en) }}</p></div>
                         @endforeach
                     </div>
                 </div>
             @else
-                <div class="mt-6 rounded-card bg-pro-50 p-5">
-                    <p class="text-sm font-semibold text-pro-ink">{{ __('Key phrases') }}</p>
+                <div class="mt-6 rounded-[20px] bg-teal-t p-5">
+                    <p class="text-[14px] font-semibold text-teal-x">{{ __('Key phrases') }}</p>
                     <ul class="mt-3 grid gap-2 sm:grid-cols-2">
                         @foreach ([['صباح الخير', 'Good morning'], ['تشرفت بمعرفتك', 'Pleased to meet you'], ['هل يمكننا تحديد موعد؟', 'Can we set an appointment?'], ['سأرسل لك بريداً إلكترونياً', 'I will send you an email']] as [$ar, $en])
-                            <li class="rounded-lg bg-surface p-3"><p class="font-arabic text-lg font-semibold" dir="rtl">{{ $ar }}</p><p class="text-xs text-muted">{{ __($en) }}</p></li>
+                            <li class="rounded-xl bg-card p-3"><p class="font-arabic text-lg font-semibold" dir="rtl">{{ $ar }}</p><p class="text-[13px] text-ink2">{{ __($en) }}</p></li>
                         @endforeach
                     </ul>
                 </div>
             @endif
-        </article>
+        </x-ui.card>
 
         @if ($hasQuiz)
-            <a href="{{ route('learn.quiz', [$enrollment, $lesson]) }}" class="card mt-6 flex items-center gap-3 p-4 transition hover:shadow-md">
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-100 text-gold-500"><x-lisan-icon name="star" class="h-5 w-5" /></span>
+            <a href="{{ route('learn.quiz', [$enrollment, $lesson]) }}" class="mt-6 flex min-h-[60px] items-center gap-3 rounded-[20px] border border-line bg-card p-4 text-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper">
+                <x-ui.icon-tile icon="star" tone="gold" />
                 <span class="flex-1 font-semibold">{{ __('Take the quiz') }}</span>
-                <x-lisan-icon name="arrow" class="h-4 w-4 text-muted" />
+                <x-ui.icon name="chevron" class="h-4 w-4 text-ink2 rtl:rotate-180" />
             </a>
         @endif
 
         <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
             @if ($previous)
-                <a href="{{ route('learn.lesson', [$enrollment, $previous]) }}" class="btn btn-secondary"><x-lisan-icon name="arrow" class="h-4 w-4 rotate-180" />{{ __('Previous') }}</a>
+                <x-ui.button variant="quiet" :href="route('learn.lesson', [$enrollment, $previous])" icon="chevron" class="[&>svg]:rotate-180 rtl:[&>svg]:rotate-0">{{ __('Previous') }}</x-ui.button>
             @else <span></span> @endif
 
             <form method="POST" action="{{ route('learn.complete', [$enrollment, $lesson]) }}">@csrf
                 @if ($next)<input type="hidden" name="next" value="{{ $next->id }}">@endif
-                <button class="btn {{ $isQuran ? 'btn-quran' : 'btn-pro' }}">
-                    @if ($isCompleted)<x-lisan-icon name="check" class="h-4 w-4" />@endif
+                <x-ui.button type="submit" :variant="$isQuran ? 'em' : 'primary'" press :icon="$isCompleted ? 'check' : null" iconEnd="chevron" class="rtl:[&>svg:last-child]:rotate-180">
                     {{ $next ? ($isCompleted ? __('Next lesson') : __('Complete & continue')) : __('Complete lesson') }}
-                    <x-lisan-icon name="arrow" class="h-4 w-4" />
-                </button>
+                </x-ui.button>
             </form>
         </div>
     </div>
-</x-layouts.app>
+</x-layouts.learner>
