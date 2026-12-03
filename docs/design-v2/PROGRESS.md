@@ -95,3 +95,12 @@ Branch: `design-v2` (created from `f98cafe`, the Phase 3 commit). Plan: `docs/de
 - [x] Mobile speaking lesson (listen-and-read) at `/practice/[lessonId]`, entry on the lesson screen and the Speak tab; web "Practise phrases" section on the lesson page. Both appear only when published phrases exist.
 - [ ] Not built: audio playback (needs `expo-audio`, approval), Hold to speak and feedback card (voice scoring), phrase completion tracking (G2), Quran phrases.
 - Decisions applied: D reviewer = admins and tutors with the flag; E credential = free text; F no Quran columns; G build-time flags.
+
+## G2, G3 and the Quran importer scaffold (4 Dec 2026)
+- Decisions A to C applied: sequential unlock on (`lisan.learning.sequential_unlock`), phrase points 0 (`lisan.gamification.phrase_points`), grace days 2 per week automatic (`lisan.gamification.grace_days_per_week`).
+- [x] G2: `student_profiles.daily_goal`, `phrase_progress`; `POST /api/v1/phrases/{phrase}/complete`; `daily_goal` and `week` in `GET /api/v1/me/progress`; `GET /api/v1/enrollments/{id}/path` (states: complete, now, locked, and open when unlocking is off). Locking is a read-side rule only; completing a lesson is not blocked server-side.
+- [x] G3: quiet mode, grace days enabled, teacher gender preference (private) and daily goal in `PATCH /api/v1/me/settings`; grace days table and logic; web Account page fields. The week array has a fifth state `missed` for a past day with no activity and no grace.
+- Migrations applied to the LOCAL dev database only (own files with --path). The Quran migration is still PENDING on purpose.
+- [x] Quran importer scaffold (no real data): migration (pending), read-only models, parser, `quran:import` (--inspect, --dry-run, refuses unless 114 surahs and 6,236 ayat and counts match the metadata), `quran:match`, read-only API, `/credits` page with the Tanzil credit line and the file header notice. Verified from tanzil.net: the metadata file `quran-data.xml` structure. NOT verified: the text XML layout (Tanzil does not document it): run `--inspect` on the real file first.
+- [ ] Waiting for the owner: the Tanzil text XML, `quran-data.xml` and the second tatweel variant in `backend/database/data/quran/`.
+- [ ] Not yet wired into the screens: daily goal, streak week and settings on mobile Home/Me and the web dashboard; phrase completion call from the practice screen; the path from the new endpoint instead of the client-side rule.

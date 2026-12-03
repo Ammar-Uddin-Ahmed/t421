@@ -141,7 +141,8 @@ class GamificationApiTest extends TestCase
         Carbon::setTestNow('2026-12-02 10:00:00');
         $this->completeLesson($user, $enrollment, $second)->assertJsonPath('gamification.current_streak', 2);
 
-        Carbon::setTestNow('2026-12-05 10:00:00');
+        // Dec 3 and 4 would be covered by the two weekly grace days, so the gap is longer than that.
+        Carbon::setTestNow('2026-12-08 10:00:00');
         $this->actingAs($user, 'sanctum')->getJson('/api/v1/me/progress')
             ->assertJsonPath('data.current_streak', 0)
             ->assertJsonPath('data.longest_streak', 2);

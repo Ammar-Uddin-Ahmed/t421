@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\LiveSessionController;
 use App\Http\Controllers\Api\V1\PhraseController;
 use App\Http\Controllers\Api\V1\ProgressController;
 use App\Http\Controllers\Api\V1\QuizController;
+use App\Http\Controllers\Api\V1\QuranController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
@@ -28,6 +29,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
         Route::get('me', [AuthController::class, 'me'])->name('me');
         Route::patch('me', [AuthController::class, 'update'])->name('me.update');
+        Route::patch('me/settings', [AuthController::class, 'settings'])->name('me.settings');
 
         // Orders & payments (Alinma Pay hosted checkout)
         Route::get('orders', [CheckoutController::class, 'index'])->name('orders.index');
@@ -39,6 +41,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         // Learning
         Route::get('enrollments', [LearningController::class, 'index'])->name('enrollments.index');
         Route::get('enrollments/{enrollment}', [LearningController::class, 'show'])->name('enrollments.show');
+        Route::get('enrollments/{enrollment}/path', [LearningController::class, 'path'])->name('enrollments.path');
         Route::post('enrollments/{enrollment}/lessons/{lesson}/complete', [LearningController::class, 'completeLesson'])->name('lessons.complete');
 
         // Quizzes, points and leaderboard
@@ -47,6 +50,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         // Speaking phrases (published, reviewed content only)
         Route::get('lessons/{lesson}/phrases', [PhraseController::class, 'index'])->name('phrases.index');
         Route::get('phrases/{phrase}/variants/{dialect:code}', [PhraseController::class, 'variant'])->withoutScopedBindings()->name('phrases.variant');
+        Route::post('phrases/{phrase}/complete', [PhraseController::class, 'complete'])->name('phrases.complete');
+        // Quran text (Tanzil Project, read-only)
+        Route::get('quran/surahs', [QuranController::class, 'surahs'])->name('quran.surahs');
+        Route::get('quran/ayat', [QuranController::class, 'ayat'])->name('quran.ayat');
         Route::get('me/progress', [ProgressController::class, 'show'])->name('progress.show');
         Route::get('leaderboard', [ProgressController::class, 'leaderboard'])->name('leaderboard.index');
 

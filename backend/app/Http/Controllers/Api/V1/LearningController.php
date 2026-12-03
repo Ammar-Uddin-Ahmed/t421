@@ -10,6 +10,7 @@ use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\LessonPhrase;
 use App\Services\GamificationService;
+use App\Services\LearningPathService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -68,6 +69,16 @@ class LearningController extends Controller
                 'id' => $m->id, 'title' => $m->title, 'type' => $m->type, 'url' => $m->url,
             ]),
             'sessions' => LiveSessionResource::collection($enrollment->cohort->liveSessions),
+        ]]);
+    }
+
+    public function path(Request $request, Enrollment $enrollment, LearningPathService $path): JsonResponse
+    {
+        abort_unless($enrollment->user_id === $request->user()->id && $enrollment->isActive(), 404);
+
+        return response()->json(['data' => [
+            'enrollment_id' => $enrollment->id,
+            ...$path->forEnrollment($enrollment),
         ]]);
     }
 

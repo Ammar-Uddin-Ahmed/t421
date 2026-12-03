@@ -141,6 +141,7 @@
                     <li>{{ config('lisan.seller.name') }}</li>
                     <li>{{ __('VAT no.') }} <bdi>{{ config('lisan.seller.vat_number') }}</bdi></li>
                     <li><bdi>{{ config('lisan.brand.support_email') }}</bdi></li>
+                    <li><a href="{{ route('credits') }}" class="inline-flex min-h-[44px] items-center text-ink2 no-underline hover:text-ink">{{ __('About and credits') }}</a></li>
                 </ul>
             </div>
         </div>

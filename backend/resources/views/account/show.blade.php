@@ -46,6 +46,28 @@
                         <x-slot:trailing><x-ui.switch name="show_on_leaderboard" value="1" :label="__('Show me on the leaderboard')" :checked="$user->studentProfile?->show_on_leaderboard ?? true" /></x-slot:trailing>
                     </x-ui.settings-row>
                 </div>
+                <h2 class="pt-2 text-[17px] font-semibold">{{ __('Learning settings') }}</h2>
+                <x-ui.text-field name="daily_goal" type="number" min="1" max="20" inputmode="numeric" :label="__('Daily goal')" :helper="__('Phrases to practise each day.')" :value="old('daily_goal', $user->studentProfile?->daily_goal ?? 3)" />
+                <div>
+                    <input type="hidden" name="quiet_mode" value="0">
+                    <x-ui.settings-row :label="__('Quiet mode')" :sublabel="__('No confetti, praise or streak reminders.')" icon="bell">
+                        <x-slot:trailing><x-ui.switch name="quiet_mode" value="1" :label="__('Quiet mode')" :checked="(bool) old('quiet_mode', $user->studentProfile?->quiet_mode ?? false)" /></x-slot:trailing>
+                    </x-ui.settings-row>
+                </div>
+                <div>
+                    <input type="hidden" name="grace_days_enabled" value="0">
+                    <x-ui.settings-row :label="__('Grace days')" :sublabel="__('Keep your streak safe on a missed day. Used automatically.')" icon="flame">
+                        <x-slot:trailing><x-ui.switch name="grace_days_enabled" value="1" :label="__('Grace days')" :checked="(bool) old('grace_days_enabled', $user->studentProfile?->grace_days_enabled ?? true)" /></x-slot:trailing>
+                    </x-ui.settings-row>
+                </div>
+                <div class="flex flex-col gap-1.5"><label for="teacher_gender_preference" class="text-[14px] font-semibold">{{ __('Teacher preference') }}</label>
+                    <select id="teacher_gender_preference" name="teacher_gender_preference" class="{{ $selectClass }}" aria-describedby="teacher-pref-help">
+                        @foreach (['any' => __('No preference'), 'women' => __('Women teachers'), 'men' => __('Men teachers')] as $value => $label)
+                            <option value="{{ $value }}" @selected(old('teacher_gender_preference', $user->studentProfile?->teacher_gender_preference ?? 'any') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <p id="teacher-pref-help" class="text-[13.5px] leading-snug text-ink2">{{ __('Only you can see this.') }}</p>
+                </div>
                 <x-ui.text-field name="company_name" :label="__('Company (for invoices)')" :value="old('company_name', $user->studentProfile?->company_name)" />
                 <x-ui.text-field name="vat_number" :label="__('Company VAT number')" :value="old('vat_number', $user->studentProfile?->vat_number)" dir="ltr" />
                 @if ($errors->any())<p class="flex items-start gap-1.5 text-[13.5px] font-medium text-bad"><x-ui.icon name="info" class="mt-px h-4 w-4" />{{ $errors->first() }}</p>@endif

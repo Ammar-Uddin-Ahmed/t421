@@ -326,5 +326,22 @@
     "Word meanings checked by the reviewer.": "معاني الكلمات راجعها المراجع.",
     "Optional grammar tip": "نصيحة نحوية اختيارية",
     "This tip never blocks your progress.": "هذه النصيحة لا تمنع تقدمك أبداً.",
-    "Skip tips": "تخطَّ النصائح"
+    "Skip tips": "تخطَّ النصائح",
+    "About and credits": "حول المنصة والاعتمادات",
+    "Quran text": "نص القرآن",
+    "Quran text: Tanzil Project, tanzil.net (CC BY 3.0)": "نص القرآن: مشروع تنزيل، tanzil.net (CC BY 3.0)",
+    "The Quran text is shown exactly as published by the Tanzil Project and is never changed.": "يُعرض نص القرآن كما نشره مشروع تنزيل تمامًا، ولا يُغيَّر أبدًا.",
+    "Copyright notice from the Tanzil data file": "إشعار حقوق النشر من ملف بيانات تنزيل",
+    "Learning settings": "إعدادات التعلّم",
+    "Daily goal": "الهدف اليومي",
+    "Phrases to practise each day.": "عبارات للتدرّب عليها كل يوم.",
+    "Quiet mode": "الوضع الهادئ",
+    "No confetti, praise or streak reminders.": "بلا احتفالات أو عبارات تشجيع أو تذكيرات بالسلسلة.",
+    "Grace days": "أيام السماح",
+    "Keep your streak safe on a missed day. Used automatically.": "حافظ على سلسلتك عندما يفوتك يوم. تُستخدم تلقائيًا.",
+    "Teacher preference": "تفضيل المعلم",
+    "No preference": "بلا تفضيل",
+    "Women teachers": "معلمات",
+    "Men teachers": "معلمون",
+    "Only you can see this.": "أنت وحدك ترى هذا."
 }

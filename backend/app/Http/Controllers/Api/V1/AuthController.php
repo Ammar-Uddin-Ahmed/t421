@@ -111,6 +111,22 @@ class AuthController extends Controller
         return new UserResource($user->refresh()->load('studentProfile'));
     }
 
+    /** Preferences the learner owns. The teacher gender preference is private and only ever returned to its owner. */
+    public function settings(Request $request): UserResource
+    {
+        $data = $request->validate([
+            'quiet_mode' => ['sometimes', 'boolean'],
+            'grace_days_enabled' => ['sometimes', 'boolean'],
+            'teacher_gender_preference' => ['sometimes', Rule::in(['any', 'women', 'men'])],
+            'daily_goal' => ['sometimes', 'integer', 'between:1,20'],
+        ]);
+
+        $user = $request->user();
+        $user->studentProfile()->updateOrCreate(['user_id' => $user->id], $data);
+
+        return new UserResource($user->refresh()->load('studentProfile'));
+    }
+
     private function tokenResponse(User $user, string $device, int $status = 200): JsonResponse
     {
         return response()->json([

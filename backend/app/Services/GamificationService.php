@@ -4,9 +4,11 @@ namespace App\Services;
 
 use App\Enums\UserRole;
 use App\Models\Lesson;
+use App\Models\LessonPhrase;
 use App\Models\Quiz;
 use App\Models\StudentProfile;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +22,8 @@ class GamificationService
 
     public const QUIZ_PASSED = 'quiz_passed';
 
+    public const PHRASE_COMPLETED = 'phrase_completed';
+
     public function awardForLesson(User $user, Lesson $lesson): int
     {
         return $this->award($user, self::LESSON_COMPLETED, (int) config('lisan.gamification.lesson_points'), $lesson, 'lesson');
@@ -28,6 +32,11 @@ class GamificationService
     public function awardForQuiz(User $user, Quiz $quiz): int
     {
         return $this->award($user, self::QUIZ_PASSED, $quiz->points_reward, $quiz, 'quiz');
+    }
+
+    public function awardForPhrase(User $user, LessonPhrase $phrase): int
+    {
+        return $this->award($user, self::PHRASE_COMPLETED, (int) config('lisan.gamification.phrase_points'), $phrase, 'phrase');
     }
 
     /** Points granted by this call: 0 when the reward was already given before. */
@@ -57,30 +66,68 @@ class GamificationService
         });
     }
 
-    /** Count today as an active day: consecutive days extend the streak, a gap restarts it. */
+    /**
+     * Count today as an active day. Consecutive days extend the streak. After missed days, grace days
+     * (one `streak_grace_uses` row per missed day) keep the streak when the week's allowance covers every one of them;
+     * otherwise the streak restarts at 1.
+     */
     public function recordActivity(User $user): StudentProfile
     {
         $profile = $this->profileFor($user);
-        $today = now($user->timezone)->toDateString();
-        $yesterday = now($user->timezone)->subDay()->toDateString();
+        $today = CarbonImmutable::now($user->timezone)->startOfDay();
         $last = $profile->last_activity_on?->toDateString();
 
-        if ($last === $today) {
+        if ($last === $today->toDateString()) {
             return $profile;
         }
 
-        $streak = $last === $yesterday ? $profile->current_streak + 1 : 1;
+        $continues = false;
+        if ($last !== null) {
+            $uncovered = $this->uncoveredMissedDays($user, $profile, $this->missedDays($last, $today));
+            $continues = $uncovered !== null;
+
+            if ($continues && $uncovered !== []) {
+                DB::table('streak_grace_uses')->insertOrIgnore(array_map(
+                    fn (string $day): array => ['user_id' => $user->id, 'used_on' => $day, 'created_at' => now()],
+                    $uncovered,
+                ));
+            }
+        }
+
+        $streak = $continues ? $profile->current_streak + 1 : 1;
 
         $profile->update([
             'current_streak' => $streak,
             'longest_streak' => max($profile->longest_streak, $streak),
-            'last_activity_on' => $today,
+            'last_activity_on' => $today->toDateString(),
         ]);
 
         return $profile;
     }
 
-    /** @return array{points: int, level: int, level_progress_percent: int, points_to_next_level: int, current_streak: int, longest_streak: int} */
+    /**
+     * Phrases finished today (learner's timezone) against the daily goal.
+     *
+     * @return array{target: int, done: int, remaining: int, date: string}
+     */
+    public function dailyGoal(User $user): array
+    {
+        $date = now($user->timezone)->toDateString();
+        $target = (int) ($this->profileFor($user)->daily_goal ?? 3);
+        $done = DB::table('phrase_progress')->where('user_id', $user->id)->where('completed_on', $date)->distinct()->count('lesson_phrase_id');
+
+        return ['target' => $target, 'done' => $done, 'remaining' => max(0, $target - $done), 'date' => $date];
+    }
+
+    /**
+     * The streak and the current Monday-to-Sunday week.
+     *
+     * `week` states: `done` (the learner was active that day), `grace` (a grace day covered it), `today` (today, not active yet),
+     * `future`, and `missed` (a past day with neither). "Active" is derived, there is no per-day activity table: the union by local date of
+     * point_events, lesson_progress (the learner's enrollments), quiz_attempts and phrase_progress, plus the streak's last active day.
+     *
+     * @return array{points: int, level: int, level_progress_percent: int, points_to_next_level: int, current_streak: int, longest_streak: int, week: array<int, array{date: string, state: string}>}
+     */
     public function summary(User $user): array
     {
         $profile = $this->profileFor($user)->refresh();
@@ -88,10 +135,11 @@ class GamificationService
         $level = intdiv($profile->total_points, $step) + 1;
         $intoLevel = $profile->total_points % $step;
 
-        // A streak that was not continued yesterday or today is already broken.
-        $lastActive = $profile->last_activity_on?->toDateString();
-        $alive = $lastActive === now($user->timezone)->toDateString()
-            || $lastActive === now($user->timezone)->subDay()->toDateString();
+        // A streak is alive when it was continued today or yesterday, or when the days missed since can still be covered by grace days.
+        $today = CarbonImmutable::now($user->timezone)->startOfDay();
+        $last = $profile->last_activity_on?->toDateString();
+        $alive = $last !== null
+            && ($last === $today->toDateString() || $this->uncoveredMissedDays($user, $profile, $this->missedDays($last, $today)) !== null);
 
         return [
             'points' => $profile->total_points,
@@ -100,7 +148,134 @@ class GamificationService
             'points_to_next_level' => $step - $intoLevel,
             'current_streak' => $alive ? $profile->current_streak : 0,
             'longest_streak' => $profile->longest_streak,
+            'week' => $this->week($user, $profile, $today),
         ];
+    }
+
+    /**
+     * The days strictly between the last active day and today.
+     *
+     * @return array<int, string> Y-m-d
+     */
+    private function missedDays(string $last, CarbonImmutable $today): array
+    {
+        $days = [];
+        for ($day = CarbonImmutable::parse($last, $today->getTimezone())->addDay(); $day->lt($today); $day = $day->addDay()) {
+            $days[] = $day->toDateString();
+            if (count($days) > 60) {
+                break;
+            }
+        }
+
+        return $days;
+    }
+
+    /**
+     * The missed days that still need a new grace row, or null when the gap cannot be covered (grace off, or a week's allowance is short).
+     * A day that already has a grace row is covered without spending again. The allowance is counted per Monday-to-Sunday week of each missed day.
+     *
+     * @param  array<int, string>  $missed
+     * @return array<int, string>|null
+     */
+    private function uncoveredMissedDays(User $user, StudentProfile $profile, array $missed): ?array
+    {
+        if ($missed === []) {
+            return [];
+        }
+
+        if (! $profile->grace_days_enabled) {
+            return null;
+        }
+
+        $allowance = (int) config('lisan.gamification.grace_days_per_week');
+        $tz = $user->timezone;
+        $weekOf = fn (string $day): string => CarbonImmutable::parse($day, $tz)->startOfWeek(CarbonImmutable::MONDAY)->toDateString();
+
+        $weeks = array_map($weekOf, $missed);
+        $usedRows = DB::table('streak_grace_uses')->where('user_id', $user->id)
+            ->whereBetween('used_on', [min($weeks), CarbonImmutable::parse(max($weeks), $tz)->addDays(6)->toDateString()])
+            ->pluck('used_on')->map(fn ($d): string => substr((string) $d, 0, 10))->all();
+
+        $usedPerWeek = array_count_values(array_map($weekOf, $usedRows));
+        $needed = array_values(array_diff($missed, $usedRows));
+        $neededPerWeek = array_count_values(array_map($weekOf, $needed));
+
+        foreach ($neededPerWeek as $week => $count) {
+            if (($usedPerWeek[$week] ?? 0) + $count > $allowance) {
+                return null;
+            }
+        }
+
+        return $needed;
+    }
+
+    /** @return array<int, array{date: string, state: string}> */
+    private function week(User $user, StudentProfile $profile, CarbonImmutable $today): array
+    {
+        $monday = $today->startOfWeek(CarbonImmutable::MONDAY);
+        $sunday = $monday->addDays(6);
+
+        $active = $this->activeDates($user, $monday, $sunday->endOfDay());
+        $last = $profile->last_activity_on?->toDateString();
+        if ($last !== null) {
+            $active[$last] = true;
+        }
+
+        $grace = DB::table('streak_grace_uses')->where('user_id', $user->id)
+            ->whereBetween('used_on', [$monday->toDateString(), $sunday->toDateString()])
+            ->pluck('used_on')->map(fn ($d): string => substr((string) $d, 0, 10))->flip()->all();
+
+        $week = [];
+        for ($i = 0; $i < 7; $i++) {
+            $day = $monday->addDays($i);
+            $date = $day->toDateString();
+            $state = match (true) {
+                isset($active[$date]) => 'done',
+                isset($grace[$date]) => 'grace',
+                $day->isSameDay($today) => 'today',
+                $day->gt($today) => 'future',
+                default => 'missed',
+            };
+            $week[] = ['date' => $date, 'state' => $state];
+        }
+
+        return $week;
+    }
+
+    /**
+     * Local dates with learning activity between two moments, from the union of the tables that record it.
+     *
+     * @return array<string, true>
+     */
+    private function activeDates(User $user, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $appTz = config('app.timezone');
+        $fromApp = $from->setTimezone($appTz);
+        $toApp = $to->setTimezone($appTz);
+        $dates = [];
+
+        $stamps = [
+            DB::table('point_events')->where('user_id', $user->id)->whereBetween('created_at', [$fromApp, $toApp])->pluck('created_at'),
+            DB::table('lesson_progress')
+                ->join('enrollments', 'enrollments.id', '=', 'lesson_progress.enrollment_id')
+                ->where('enrollments.user_id', $user->id)
+                ->whereBetween('lesson_progress.completed_at', [$fromApp, $toApp])->pluck('lesson_progress.completed_at'),
+            DB::table('quiz_attempts')->where('user_id', $user->id)->whereBetween('created_at', [$fromApp, $toApp])->pluck('created_at'),
+        ];
+
+        foreach ($stamps as $column) {
+            foreach ($column as $stamp) {
+                $dates[CarbonImmutable::parse((string) $stamp, $appTz)->setTimezone($user->timezone)->toDateString()] = true;
+            }
+        }
+
+        $phraseDays = DB::table('phrase_progress')->where('user_id', $user->id)
+            ->whereBetween('completed_on', [$from->toDateString(), $to->toDateString()])->pluck('completed_on');
+        foreach ($phraseDays as $day) {
+            $dates[substr((string) $day, 0, 10)] = true;
+        }
+
+        return $dates;
     }
 
     /**

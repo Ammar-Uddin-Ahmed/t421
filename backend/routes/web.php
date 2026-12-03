@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CatalogController;
 use App\Http\Controllers\Web\CheckoutController;
+use App\Http\Controllers\Web\CreditsController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\LeaderboardController;
 use App\Http\Controllers\Web\LearnController;
@@ -26,6 +27,7 @@ if (app()->environment('local')) {
 Route::get('/', [CatalogController::class, 'home'])->name('home');
 Route::get('/tracks/{track:slug}', [CatalogController::class, 'track'])->name('tracks.show');
 Route::get('/courses/{course:slug}', [CatalogController::class, 'course'])->name('courses.show');
+Route::get('/credits', CreditsController::class)->name('credits');
 Route::get('/lang/{locale}', [AccountController::class, 'locale'])->whereIn('locale', ['en', 'ar'])->name('locale');
 
 // Auth

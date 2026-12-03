@@ -30,6 +30,10 @@ class UserResource extends JsonResource
                 'show_on_leaderboard' => $this->studentProfile->show_on_leaderboard,
                 'company_name' => $this->studentProfile->company_name,
                 'institute_name' => $this->studentProfile->institute_name,
+                'quiet_mode' => $this->studentProfile->quiet_mode,
+                'grace_days_enabled' => $this->studentProfile->grace_days_enabled,
+                'teacher_gender_preference' => $this->studentProfile->teacher_gender_preference,
+                'daily_goal' => $this->studentProfile->daily_goal,
             ] : null),
         ];
     }

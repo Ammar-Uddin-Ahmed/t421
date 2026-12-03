@@ -18,6 +18,9 @@ class StudentProfile extends Model
             'date_of_birth' => 'date',
             'last_activity_on' => 'date',
             'show_on_leaderboard' => 'boolean',
+            'quiet_mode' => 'boolean',
+            'grace_days_enabled' => 'boolean',
+            'daily_goal' => 'integer',
         ];
     }
 

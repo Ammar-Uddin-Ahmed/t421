@@ -5,14 +5,39 @@ namespace App\Services;
 use App\Exceptions\PhraseReviewException;
 use App\Models\Dialect;
 use App\Models\Lesson;
+use App\Models\LessonPhrase;
 use App\Models\PhraseVariant;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /** Reads phrase content for a lesson (published variants only) and publishes variants through a reviewer. */
 class PhraseService
 {
     public const FALLBACK_ACCENT = 'msa';
+
+    public function __construct(private GamificationService $gamification) {}
+
+    /**
+     * Record the phrase for today in the learner's timezone (once per phrase per day) and count the day for the streak.
+     *
+     * @return bool true when this call recorded it, false when it was already recorded today
+     */
+    public function complete(User $user, LessonPhrase $phrase, string $mode = 'listen'): bool
+    {
+        $inserted = DB::table('phrase_progress')->insertOrIgnore([
+            'user_id' => $user->id,
+            'lesson_phrase_id' => $phrase->id,
+            'completed_on' => now($user->timezone)->toDateString(),
+            'mode' => $mode,
+            'score_percent' => null,
+            'completed_at' => now(),
+        ]);
+
+        $this->gamification->recordActivity($user);
+
+        return $inserted > 0;
+    }
 
     /** Active enrollment in the lesson's course, or a free-preview lesson. */
     public function canAccess(User $user, Lesson $lesson): bool

@@ -22,6 +22,21 @@ return [
         'lesson_points' => 10,   // one-time reward per completed lesson
         'level_step' => 100,     // points per level
         'leaderboard_size' => 20,
+        'phrase_points' => (int) env('LISAN_PHRASE_POINTS', 0),   // listening earns no points; raise when voice scoring ships
+        'grace_days_per_week' => (int) env('LISAN_GRACE_DAYS_PER_WEEK', 2),   // Monday to Sunday, learner's timezone
+    ],
+
+    'learning' => [
+        // Later steps stay locked until the current one is done.
+        'sequential_unlock' => (bool) env('LISAN_SEQUENTIAL_UNLOCK', true),
+    ],
+
+    // Features the brief calls "Later": all off until built.
+    'features' => [
+        'voice_scoring' => (bool) env('LISAN_FEATURE_VOICE_SCORING', false),
+        'ai_tutor' => (bool) env('LISAN_FEATURE_AI_TUTOR', false),
+        'expert_booking' => (bool) env('LISAN_FEATURE_EXPERT_BOOKING', false),
+        'kids_mode' => (bool) env('LISAN_FEATURE_KIDS_MODE', false),
     ],
 
     'currency' => 'SAR',

@@ -11,7 +11,10 @@ class ProgressController extends Controller
 {
     public function show(Request $request, GamificationService $gamification): JsonResponse
     {
-        return response()->json(['data' => $gamification->summary($request->user())]);
+        return response()->json(['data' => [
+            ...$gamification->summary($request->user()),
+            'daily_goal' => $gamification->dailyGoal($request->user()),
+        ]]);
     }
 
     public function leaderboard(Request $request, GamificationService $gamification): JsonResponse
