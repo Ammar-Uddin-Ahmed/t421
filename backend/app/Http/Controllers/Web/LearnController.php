@@ -7,6 +7,7 @@ use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\LiveSession;
 use App\Services\ChatService;
+use App\Services\GamificationService;
 use App\Services\LiveSessionService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -43,10 +44,11 @@ class LearnController extends Controller
             'previous' => $index > 0 ? $lessons[$index - 1] : null,
             'next' => $lessons[$index + 1] ?? null,
             'isCompleted' => $enrollment->completedLessons()->whereKey($lesson->id)->exists(),
+            'hasQuiz' => $lesson->quiz()->where('is_published', true)->exists(),
         ]);
     }
 
-    public function complete(Request $request, Enrollment $enrollment, Lesson $lesson): RedirectResponse
+    public function complete(Request $request, Enrollment $enrollment, Lesson $lesson, GamificationService $gamification): RedirectResponse
     {
         $this->authorizeEnrollment($request, $enrollment);
         abort_unless($lesson->module->course_id === $enrollment->course_id, 404);
@@ -54,11 +56,17 @@ class LearnController extends Controller
         $enrollment->completedLessons()->syncWithoutDetaching([$lesson->id => ['completed_at' => now()]]);
         $enrollment->recalculateProgress();
 
+        $gamification->recordActivity($request->user());
+        $pointsAwarded = $gamification->awardForLesson($request->user(), $lesson);
+
         $next = $request->input('next');
+        $message = $pointsAwarded > 0
+            ? __('Lesson completed. Great work!').' '.__('+:count points', ['count' => $pointsAwarded])
+            : __('Lesson completed. Great work!');
 
         return $next
-            ? redirect()->route('learn.lesson', [$enrollment, $next])
-            : redirect()->route('learn.show', $enrollment)->with('status', __('Lesson completed. Great work!'));
+            ? redirect()->route('learn.lesson', [$enrollment, $next])->with('status', $message)
+            : redirect()->route('learn.show', $enrollment)->with('status', $message);
     }
 
     public function join(Request $request, LiveSession $liveSession, LiveSessionService $live): RedirectResponse

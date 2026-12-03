@@ -24,14 +24,16 @@ class CatalogController extends Controller
             'track' => ['nullable', 'string'],
             'level' => ['nullable', 'string'],
             'audience' => ['nullable', 'string'],
+            'dialect' => ['nullable', 'string'],
             'q' => ['nullable', 'string', 'max:100'],
         ]);
 
         $courses = Course::published()
-            ->with(['track', 'openCohorts.tutor'])
+            ->with(['track', 'dialect', 'openCohorts.tutor'])
             ->withCount('lessons')
             ->when($request->query('track'), fn ($q, $track) => $q->whereHas('track', fn ($t) => $t->where('code', $track)->orWhere('slug', $track)))
             ->when($request->query('level'), fn ($q, $level) => $q->where('level', $level))
+            ->when($request->query('dialect'), fn ($q, $dialect) => $q->whereHas('dialect', fn ($d) => $d->where('code', $dialect)))
             ->when($request->query('audience'), fn ($q, $audience) => $q->where('audience', $audience))
             ->when($request->query('q'), fn ($q, $term) => $q->where(fn ($w) => $w->where('title_en', 'ilike', "%{$term}%")->orWhere('title_ar', 'ilike', "%{$term}%")))
             ->orderBy('track_id')
@@ -45,7 +47,7 @@ class CatalogController extends Controller
     {
         abort_unless($course->is_published, 404);
 
-        $course->load(['track', 'modules.lessons', 'openCohorts.tutor.tutorProfile'])->loadCount('lessons');
+        $course->load(['track', 'dialect', 'modules.lessons', 'openCohorts.tutor.tutorProfile'])->loadCount('lessons');
 
         // Optional auth on a public route: resolve the Sanctum user if a token was sent.
         $user = $request->user('sanctum');

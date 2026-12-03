@@ -118,6 +118,11 @@ class CourseResource extends Resource
                             ->relationship('track', 'name_en')
                             ->required()
                             ->preload(),
+                        Select::make('dialect_id')
+                            ->label(__('Accent taught'))
+                            ->relationship('dialect', 'name_en')
+                            ->preload()
+                            ->placeholder(__('Not accent-specific')),
                         TextInput::make('slug')
                             ->label(__('Slug'))
                             ->required()

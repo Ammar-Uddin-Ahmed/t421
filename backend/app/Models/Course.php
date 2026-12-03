@@ -41,6 +41,11 @@ class Course extends Model
         return $this->belongsTo(Track::class);
     }
 
+    public function dialect(): BelongsTo
+    {
+        return $this->belongsTo(Dialect::class);
+    }
+
     public function modules(): HasMany
     {
         return $this->hasMany(CourseModule::class)->orderBy('sort');

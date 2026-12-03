@@ -1,10 +1,10 @@
 import Constants from 'expo-constants';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, Switch, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
-import { useInvoices, useOrders, useTracks } from '@/api/hooks';
+import { useDialects, useInvoices, useOrders, useTracks } from '@/api/hooks';
 import type { Invoice, LearnerType, Order } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { Button } from '@/components/Button';
@@ -41,6 +41,7 @@ export default function Profile() {
   const { mode, setMode } = useThemeContext();
   const { user, updateProfile, logout, refreshUser } = useAuth();
   const tracks = useTracks();
+  const dialects = useDialects();
   const orders = useOrders();
   const invoices = useInvoices();
 
@@ -53,6 +54,8 @@ export default function Profile() {
 
   const learnerType = user?.profile?.learner_type ?? null;
   const preferredTrackId = user?.profile?.preferred_track_id ?? null;
+  const dialectId = user?.profile?.dialect_id ?? null;
+  const showOnLeaderboard = user?.profile?.show_on_leaderboard ?? true;
 
   const saveDetails = async () => {
     setSaving(true);
@@ -150,6 +153,37 @@ export default function Profile() {
           )}
         </Card>
       </View>
+
+      {dialects.data && dialects.data.length > 0 ? (
+        <View>
+          <SectionHeader title={t('play.accent')} />
+          <Text variant="small" muted style={{ marginBottom: space.xs }}>
+            {t('play.accentHint')}
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+            <Chip label={t('play.noAccent')} selected={dialectId === null} onPress={() => quickUpdate({ dialect_id: null })} />
+            {dialects.data.map((d) => (
+              <Chip key={d.id} label={d.name} selected={dialectId === d.id} onPress={() => quickUpdate({ dialect_id: d.id })} />
+            ))}
+          </View>
+        </View>
+      ) : null}
+
+      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <View style={{ flex: 1 }}>
+          <Text weight="bold" color={colors.ink}>
+            {t('play.showOnBoard')}
+          </Text>
+          <Text variant="small" muted>
+            {t('play.showOnBoardHint')}
+          </Text>
+        </View>
+        <Switch
+          accessibilityLabel={t('play.showOnBoard')}
+          value={showOnLeaderboard}
+          onValueChange={(value) => quickUpdate({ show_on_leaderboard: value })}
+        />
+      </Card>
 
       {/* Language */}
       <View>

@@ -13,12 +13,22 @@ class StudentProfile extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['learner_type' => LearnerType::class, 'date_of_birth' => 'date'];
+        return [
+            'learner_type' => LearnerType::class,
+            'date_of_birth' => 'date',
+            'last_activity_on' => 'date',
+            'show_on_leaderboard' => 'boolean',
+        ];
     }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function dialect(): BelongsTo
+    {
+        return $this->belongsTo(Dialect::class);
     }
 
     public function preferredTrack(): BelongsTo

@@ -5,8 +5,10 @@ use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CatalogController;
 use App\Http\Controllers\Web\CheckoutController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\LeaderboardController;
 use App\Http\Controllers\Web\LearnController;
 use App\Http\Controllers\Web\PaymentWebhookController;
+use App\Http\Controllers\Web\QuizController;
 use App\Http\Controllers\Web\SandboxPaymentController;
 use App\Livewire\ChatRoom;
 use Illuminate\Support\Facades\Route;
@@ -51,6 +53,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/learn/{enrollment}', [LearnController::class, 'show'])->name('learn.show');
     Route::get('/learn/{enrollment}/lessons/{lesson}', [LearnController::class, 'lesson'])->name('learn.lesson');
     Route::post('/learn/{enrollment}/lessons/{lesson}/complete', [LearnController::class, 'complete'])->name('learn.complete');
+    Route::get('/learn/{enrollment}/lessons/{lesson}/quiz', [QuizController::class, 'show'])->name('learn.quiz');
+    Route::post('/learn/{enrollment}/lessons/{lesson}/quiz', [QuizController::class, 'attempt'])->middleware('throttle:30,1')->name('learn.quiz.attempt');
+    Route::get('/leaderboard', LeaderboardController::class)->name('leaderboard');
     Route::get('/live/{liveSession}/join', [LearnController::class, 'join'])->name('live.join');
     Route::post('/learn/{enrollment}/message-tutor', [LearnController::class, 'messageTutor'])->name('learn.message-tutor');
 

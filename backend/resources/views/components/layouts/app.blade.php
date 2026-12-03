@@ -46,6 +46,7 @@
                 <a href="{{ route('tracks.show', 'quran') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-quran-50 hover:text-quran-ink {{ request()->is('tracks/quran') ? 'text-quran-ink' : '' }}">{{ __('Lisan Quran') }}</a>
                 @auth
                     <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-sand-100 {{ request()->routeIs('dashboard', 'learn.*') ? 'text-link' : '' }}">{{ __('My learning') }}</a>
+                    <a href="{{ route('leaderboard') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-sand-100 {{ request()->routeIs('leaderboard') ? 'text-link' : '' }}">{{ __('Leaderboard') }}</a>
                     <a href="{{ route('chat') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-sand-100 {{ request()->routeIs('chat') ? 'text-link' : '' }}">{{ __('Messages') }}</a>
                 @endauth
             </nav>
@@ -88,6 +89,7 @@
             <a href="{{ route('tracks.show', 'quran') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('Lisan Quran') }}</a>
             @auth
                 <a href="{{ route('dashboard') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('My learning') }}</a>
+                <a href="{{ route('leaderboard') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('Leaderboard') }}</a>
                 <a href="{{ route('chat') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('Messages') }}</a>
                 <a href="{{ route('account') }}" class="block rounded-lg px-3 py-2 text-sm font-medium">{{ __('Account & invoices') }}</a>
             @else

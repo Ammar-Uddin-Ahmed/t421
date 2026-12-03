@@ -39,6 +39,14 @@
             @endif
         </article>
 
+        @if ($hasQuiz)
+            <a href="{{ route('learn.quiz', [$enrollment, $lesson]) }}" class="card mt-6 flex items-center gap-3 p-4 transition hover:shadow-md">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-100 text-gold-500"><x-lisan-icon name="star" class="h-5 w-5" /></span>
+                <span class="flex-1 font-semibold">{{ __('Take the quiz') }}</span>
+                <x-lisan-icon name="arrow" class="h-4 w-4 text-muted" />
+            </a>
+        @endif
+
         <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
             @if ($previous)
                 <a href="{{ route('learn.lesson', [$enrollment, $previous]) }}" class="btn btn-secondary"><x-lisan-icon name="arrow" class="h-4 w-4 rotate-180" />{{ __('Previous') }}</a>

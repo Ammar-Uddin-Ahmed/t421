@@ -32,6 +32,20 @@
                         @foreach ($tracks as $track)<option value="{{ $track->id }}" @selected($user->studentProfile?->preferred_track_id === $track->id)>{{ $track->tr('name') }}</option>@endforeach
                     </select>
                 </div>
+                <div><label class="label">{{ __('Preferred accent') }}</label>
+                    <select name="dialect_id" class="input">
+                        <option value="">{{ __('Any accent') }}</option>
+                        @foreach ($dialects as $dialect)<option value="{{ $dialect->id }}" @selected($user->studentProfile?->dialect_id === $dialect->id)>{{ $dialect->tr('name') }}</option>@endforeach
+                    </select>
+                    <p class="mt-1 text-xs text-muted">{{ __('We’ll point you to courses taught in your accent.') }}</p>
+                </div>
+                <div>
+                    <input type="hidden" name="show_on_leaderboard" value="0">
+                    <label class="flex items-start gap-3 text-sm">
+                        <input type="checkbox" name="show_on_leaderboard" value="1" class="mt-1 h-4 w-4" @checked($user->studentProfile?->show_on_leaderboard ?? true)>
+                        <span><span class="font-semibold">{{ __('Show me on the leaderboard') }}</span><span class="block text-xs text-muted">{{ __('Others only see your first name and last initial.') }}</span></span>
+                    </label>
+                </div>
                 <div><label class="label">{{ __('Company (for invoices)') }}</label><input name="company_name" value="{{ old('company_name', $user->studentProfile?->company_name) }}" class="input"></div>
                 <div><label class="label">{{ __('Company VAT number') }}</label><input name="vat_number" value="{{ old('vat_number', $user->studentProfile?->vat_number) }}" class="input" dir="ltr"></div>
                 @if ($errors->any())<p class="text-xs text-danger">{{ $errors->first() }}</p>@endif

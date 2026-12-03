@@ -25,7 +25,7 @@ function listDevices() {
 
 let devices = listDevices();
 
-for (const { serial } of devices.filter((d) => d.state === 'offline' && serial.includes(':'))) {
+for (const { serial } of devices.filter((d) => d.state === 'offline')) {
   try {
     adb(['disconnect', serial]);
     console.log(`Disconnected stale device ${serial}`);

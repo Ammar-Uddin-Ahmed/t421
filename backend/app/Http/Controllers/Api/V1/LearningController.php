@@ -8,6 +8,7 @@ use App\Http\Resources\CourseResource;
 use App\Http\Resources\LiveSessionResource;
 use App\Models\Enrollment;
 use App\Models\Lesson;
+use App\Services\GamificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -35,7 +36,7 @@ class LearningController extends Controller
     {
         abort_unless($enrollment->user_id === $request->user()->id && $enrollment->isActive(), 404);
 
-        $enrollment->load(['course.track', 'course.modules.lessons', 'course.materials', 'cohort.tutor', 'cohort.liveSessions.tutor', 'cohort.conversation']);
+        $enrollment->load(['course.track', 'course.modules.lessons.quiz', 'course.materials', 'cohort.tutor', 'cohort.liveSessions.tutor', 'cohort.conversation']);
         $done = $enrollment->completedLessons()->pluck('lessons.id')->all();
 
         return response()->json(['data' => [
@@ -54,6 +55,7 @@ class LearningController extends Controller
                     'video_url' => $l->video_url,
                     'duration_minutes' => $l->duration_minutes,
                     'completed' => in_array($l->id, $done, true),
+                    'has_quiz' => (bool) $l->quiz?->is_published,
                 ]),
             ]),
             'materials' => $enrollment->course->materials->map(fn ($m) => [
@@ -63,7 +65,7 @@ class LearningController extends Controller
         ]]);
     }
 
-    public function completeLesson(Request $request, Enrollment $enrollment, Lesson $lesson): JsonResponse
+    public function completeLesson(Request $request, Enrollment $enrollment, Lesson $lesson, GamificationService $gamification): JsonResponse
     {
         abort_unless($enrollment->user_id === $request->user()->id && $enrollment->isActive(), 404);
         abort_unless($lesson->module->course_id === $enrollment->course_id, 404);
@@ -71,6 +73,13 @@ class LearningController extends Controller
         $enrollment->completedLessons()->syncWithoutDetaching([$lesson->id => ['completed_at' => now()]]);
         $enrollment->recalculateProgress();
 
-        return response()->json(['progress_percent' => $enrollment->progress_percent]);
+        $gamification->recordActivity($request->user());
+        $pointsAwarded = $gamification->awardForLesson($request->user(), $lesson);
+
+        return response()->json([
+            'progress_percent' => $enrollment->progress_percent,
+            'points_awarded' => $pointsAwarded,
+            'gamification' => $gamification->summary($request->user()),
+        ]);
     }
 }

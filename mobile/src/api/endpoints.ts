@@ -3,16 +3,22 @@ import type {
   AuthResponse,
   Conversation,
   Course,
+  Dialect,
   EnrollmentDetail,
   EnrollmentSummary,
   Envelope,
+  GamificationSummary,
   Invoice,
+  LeaderboardEntry,
+  LeaderboardPeriod,
   LearnerType,
   LiveSession,
   Message,
   Order,
   Payment,
   PaymentMethod,
+  Quiz,
+  QuizResult,
   Track,
   TrackCode,
   User,
@@ -41,12 +47,15 @@ export const Api = {
     locale: 'en' | 'ar';
     learner_type: LearnerType;
     preferred_track_id: number | null;
+    dialect_id: number | null;
+    show_on_leaderboard: boolean;
   }>) => unwrap(patch<Envelope<User>>('me', input)),
 
   // Catalog (public)
   tracks: () => unwrap(get<Envelope<Track[]>>('tracks')),
   courses: (params: { track?: TrackCode; level?: string; audience?: string; q?: string }) =>
     unwrap(get<Envelope<Course[]>>('courses', params)),
+  dialects: () => unwrap(get<Envelope<Dialect[]>>('dialects')),
   course: (slug: string) => unwrap(get<Envelope<Course>>(`courses/${encodeURIComponent(slug)}`)),
 
   // Orders & payments
@@ -61,7 +70,17 @@ export const Api = {
   enrollments: () => unwrap(get<Envelope<EnrollmentSummary[]>>('enrollments')),
   enrollment: (id: number) => unwrap(get<Envelope<EnrollmentDetail>>(`enrollments/${id}`)),
   completeLesson: (enrollmentId: number, lessonId: number) =>
-    post<{ progress_percent: number }>(`enrollments/${enrollmentId}/lessons/${lessonId}/complete`),
+    post<{ progress_percent: number; points_awarded: number; gamification: GamificationSummary }>(
+      `enrollments/${enrollmentId}/lessons/${lessonId}/complete`,
+    ),
+
+  // Quizzes, points and leaderboard
+  quiz: (lessonId: number) => unwrap(get<Envelope<Quiz>>(`lessons/${lessonId}/quiz`)),
+  submitQuiz: (lessonId: number, answers: Record<number, number>) =>
+    post<QuizResult>(`lessons/${lessonId}/quiz/attempts`, { answers }),
+  progress: () => unwrap(get<Envelope<GamificationSummary>>('me/progress')),
+  leaderboard: (period: LeaderboardPeriod) =>
+    get<Envelope<{ period: LeaderboardPeriod; entries: LeaderboardEntry[] }>>('leaderboard', { period }).then((r) => r.data),
 
   // Live
   liveSessions: (scope: 'upcoming' | 'past') => unwrap(get<Envelope<LiveSession[]>>('live-sessions', { scope })),

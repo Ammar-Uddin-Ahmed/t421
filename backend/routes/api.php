@@ -4,9 +4,12 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\CheckoutController;
+use App\Http\Controllers\Api\V1\DialectController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\LearningController;
 use App\Http\Controllers\Api\V1\LiveSessionController;
+use App\Http\Controllers\Api\V1\ProgressController;
+use App\Http\Controllers\Api\V1\QuizController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
@@ -18,6 +21,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::get('tracks', [CatalogController::class, 'tracks'])->name('tracks.index');
     Route::get('courses', [CatalogController::class, 'courses'])->name('courses.index');
     Route::get('courses/{course:slug}', [CatalogController::class, 'course'])->name('courses.show');
+    Route::get('dialects', [DialectController::class, 'index'])->name('dialects.index');
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
@@ -35,6 +39,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('enrollments', [LearningController::class, 'index'])->name('enrollments.index');
         Route::get('enrollments/{enrollment}', [LearningController::class, 'show'])->name('enrollments.show');
         Route::post('enrollments/{enrollment}/lessons/{lesson}/complete', [LearningController::class, 'completeLesson'])->name('lessons.complete');
+
+        // Quizzes, points and leaderboard
+        Route::get('lessons/{lesson}/quiz', [QuizController::class, 'show'])->name('quizzes.show');
+        Route::post('lessons/{lesson}/quiz/attempts', [QuizController::class, 'attempt'])->middleware('throttle:30,1')->name('quizzes.attempt');
+        Route::get('me/progress', [ProgressController::class, 'show'])->name('progress.show');
+        Route::get('leaderboard', [ProgressController::class, 'leaderboard'])->name('leaderboard.index');
 
         // Live sessions
         Route::get('live-sessions', [LiveSessionController::class, 'index'])->name('live-sessions.index');

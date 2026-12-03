@@ -62,6 +62,7 @@ export default function LessonView() {
         <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
           {lesson.duration_minutes ? <MetaItem icon="time-outline" label={t('common.minutes', { count: lesson.duration_minutes })} /> : null}
           {lesson.completed ? <Pill label={t('enrollment.completed')} icon="checkmark-circle" color={colors.success} background={colors.successTint} /> : null}
+          {complete.data && complete.data.points_awarded > 0 ? <Pill label={t('play.pointsEarned', { count: complete.data.points_awarded })} icon="star" color={colors.gold} background={colors.goldSoft} /> : null}
         </View>
       </View>
 
@@ -81,6 +82,10 @@ export default function LessonView() {
       <Card>
         <Text style={{ lineHeight: 26 }}>{lesson.content}</Text>
       </Card>
+
+      {lesson.has_quiz ? (
+        <Button title={t('play.takeQuiz')} icon="help-circle-outline" variant="secondary" onPress={() => router.push({ pathname: '/quiz/[lessonId]', params: { lessonId: String(lesson.id) } })} />
+      ) : null}
     </Screen>
   );
 }

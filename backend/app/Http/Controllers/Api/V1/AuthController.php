@@ -94,11 +94,13 @@ class AuthController extends Controller
             'learner_type' => ['sometimes', Rule::enum(LearnerType::class)],
             'preferred_track_id' => ['sometimes', 'nullable', 'exists:tracks,id'],
             'arabic_level' => ['sometimes', Rule::in(['beginner', 'intermediate', 'advanced'])],
+            'dialect_id' => ['sometimes', 'nullable', Rule::exists('dialects', 'id')->where('is_active', true)],
+            'show_on_leaderboard' => ['sometimes', 'boolean'],
             'company_name' => ['sometimes', 'nullable', 'string', 'max:150'],
             'institute_name' => ['sometimes', 'nullable', 'string', 'max:150'],
         ]);
 
-        $profileKeys = ['learner_type', 'preferred_track_id', 'arabic_level', 'company_name', 'institute_name'];
+        $profileKeys = ['learner_type', 'preferred_track_id', 'arabic_level', 'dialect_id', 'show_on_leaderboard', 'company_name', 'institute_name'];
         $user->update(collect($data)->except($profileKeys)->all());
 
         $profile = collect($data)->only($profileKeys)->all();

@@ -15,6 +15,12 @@ return [
 
     'locales' => ['en', 'ar'],
 
+    'gamification' => [
+        'lesson_points' => 10,   // one-time reward per completed lesson
+        'level_step' => 100,     // points per level
+        'leaderboard_size' => 20,
+    ],
+
     'currency' => 'SAR',
 
     'vat_rate' => (float) env('LISAN_VAT_RATE', 15),

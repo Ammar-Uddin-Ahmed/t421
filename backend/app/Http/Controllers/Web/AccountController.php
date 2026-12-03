@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Enums\LearnerType;
 use App\Http\Controllers\Controller;
+use App\Models\Dialect;
 use App\Models\Invoice;
 use App\Models\Track;
 use App\Services\InvoiceService;
@@ -31,6 +32,7 @@ class AccountController extends Controller
         return view('account.show', [
             'user' => $user,
             'tracks' => Track::active()->get(),
+            'dialects' => Dialect::active()->get(),
             'orders' => $user->orders()->with(['course.track', 'cohort', 'invoices'])->latest()->get(),
         ]);
     }
@@ -48,10 +50,12 @@ class AccountController extends Controller
             'preferred_track_id' => ['nullable', 'exists:tracks,id'],
             'company_name' => ['nullable', 'string', 'max:150'],
             'vat_number' => ['nullable', 'string', 'max:20'],
+            'dialect_id' => ['nullable', Rule::exists('dialects', 'id')->where('is_active', true)],
+            'show_on_leaderboard' => ['sometimes', 'boolean'],
         ]);
 
         $user->update(collect($data)->only(['name', 'phone', 'locale', 'timezone'])->all());
-        $user->studentProfile()->updateOrCreate(['user_id' => $user->id], collect($data)->only(['learner_type', 'preferred_track_id', 'company_name', 'vat_number'])->all());
+        $user->studentProfile()->updateOrCreate(['user_id' => $user->id], collect($data)->only(['learner_type', 'preferred_track_id', 'company_name', 'vat_number', 'dialect_id', 'show_on_leaderboard'])->all());
         $request->session()->put('locale', $data['locale']);
 
         return back()->with('status', __('Profile updated.'));

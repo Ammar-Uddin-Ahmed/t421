@@ -10,6 +10,8 @@
 
         <div class="mt-8 grid gap-6 lg:grid-cols-3">
             <div class="space-y-6 lg:col-span-2">
+                <x-progress-card :progress="$progress" />
+
                 {{-- Next live session --}}
                 @if ($nextSession)
                     @php($isQuran = $nextSession->cohort->course->track->isQuran())

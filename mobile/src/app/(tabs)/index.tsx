@@ -7,6 +7,7 @@ import type { EnrollmentSummary } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { Icon, type IconName } from '@/components/Icon';
 import { Avatar, Card, ProgressBar, SectionHeader, TrackBadge } from '@/components/primitives';
+import { ProgressCard } from '@/components/ProgressCard';
 import { Screen } from '@/components/Screen';
 import { SessionCard, sessionPhase } from '@/components/SessionCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
@@ -54,6 +55,8 @@ export default function Home() {
           <Avatar label={user?.initials || '·'} size={46} color={colors.onBrand} background={colors.btn} />
         </Pressable>
       </View>
+
+      <ProgressCard />
 
       {/* Next live class */}
       {upcoming.isLoading ? (

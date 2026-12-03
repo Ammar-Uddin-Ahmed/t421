@@ -29,6 +29,7 @@ class CourseResource extends JsonResource
             'currency' => $this->currency,
             'cover_image' => $this->cover_image ? asset($this->cover_image) : null,
             'track' => new TrackResource($this->whenLoaded('track')),
+            'dialect' => $this->whenLoaded('dialect', fn () => $this->dialect ? new DialectResource($this->dialect) : null),
             'lessons_count' => $this->whenCounted('lessons'),
             'next_cohort' => $this->whenLoaded('openCohorts', fn () => $this->openCohorts->first() ? new CohortResource($this->openCohorts->first()) : null),
             // detail only

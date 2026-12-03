@@ -4,7 +4,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { currentLanguage } from '@/i18n';
 
 import { Api } from './endpoints';
-import type { EnrollmentDetail, TrackCode } from './types';
+import type { EnrollmentDetail, LeaderboardPeriod, TrackCode } from './types';
 
 /** Localised resources are cached per language so a switch never shows stale strings. */
 const lang = () => currentLanguage();
@@ -19,6 +19,10 @@ export const qk = {
   conversations: () => ['conversations'] as const,
   orders: () => ['orders', lang()] as const,
   invoices: () => ['invoices'] as const,
+  dialects: () => ['dialects', lang()] as const,
+  progress: () => ['progress'] as const,
+  leaderboard: (period: LeaderboardPeriod) => ['leaderboard', period] as const,
+  quiz: (lessonId: number) => ['quiz', lang(), lessonId] as const,
 };
 
 export function useTracks() {
@@ -64,6 +68,36 @@ export function useOrders() {
   return useQuery({ queryKey: qk.orders(), queryFn: Api.orders });
 }
 
+export function useDialects() {
+  return useQuery({ queryKey: qk.dialects(), queryFn: Api.dialects, staleTime: 10 * 60_000 });
+}
+
+export function useProgress() {
+  const { user } = useAuth();
+  return useQuery({ queryKey: qk.progress(), queryFn: Api.progress, enabled: !!user });
+}
+
+export function useLeaderboard(period: LeaderboardPeriod) {
+  return useQuery({ queryKey: qk.leaderboard(period), queryFn: () => Api.leaderboard(period) });
+}
+
+export function useQuiz(lessonId: number | undefined) {
+  return useQuery({ queryKey: qk.quiz(lessonId ?? 0), queryFn: () => Api.quiz(lessonId!), enabled: !!lessonId });
+}
+
+/** Submits answers; points, streak and the leaderboard are refreshed from the server afterwards. */
+export function useSubmitQuiz(lessonId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (answers: Record<number, number>) => Api.submitQuiz(lessonId, answers),
+    onSuccess: (res) => {
+      qc.setQueryData(qk.progress(), res.gamification);
+      qc.invalidateQueries({ queryKey: ['quiz'] });
+      qc.invalidateQueries({ queryKey: ['leaderboard'] });
+    },
+  });
+}
+
 export function useInvoices() {
   return useQuery({ queryKey: qk.invoices(), queryFn: Api.invoices });
 }
@@ -93,7 +127,9 @@ export function useCompleteLesson(enrollmentId: number) {
     },
     onSuccess: (res) => {
       qc.setQueryData<EnrollmentDetail>(qk.enrollment(enrollmentId), (d) => (d ? { ...d, progress_percent: res.progress_percent } : d));
+      qc.setQueryData(qk.progress(), res.gamification);
       qc.invalidateQueries({ queryKey: ['enrollments'] });
+      qc.invalidateQueries({ queryKey: ['leaderboard'] });
     },
   });
 }

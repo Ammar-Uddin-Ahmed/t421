@@ -9,6 +9,7 @@ use App\Enums\PaymentStatus;
 use App\Enums\UserRole;
 use App\Models\Cohort;
 use App\Models\Course;
+use App\Models\Dialect;
 use App\Models\Track;
 use App\Models\User;
 use App\Services\ChatService;
@@ -27,11 +28,54 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(DialectSeeder::class);
+
         $tracks = $this->tracks();
         $tutors = $this->users();
         $courses = $this->courses($tracks);
+        $this->quizzes($courses);
         $cohorts = $this->cohorts($courses, $tutors);
         $this->demoActivity($cohorts);
+    }
+
+    /**
+     * One demo quiz on the first lesson of two courses, so the quiz flow can be shown end to end.
+     *
+     * @param  array<string, Course>  $courses
+     */
+    private function quizzes(array $courses): void
+    {
+        $quizzes = [
+            'business-arabic-foundations' => [
+                ['Greetings quiz', 'اختبار التحيات', [
+                    ['What does "مرحباً" mean?', 'ماذا تعني كلمة «مرحباً»؟', ['Hello', 'Goodbye', 'Thank you', 'Please'], ['مرحباً', 'مع السلامة', 'شكراً', 'من فضلك'], 0],
+                    ['Which word means "thank you"?', 'أي كلمة تعني «thank you»؟', ['من فضلك', 'شكراً', 'مع السلامة', 'صباح الخير'], ['من فضلك', 'شكراً', 'مع السلامة', 'صباح الخير'], 1],
+                    ['When do you say "صباح الخير"?', 'متى نقول «صباح الخير»؟', ['In the evening', 'At night', 'In the morning', 'At midnight'], ['في المساء', 'في الليل', 'في الصباح', 'منتصف الليل'], 2],
+                ]],
+            ],
+            'quranic-vocabulary-80' => [
+                ['Al-Fatiha words quiz', 'اختبار كلمات الفاتحة', [
+                    ['What does "الحمد" mean?', 'ماذا تعني كلمة «الحمد»؟', ['Praise', 'Path', 'Day', 'Book'], ['الثناء', 'الطريق', 'اليوم', 'الكتاب'], 0],
+                    ['What does "رب" mean?', 'ماذا تعني كلمة «رب»؟', ['Book', 'Lord', 'Day', 'Path'], ['الكتاب', 'الرب', 'اليوم', 'الطريق'], 1],
+                    ['What does "الصراط" mean?', 'ماذا تعني كلمة «الصراط»؟', ['Day', 'Book', 'The path', 'Praise'], ['اليوم', 'الكتاب', 'الطريق', 'الثناء'], 2],
+                ]],
+            ],
+        ];
+
+        foreach ($quizzes as $slug => [[$titleEn, $titleAr, $questions]]) {
+            $lesson = $courses[$slug]->lessons()->first();
+            $quiz = $lesson->quiz()->create(['title_en' => $titleEn, 'title_ar' => $titleAr, 'pass_percent' => 70, 'points_reward' => 20]);
+
+            foreach ($questions as $sort => [$promptEn, $promptAr, $optionsEn, $optionsAr, $correct]) {
+                $quiz->questions()->create([
+                    'prompt_en' => $promptEn,
+                    'prompt_ar' => $promptAr,
+                    'options' => collect($optionsEn)->map(fn (string $en, int $i): array => ['en' => $en, 'ar' => $optionsAr[$i]])->all(),
+                    'correct_index' => $correct,
+                    'sort' => $sort,
+                ]);
+            }
+        }
     }
 
     /** @return array<string, Track> */
@@ -151,6 +195,7 @@ class DemoSeeder extends Seeder
             foreach ($items as [$slug, $titleEn, $titleAr, $level, $audience, $weeks, $price, $summary, $outcomes, $modules]) {
                 $course = Course::create([
                     'track_id' => $tracks[$trackCode]->id,
+                    'dialect_id' => Dialect::where('code', $slug === 'gulf-workplace-communication' ? 'gulf' : 'msa')->value('id'),
                     'slug' => $slug, 'title_en' => $titleEn, 'title_ar' => $titleAr,
                     'summary_en' => $summary, 'summary_ar' => $titleAr,
                     'description_en' => $summary.' Each week combines short self-paced lessons with a live class led by your assigned tutor, plus direct chat for questions between classes.',

@@ -26,6 +26,8 @@ class UserResource extends JsonResource
                 'learner_type' => $this->studentProfile->learner_type?->value,
                 'preferred_track_id' => $this->studentProfile->preferred_track_id,
                 'arabic_level' => $this->studentProfile->arabic_level,
+                'dialect_id' => $this->studentProfile->dialect_id,
+                'show_on_leaderboard' => $this->studentProfile->show_on_leaderboard,
                 'company_name' => $this->studentProfile->company_name,
                 'institute_name' => $this->studentProfile->institute_name,
             ] : null),

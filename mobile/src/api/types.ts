@@ -9,6 +9,41 @@ export type OrderStatus = 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunde
 
 export type Envelope<T> = { data: T };
 
+export type Dialect = { id: number; code: string; name: string; name_en: string; name_ar: string; region: string | null };
+
+export type GamificationSummary = {
+  points: number;
+  level: number;
+  level_progress_percent: number;
+  points_to_next_level: number;
+  current_streak: number;
+  longest_streak: number;
+};
+
+export type QuizQuestion = { id: number; prompt: string; options: { index: number; text: string }[] };
+
+export type Quiz = {
+  id: number;
+  title: string;
+  pass_percent: number;
+  points_reward: number;
+  best_score_percent: number | null;
+  passed: boolean;
+  questions: QuizQuestion[];
+};
+
+export type QuizResult = {
+  score_percent: number;
+  passed: boolean;
+  pass_percent: number;
+  points_awarded: number;
+  results: { question_id: number; chosen_index: number | null; correct_index: number; is_correct: boolean; explanation: string | null }[];
+  gamification: GamificationSummary;
+};
+
+export type LeaderboardPeriod = 'all' | 'week';
+export type LeaderboardEntry = { rank: number; name: string; points: number; level: number; is_me: boolean };
+
 export type User = {
   id: number;
   name: string;
@@ -23,6 +58,8 @@ export type User = {
     learner_type: LearnerType | null;
     preferred_track_id: number | null;
     arabic_level: string | null;
+    dialect_id: number | null;
+    show_on_leaderboard: boolean;
     company_name: string | null;
     institute_name: string | null;
   } | null;
@@ -84,6 +121,7 @@ export type Course = {
   currency: string;
   cover_image: string | null;
   track?: Track;
+  dialect?: Dialect | null;
   lessons_count?: number;
   next_cohort?: Cohort | null;
   description?: string | null;
@@ -158,6 +196,7 @@ export type EnrollmentLesson = {
   video_url: string | null;
   duration_minutes: number | null;
   completed: boolean;
+  has_quiz: boolean;
 };
 
 export type EnrollmentDetail = {
