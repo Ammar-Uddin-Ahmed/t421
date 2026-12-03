@@ -15,11 +15,13 @@ Branch: `design-v2` (created from `f98cafe`, the Phase 3 commit). Plan: `docs/de
 - [x] Logo mark and star pattern: mobile `LogoMark`, `StarPattern`; web `<x-logo-star>`, `<x-star-pattern>`
 - [x] RTL plumbing and i18n key structure: mobile `src/i18n/locales.ts` registry (Urdu listed, disabled); web `lisan.rtl_locales`
 - [x] Pro is teal, with a gold "Pro" chip on the track badge (web and mobile)
-- [ ] Quran import plan: written, waiting for your review (`QURAN_IMPORT_PLAN.md`)
+- [x] Quran import plan reviewed; decisions recorded below. Importer starts when the downloaded file is in the repo
 
 ## Phase 2: Shared components
-- [ ] Mobile components and the UI-kit screen
-- [ ] Web components and the UI-kit page
+- [x] Mobile components (`mobile/src/ui`) and the dev-only UI-kit screen (`src/app/ui-kit.tsx`, link in Profile): en and ar (mirrored), light and dark side by side
+- [x] Web components (`resources/views/components/ui`) and the UI-kit page (`/dev/ui-kit`, local only): en and ar (mirrored), light and dark side by side
+- [x] 61-icon set shared by both platforms (45 from the design, 16 extras for existing features)
+- [ ] Known gaps: ring and meter fill direction does not mirror on web; segmented control has no arrow-key navigation on web; mobile TabBar is presentational and is wired to the navigator in Phase 3; streak-week on web is my design (not in the reference)
 
 ## Phase 3: Mobile, Built screens
 - [ ] Tab bar with centre mic
@@ -75,3 +77,11 @@ Branch: `design-v2` (created from `f98cafe`, the Phase 3 commit). Plan: `docs/de
 - Mobile: legacy colour aliases in `src/theme/index.ts` (`brand900`, `brand700`, `brand500`, `brand100`, `sand50/100/200`, `white`, `text`, `textMuted`, `textSubtle`, `success*`, `warning*`, `danger*`); legacy `typeScale`; `BrandMark.tsx`; packages `@expo-google-fonts/inter` and `@expo-google-fonts/ibm-plex-sans-arabic` (no longer loaded).
 - Web: legacy colour aliases in `app.css` (`sand-*`, `brand-*`, `pro-*`, `quran-*`, `gold-100/500`, `success`, `danger`, `warning`, `muted`, `surface`, `mist`, `gold-soft`); `components/logo-mark.blade.php`; weight 800 headings (Readex Pro has 400 to 700).
 - Stray hex values still in screens, to be replaced as each screen migrates: mobile `(auth)/welcome.tsx`, `(tabs)/courses.tsx`, `checkout.tsx` (payment brand colours).
+
+## Quran decisions (4 Dec 2026)
+- Tanzil Uthmani, **XML** (each verse tagged with surah and ayah). Pause marks ON, sajdah signs ON, rub-el-hizb OFF, sequential tanweens OFF. Tatweel-below-superscript-alef: import both variants locally, keep whichever renders correctly in Amiri on iOS, Android and web, with screenshots. Downloaded file committed unchanged with its SHA-256.
+- Verse references are not confirmed from memory: after import, match each old hardcoded string against the imported text (diacritics removed) and report the matches (12:2 and 43:3 are near-identical, so show both) and any differences.
+- `quran_ayat`: read-only, unique (surah, ayah), plus source, source version, file checksum and import date. No write endpoints. Import fails unless 114 surahs and 6,236 ayat are found and every surah's count matches the metadata. Credit line "Quran text: Tanzil Project, tanzil.net (CC BY 3.0)" with a link in the Quran reader and on the About/credits page.
+- Surah names and other metadata from Tanzil's `quran-data.xml`, only fields actually in the file. Missing fields (for example Meccan/Medinan) stay out and are reported.
+- Word-by-word glosses: hidden on the home and track pages; lesson glosses are authored lesson content, show the reviewer's name, and nothing goes live until a qualified teacher has reviewed it.
+- Commercial use of the Tanzil text: you will confirm separately; not blocking.

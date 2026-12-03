@@ -42,6 +42,13 @@ export type V2Tokens = {
   okT: string;
   bad: string;
   badT: string;
+  /** A dark surface for hero panels and the web sidebar: `ink` in light, a deeper surface in dark (where `ink` is the light text colour). */
+  inkSurface: string;
+  /** Border colours for correct / incorrect answer options. */
+  okLine: string;
+  badLine: string;
+  /** Base block of the leaderboard podium (ranks 2 and 3 sit on tints, rank 1 on gold). */
+  podium: string;
   /** Teal when used as text or an icon on `paper` / `card` (links, "See all"). Equals `teal` in light. */
   tealInk: string;
   /** Kids mode ground and chunky shadow. */
@@ -87,6 +94,10 @@ export const lightTokens: V2Tokens = {
   okT: '#E3F3E9',
   bad: '#B4361A',
   badT: '#FBE8E1',
+  inkSurface: '#0E2A33',
+  okLine: '#A9D8BC',
+  badLine: '#EDB9A8',
+  podium: '#E6DED0',
   tealInk: '#0E5E6F',
   kidsGround: '#FFF4DD',
   kidsShadow: '#EFD9A8',
@@ -132,6 +143,10 @@ export const darkTokens: V2Tokens = {
   okT: '#10291C',
   bad: '#EF6A62',
   badT: '#3A1714',
+  inkSurface: '#08141A',
+  okLine: '#2C6B47',
+  badLine: '#7A3A2A',
+  podium: '#1D343D',
   tealInk: '#5CC4D6',
   kidsGround: '#2A2315',
   kidsShadow: '#3D3320',
@@ -142,6 +157,15 @@ export const darkTokens: V2Tokens = {
 
 /** White. Text on every filled colour above. */
 export const onFill = '#FFFFFF';
+
+/** Translucent whites used on dark and coloured panels (clear buttons, dark chips, dark meters, sidebar links). */
+export const onDark = {
+  border: 'rgba(255, 255, 255, 0.4)',
+  chip: 'rgba(255, 255, 255, 0.14)',
+  track: 'rgba(255, 255, 255, 0.2)',
+  text2: '#BCCDD3',
+  soft: '#E4F0F1',
+} as const;
 
 /** Radius: 12 small controls and inputs, 14 buttons (16 large), 20 cards, 24 to 28 hero panels, 26 to 32 kids tiles, 999 chips. */
 export const radii = {

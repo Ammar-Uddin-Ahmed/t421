@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Dev\UiKitController;
 use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CatalogController;
@@ -12,6 +13,11 @@ use App\Http\Controllers\Web\QuizController;
 use App\Http\Controllers\Web\SandboxPaymentController;
 use App\Livewire\ChatRoom;
 use Illuminate\Support\Facades\Route;
+
+// Design v2 component showcase: local development only.
+if (app()->environment('local')) {
+    Route::get('/dev/ui-kit', UiKitController::class)->name('dev.ui-kit');
+}
 
 // Public site & catalog
 Route::get('/', [CatalogController::class, 'home'])->name('home');

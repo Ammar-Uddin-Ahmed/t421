@@ -1,6 +1,7 @@
 import { getLocales } from 'expo-localization';
 import * as Updates from 'expo-updates';
 import i18n from 'i18next';
+import { createContext, useContext } from 'react';
 import { initReactI18next, useTranslation } from 'react-i18next';
 import { Alert, DevSettings, I18nManager, Platform } from 'react-native';
 
@@ -90,9 +91,17 @@ export async function setLanguage(lang: Language): Promise<void> {
 /** Layout direction for the current render. Native uses I18nManager (needs reload); web follows the language. */
 export function useDirection() {
   const { i18n: inst } = useTranslation();
+  const override = useContext(DirectionOverrideContext);
+  if (override) {
+    // UI-kit preview: pretend the whole subtree is in this direction (the View also needs style `direction`).
+    return { lang: override === 'rtl' ? ('ar' as Language) : ('en' as Language), isRTL: override === 'rtl', isArabic: override === 'rtl' };
+  }
   const lang: Language = inst.language === 'ar' ? 'ar' : 'en';
   const isRTL = Platform.OS === 'web' ? isRtlLanguage(lang) : I18nManager.isRTL;
   return { lang, isRTL, isArabic: lang === 'ar' };
 }
+
+/** Forces the direction `useDirection` reports for a subtree. Only the UI-kit screen uses it; pair it with a View style `direction`. */
+export const DirectionOverrideContext = createContext<'ltr' | 'rtl' | null>(null);
 
 export default i18n;

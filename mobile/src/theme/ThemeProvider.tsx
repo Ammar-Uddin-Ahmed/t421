@@ -3,7 +3,7 @@ import { useColorScheme } from 'react-native';
 
 import { prefsStorage } from '@/lib/storage';
 
-import { darkColors, lightColors, makeShadow, trackPalette, type ColorSet, type TrackPalette } from './index';
+import { darkColors, lightColors, makeShadow, trackPalette, type ColorSet, type TrackPalette } from './palette';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
@@ -41,6 +41,19 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
 
   const isDark = mode === 'system' ? system === 'dark' : mode === 'dark';
   const value = useMemo<ThemeValue>(() => ({ colors: isDark ? darkColors : lightColors, isDark, mode, setMode }), [isDark, mode, setMode]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+/**
+ * Forces light or dark for everything inside it, whatever the user's setting is. Used by the UI-kit screen to show
+ * both themes side by side. Do not use it in product screens.
+ */
+export function ThemeScope({ mode, children }: { mode: 'light' | 'dark'; children: ReactNode }) {
+  const isDark = mode === 'dark';
+  const value = useMemo<ThemeValue>(
+    () => ({ colors: isDark ? darkColors : lightColors, isDark, mode, setMode: () => {} }),
+    [isDark, mode],
+  );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

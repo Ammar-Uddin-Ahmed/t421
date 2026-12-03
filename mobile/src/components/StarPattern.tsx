@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import Svg, { Defs, G, Path, Pattern, Rect } from 'react-native-svg';
 
 import { onFill } from '@/theme';
@@ -12,9 +12,11 @@ import { onFill } from '@/theme';
 export function StarPattern({ opacity = 0.12, tile = 48 }: { opacity?: number; tile?: number }) {
   const id = `star-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const scale = tile / 40;
+  // Decorative. `importantForAccessibility` is native-only; web needs aria-hidden (otherwise React warns).
+  const hidden: object = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' };
 
   return (
-    <Svg style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg style={StyleSheet.absoluteFill} pointerEvents="none" {...hidden}>
       <Defs>
         <Pattern id={id} width={tile} height={tile} patternUnits="userSpaceOnUse">
           <G scale={scale} opacity={opacity}>

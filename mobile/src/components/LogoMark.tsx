@@ -11,7 +11,7 @@ export type LogoMarkVariant = 'teal' | 'em' | 'gold' | 'light';
  */
 export function LogoMark({ size = 38, variant = 'teal' }: { size?: number; variant?: LogoMarkVariant }) {
   const c = useTheme();
-  const fill = variant === 'em' ? c.em : variant === 'gold' ? c.gold : variant === 'light' ? c.card : c.teal;
+  const fill = variant === 'em' ? c.em : variant === 'gold' ? c.gold : variant === 'light' ? c.onBrand : c.teal;
   const glyph = variant === 'gold' ? c.ink : variant === 'light' ? c.teal : c.onBrand;
 
   return (

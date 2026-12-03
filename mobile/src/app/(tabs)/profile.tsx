@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, Switch, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -304,6 +305,7 @@ export default function Profile() {
       </View>
 
       <Button title={t('profile.logout')} variant="secondary" icon="log-out-outline" iconDirectional onPress={doLogout} full />
+      {__DEV__ ? <Button title="UI kit (dev only)" variant="secondary" icon="color-palette-outline" onPress={() => router.push('/ui-kit')} full /> : null}
 
       <View style={{ alignItems: 'center', gap: 2 }}>
         <Text variant="caption" muted>

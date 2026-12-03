@@ -1,0 +1,72 @@
+import { View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
+import type { ReactNode } from 'react';
+
+import { onDark, useTheme } from '@/theme';
+
+import { toneColors, type Tone } from './tones';
+
+export type MeterTone = Exclude<Tone, 'ok' | 'bad' | 'dim'> | 'dark';
+
+/** 8px progress bar. `dark` is for use on teal, emerald or ink panels. */
+export function Meter({ value, tone = 'teal', label }: { value: number; tone?: MeterTone; label?: string }) {
+  const c = useTheme();
+  const pct = Math.max(0, Math.min(100, value));
+  const fill = tone === 'dark' ? c.onBrand : toneColors(c, tone).fill;
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }}
+      style={{ height: 8, borderRadius: 99, backgroundColor: tone === 'dark' ? onDark.track : c.track, overflow: 'hidden' }}>
+      <View style={{ width: `${pct}%`, height: '100%', borderRadius: 99, backgroundColor: fill }} />
+    </View>
+  );
+}
+
+/** Progress ring drawn with stroke-dasharray (React Native has no conic gradient). The centre takes any content. */
+export function ProgressRing({
+  value,
+  size = 84,
+  stroke = 8,
+  tone = 'gold',
+  label,
+  children,
+}: {
+  value: number;
+  size?: number;
+  stroke?: number;
+  tone?: MeterTone;
+  label?: string;
+  children?: ReactNode;
+}) {
+  const c = useTheme();
+  const pct = Math.max(0, Math.min(100, value));
+  const r = (size - stroke) / 2;
+  const circ = 2 * Math.PI * r;
+  const fill = tone === 'dark' ? c.onBrand : toneColors(c, tone).fill;
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }}
+      style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={tone === 'dark' ? onDark.track : c.track} strokeWidth={stroke} fill="none" />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={fill}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={`${(circ * pct) / 100} ${circ}`}
+          fill="none"
+        />
+      </Svg>
+      {children}
+    </View>
+  );
+}

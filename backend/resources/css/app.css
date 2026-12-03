@@ -19,7 +19,9 @@
  * <html data-theme="light|dark"> is set before first paint by the inline script in components/layouts/app.blade.php
  * (stored choice, else system).
  */
-:root {
+/* Light is the default and also the scope selector, so a nested [data-theme='light'] works inside a dark page. */
+:root,
+[data-theme='light'] {
     color-scheme: light;
 
     --ink: #0e2a33;
@@ -60,6 +62,11 @@
     --ok-t: #e3f3e9;
     --bad: #b4361a;
     --bad-t: #fbe8e1;
+    --ok-line: #a9d8bc;
+    --bad-line: #edb9a8;
+
+    --ink-surface: #0e2a33; /* dark surfaces: sidebar, ink hero panels */
+    --podium: #e6ded0;
 
     --kids-ground: #fff4dd;
     --kids-shadow: #efd9a8;
@@ -74,7 +81,8 @@
  * role, inverted lightness, text-on-fill pairs kept at WCAG AA) and are shown next to the light values on the
  * UI-kit page for review. Keep them identical to darkTokens in mobile/src/theme/tokens.ts.
  */
-:root[data-theme='dark'] {
+/* Any element can carry data-theme="dark" (the UI-kit page shows both themes side by side). */
+[data-theme='dark'] {
     color-scheme: dark;
 
     --ink: #e9f0f2;
@@ -115,6 +123,11 @@
     --ok-t: #10291c;
     --bad: #ef6a62;
     --bad-t: #3a1714;
+    --ok-line: #2c6b47;
+    --bad-line: #7a3a2a;
+
+    --ink-surface: #08141a;
+    --podium: #1d343d;
 
     --kids-ground: #2a2315;
     --kids-shadow: #3d3320;
@@ -164,6 +177,10 @@
     --color-ok-t: var(--ok-t);
     --color-bad: var(--bad);
     --color-bad-t: var(--bad-t);
+    --color-ok-line: var(--ok-line);
+    --color-bad-line: var(--bad-line);
+    --color-ink-surface: var(--ink-surface);
+    --color-podium: var(--podium);
 
     --color-kids-ground: var(--kids-ground);
     --color-quran-ground: var(--quran-ground);
@@ -249,7 +266,7 @@
     }
 
     /* Mirror directional icons in RTL. Play, mic and search are not directional and never get .rtl-flip. */
-    html[dir='rtl'] .rtl-flip {
+    [dir='rtl'] .rtl-flip {
         transform: scaleX(-1);
     }
 
