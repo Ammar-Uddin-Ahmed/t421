@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overview and spec coverage, v2</title>
+<link rel="stylesheet" href="lisan2.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap">
+<style>body{margin:0}</style>
+</head>
+<body>
+<div class="web">
+<div class="wrap" style="padding-top:56px;padding-bottom:64px;display:flex;flex-direction:column;gap:48px">
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:24px 56px;align-items:end">
+<div class="col" style="gap:18px">
+<div class="row" style="gap:12px">
+<span class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8h24v24H8z"/><path d="M20 3l17 17-17 17L3 20z"/></svg><b>ل</b></span>
+<span class="eyebrow">Design review · Lisan, the Arabic app · Version 2</span>
+</div>
+<h1 class="display" style="font-size:56px">Speak first.<br>Calm to look at, fun to keep using.</h1>
+</div>
+<p class="lead">This canvas redraws the web portal and the mobile app so every feature in the Product Vision and Feature Specification has a home. Version 2 keeps every screen and every element from the first round and fixes hierarchy, contrast, touch targets and right-to-left details. Approve the direction, or tell me what to change, and I will implement the approved screens in the Laravel portal and the Expo app.</p>
+</div>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))">
+<div class="card" style="padding:24px;display:flex;flex-direction:column;gap:12px">
+<div class="row" style="justify-content:space-between"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6 6 .5-4.6 4 1.4 5.9L12 15l-5.2 3 1.4-5.9-4.6-4 6-.5z"/></svg></span><span class="cap num">01</span></div>
+<h3 class="h3">One look, two moods</h3>
+<p class="sm muted">Warm paper, deep teal and one gold accent for the Arabic app. The Quran track switches to emerald and gold with a quiet reading surface. Kids get rounder shapes and more colour. Learner screens keep a pressable feel; teacher and embassy portals stay flat and calm.</p>
+</div>
+<div class="card" style="padding:24px;display:flex;flex-direction:column;gap:12px">
+<div class="row" style="justify-content:space-between"><span class="ic gold"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span class="cap num">02</span></div>
+<h3 class="h3">Speaking is the main action</h3>
+<p class="sm muted">A large microphone sits at the centre of every lesson and, in v2, in the middle of the tab bar. Grammar is only a short, optional tip. Accent is always one tap away.</p>
+</div>
+<div class="card" style="padding:24px;display:flex;flex-direction:column;gap:12px">
+<div class="row" style="justify-content:space-between"><span class="ic flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3 4 4.5 4 9a4 4 0 01-8 0c0-2 1-3 1-5 1 1 2 1.5 3-4z"/></svg></span><span class="cap num">03</span></div>
+<h3 class="h3">Games without pressure</h3>
+<p class="sm muted">Points, streaks with grace days, badges and contests are visible but never nagging. Quiet mode and leaderboard opt-out are one tap in the profile.</p>
+</div>
+<div class="card" style="padding:24px;display:flex;flex-direction:column;gap:12px">
+<div class="row" style="justify-content:space-between"><span class="ic em"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V8l8-5 8 5v12M9 20v-6h6v6"/></svg></span><span class="cap num">04</span></div>
+<h3 class="h3">Built for groups</h3>
+<p class="sm muted">Teachers, parents and embassy admins get their own web views with cohorts, per-skill progress and reports. Arabic mirrors the whole layout.</p>
+</div>
+</div>
+
+<div class="col" style="gap:18px">
+<div class="row wrapx" style="justify-content:space-between;align-items:flex-end;gap:16px">
+<div class="col" style="gap:6px;flex:1 1 480px">
+<h2 class="h1">Where each spec requirement lives</h2>
+<p class="sm muted">Screen numbers match the boards below. Status keeps the same three states as round one.</p>
+</div>
+<div class="row wrapx" style="gap:8px">
+<span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Built: already working in the repo, only restyled</span>
+<span class="chip teal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>Designed: new screen, built after approval</span>
+<span class="chip gold"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>Later: needs a backend slice (voice, AI, payments)</span>
+</div>
+</div>
+<div class="card tblbox" style="padding:6px 10px">
+<table class="tbl">
+<thead><tr><th>Spec area</th><th>Requirement</th><th>Screens</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td class="muted">Arabic stance</td><td><b style="font-weight:500">Pick an accent, switch on any phrase</b></td><td class="muted">Mobile 01, 03 · Web lesson</td><td><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Built, restyled</span></td></tr>
+<tr><td class="muted">Arabic stance</td><td><b style="font-weight:500">Speech scoring that tolerates accents, spoken feedback</b></td><td class="muted">Mobile 03 · Web lesson</td><td><span class="chip gold"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>Later</span></td></tr>
+<tr><td class="muted">Arabic stance</td><td><b style="font-weight:500">AI roleplay tutor in the chosen accent, always labelled</b></td><td class="muted">Mobile 06</td><td><span class="chip gold"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>Later</span></td></tr>
+<tr><td class="muted">Arabic stance</td><td><b style="font-weight:500">Hands-free audio, voice commands, offline packs</b></td><td class="muted">Mobile 02, 10</td><td><span class="chip gold"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>Later</span></td></tr>
+<tr><td class="muted">Games</td><td><b style="font-weight:500">Points, levels, streaks, badges, leaderboard</b></td><td class="muted">Mobile 02, 04, 05 · Web dashboard</td><td><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Built, restyled</span></td></tr>
+<tr><td class="muted">Games</td><td><b style="font-weight:500">Streak grace days, quiet mode, opt-out</b></td><td class="muted">Mobile 10 · Web dashboard</td><td><span class="chip teal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>Designed (opt-out built)</span></td></tr>
+<tr><td class="muted">Games</td><td><b style="font-weight:500">Friends, class and school boards, contests, referrals, seasonal events</b></td><td class="muted">Mobile 05, 08</td><td><span class="chip gold"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>Later</span></td></tr>
+<tr><td class="muted">Assessment</td><td><b style="font-weight:500">Quizzes, placement quiz, results never paywalled</b></td><td class="muted">Mobile 04 · Web lesson</td><td><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Built, restyled</span></td></tr>
+<tr><td class="muted">Assessment</td><td><b style="font-weight:500">Exams and certificates linked to levels</b></td><td class="muted">Web dashboard, embassy</td><td><span class="chip gold"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>Later</span></td></tr>
+<tr><td class="muted">Family and school</td><td><b style="font-weight:500">Kids mode, child profiles, parent panel, consent</b></td><td class="muted">Mobile 08, 10 · Web teacher and parent</td><td><span class="chip teal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>Designed</span></td></tr>
+<tr><td class="muted">Family and school</td><td><b style="font-weight:500">Teacher dashboard, assignments, per-skill progress, school admin</b></td><td class="muted">Web teacher and parent</td><td><span class="chip teal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>Designed</span></td></tr>
+<tr><td class="muted">Family and school</td><td><b style="font-weight:500">Women-only and men-only groups, teacher gender preference</b></td><td class="muted">Mobile 07, 10</td><td><span class="chip teal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>Designed</span></td></tr>
+<tr><td class="muted">Embassies</td><td><b style="font-weight:500">Branded portal, cohorts, accent and level per cohort, Arabic-only mode, reports</b></td><td class="muted">Web embassy</td><td><span class="chip teal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>Designed (Arabic app only)</span></td></tr>
+<tr><td class="muted">Experts</td><td><b style="font-weight:500">Approved experts and native guides, bookable live sessions</b></td><td class="muted">Mobile 07</td><td><span class="chip teal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>Designed</span></td></tr>
+<tr><td class="muted">AI review</td><td><b style="font-weight:500">AI drafts, human reviewer named on the content</b></td><td class="muted">Mobile 03 · Web lesson</td><td><span class="chip teal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>Designed</span></td></tr>
+<tr><td class="muted">Quran app</td><td><b style="font-weight:500">Mushaf reader, tajweed colours, word meaning, hifz tracker, kid reader</b></td><td class="muted">Mobile 09</td><td><span class="chip teal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>Designed (track kept in this repo)</span></td></tr>
+<tr><td class="muted">Platform</td><td><b style="font-weight:500">Arabic UI mirrored, many interface languages, free core pricing</b></td><td class="muted">Mobile 10, 11 · Web landing</td><td><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Built, restyled</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+</div>
+</div>
+</body>
+</html>

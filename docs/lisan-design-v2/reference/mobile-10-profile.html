@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile, safety and quiet mode, v2</title>
+<link rel="stylesheet" href="lisan2.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap">
+<style>
+body{margin:0}
+.set{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;cursor:pointer}
+.set:last-child{border-bottom:0}
+.set b{font-weight:600;font-size:14.5px;display:block}
+.set .sm{font-size:13px}
+</style>
+<style>html{background:#E5DFD3}body{width:390px;margin:32px auto;box-shadow:0 0 0 1px #D6CCBA,0 12px 40px rgba(14,42,51,.12);border-radius:28px;overflow:hidden}</style>
+</head>
+<body>
+<div class="ph">
+<div class="scr" style="gap:12px">
+<div class="row" style="gap:14px">
+<span class="av l me" style="font-size:20px">AK</span>
+<div class="grow"><div style="font-size:21px;font-weight:600;letter-spacing:-.01em">Amina Khan</div><div class="row" style="gap:6px;margin-top:6px"><span class="chip ok">Level 4</span><span class="chip gold num">1,240</span></div></div>
+</div>
+
+<div class="card" style="padding:2px 14px">
+<a class="set" href="mobile-01-pick-accent.html"><span class="ic" style="width:36px;height:36px"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="grow"><b>Accent</b><span class="sm muted">Saudi / Gulf</span></span><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ink2)"><path d="M9 6l6 6-6 6"/></svg></a>
+<a class="set" href="#"><span class="ic ind" style="width:36px;height:36px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v12H9l-4 4z"/></svg></span><span class="grow"><b>Interface language</b><span class="sm muted">English · <span lang="ar">العربية</span> · <span lang="ur">اردو</span></span></span><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ink2)"><path d="M9 6l6 6-6 6"/></svg></a>
+<a class="set" href="#"><span class="ic em" style="width:36px;height:36px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14"/></svg></span><span class="grow"><b>Offline packs</b><span class="sm muted">2 downloaded · 36 MB</span></span><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ink2)"><path d="M9 6l6 6-6 6"/></svg></a>
+</div>
+
+<div class="cap" style="margin-top:2px">Calm and privacy</div>
+<div class="card" style="padding:2px 14px">
+<label class="set"><span class="grow"><b>Quiet mode</b><span class="sm muted">No confetti, praise or streak reminders</span></span><input class="sr" type="checkbox"><span class="sw"></span></label>
+<label class="set"><span class="grow"><b>Streak grace days</b><span class="sm muted">2 per week keep your streak safe</span></span><input class="sr" type="checkbox" checked><span class="sw"></span></label>
+<label class="set"><span class="grow"><b>Show me on leaderboards</b><span class="sm muted">Name shown as "Amina K."</span></span><input class="sr" type="checkbox" checked><span class="sw"></span></label>
+<label class="set"><span class="grow"><b>Friend requests and contests</b><span class="sm muted">Off by default for under 13s</span></span><input class="sr" type="checkbox" checked><span class="sw"></span></label>
+</div>
+
+<div class="cap" style="margin-top:2px">Live sessions</div>
+<div class="card" style="padding:2px 14px">
+<a class="set" href="mobile-07-live-sessions.html"><span class="grow"><b>Teacher preference</b><span class="sm muted">Women teachers only</span></span><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ink2)"><path d="M9 6l6 6-6 6"/></svg></a>
+<a class="set" href="mobile-08-kids.html"><span class="grow"><b>Family and child profiles</b><span class="sm muted">Parent panel, consent, screen time</span></span><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--ink2)"><path d="M9 6l6 6-6 6"/></svg></a>
+</div>
+</div>
+
+<nav class="tabbar" aria-label="Main">
+<a class="tab" href="mobile-02-home.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</a>
+<a class="tab" href="mobile-07-live-sessions.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Live</a>
+<a class="tab mic" href="mobile-03-speaking-lesson.html"><span class="micbub"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span>Speak</a>
+<a class="tab" href="mobile-05-leaderboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3"/></svg>Ranks</a>
+<a class="tab on" href="mobile-10-profile.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Me</a>
+</nav>
+</div>
+</body>
+</html>

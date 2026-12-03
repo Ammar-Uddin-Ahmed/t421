@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quiz result and points, v2</title>
+<link rel="stylesheet" href="lisan2.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap">
+<style>body{margin:0}</style>
+<style>html{background:#E5DFD3}body{width:390px;margin:32px auto;box-shadow:0 0 0 1px #D6CCBA,0 12px 40px rgba(14,42,51,.12);border-radius:28px;overflow:hidden}</style>
+</head>
+<body>
+<div class="ph">
+<div class="scr full" style="gap:14px">
+<div class="panel" style="padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+<svg class="deco" aria-hidden="true"><defs><pattern id="k" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M15.4 15.4h17.2v17.2H15.4zM24 11.9L36.1 24 24 36.1 11.9 24z"/></pattern></defs><rect width="100%" height="100%" fill="url(#k)" stroke="none"/></svg>
+<div style="position:relative;width:100px;height:100px;border-radius:50%;background:conic-gradient(var(--gold) 0 80%,rgba(255,255,255,.2) 0);display:flex;align-items:center;justify-content:center" role="img" aria-label="Score 80 percent"><span style="position:absolute;inset:9px;border-radius:50%;background:var(--teal)"></span><b class="num" style="position:relative;font-size:28px;font-weight:600">80%</b></div>
+<div style="font-size:25px;font-weight:600;letter-spacing:-.02em;margin-top:6px">You passed</div>
+<div style="color:#E4F0F1;font-size:15px">4 of 5 correct · pass mark 70%</div>
+<div class="row" style="gap:8px;margin-top:6px"><span class="chip gold" style="min-height:32px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6 6 .5-4.6 4 1.4 5.9L12 15l-5.2 3 1.4-5.9-4.6-4 6-.5z"/></svg>+40 points</span><span class="chip dark" style="min-height:32px">First pass bonus</span></div>
+</div>
+
+<div class="card" style="display:flex;align-items:center;gap:14px;padding:14px">
+<span class="ic gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/></svg></span>
+<div class="grow"><b class="num" style="font-weight:600">Level 4 · 1,240 points</b><div class="meter gold" style="margin-top:8px"><i style="width:74%"></i></div><div class="sm muted" style="margin-top:4px">160 points to Level 5</div></div>
+</div>
+
+<div class="row" style="justify-content:space-between"><span class="cap">Your answers</span><a href="#" class="sm" style="color:var(--teal-x);font-weight:600">See all 5</a></div>
+<div class="col" style="gap:8px">
+<div class="opt good" style="min-height:52px;cursor:default"><svg viewBox="0 0 24 24" role="img" aria-label="Correct" style="color:var(--ok)"><path d="M5 12l4 4 10-10"/></svg><span class="grow sm" style="font-size:14.5px">How do you ask the price?</span><span lang="ar" dir="rtl" style="font-weight:600;font-size:17px">بكم؟</span></div>
+<div class="opt good" style="min-height:52px;cursor:default"><svg viewBox="0 0 24 24" role="img" aria-label="Correct" style="color:var(--ok)"><path d="M5 12l4 4 10-10"/></svg><span class="grow sm" style="font-size:14.5px">Which means "too expensive"?</span><span lang="ar" dir="rtl" style="font-weight:600;font-size:17px">غالي</span></div>
+<div class="opt bad" style="min-height:52px;cursor:default"><svg viewBox="0 0 24 24" role="img" aria-label="Missed" style="color:var(--bad)"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="grow sm" style="font-size:14.5px">Say "a little less"</span><span lang="ar" dir="rtl" style="font-weight:600;font-size:17px">أقل شوي</span></div>
+</div>
+<p class="sm muted">Results are always free to see. Points are awarded once per quiz.</p>
+
+<div class="col" style="margin-top:auto;gap:10px">
+<a class="b lg press full" href="mobile-02-home.html">Continue to Unit 3</a>
+<a class="b quiet full" href="mobile-03-speaking-lesson.html">Review the missed phrase</a>
+</div>
+</div>
+</div>
+</body>
+</html>
