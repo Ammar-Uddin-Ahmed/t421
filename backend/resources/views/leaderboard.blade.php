@@ -9,7 +9,21 @@
     <div class="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:py-10">
         <h1 class="text-[28px] font-semibold leading-tight">{{ __('Leaderboard') }}</h1>
 
-        <x-progress-card :progress="$progress" class="mt-6" />
+        {{-- Level hero (V3): level, points and progress to the next level, from GamificationService::summary(). --}}
+        <x-ui.hero-panel gradient class="mt-6 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-5">
+                <span class="grid h-[84px] w-[84px] flex-none place-items-center rounded-full bg-white/15 text-[32px] font-semibold tabular-nums" aria-hidden="true">{{ $progress['level'] }}</span>
+                <div class="min-w-0 flex-1">
+                    <p class="text-[22px] font-semibold leading-snug">{{ __('Level :level', ['level' => $progress['level']]) }}</p>
+                    <p class="text-[14px] text-white/90 tabular-nums">{{ __(':count points', ['count' => number_format($progress['points'])]) }}</p>
+                    <x-ui.meter class="mt-3" :value="max(2, $progress['level_progress_percent'])" tone="dark" :label="__(':count points to level :level', ['count' => $progress['points_to_next_level'], 'level' => $progress['level'] + 1])" />
+                    <p class="mt-2 text-[13px] text-white/90">{{ __(':count points to level :level', ['count' => $progress['points_to_next_level'], 'level' => $progress['level'] + 1]) }}</p>
+                </div>
+                @if ($progress['current_streak'] > 0)
+                    <x-ui.stat-chip kind="streak" :value="$progress['current_streak']" :label="__(':count-day streak', ['count' => $progress['current_streak']])" />
+                @endif
+            </div>
+        </x-ui.hero-panel>
 
         <x-ui.segmented mode="links" class="mt-6" :label="__('Leaderboard')" :items="[
             ['label' => __('All time'), 'href' => route('leaderboard', ['period' => 'all']), 'selected' => $period === 'all'],
@@ -38,6 +52,7 @@
                         <li class="p-8 text-center text-[14px] text-ink2">
                             <x-ui.icon name="trophy" class="mx-auto h-8 w-8" />
                             <p class="mt-3">{{ __('No one is on the board yet. Complete a lesson to get on it!') }}</p>
+                            <x-ui.button variant="gold" press class="mt-4" :href="route('dashboard')">{{ __('Continue') }}</x-ui.button>
                         </li>
                     @endunless
                 @endforelse

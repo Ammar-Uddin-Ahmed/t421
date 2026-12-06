@@ -58,6 +58,15 @@
             </nav>
 
             <div class="ms-auto flex items-center gap-2">
+                @auth
+                    @if (! auth()->user()->isAdmin() && ! auth()->user()->isTutor())
+                        @php($headerStats = app(\App\Services\GamificationService::class)->summary(auth()->user()))
+                        <a href="{{ route('leaderboard') }}" class="hidden items-center gap-2 no-underline sm:flex {{ $focus }} rounded-full" aria-label="{{ __(':count-day streak', ['count' => $headerStats['current_streak']]) }}, {{ __(':count points', ['count' => number_format($headerStats['points'])]) }}">
+                            <x-ui.stat-chip kind="streak" :value="$headerStats['current_streak']" />
+                            <x-ui.stat-chip kind="points" :value="number_format($headerStats['points'])" />
+                        </a>
+                    @endif
+                @endauth
                 <a href="{{ route('locale', $isRtl ? 'en' : 'ar') }}" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-[15px] font-medium text-ink no-underline {{ $focus }}" title="{{ __('Switch language') }}" hreflang="{{ $isRtl ? 'en' : 'ar' }}">
                     <x-ui.icon name="language" class="h-5 w-5" />
                     <span lang="{{ $isRtl ? 'en' : 'ar' }}">{{ $isRtl ? 'English' : 'العربية' }}</span>

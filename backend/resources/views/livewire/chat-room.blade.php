@@ -12,7 +12,7 @@
      x-init="subscribe({{ $active?->id ?? 'null' }}); scroll()"
      @conversation-changed.window="subscribe($event.detail.id); scroll()"
      @message-sent.window="scroll()">
-    <div class="grid h-[calc(100vh-9rem)] min-h-[520px] overflow-hidden rounded-[20px] border border-line bg-card md:grid-cols-[320px_1fr]">
+    <div class="grid h-[calc(100vh-9rem)] min-h-[520px] overflow-hidden rounded-3xl border border-line bg-card shadow-[0_6px_22px_rgb(14_94_111/0.09)] md:grid-cols-[330px_1fr]">
         {{-- Conversation list --}}
         <aside class="hidden flex-col border-e border-line md:flex">
             <div class="border-b border-line p-4"><h1 class="text-[20px] font-semibold">{{ __('Messages') }}</h1></div>
@@ -84,9 +84,9 @@
                 <form wire:submit="send" class="flex items-end gap-2 border-t border-line p-3">
                     <label class="min-w-0 flex-1">
                         <span class="sr-only">{{ __('Write a message…') }}</span>
-                        <textarea wire:model="body" rows="1" dir="auto" placeholder="{{ __('Write a message…') }}" class="block max-h-32 min-h-[48px] w-full resize-none rounded-2xl border-0 bg-card px-4 py-3 text-[15px] text-ink shadow-[inset_0_0_0_1.5px_var(--line2)] placeholder:text-ink2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal" @keydown.enter.prevent="if (!$event.shiftKey) $wire.send()"></textarea>
+                        <textarea wire:model="body" rows="1" dir="auto" placeholder="{{ __('Write a message…') }}" class="block max-h-32 min-h-[48px] w-full resize-none rounded-3xl border-0 bg-card px-4 py-3 text-[15px] text-ink shadow-[inset_0_0_0_1.5px_var(--line2)] placeholder:text-ink2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal" @keydown.enter.prevent="if (!$event.shiftKey) $wire.send()"></textarea>
                     </label>
-                    <button type="submit" class="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-[14px] bg-teal text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper" aria-label="{{ __('Send') }}"><x-ui.icon name="send" class="h-5 w-5 rtl:-scale-x-100" /></button>
+                    <button type="submit" class="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-[14px] bg-gold text-brand-900 shadow-[0_3px_0_var(--gold-d)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper" aria-label="{{ __('Send') }}"><x-ui.icon name="send" class="h-5 w-5 rtl:-scale-x-100" /></button>
                 </form>
                 @error('body')<p class="flex items-center gap-1.5 px-4 pb-2 text-[13.5px] font-medium text-bad"><x-ui.icon name="info" class="h-4 w-4" />{{ $message }}</p>@enderror
             @else

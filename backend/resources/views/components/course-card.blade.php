@@ -4,7 +4,7 @@
     $cohort = $course->openCohorts->first();
 @endphp
 <a href="{{ route('courses.show', $course) }}" class="group flex flex-col overflow-hidden rounded-[20px] border border-line bg-card no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper">
-    <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" class="h-36 !rounded-none">
+    <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" gradient class="h-36 !rounded-none !shadow-none">
         <div class="flex h-full items-end p-4">
             <span class="font-arabic text-2xl font-bold text-white {{ $isQuran ? 'quran-text' : '' }}"><bdi>{{ $course->title_ar }}</bdi></span>@if ($isQuran)<span aria-hidden="true" class="h-2.5 w-2.5 rounded-full bg-gold"></span>@endif
         </div>

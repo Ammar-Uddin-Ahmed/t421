@@ -3,15 +3,17 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Enrollment;
 use App\Models\LiveSession;
 use App\Services\GamificationService;
+use App\Services\VerseOfTheDay;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, GamificationService $gamification): View|RedirectResponse
+    public function __invoke(Request $request, GamificationService $gamification, VerseOfTheDay $verse): View|RedirectResponse
     {
         $user = $request->user();
 
@@ -24,7 +26,7 @@ class DashboardController extends Controller
         }
 
         $enrollments = $user->activeEnrollments()
-            ->with(['course.track', 'cohort.tutor'])
+            ->with(['course.track', 'course.modules.lessons', 'cohort.tutor'])
             ->latest('enrolled_at')
             ->get();
 
@@ -50,6 +52,28 @@ class DashboardController extends Controller
             'upcomingSessions' => $nextSessions->skip(1),
             'conversations' => $conversations,
             'progress' => $progress,
+            'continueLesson' => $this->continueLesson($enrollments->first()),
+            'verse' => $verse->today(),
         ]);
+    }
+
+    /** First lesson of the newest active enrollment that the learner has not completed yet, or null. */
+    private function continueLesson(?Enrollment $enrollment): ?array
+    {
+        if (! $enrollment) {
+            return null;
+        }
+
+        $done = $enrollment->completedLessons()->pluck('lessons.id')->all();
+
+        foreach ($enrollment->course->modules as $module) {
+            foreach ($module->lessons as $lesson) {
+                if (! in_array($lesson->id, $done, true)) {
+                    return ['enrollment' => $enrollment, 'module' => $module, 'lesson' => $lesson];
+                }
+            }
+        }
+
+        return null;
     }
 }

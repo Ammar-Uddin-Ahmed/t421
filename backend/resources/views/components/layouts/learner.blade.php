@@ -1,19 +1,8 @@
 @props(['title' => null, 'track' => null])
-{{-- Signed-in learner shell: the global header/footer from layouts.app, plus the v2 ink sidebar (inline-start on desktop, stacked above the content on phones).
-     Sidebar items only for pages that exist. Props: title. The slot is the page content (give it its own max-width and padding). --}}
-@php
-    $learnerItems = [
-        ['label' => __('My learning'), 'href' => route('dashboard'), 'icon' => 'home', 'active' => request()->routeIs('dashboard', 'learn.*')],
-        ['label' => __('Leaderboard'), 'href' => route('leaderboard'), 'icon' => 'trophy', 'active' => request()->routeIs('leaderboard')],
-        ['label' => __('Messages'), 'href' => route('chat'), 'icon' => 'chat', 'active' => request()->routeIs('chat')],
-        ['label' => __('Account & invoices'), 'href' => route('account'), 'icon' => 'receipt', 'active' => request()->routeIs('account')],
-    ];
-@endphp
+{{-- Signed-in learner shell (V3): the global header (nav, streak and points chips, avatar menu) from layouts.app, with the page content below it.
+     The v2 sidebar is gone: its links are in the header. Props: title. The slot is the page content (give it its own max-width and padding). --}}
 <x-layouts.app :title="$title" :track="$track">
-    <div class="flex flex-col lg:flex-row lg:items-stretch">
-        <x-ui.sidebar :items="$learnerItems" :label="__('Learner navigation')" class="lg:min-h-[calc(100vh-4rem)]" />
-        <div class="min-w-0 flex-1">
-            {{ $slot }}
-        </div>
+    <div class="min-w-0">
+        {{ $slot }}
     </div>
 </x-layouts.app>

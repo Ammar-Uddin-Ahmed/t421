@@ -12,29 +12,29 @@
             <div class="min-w-0 space-y-6 lg:col-span-2">
                 <x-progress-card :progress="$progress" :quiet="$quietMode" />
 
-                {{-- Next live session --}}
-                @if ($nextSession)
-                    @php($isQuran = $nextSession->cohort->course->track->isQuran())
-                    <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" class="p-6 sm:p-8">
-                        <div class="flex flex-wrap items-center justify-between gap-6">
-                            <div class="min-w-0">
-                                @if ($nextSession->isLiveNow())
-                                    <x-ui.chip tone="dark"><span class="h-2 w-2 rounded-full bg-gold motion-safe:animate-pulse"></span>{{ __('Live now') }}</x-ui.chip>
-                                @else
-                                    <x-ui.chip tone="dark" icon="calendar">{{ __('Next live class') }}</x-ui.chip>
-                                @endif
-                                <h2 class="mt-3 text-[26px] font-semibold leading-tight">{{ $nextSession->title }}</h2>
-                                <p class="mt-1 text-white/85">{{ $nextSession->cohort->course->tr('title') }} · {{ $nextSession->cohort->name }}</p>
-                                <p class="mt-3 flex flex-wrap items-center gap-2 text-[14px] text-white/90"><x-ui.icon name="calendar" class="h-4 w-4" />{{ $nextSession->starts_at->timezone($user->timezone)->locale(app()->getLocale())->translatedFormat('l j M · H:i') }} <span class="text-white/70">({{ $nextSession->starts_at->diffForHumans() }})</span></p>
-                                @if ($nextSession->tutor)<p class="mt-1 text-[14px] text-white/85">{{ __('with :name', ['name' => $nextSession->tutor->name]) }}</p>@endif
-                            </div>
-                            @if ($nextSession->isJoinable())
-                                <x-ui.button variant="gold" size="lg" press icon="video" :href="route('live.join', $nextSession)" target="_blank">{{ __('Join class') }}</x-ui.button>
-                            @else
-                                <p class="max-w-[220px] rounded-xl bg-white/15 px-4 py-3 text-center text-[13.5px] leading-snug text-white">{{ __('Join opens 10 minutes before the start') }}</p>
-                            @endif
-                        </div>
+                @if ($verse)
+                    <x-ui.hero-panel gradient class="p-8">
+                        <p class="text-[13px] font-medium uppercase tracking-[0.06em] text-white/85">{{ __('Verse of the day') }} · {{ $verse['surah_name'] ? $verse['surah_name'].' ' : '' }}<bdi>{{ $verse['surah'] }}:{{ $verse['ayah'] }}</bdi></p>
+                        <p lang="ar" dir="rtl" class="font-quran my-3 text-center text-[32px] leading-[1.8] sm:text-[40px]">{{ $verse['text'] }}</p>
+                        <p class="text-center text-[12.5px] text-white/80">{{ $verse['credit'] }}</p>
                     </x-ui.hero-panel>
+                @endif
+
+                @if ($nextSession)
+                    <x-ui.live-class-card :session="$nextSession" :timezone="$user->timezone" />
+                @endif
+
+                @if ($continueLesson)
+                    @php($isQuranCourse = $continueLesson['enrollment']->course->track->isQuran())
+                    <x-ui.card class="flex flex-wrap items-center gap-[18px] !p-[22px] shadow-[0_6px_22px_rgb(14_94_111/0.09)]">
+                        <span class="grid h-14 w-14 flex-none place-items-center rounded-full bg-gold text-brand-900 shadow-[0_5px_0_var(--gold-d)]"><x-ui.icon name="play" class="h-6 w-6 rtl-flip" /></span>
+                        <div class="min-w-0 flex-1">
+                            <x-ui.chip :tone="$isQuranCourse ? 'em' : 'teal'">{{ $continueLesson['enrollment']->course->track->tr('name') }}</x-ui.chip>
+                            <h2 class="mt-1.5 text-[17px] font-semibold leading-snug">{{ $continueLesson['enrollment']->course->tr('title') }}</h2>
+                            <p class="text-[13.5px] text-ink2">{{ __('Next: :lesson', ['lesson' => $continueLesson['lesson']->tr('title')]) }}</p>
+                        </div>
+                        <x-ui.button variant="gold" press :href="route('learn.lesson', [$continueLesson['enrollment'], $continueLesson['lesson']])">{{ __('Continue') }}</x-ui.button>
+                    </x-ui.card>
                 @endif
 
                 {{-- My courses --}}
@@ -71,7 +71,7 @@
             </div>
 
             <aside class="min-w-0 space-y-6">
-                <x-dashboard.streak-goal-cards :streak-card="$streakCard" :daily-goal="$dailyGoal" :streak="$progress['current_streak']" :quiet="$quietMode" />
+                <x-dashboard.streak-goal-cards :start-href="$continueLesson ? route('learn.lesson', [$continueLesson['enrollment'], $continueLesson['lesson']]) : null" :streak-card="$streakCard" :daily-goal="$dailyGoal" :streak="$progress['current_streak']" :quiet="$quietMode" />
 
                 <x-ui.card>
                     <div class="flex items-center justify-between"><h2 class="text-[17px] font-semibold">{{ __('Upcoming classes') }}</h2><x-ui.icon name="calendar" class="h-5 w-5 text-ink2" /></div>

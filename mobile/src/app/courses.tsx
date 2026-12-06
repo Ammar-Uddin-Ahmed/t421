@@ -1,18 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, TextInput, View } from 'react-native';
+import { RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useCourses, useEnrollments, useTracks } from '@/api/hooks';
 import type { TrackCode } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { CourseCard } from '@/components/CourseCard';
-import { PageHeader, Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { useDirection } from '@/i18n';
 import { prefsStorage } from '@/lib/storage';
-import { onDark, space, useTheme } from '@/theme';
-import { Chip, HeroPanel, Icon, SegmentedControl, Text } from '@/ui';
+import { space, useTheme } from '@/theme';
+import { Chip, CurvedHeader, Icon, SegmentedControl, Text } from '@/ui';
 
 const LEVELS = ['', 'beginner', 'intermediate', 'advanced'] as const;
 
@@ -59,8 +58,13 @@ export default function Courses() {
   };
 
   return (
-    <Screen tabs refreshing={courses.isRefetching} onRefresh={() => courses.refetch()}>
-      <PageHeader title={t('courses.title')} />
+    <View style={{ flex: 1, backgroundColor: c.paper }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 32 }}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={courses.isRefetching && !courses.isLoading} onRefresh={() => void courses.refetch()} tintColor={c.teal} colors={[c.teal]} />}>
+      <CurvedHeader back title={t(quran ? 'tracks.quran' : 'tracks.pro')} subtitle={meta?.tagline ?? t(`tracks.${track}Tagline`)} />
+      <View style={{ padding: 20, gap: space.md + 2 }}>
       <SegmentedControl
         label={t('courses.track')}
         value={track}
@@ -71,17 +75,6 @@ export default function Courses() {
         ]}
       />
 
-      <HeroPanel tone={quran ? 'em' : 'teal'} padding={20} style={{ gap: 4 }}>
-        <Text arabic variant="sm" weight="semibold" color={onDark.soft}>
-          {t(quran ? 'tracks.quran' : 'tracks.pro', { lng: 'ar' })}
-        </Text>
-        <Text variant="h2" color={c.onBrand}>
-          {meta?.tagline ?? t(`tracks.${track}Tagline`)}
-        </Text>
-        <Text variant="sm" color={onDark.soft}>
-          {meta?.description ?? t(`tracks.${track}Body`)}
-        </Text>
-      </HeroPanel>
 
       <View style={{ gap: space.sm }}>
         <View
@@ -116,6 +109,12 @@ export default function Courses() {
         </ScrollView>
       </View>
 
+      {courses.data ? (
+        <Text variant="h3" accessibilityRole="header">
+          {t('courses.count', { count: courses.data.length })}
+        </Text>
+      ) : null}
+
       {courses.isLoading ? (
         <LoadingState />
       ) : courses.isError && !courses.data ? (
@@ -134,6 +133,8 @@ export default function Courses() {
       ) : (
         <EmptyState icon="book" title={t('courses.empty')} body={q || level ? t('courses.emptyHint') : undefined} />
       )}
-    </Screen>
+      </View>
+      </ScrollView>
+    </View>
   );
 }

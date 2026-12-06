@@ -1,7 +1,7 @@
 <x-layouts.app :title="$course->tr('title')">
     @php($isQuran = $track->isQuran())
     <div class="mx-auto max-w-[1200px] px-4 pt-6 sm:px-8">
-        <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" class="rounded-[32px]">
+        <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" gradient class="rounded-[32px]">
             <div class="px-6 py-10 sm:px-12 sm:py-12">
                 <nav aria-label="{{ __('Breadcrumb') }}" class="flex flex-wrap items-center gap-1 text-sm text-white/85">
                     <a href="{{ route('tracks.show', $track) }}" class="inline-flex min-h-[44px] items-center text-white/85 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">{{ $track->tr('name') }}</a>
@@ -63,7 +63,7 @@
 
         {{-- Enrollment box --}}
         <aside class="lg:sticky lg:top-24 lg:self-start" id="enroll">
-            <x-ui.card class="p-6">
+            <x-ui.card class="rounded-3xl p-6 shadow-[0_6px_22px_rgb(14_94_111/0.09)]">
                 <p class="text-[13.5px] text-ink2">{{ __('Course fee') }}</p>
                 <p class="text-[32px] font-semibold leading-[1.1] tabular-nums"><x-money :amount="$course->price" /></p>
                 <p class="text-[13px] text-ink2">{{ __('+ 15% VAT · total :total', ['total' => number_format((float) $course->priceWithVat(), 2).' SAR']) }}</p>
@@ -85,7 +85,7 @@
                         </fieldset>
 
                         @auth
-                            <x-ui.button type="submit" size="lg" press full x-bind:disabled="!cohort" :variant="$isQuran ? 'em' : 'primary'" icon-end="chevron">{{ __('Enroll now') }}</x-ui.button>
+                            <x-ui.button type="submit" size="lg" press full x-bind:disabled="!cohort" variant="gold" icon-end="chevron">{{ __('Enroll now') }}</x-ui.button>
                         @else
                             <x-ui.button size="lg" press full :href="route('register', ['track' => $track->code])" :variant="$isQuran ? 'em' : 'primary'">{{ __('Create an account to enroll') }}</x-ui.button>
                         @endauth

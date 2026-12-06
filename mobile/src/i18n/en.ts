@@ -86,6 +86,8 @@ const en = {
     yourChoices: 'Your choices',
   },
   tabs: {
+    learn: 'Learn',
+    classes: 'Classes',
     home: 'Home',
     courses: 'Courses',
     live: 'Live',
@@ -127,10 +129,20 @@ const en = {
     emptyBody: 'Enrol in a course and your next lesson will appear here.',
   },
   ranks: {
+    subtitle: 'Weekly and all-time ranks',
+    emptyTitle: 'Be the first on the board',
+    emptyBody: 'Complete a lesson to earn points.',
+    startLesson: 'Start a lesson',
     hideHint: 'You can hide yourself from every board in Me.',
     hideMe: 'Hide me',
   },
   home: {
+    tileLessons: 'Lessons',
+    tileQuran: 'Quran words',
+    tilePhrases: 'Phrases',
+    tileSpeaking: 'Speaking',
+    tileTutor: 'Tutor chat',
+    tileMore: 'More',
     greetMorning: 'Good morning',
     greetAfternoon: 'Good afternoon',
     greetEvening: 'Good evening',
@@ -175,6 +187,7 @@ const en = {
     progress: '{{percent}}% complete',
   },
   courses: {
+    count: '{{count}} courses',
     title: 'Courses',
     searchPlaceholder: 'Search courses',
     empty: 'No courses match yet.',
@@ -245,6 +258,7 @@ const en = {
     phrasesEmpty: 'Practice phrases are not available for this lesson yet.',
   },
   live: {
+    subtitle: 'Your live schedule',
     title: 'Live classes',
     upcoming: 'Upcoming',
     past: 'Past',
@@ -261,6 +275,7 @@ const en = {
     joinError: 'Couldn’t open the class link.',
   },
   chat: {
+    subtitle: 'Tutors and classmates',
     title: 'Messages',
     empty: 'No conversations yet. Message your tutor from any course.',
     cohortChat: 'Class group',
@@ -275,6 +290,8 @@ const en = {
     unread: '{{count}} unread',
   },
   enrollment: {
+    journey: 'Your journey',
+    start: 'START',
     progress: '{{percent}}% complete',
     messageTutor: 'Message tutor',
     classChat: 'Class chat',

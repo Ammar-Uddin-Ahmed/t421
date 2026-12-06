@@ -11,7 +11,7 @@ import { Text } from './Text';
 
 /* ------------------------------------------------------------------------------------------------ Tab bar */
 
-export type TabItem = { key: string; label: string; icon: IconName; badge?: number; mic?: boolean };
+export type TabItem = { key: string; label: string; icon: IconName; badge?: number; mic?: boolean; /** V3: the raised round centre button (Home). Same look as mic but keeps its own icon and tab role. */ center?: boolean };
 
 /**
  * Tab bar (presentational). Five tabs, the centre one a raised 60px gold microphone button that turns teal when active.
@@ -45,8 +45,8 @@ export function TabBar({ items, activeKey, onPress }: { items: TabItem[]; active
             accessibilityRole={t.mic ? 'button' : 'tab'}
             accessibilityLabel={t.badge ? `${t.label}, ${t.badge}` : t.label}
             accessibilityState={{ selected: on }}
-            style={{ flex: 1, minHeight: 48, alignItems: 'center', gap: 4, paddingTop: 4, marginTop: t.mic ? -28 : 0 }}>
-            {t.mic ? (
+            style={{ flex: 1, minHeight: 48, alignItems: 'center', gap: 4, paddingTop: 4, marginTop: t.mic || t.center ? -28 : 0 }}>
+            {t.mic || t.center ? (
               <View
                 style={{
                   width: layout.micButton,
@@ -58,7 +58,7 @@ export function TabBar({ items, activeKey, onPress }: { items: TabItem[]; active
                   borderWidth: 6,
                   borderColor: c.card,
                 }}>
-                <Icon name="mic" size={28} color={on ? c.onBrand : c.inkSurface} />
+                <Icon name={t.center ? t.icon : 'mic'} size={28} color={on ? c.onBrand : c.inkSurface} />
               </View>
             ) : (
               <View>

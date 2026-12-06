@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { useLeaderboard } from '@/api/hooks';
+import { useLeaderboard, useProgress } from '@/api/hooks';
 import type { LeaderboardEntry, LeaderboardPeriod } from '@/api/types';
-import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
-import { Avatar, Button, Card, Podium, SegmentedControl, Text, type PodiumEntry } from '@/ui';
-import { useTheme } from '@/theme';
+import { V2Empty, V2Error, V2Loading } from '@/components/V2Screen';
+import { useCurrentLesson } from '@/hooks/useCurrentLesson';
+import { onDark, useTheme } from '@/theme';
+import { Avatar, Button, Card, CurvedHeader, HeroPanel, Podium, SegmentedControl, Text, type PodiumEntry } from '@/ui';
 
 const initialsOf = (name: string) =>
   name
@@ -18,40 +19,90 @@ const initialsOf = (name: string) =>
     .join('')
     .toUpperCase();
 
-/** Ranks (mobile-05): period switch, podium for the top three, list, and the hide-me hint. Friends, School and contests are Later. */
-export function RanksView({ title, edges }: { title?: boolean; edges?: ('top' | 'bottom')[] }) {
+/**
+ * Ranks (V3): curved header, a level hero (level, points to next level), All time / This week tabs, then the board or an empty state with a
+ * call to action. Keeps the podium, the list and the hide-me privacy hint. Friends, School and contests are Later.
+ */
+export function RanksView({ back = false }: { back?: boolean }) {
   const { t } = useTranslation();
-  const [period, setPeriod] = useState<LeaderboardPeriod>('week');
+  const c = useTheme();
+  const [period, setPeriod] = useState<LeaderboardPeriod>('all');
   const board = useLeaderboard(period);
+  const progress = useProgress();
+  const current = useCurrentLesson();
   const entries = board.data?.entries ?? [];
+  const p = progress.data;
 
   return (
-    <V2Screen edges={edges} gap={12} refreshing={board.isRefetching && !board.isLoading} onRefresh={() => void board.refetch()}>
-      {title ? (
-        <Text variant="h1" accessibilityRole="header" style={{ fontSize: 28, lineHeight: 33 }}>
-          {t('tabs.ranks')}
-        </Text>
-      ) : null}
-      <SegmentedControl
-        value={period}
-        onChange={setPeriod}
-        options={[
-          { value: 'week', label: t('play.leaderboardWeek') },
-          { value: 'all', label: t('play.leaderboardAll') },
-        ]}
-      />
-      {board.isLoading ? (
-        <V2Loading />
-      ) : board.isError && !board.data ? (
-        <V2Error error={board.error} onRetry={() => board.refetch()} />
-      ) : entries.length === 0 ? (
-        <Card>
-          <V2Empty icon="trophy" title={t('play.leaderboardEmpty')} />
-        </Card>
-      ) : (
-        <RanksBoard entries={entries} />
-      )}
-    </V2Screen>
+    <View style={{ flex: 1, backgroundColor: c.paper }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 32 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={board.isRefetching && !board.isLoading}
+            onRefresh={() => {
+              void board.refetch();
+              void progress.refetch();
+            }}
+            tintColor={c.teal}
+            colors={[c.teal]}
+          />
+        }>
+        <CurvedHeader back={back} title={t('play.leaderboard')} subtitle={t('ranks.subtitle')} />
+        <View style={{ padding: 20, gap: 14 }}>
+          {p ? (
+            <HeroPanel gradient padding={20} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center' }}>
+                <Text weight="bold" color={c.inkSurface} style={{ fontSize: 22, lineHeight: 28, fontVariant: ['tabular-nums'] }}>
+                  {p.level}
+                </Text>
+              </View>
+              <View style={{ flex: 1, gap: 6 }}>
+                <Text weight="semibold" tone="onFill">
+                  {t('play.level', { level: p.level })}
+                </Text>
+                <View
+                  accessible
+                  accessibilityRole="progressbar"
+                  accessibilityLabel={t('play.toNext', { count: p.points_to_next_level, level: p.level + 1 })}
+                  accessibilityValue={{ min: 0, max: 100, now: p.level_progress_percent }}
+                  style={{ height: 8, borderRadius: 4, backgroundColor: onDark.track, overflow: 'hidden' }}>
+                  <View style={{ width: `${Math.max(2, Math.min(100, p.level_progress_percent))}%`, height: 8, borderRadius: 4, backgroundColor: c.gold }} />
+                </View>
+                <Text variant="sm" color={onDark.soft}>
+                  {t('play.toNext', { count: p.points_to_next_level, level: p.level + 1 })}
+                </Text>
+              </View>
+            </HeroPanel>
+          ) : null}
+          <SegmentedControl
+            value={period}
+            onChange={setPeriod}
+            options={[
+              { value: 'all', label: t('play.leaderboardAll') },
+              { value: 'week', label: t('play.leaderboardWeek') },
+            ]}
+          />
+          {board.isLoading ? (
+            <V2Loading />
+          ) : board.isError && !board.data ? (
+            <V2Error error={board.error} onRetry={() => board.refetch()} />
+          ) : entries.length === 0 ? (
+            <Card style={{ alignItems: 'center', gap: 4, paddingVertical: 28 }}>
+              <V2Empty
+                icon="trophy"
+                title={t('ranks.emptyTitle')}
+                body={t('ranks.emptyBody')}
+                action={current.href ? t('ranks.startLesson') : t('home.browse')}
+                onAction={() => (current.href ? router.push(current.href) : router.push('/courses'))}
+              />
+            </Card>
+          ) : (
+            <RanksBoard entries={entries} />
+          )}
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 

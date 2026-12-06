@@ -11,6 +11,10 @@
  */
 
 export type V2Tokens = {
+  /** V3: live-class green (white text 5.3:1; the design's #1f8a63 gave 4.3:1). New names only, v2 values unchanged. */
+  live: string;
+  liveD: string;
+  liveT: string;
   ink: string; // text, dark surfaces
   ink2: string; // secondary text (lightest allowed text colour on paper or white)
   paper: string; // page background
@@ -63,6 +67,9 @@ export type V2Tokens = {
 };
 
 export const lightTokens: V2Tokens = {
+  live: '#187A56',
+  liveD: '#0F5A3F',
+  liveT: '#E0F2EA',
   ink: '#0E2A33',
   ink2: '#4B5B62',
   paper: '#F8F5EF',
@@ -112,6 +119,9 @@ export const lightTokens: V2Tokens = {
  * the light values on the UI-kit screen for review. Change them freely once the design supplies dark values.
  */
 export const darkTokens: V2Tokens = {
+  live: '#187A56',
+  liveD: '#0F5A3F',
+  liveT: '#0E2F27',
   ink: '#E9F0F2',
   ink2: '#9FB0B7',
   paper: '#0B1A20',

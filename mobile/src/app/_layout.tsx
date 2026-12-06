@@ -12,7 +12,6 @@ import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
-import { HeaderBack } from '@/components/HeaderBack';
 import { initLanguage, useDirection } from '@/i18n';
 import { AppThemeProvider, fontFamily, setFontsAvailable, useTheme, useThemeContext } from '@/theme';
 
@@ -59,17 +58,17 @@ function RootNavigator() {
       }}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="courses" options={{ title: '', headerLeft: () => <HeaderBack /> }} />
-        <Stack.Screen name="chat" options={{ title: '', headerLeft: () => <HeaderBack /> }} />
-        <Stack.Screen name="course/[slug]" options={{ title: '' }} />
+        <Stack.Screen name="courses" options={{ headerShown: false }} />
+        <Stack.Screen name="chat" options={{ headerShown: false }} />
+        <Stack.Screen name="course/[slug]" options={{ headerShown: false }} />
         <Stack.Screen name="checkout" options={{ title: t('checkout.title') }} />
         <Stack.Screen name="payment-result" options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="enrollment/[id]/index" options={{ title: '' }} />
+        <Stack.Screen name="enrollment/[id]/index" options={{ headerShown: false }} />
         <Stack.Screen name="enrollment/[id]/lesson/[lessonId]" options={{ title: t('enrollment.lesson') }} />
         <Stack.Screen name="conversation/[id]" options={{ title: t('chat.title') }} />
         <Stack.Screen name="practice/[lessonId]" options={{ headerShown: false }} />
         <Stack.Screen name="quiz/[lessonId]" options={{ title: t('play.quizTitle') }} />
-        <Stack.Screen name="leaderboard" options={{ title: t('play.leaderboard') }} />
+        <Stack.Screen name="leaderboard" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />

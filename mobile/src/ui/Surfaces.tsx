@@ -1,4 +1,5 @@
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { ReactNode } from 'react';
 
 import { radii, useTheme } from '@/theme';
@@ -51,27 +52,48 @@ export function SoftCard({ children, padding = 20, style }: { children: ReactNod
   return <View style={[{ backgroundColor: c.sunk, borderRadius: radii.card, padding }, style]}>{children}</View>;
 }
 
-export type HeroTone = 'teal' | 'em' | 'ink';
+export type HeroTone = 'teal' | 'em' | 'ink' | 'live';
 
 /** Hero panel, radius 28, on teal, emerald or ink, with the eight-point star lattice behind the content. */
 export function HeroPanel({
   tone = 'teal',
   children,
   padding = 20,
+  gradient = false,
   style,
 }: {
   tone?: HeroTone;
   children: ReactNode;
   padding?: number;
+  /** V3: teal 160deg gradient with the lattice at 7%. Teal tone only. */
+  gradient?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const c = useTheme();
-  const bg = tone === 'em' ? c.em : tone === 'ink' ? c.inkSurface : c.teal;
+  const bg = tone === 'em' ? c.em : tone === 'ink' ? c.inkSurface : tone === 'live' ? c.live : c.teal;
+  const grad = gradient && tone === 'teal';
   return (
     <View style={[{ backgroundColor: bg, borderRadius: radii.panel, overflow: 'hidden', padding }, style]}>
-      <StarPattern />
+      {grad ? <GradientFill /> : null}
+      <StarPattern opacity={grad ? 0.07 : undefined} />
       {children}
     </View>
+  );
+}
+
+/** V3 teal 160deg gradient that fills its parent (parent needs overflow hidden). */
+export function GradientFill({ id = 'heroGrad' }: { id?: string }) {
+  const c = useTheme();
+  return (
+    <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <LinearGradient id={id} x1="0.3" y1="0" x2="0.7" y2="1">
+          <Stop offset="0" stopColor={c.teal} />
+          <Stop offset="1" stopColor={c.tealD} />
+        </LinearGradient>
+      </Defs>
+      <Rect width="100%" height="100%" fill={`url(#${id})`} />
+    </Svg>
   );
 }
 

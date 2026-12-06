@@ -353,5 +353,10 @@
     ":days used grace days, so your streak is safe.": "استُخدمت أيام سماح في :days، فسلسلتك بأمان.",
     ":count phrase left|:count phrases left": "{1} بقيت عبارة واحدة|{2} بقيت عبارتان|[3,10] بقيت :count عبارات|[11,*] بقيت :count عبارة",
     "Daily goal reached": "اكتمل الهدف اليومي",
-    "Finish": "إنهاء"
+    "Finish": "إنهاء",
+    "Verse of the day": "آية اليوم",
+    "Start today's phrases": "ابدأ عبارات اليوم",
+    "Next: :lesson": "التالي: :lesson",
+    "Continue": "تابع",
+    "Points": "النقاط"
 }

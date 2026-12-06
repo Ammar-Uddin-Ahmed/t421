@@ -1,4 +1,4 @@
-@props(['streakCard', 'dailyGoal', 'streak' => 0, 'quiet' => false])
+@props(['streakCard', 'dailyGoal', 'streak' => 0, 'quiet' => false, 'startHref' => null])
 {{-- Web-2 "Streak" card and the "Daily goal" card. Quiet mode hides the Streak card (a streak is a reminder); the Daily goal ring stays
      because it is plain progress, with no praise or reminder text. Data comes from GamificationService::weekCard() and dailyGoal(). --}}
 @unless ($quiet)
@@ -24,4 +24,7 @@
             <p class="text-[14px] text-ink2">{{ $dailyGoal['remaining'] > 0 ? trans_choice(':count phrase left|:count phrases left', $dailyGoal['remaining'], ['count' => $dailyGoal['remaining']]) : __('Daily goal reached') }}</p>
         </div>
     </div>
+    @if ($startHref && $dailyGoal['remaining'] > 0)
+        <x-ui.button variant="gold" press full class="mt-5" :href="$startHref">{{ __("Start today's phrases") }}</x-ui.button>
+    @endif
 </x-ui.card>

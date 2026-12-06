@@ -4,7 +4,7 @@
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
         <a href="{{ route('dashboard') }}" class="inline-flex min-h-[44px] items-center gap-1 text-[14px] font-medium text-ink2 no-underline hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"><x-ui.icon name="chevron" class="h-4 w-4 rotate-180 rtl:rotate-0" />{{ __('My learning') }}</a>
 
-        <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" class="mt-2 p-6 sm:p-8">
+        <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" gradient class="mt-2 p-6 sm:p-8">
             <div class="flex flex-wrap items-end justify-between gap-6">
                 <div class="min-w-0">
                     <x-ui.chip tone="dark">{{ $course->track->tr('name') }}</x-ui.chip>
@@ -40,8 +40,9 @@
                             @php($isNext = $lesson->id === $nextLessonId)
                             <li>
                                 <a href="{{ route('learn.lesson', [$enrollment, $lesson]) }}" @if ($isNext) aria-current="step" @endif class="flex min-h-[60px] items-center gap-3 px-5 py-2 text-ink no-underline hover:bg-sunk focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal">
-                                    <span @class(['flex h-9 w-9 shrink-0 items-center justify-center rounded-full', 'bg-ok text-white' => $done, 'bg-teal text-white shadow-[0_0_0_4px_var(--teal-t)]' => $isNext, 'bg-sunk text-ink2' => ! $done && ! $isNext])>
-                                        <x-ui.icon :name="$done ? 'check' : 'play'" class="h-4 w-4" />
+                                    {{-- Round lesson node: done = green check, next = gold with a raised edge, the rest = numbered grey (every lesson stays openable, so there is no lock state). --}}
+                                    <span @class(['flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold tabular-nums', 'bg-ok text-white' => $done, 'bg-gold text-brand-900 shadow-[0_4px_0_var(--gold-d)]' => $isNext, 'bg-sunk text-ink2' => ! $done && ! $isNext])>
+                                        @if ($done)<x-ui.icon name="check" class="h-5 w-5" />@elseif ($isNext)<x-ui.icon name="play" class="h-5 w-5 rtl-flip" />@else<bdi>{{ $loop->iteration }}</bdi>@endif
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block text-[15px] {{ $done ? 'text-ink2' : 'font-medium' }}">{{ $lesson->tr('title') }}</span>

@@ -1,17 +1,16 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { FlatList, Pressable, RefreshControl, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useConversations } from '@/api/hooks';
 import type { Conversation } from '@/api/types';
-import { PageHeader } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { initials, relativeStamp } from '@/lib/format';
-import { space, useTheme } from '@/theme';
-import { Avatar, Icon, IconTile, Text } from '@/ui';
+import { useTheme } from '@/theme';
+import { Avatar, Card, CurvedHeader, Icon, IconTile, Text } from '@/ui';
 
+/** Messages (V3): curved header, then one rounded card of conversation rows; unread rows are tinted with a teal count badge. */
 export default function ChatList() {
   const colors = useTheme();
   const { t } = useTranslation();
@@ -24,36 +23,37 @@ export default function ChatList() {
     }, []),
   );
 
+  const rows = conversations.data ?? [];
+
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.paper }}>
-      <FlatList
-        data={conversations.data ?? []}
-        keyExtractor={(c) => String(c.id)}
-        contentContainerStyle={{ padding: space.md, gap: space.sm, paddingBottom: 110, paddingHorizontal: 20 }}
-        ListHeaderComponent={
-          <View style={{ marginBottom: space.sm }}>
-            <PageHeader title={t('chat.title')} />
-          </View>
-        }
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 32 }}
         refreshControl={
           <RefreshControl refreshing={conversations.isRefetching && !conversations.isLoading} onRefresh={() => void conversations.refetch()} tintColor={colors.teal} colors={[colors.teal]} />
-        }
-        ListEmptyComponent={
-          conversations.isLoading ? (
+        }>
+        <CurvedHeader back title={t('chat.title')} subtitle={t('chat.subtitle')} />
+        <View style={{ padding: 16 }}>
+          {conversations.isLoading ? (
             <LoadingState />
-          ) : conversations.isError ? (
+          ) : conversations.isError && !conversations.data ? (
             <ErrorState error={conversations.error} onRetry={() => conversations.refetch()} />
-          ) : (
+          ) : rows.length === 0 ? (
             <EmptyState icon="chat-round" title={t('chat.empty')} />
-          )
-        }
-        renderItem={({ item }) => <ConversationRow conversation={item} />}
-      />
-    </SafeAreaView>
+          ) : (
+            <Card padding={0} style={{ borderRadius: 24, overflow: 'hidden' }}>
+              {rows.map((c, i) => (
+                <ConversationRow key={c.id} conversation={c} last={i === rows.length - 1} />
+              ))}
+            </Card>
+          )}
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
-function ConversationRow({ conversation: c }: { conversation: Conversation }) {
+function ConversationRow({ conversation: c, last }: { conversation: Conversation; last: boolean }) {
   const colors = useTheme();
   const { t } = useTranslation();
   const isGroup = c.type === 'cohort';
@@ -70,12 +70,12 @@ function ConversationRow({ conversation: c }: { conversation: Conversation }) {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        padding: 14,
-        minHeight: 76,
-        borderRadius: 20,
-        backgroundColor: colors.card,
-        borderWidth: unread ? 2 : 1,
-        borderColor: unread ? colors.teal : colors.line,
+        paddingHorizontal: 16,
+        paddingVertical: 14,
+        minHeight: 72,
+        backgroundColor: unread ? colors.tealT : colors.card,
+        borderBottomWidth: last ? 0 : 1,
+        borderBottomColor: colors.line,
         opacity: pressed ? 0.9 : 1,
       })}>
       {isGroup ? <IconTile icon="group" size={48} /> : <Avatar initials={initials(c.title)} size="l" label={c.title} />}

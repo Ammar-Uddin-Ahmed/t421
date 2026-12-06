@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Dialect;
 use App\Models\Track;
+use App\Services\VerseOfTheDay;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class CatalogController extends Controller
 {
-    public function home(): View
+    public function home(VerseOfTheDay $verse): View
     {
         $tracks = Track::active()
             ->withCount('publishedCourses')
@@ -19,7 +20,7 @@ class CatalogController extends Controller
             ->get()
             ->keyBy('code');
 
-        return view('home', ['tracks' => $tracks, 'dialects' => Dialect::active()->get()]);
+        return view('home', ['tracks' => $tracks, 'dialects' => Dialect::active()->get(), 'verse' => $verse->today()]);
     }
 
     public function track(Request $request, Track $track): View

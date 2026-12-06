@@ -1,22 +1,23 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { useLiveSessions, useProgress } from '@/api/hooks';
-import type { EnrollmentSummary, LiveSession, PathUnit } from '@/api/types';
+import type { EnrollmentSummary, PathUnit } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { DailyGoalCard, StreakCard } from '@/components/GoalStreak';
-import { MessageButton } from '@/components/MessageButton';
+import { StreakCard } from '@/components/GoalStreak';
+import { MessageButton, useUnreadCount } from '@/components/MessageButton';
 import { ProgressCard } from '@/components/ProgressCard';
 import { canJoin, sessionPhase } from '@/components/SessionCard';
-import { SectionTitle, V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
+import { SectionTitle, V2Empty, V2Error, V2Loading } from '@/components/V2Screen';
 import { useCurrentLesson } from '@/hooks/useCurrentLesson';
 import { useJoinSession } from '@/hooks/useJoinSession';
 import { useNow } from '@/hooks/useNow';
 import { countdown, dateTime } from '@/lib/format';
 import { features } from '@/lib/features';
 import { onDark, useTheme } from '@/theme';
-import { Avatar, Button, Card, Chip, HeroPanel, Icon, IconTile, LogoMark, Meter, PathTimeline, SettingsRow, Text, type PathNode } from '@/ui';
+import { Avatar, Button, Card, Chip, FeatureGrid, FeatureTile, HeroPanel, Icon, IconTile, LogoMark, Meter, PathTimeline, ProgressRing, SettingsRow, StarPattern, StatChip, Text, type PathNode } from '@/ui';
 
 /** Keeps the path short on a phone: the last finished unit, the current one and the next two. */
 function pathWindow(units: PathUnit[]): PathUnit[] {
@@ -33,11 +34,13 @@ function greetingKey(): 'home.greetMorning' | 'home.greetAfternoon' | 'home.gree
 }
 
 export default function Home() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const c = useTheme();
+  const insets = useSafeAreaInsets();
   const { user, refreshUser } = useAuth();
   const current = useCurrentLesson();
   const upcoming = useLiveSessions('upcoming');
-  const { join, joiningId } = useJoinSession();
+  const { join } = useJoinSession();
   const now = useNow(30_000);
   const progress = useProgress();
   const quiet = user?.profile?.quiet_mode === true;
@@ -58,47 +61,107 @@ export default function Home() {
     if (user && user.id === 0) void refreshUser().catch(() => {});
   };
 
+  const goal = features.daily_goal ? progress.data?.daily_goal : undefined;
+  const joinable = !!nextSession && canJoin(nextSession, now);
+  const lessonOrSpeak = () => (current.href ? router.push(current.href) : router.navigate('/speak'));
+  const dateLabel = new Intl.DateTimeFormat(i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(now));
+  const unread = useUnreadCount();
+
   return (
-    <V2Screen refreshing={refreshing} onRefresh={onRefresh}>
-      {/* Top bar: avatar, greeting, messages */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
-        <Avatar initials={user?.initials || '·'} size="m" me label={user?.name} />
-        <View style={{ flex: 1 }}>
-          <Text variant="sm" tone="muted">
-            {t(greetingKey())}
-          </Text>
-          <Text weight="semibold" numberOfLines={1} style={{ fontSize: 23, lineHeight: 28 }}>
-            {firstName}
-          </Text>
+    <View style={{ flex: 1, backgroundColor: c.paper }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 32 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.teal} colors={[c.teal]} />}>
+        {/* Curved teal header: avatar (opens Me), date and greeting, streak chip, messages */}
+        <View style={{ backgroundColor: c.teal, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, overflow: 'hidden', paddingTop: insets.top + 12, paddingBottom: 108, paddingHorizontal: 20 }}>
+          <StarPattern opacity={0.07} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
+            <Pressable onPress={() => router.navigate('/profile')} accessibilityRole="button" accessibilityLabel={t('tabs.me')} style={{ minWidth: 44, minHeight: 44, justifyContent: 'center' }}>
+              <Avatar initials={user?.initials || '·'} size="m" me label={user?.name} />
+            </Pressable>
+            <View style={{ flex: 1 }}>
+              <Text weight="semibold" tone="onFill" numberOfLines={1} style={{ fontSize: 18, lineHeight: 24 }}>
+                {firstName ? `${t(greetingKey())}, ${firstName}` : t(greetingKey())}
+              </Text>
+              <Text variant="sm" color={onDark.soft}>
+                {dateLabel}
+              </Text>
+            </View>
+            {!quiet && progress.data ? <StatChip solid kind="streak" value={progress.data.current_streak} label={t('home.streakDays', { count: progress.data.current_streak })} /> : null}
+            <MessageButton />
+          </View>
         </View>
-        <MessageButton />
-      </View>
 
-      <ContinueCard current={current} />
+        <View style={{ paddingHorizontal: 16, gap: 16, marginTop: -88 }}>
+          {/* Two overlapping cards: next live class and today's goal */}
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <Pressable
+              onPress={() => (nextSession && joinable ? join(nextSession.id) : router.navigate('/live'))}
+              accessibilityRole="button"
+              accessibilityLabel={nextSession ? `${t('home.nextLive')}, ${nextSession.title}` : t('home.noLive')}
+              style={{ flex: 1 }}>
+              <HeroPanel tone="live" padding={16} style={{ borderRadius: 24, minHeight: 132, justifyContent: 'space-between' }}>
+                <Text variant="cap" color={onDark.soft}>
+                  {t('home.nextLive')}
+                </Text>
+                {nextSession ? (
+                  <View style={{ gap: 2 }}>
+                    <Text weight="semibold" tone="onFill" numberOfLines={2} style={{ fontSize: 17, lineHeight: 22 }}>
+                      {nextSession.title}
+                    </Text>
+                    <Text variant="sm" color={onDark.soft} numberOfLines={1}>
+                      {dateTime(nextSession.starts_at)}
+                    </Text>
+                    <Text variant="sm" weight="semibold" tone="onFill">
+                      {sessionPhase(nextSession, now) === 'live' ? t('live.liveNow') : joinable ? t('live.join') : t('live.startsIn', { time: countdown(nextSession.starts_at, now) })}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text tone="onFill">{upcoming.isLoading ? t('common.loading') : t('home.noLive')}</Text>
+                )}
+              </HeroPanel>
+            </Pressable>
+            {goal ? (
+              <Card onPress={lessonOrSpeak} padding={16} accessibilityLabel={`${t('home.dailyGoal')}, ${t('home.goalCount', { done: goal.done, target: goal.target })}`} style={{ flex: 1, minHeight: 132, borderRadius: 24, justifyContent: 'space-between' }}>
+                <Text variant="cap" tone="muted">
+                  {t('home.dailyGoal')}
+                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <ProgressRing value={goal.target > 0 ? (goal.done / goal.target) * 100 : 0} size={56} stroke={6} tone="teal" label={t('home.dailyGoal')}>
+                    <Text weight="semibold" style={{ fontSize: 13, fontVariant: ['tabular-nums'] }}>{`${goal.done}/${goal.target}`}</Text>
+                  </ProgressRing>
+                  <Text variant="sm" tone="muted" style={{ flex: 1 }}>
+                    {goal.target > 0 && goal.done >= goal.target && !quiet ? t('home.goalReached') : t('home.goalLeft', { count: goal.remaining })}
+                  </Text>
+                </View>
+              </Card>
+            ) : null}
+          </View>
 
-      {features.daily_goal && progress.data?.daily_goal ? <DailyGoalCard goal={progress.data.daily_goal} quiet={quiet} onPress={() => router.navigate('/speak')} /> : null}
+          {/* 4 x 2 raised feature tiles */}
+          <FeatureGrid>
+            {[
+              <FeatureTile key="lessons" icon="book" label={t('home.tileLessons')} onPress={() => (current.active ? router.push({ pathname: '/enrollment/[id]', params: { id: String(current.active.id) } }) : router.push('/courses'))} />,
+              <FeatureTile key="quran" icon="file" tone="em" label={t('home.tileQuran')} onPress={() => router.push({ pathname: '/courses', params: { track: 'quran' } })} />,
+              <FeatureTile key="phrases" icon="message" tone="gold" label={t('home.tilePhrases')} onPress={lessonOrSpeak} />,
+              <FeatureTile key="speaking" icon="mic" tone="flame" label={t('home.tileSpeaking')} onPress={lessonOrSpeak} />,
+              <FeatureTile key="classes" icon="calendar" label={t('tabs.classes')} onPress={() => router.navigate('/live')} />,
+              <FeatureTile key="chat" icon="chat" tone="ind" label={t('home.tileTutor')} badge={unread || undefined} onPress={() => router.push('/chat')} />,
+              <FeatureTile key="ranks" icon="trophy" tone="gold" label={t('tabs.ranks')} onPress={() => router.navigate('/ranks')} />,
+              <FeatureTile key="more" icon="grid" tone="em" label={t('home.tileMore')} onPress={() => router.navigate('/profile')} />,
+            ]}
+          </FeatureGrid>
 
-      {/* Quiet mode: no streak card, no streak or points chips, no goal-reached wording. */}
-      {features.grace_days && !quiet && progress.data?.week ? <StreakCard week={progress.data.week} streak={progress.data.current_streak} /> : null}
+          <ContinueCard current={current} />
 
-      <ProgressCard />
+          {/* Quiet mode: no streak card, no streak or points chips, no goal-reached wording. */}
+          {features.grace_days && !quiet && progress.data?.week ? <StreakCard week={progress.data.week} streak={progress.data.current_streak} /> : null}
+
+          <ProgressCard />
 
       {features.voice_commands || features.ai_tutor || features.expert_booking || features.kids_mode ? <FlaggedRows /> : null}
 
       <YourPath current={current} />
-
-      {/* Next live class */}
-      {upcoming.isLoading ? (
-        <V2Loading />
-      ) : upcoming.isError && !upcoming.data ? (
-        <V2Error error={upcoming.error} onRetry={() => upcoming.refetch()} />
-      ) : nextSession ? (
-        <LiveCard session={nextSession} now={now} onJoin={join} joining={joiningId === nextSession.id} />
-      ) : (
-        <Card>
-          <V2Empty icon="calendar" title={t('home.noLive')} />
-        </Card>
-      )}
 
       <QuranShortcut />
 
@@ -122,12 +185,9 @@ export default function Home() {
         )}
       </View>
 
-      {/* Quick links */}
-      <Card padding={0} style={{ paddingHorizontal: 14 }}>
-        <SettingsRow icon="search" label={t('home.qlCourses')} onPress={() => router.push('/courses')} />
-        <SettingsRow icon="message" tone="ind" label={t('chat.title')} onPress={() => router.push('/chat')} />
-      </Card>
-    </V2Screen>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -256,49 +316,6 @@ function FlaggedRows() {
         </View>
       ) : null}
     </View>
-  );
-}
-
-function LiveCard({ session, now, onJoin, joining }: { session: LiveSession; now: number; onJoin: (id: number) => void; joining: boolean }) {
-  const { t } = useTranslation();
-  const phase = sessionPhase(session, now);
-  const joinable = phase !== 'ended' && canJoin(session, now);
-  const title = session.cohort?.course_title;
-  return (
-    <Card style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <IconTile icon="calendar" tone={phase === 'live' ? 'ok' : 'teal'} size={44} />
-        <View style={{ flex: 1 }}>
-          <Text variant="cap" tone="muted">
-            {t('home.nextLive')}
-          </Text>
-          <Text weight="semibold" numberOfLines={2}>
-            {session.title}
-          </Text>
-          {title ? (
-            <Text variant="sm" tone="muted" numberOfLines={1}>
-              {title}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <Text variant="sm" tone="muted">
-            {dateTime(session.starts_at)}
-          </Text>
-          <Text weight="semibold" tone={phase === 'live' ? 'ok' : 'ink'}>
-            {phase === 'live' ? t('live.liveNow') : t('live.startsIn', { time: countdown(session.starts_at, now) })}
-          </Text>
-        </View>
-        <Button label={t('live.join')} icon="video" size="sm" disabled={!joinable} loading={joining} onPress={() => onJoin(session.id)} accessibilityLabel={`${t('live.join')} ${session.title}`} />
-      </View>
-      {!joinable && phase === 'upcoming' ? (
-        <Text variant="sm" tone="muted">
-          {t('live.opensSoon')}
-        </Text>
-      ) : null}
-    </Card>
   );
 }
 

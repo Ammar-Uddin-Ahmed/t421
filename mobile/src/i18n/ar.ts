@@ -90,6 +90,8 @@ const ar: Shape<Resources> = {
     yourChoices: 'اختياراتك',
   },
   tabs: {
+    learn: 'تعلّم',
+    classes: 'الحصص',
     home: 'الرئيسية',
     courses: 'الدورات',
     live: 'مباشر',
@@ -131,10 +133,20 @@ const ar: Shape<Resources> = {
     emptyBody: 'سجّل في دورة وسيظهر درسك التالي هنا.',
   },
   ranks: {
+    subtitle: 'الترتيب الأسبوعي والكلي',
+    emptyTitle: 'كن أول من على اللوحة',
+    emptyBody: 'أكمل درسًا لتكسب النقاط.',
+    startLesson: 'ابدأ درسًا',
     hideHint: 'يمكنك إخفاء نفسك من كل اللوحات من صفحة «أنا».',
     hideMe: 'أخفِني',
   },
   home: {
+    tileLessons: 'الدروس',
+    tileQuran: 'كلمات القرآن',
+    tilePhrases: 'العبارات',
+    tileSpeaking: 'التحدّث',
+    tileTutor: 'محادثة المعلّم',
+    tileMore: 'المزيد',
     greetMorning: 'صباح الخير',
     greetAfternoon: 'مساء الخير',
     greetEvening: 'مساء الخير',
@@ -179,6 +191,7 @@ const ar: Shape<Resources> = {
     progress: 'أنجزت {{percent}}%',
   },
   courses: {
+    count: '{{count}} دورات',
     title: 'الدورات',
     searchPlaceholder: 'ابحث في الدورات',
     empty: 'لا توجد دورات مطابقة حاليًا.',
@@ -249,6 +262,7 @@ const ar: Shape<Resources> = {
     phrasesEmpty: 'لا تتوفر عبارات التدرّب لهذا الدرس بعد.',
   },
   live: {
+    subtitle: 'جدول حصصك المباشرة',
     title: 'الحصص المباشرة',
     upcoming: 'القادمة',
     past: 'السابقة',
@@ -265,6 +279,7 @@ const ar: Shape<Resources> = {
     joinError: 'تعذّر فتح رابط الحصة.',
   },
   chat: {
+    subtitle: 'المعلّمون وزملاء الصف',
     title: 'الرسائل',
     empty: 'لا توجد محادثات بعد. راسل معلّمك من أي دورة.',
     cohortChat: 'مجموعة الصف',
@@ -279,6 +294,8 @@ const ar: Shape<Resources> = {
     unread: '{{count}} غير مقروءة',
   },
   enrollment: {
+    journey: 'رحلتك',
+    start: 'ابدأ',
     progress: 'أنجزت {{percent}}%',
     messageTutor: 'راسل المعلّم',
     classChat: 'محادثة الصف',

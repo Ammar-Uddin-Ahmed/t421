@@ -1,7 +1,7 @@
 <x-layouts.app :title="$track->tr('name')">
     @php($isQuran = $track->isQuran())
     <div class="mx-auto max-w-[1200px] px-4 pt-6 sm:px-8">
-    <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" class="rounded-[32px]">
+    <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" gradient class="rounded-[32px]">
         <div class="px-6 py-10 sm:px-12 sm:py-14">
             <div class="flex items-center gap-4">
                 <x-logo-star variant="light" class="h-14 w-14" />
@@ -12,9 +12,6 @@
             </div>
             <p class="mt-4 text-xl text-white">{{ $track->tr('tagline') }}</p>
             <p class="mt-2 max-w-2xl text-white/85">{{ $track->tr('description') }}</p>
-            @if ($isQuran)
-                <p class="quran-text mt-6 text-2xl text-gold-soft" dir="rtl">إِنَّا جَعَلْنَاهُ قُرْآنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ</p>
-            @endif
         </div>
     </x-ui.hero-panel>
     </div>

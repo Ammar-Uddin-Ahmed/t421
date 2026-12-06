@@ -23,7 +23,7 @@ export function CourseCard({ course, enrolled, onPress }: { course: Course; enro
 
   return (
     <Card onPress={onPress} padding={0} accessibilityLabel={course.title} style={{ overflow: 'hidden' }}>
-      <HeroPanel tone={quran ? 'em' : 'teal'} padding={16} style={{ borderRadius: 0, minHeight: 92, justifyContent: 'flex-end' }}>
+      <HeroPanel tone={quran ? 'em' : 'teal'} gradient={!quran} padding={16} style={{ borderRadius: 0, minHeight: 92, justifyContent: 'flex-end' }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
           <TrackLabel code={course.track?.code} onPanel />
           {secondaryTitle ? (

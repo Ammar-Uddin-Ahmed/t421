@@ -77,6 +77,20 @@
 }
 
 /*
+ * V3 additions (new names only; no v2 value changes). Declared on :root so the dark theme inherits them.
+ * --live: live-class green. The design's #1f8a63 gives only 4.3:1 with white text, so this is darker (5.3:1).
+ * --hero-from / --hero-to: hero gradient stops. --sh-hero / --sh-raise: hero and raised-tile shadows.
+ */
+:root {
+    --live: #187a56;
+    --live-d: #0f5a3f;
+    --live-t: #e0f2ea;
+    --hero-from: var(--teal);
+    --hero-to: var(--teal-d);
+    --sh-hero: 0 12px 30px rgb(14 94 111 / 0.25);
+}
+
+/*
  * NOT IN DESIGN. The v2 design has no dark palette. These values are derived from the light tokens (same hue per
  * role, inverted lightness, text-on-fill pairs kept at WCAG AA) and are shown next to the light values on the
  * UI-kit page for review. Keep them identical to darkTokens in mobile/src/theme/tokens.ts.
@@ -181,6 +195,9 @@
     --color-bad-line: var(--bad-line);
     --color-ink-surface: var(--ink-surface);
     --color-podium: var(--podium);
+    --color-live: var(--live);
+    --color-live-d: var(--live-d);
+    --color-live-t: var(--live-t);
 
     --color-kids-ground: var(--kids-ground);
     --color-quran-ground: var(--quran-ground);
@@ -382,6 +399,15 @@
     }
     .logo-star--light b {
         color: var(--teal);
+    }
+
+    /* Hero gradient (V3): teal at 160deg. Opt in with <x-ui.hero-panel gradient>. */
+    .hero-gradient {
+        background-image: linear-gradient(160deg, var(--hero-from), var(--hero-to));
+        box-shadow: var(--sh-hero);
+    }
+    .hero-gradient .star-pattern {
+        opacity: 0.07;
     }
 
     /* Primary action on a dark hero panel: stays white in both themes. */

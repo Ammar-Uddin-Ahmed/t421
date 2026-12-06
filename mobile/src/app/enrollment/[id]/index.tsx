@@ -1,21 +1,20 @@
 import * as WebBrowser from 'expo-web-browser';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, Pressable, View } from 'react-native';
+import { Alert, Platform, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
 import { Api } from '@/api/endpoints';
-import { useCompleteLesson, useEnrollment } from '@/api/hooks';
+import { useCompleteLesson, useEnrollment, useEnrollmentPath } from '@/api/hooks';
 import type { EnrollmentDetail, EnrollmentLesson } from '@/api/types';
-import { SectionTitle, TrackLabel } from '@/components/CourseParts';
-import { Screen } from '@/components/Screen';
+import { SectionTitle } from '@/components/CourseParts';
 import { SessionCard, sessionPhase } from '@/components/SessionCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { useJoinSession } from '@/hooks/useJoinSession';
 import { useNow } from '@/hooks/useNow';
 import { onDark, useTheme } from '@/theme';
-import { Avatar, Button, Card, Chip, HeroPanel, Icon, Meter, SettingsRow, Text, type IconName } from '@/ui';
+import { Avatar, Button, Card, Chip, CurvedHeader, Icon, Journey, Meter, SettingsRow, Text, type IconName, type JourneyNode } from '@/ui';
 
 export default function EnrollmentScreen() {
   const colors = useTheme();
@@ -23,6 +22,7 @@ export default function EnrollmentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const enrollmentId = Number(id);
   const query = useEnrollment(enrollmentId);
+  const path = useEnrollmentPath(enrollmentId);
   const complete = useCompleteLesson(enrollmentId);
   const { join, joiningId } = useJoinSession();
   const now = useNow(30_000);
@@ -38,6 +38,15 @@ export default function EnrollmentScreen() {
   const nextLessonId = allLessons.find((l) => !l.completed)?.id;
   const upcoming = e.sessions.filter((s) => sessionPhase(s, now) !== 'ended');
   const past = e.sessions.filter((s) => sessionPhase(s, now) === 'ended').reverse();
+
+  const units = path.data?.units ?? [];
+  const journeyUnit = units.find((u) => u.state === 'now') ?? units.find((u) => u.state !== 'complete') ?? units[0];
+  const lessonById = new Map(allLessons.map((l) => [l.id, l]));
+  const journeyNodes: JourneyNode[] = (journeyUnit?.steps ?? []).map((st) => {
+    const lesson = lessonById.get(st.id);
+    const state = st.state === 'complete' ? 'done' : st.state;
+    return { key: String(st.id), title: st.title, state, onPress: lesson && st.state !== 'locked' ? () => openLesson(lesson) : undefined };
+  });
 
   const messageTutor = async () => {
     setOpening(true);
@@ -57,18 +66,12 @@ export default function EnrollmentScreen() {
     router.push({ pathname: '/enrollment/[id]/lesson/[lessonId]', params: { id: String(e.id), lessonId: String(lesson.id) } });
 
   return (
-    <Screen edges={[]} refreshing={query.isRefetching} onRefresh={() => query.refetch()}>
-      <Stack.Screen options={{ title: '' }} />
-
-      <HeroPanel tone={quran ? 'em' : 'teal'} padding={22} style={{ gap: 10 }}>
-        <TrackLabel code={e.course.track?.code} onPanel />
-        <Text variant="h1" color={colors.onBrand} accessibilityRole="header">
-          {e.course.title}
-        </Text>
-        <Text variant="sm" color={onDark.soft}>
-          {e.cohort.name} · {e.cohort.schedule_label}
-        </Text>
-        <View style={{ gap: 8, marginTop: 4 }}>
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 40 }}
+        refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); void path.refetch(); }} tintColor={colors.teal} colors={[colors.teal]} />}>
+      <CurvedHeader back title={e.course.title} subtitle={`${e.cohort.name} · ${e.cohort.schedule_label}`}>
+        <View style={{ gap: 8, marginTop: 14 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
             <Text variant="sm" weight="semibold" color={colors.onBrand}>
               {t('enrollment.progress', { percent: e.progress_percent })}
@@ -79,7 +82,18 @@ export default function EnrollmentScreen() {
           </View>
           <Meter value={e.progress_percent} tone="dark" label={t('enrollment.progress', { percent: e.progress_percent })} />
         </View>
-      </HeroPanel>
+      </CurvedHeader>
+
+      {journeyUnit ? (
+        <View accessibilityLabel={t('enrollment.journey')}>
+          <Text variant="h3" accessibilityRole="header" style={{ paddingHorizontal: 20, paddingTop: 20 }}>
+            {journeyUnit.title}
+          </Text>
+          <Journey nodes={journeyNodes} startLabel={t('enrollment.start')} />
+        </View>
+      ) : null}
+
+      <View style={{ paddingHorizontal: 20, gap: 20 }}>
 
       <Card style={{ gap: 16 }}>
         {e.cohort.tutor ? (
@@ -158,7 +172,9 @@ export default function EnrollmentScreen() {
       ) : upcoming.length === 0 ? (
         <EmptyState icon="video" title={t('enrollment.noSessions')} />
       ) : null}
-    </Screen>
+      </View>
+      </ScrollView>
+    </View>
   );
 }
 

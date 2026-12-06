@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,12 +6,12 @@ import { useTranslation } from 'react-i18next';
 
 import { useCourse, useEnrollments } from '@/api/hooks';
 import type { Cohort, CourseModule } from '@/api/types';
-import { MetaLine, SectionTitle, TrackLabel } from '@/components/CourseParts';
+import { MetaLine, SectionTitle } from '@/components/CourseParts';
 import { ErrorState, LoadingState } from '@/components/States';
 import { useDirection } from '@/i18n';
 import { longDate, money } from '@/lib/format';
-import { onDark, space, useTheme } from '@/theme';
-import { Avatar, Button, Card, Chip, HeroPanel, Icon, RadioOption, SoftCard, Text } from '@/ui';
+import { space, useTheme } from '@/theme';
+import { Avatar, Button, Card, Chip, CurvedHeader, Icon, RadioOption, SoftCard, Text } from '@/ui';
 
 export default function CourseDetail() {
   const c = useTheme();
@@ -33,30 +33,25 @@ export default function CourseDetail() {
   const secondaryTitle = isArabic ? data.title_en : data.title_ar;
   // Default to the first cohort with seats until the learner picks one.
   const effectiveCohortId = cohortId ?? cohorts.find((x) => x.is_enrollable && x.seats_left > 0)?.id ?? null;
+  const subtitle = [quran ? t('tracks.quran') : t('tracks.pro'), t(`levels.${data.level}`, { defaultValue: data.level_label }), data.duration_weeks ? t('common.weeks', { count: data.duration_weeks }) : null].filter(Boolean).join(' · ');
   const selected = cohorts.find((x) => x.id === effectiveCohortId);
   const canEnroll = !!selected && selected.is_enrollable && selected.seats_left > 0;
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <Stack.Screen options={{ title: '' }} />
-      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, gap: 24, paddingBottom: space.xl }}>
-        <HeroPanel tone={quran ? 'em' : 'teal'} padding={22} style={{ gap: 10 }}>
-          <TrackLabel code={data.track?.code} onPanel />
-          <Text variant="h1" color={c.onBrand} accessibilityRole="header">
-            {data.title}
-          </Text>
-          {secondaryTitle ? (
-            <Text arabic={!isArabic} variant="lead" color={onDark.soft}>
-              {secondaryTitle}
-            </Text>
-          ) : null}
-          {data.summary && data.summary !== data.title ? <Text color={onDark.soft}>{data.summary}</Text> : null}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 4 }}>
-            <MetaLine icon="chart" label={t(`levels.${data.level}`, { defaultValue: data.level_label })} color={c.onBrand} />
-            {data.duration_weeks ? <MetaLine icon="calendar" label={t('common.weeks', { count: data.duration_weeks })} color={c.onBrand} /> : null}
-            {data.lessons_count ? <MetaLine icon="book" label={t('common.lessons', { count: data.lessons_count })} color={c.onBrand} /> : null}
+      <ScrollView contentContainerStyle={{ paddingBottom: space.xl }}>
+        <CurvedHeader back title={data.title} subtitle={subtitle} />
+        <View style={{ padding: 20, gap: 24 }}>
+        {secondaryTitle || (data.summary && data.summary !== data.title) ? (
+          <View style={{ gap: 6 }}>
+            {secondaryTitle ? (
+              <Text arabic={!isArabic} variant="lead">
+                {secondaryTitle}
+              </Text>
+            ) : null}
+            {data.summary && data.summary !== data.title ? <Text tone="muted">{data.summary}</Text> : null}
           </View>
-        </HeroPanel>
+        ) : null}
 
         {enrollment ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.okT, borderRadius: 16, padding: 14 }}>
@@ -135,10 +130,11 @@ export default function CourseDetail() {
             </View>
           )}
         </View>
+        </View>
       </ScrollView>
 
       {/* Enroll bar: total (incl. VAT) and the action */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, paddingVertical: 12, backgroundColor: c.paper, borderTopWidth: 1, borderTopColor: c.line }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, paddingVertical: 12, backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1, borderTopColor: c.line }}>
         <View style={{ flex: 1 }}>
           <Text variant="cap" tone="muted">
             {t('course.total')}
@@ -164,7 +160,7 @@ export default function CourseDetail() {
             label={t('course.enroll')}
             size="lg"
             press
-            variant={quran ? 'em' : 'primary'}
+            variant="gold"
             disabled={!canEnroll}
             onPress={() => selected && router.push({ pathname: '/checkout', params: { cohortId: String(selected.id), slug: data.slug } })}
           />

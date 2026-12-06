@@ -14,7 +14,7 @@
                 @if (app()->getLocale() === 'ar')<p class="text-2xl font-semibold text-ink2"><span dir="ltr">Speak it. Understand it.</span></p>@else<p class="font-arabic text-2xl font-semibold text-ink2"><span dir="rtl">تكلّمها… وافهمها</span></p>@endif
                 <p class="max-w-[540px] text-[19px] leading-[1.55] text-ink2">{{ __('Arabic for non-Arabic speakers, in two dedicated tracks: Arabic for the workplace, and Arabic for understanding the Quran. Learn at your pace, meet your tutor live every week, and chat with them any time.') }}</p>
                 <div class="flex flex-wrap gap-3.5">
-                    <x-ui.button size="lg" press href="#tracks" icon-end="chevron">{{ __('Choose your track') }}</x-ui.button>
+                    <x-ui.button variant="gold" size="lg" press href="#tracks" icon-end="chevron">{{ __('Choose your track') }}</x-ui.button>
                     @guest<x-ui.button size="lg" variant="quiet" :href="route('login')">{{ __('I already have an account') }}</x-ui.button>@endguest
                 </div>
                 <ul class="flex flex-wrap gap-x-6 gap-y-2.5 text-[13.5px] font-medium">
@@ -23,16 +23,19 @@
                 </ul>
             </div>
 
-            {{-- Star-pattern panel holding the Quran verse card (verse stays as is until the Tanzil import replaces it). --}}
-            <x-ui.hero-panel class="flex min-h-[320px] flex-col justify-center gap-4 rounded-[32px] p-6 sm:p-10 lg:min-h-[440px]">
-                <div class="card rounded-3xl border-0 p-6 text-ink">
-                    <p class="quran-text text-center text-2xl text-quran-ink" dir="rtl">إِنَّا أَنزَلْنَاهُ قُرْآنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ</p>
-                    <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-                        <div class="rounded-lg bg-quran-50 p-2"><p class="font-arabic font-bold text-quran-ink">أَنزَلْنَا</p><p class="text-muted">{{ __('We sent down') }}</p></div>
-                        <div class="rounded-lg bg-quran-50 p-2"><p class="font-arabic font-bold text-quran-ink">قُرْآنًا</p><p class="text-muted">{{ __('a recitation') }}</p></div>
-                        <div class="rounded-lg bg-quran-50 p-2"><p class="font-arabic font-bold text-quran-ink">تَعْقِلُونَ</p><p class="text-muted">{{ __('you understand') }}</p></div>
+            {{-- Lattice panel (V3). The verse is the real ayah of the day from the imported Tanzil text; no verse and no word chips when
+                 nothing is imported (there is no word-by-word source yet). Verse selection NEEDS SCHOLARLY REVIEW before release. --}}
+            <x-ui.hero-panel gradient class="flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-[32px] p-6 sm:p-10 lg:min-h-[440px]">
+                @if ($verse)
+                    <div class="w-full rounded-3xl bg-card p-6 text-center text-ink">
+                        <p class="text-[13px] font-medium text-ink2">{{ __('Verse of the day') }} · {{ $verse['surah_name'] ? $verse['surah_name'].' ' : '' }}<bdi>{{ $verse['surah'] }}:{{ $verse['ayah'] }}</bdi></p>
+                        <p lang="ar" dir="rtl" class="font-quran mt-2 text-[28px] leading-[1.8] text-teal-x sm:text-[32px]">{{ $verse['text'] }}</p>
+                        <p class="mt-2 text-[12.5px] text-ink2">{{ $verse['credit'] }}</p>
                     </div>
-                </div>
+                @else
+                    <x-logo-star variant="light" class="h-24 w-24" />
+                    <p class="text-center text-xl font-semibold">{{ __('Speak it.') }} {{ __('Understand it.') }}</p>
+                @endif
             </x-ui.hero-panel>
         </div>
     </div>
@@ -62,7 +65,7 @@
             @foreach ([$pro, $quran] as $track)
                 @continue(! $track)
                 @php($isQuran = $track->isQuran())
-                <a href="{{ route('tracks.show', $track) }}" @class(['group flex flex-col gap-3.5 rounded-[28px] border p-8 no-underline sm:p-9', $focus, 'border-[#C3E4D3] bg-em-t' => $isQuran, 'border-line bg-card' => ! $isQuran])>
+                <a href="{{ route('tracks.show', $track) }}" @class(['group flex flex-col gap-3.5 rounded-[28px] border p-8 no-underline sm:p-9', $focus, 'border-[#C3E4D3] bg-em-t shadow-[0_6px_0_var(--em-d)]' => $isQuran, 'border-line bg-card shadow-[0_6px_0_var(--line2)]' => ! $isQuran])>
                     <div class="flex items-center gap-3.5">
                         <x-logo-star :variant="$isQuran ? 'em' : 'teal'" class="h-12 w-12" />
                         <x-ui.chip :tone="$isQuran ? 'em' : 'teal'">{{ $track->tr('name') }}</x-ui.chip>
