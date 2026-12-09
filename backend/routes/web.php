@@ -57,6 +57,7 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::get('/register/ask-a-parent', [AuthController::class, 'askAParent'])->name('register.ask-a-parent');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 });
 Route::get('/email/verify/{id}/{hash}', VerifyEmailController::class)->middleware(['signed', 'throttle:6,1'])->name('verification.verify');

@@ -25,18 +25,24 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [age, setAge] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
-    prefsStorage.get().then(setPrefs);
+    prefsStorage.get().then((p) => {
+      setPrefs(p);
+      // D-5: an earlier answer under the cut-off keeps sign-up closed on this device for a while.
+      if (p.ageGateUntil && p.ageGateUntil > Date.now()) router.replace('/ask-a-parent');
+    });
   }, []);
 
   const submit = async () => {
     setError(null);
     setFormError(null);
-    if (!name.trim() || !email.trim() || !password) return setFormError(t('auth.required'));
+    const ageNumber = Number.parseInt(age, 10);
+    if (!name.trim() || !email.trim() || !password || !Number.isFinite(ageNumber)) return setFormError(t('auth.required'));
     if (password !== confirm) return setFormError(t('auth.passwordsDontMatch'));
     setBusy(true);
     try {
@@ -46,6 +52,7 @@ export default function Register() {
         email: email.trim(),
         password,
         password_confirmation: confirm,
+        age: ageNumber,
         locale: lang,
         learner_type: prefs.learnerType,
         preferred_track_id: trackId,
@@ -61,6 +68,11 @@ export default function Register() {
         await accentPref.set(null);
       }
     } catch (e) {
+      if (e instanceof ApiError && e.status === 403 && (e.body as { code?: string } | undefined)?.code === 'parent_required') {
+        await prefsStorage.merge({ ageGateUntil: Date.now() + 24 * 60 * 60 * 1000 });
+        router.replace('/ask-a-parent');
+        return;
+      }
       if (e instanceof ApiError) {
         setError(e);
         if (e.isNetwork) setFormError(t('common.networkError'));
@@ -106,6 +118,16 @@ export default function Register() {
           returnKeyType="next"
           onSubmitEditing={() => passwordRef.current?.focus()}
           error={error?.field('email')}
+        />
+        {/* D-5: neutral question, no hint of any cut-off */}
+        <TextField
+          label={t('auth.age')}
+          value={age}
+          onChangeText={(v) => setAge(v.replace(/[^0-9]/g, '').slice(0, 3))}
+          keyboardType="number-pad"
+          returnKeyType="next"
+          onSubmitEditing={() => passwordRef.current?.focus()}
+          error={error?.field('age')}
         />
         <TextField
           inputRef={passwordRef}

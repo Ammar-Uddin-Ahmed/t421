@@ -67,6 +67,16 @@ return [
      * Parent consent. The version is bumped whenever the consent text changes; consent given for an older version
      * stops counting and the parent is asked again. The text is a DRAFT for counsel (docs/research/31).
      */
+    /*
+     * Interim age check at learner self sign-up (owner decision D-5, pending counsel per market). The form asks a neutral
+     * "How old are you?"; only the derived age band is stored. Below the minimum age no account is created, the learner
+     * is sent to the parent route, and the answer is locked on that device and network for lock_hours.
+     */
+    'age_gate' => [
+        'self_signup_min_age' => (int) env('LISAN_SELF_SIGNUP_MIN_AGE', 18),
+        'lock_hours' => (int) env('LISAN_AGE_GATE_LOCK_HOURS', 24),
+    ],
+
     'consent' => [
         'version' => env('LISAN_CONSENT_VERSION', '2026-12-draft-1'),
     ],

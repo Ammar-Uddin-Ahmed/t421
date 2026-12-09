@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Message;
 use App\Models\Track;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
@@ -46,7 +47,7 @@ class PortalPagesTest extends TestCase
         $this->get(route('learn.show', $enrollment))->assertOk();
         $this->get(route('learn.lesson', [$enrollment, $lesson]))->assertOk();
         // Open the seeded thread that holds this message (conversation order can tie on PostgreSQL).
-        $thread = \App\Models\Message::where('body', 'like', '%حضرتك%')->value('conversation_id');
+        $thread = Message::where('body', 'like', '%حضرتك%')->value('conversation_id');
         $this->get('/chat/'.$thread)->assertOk()->assertSee('حضرتك');
         $this->get('/account')->assertOk()->assertSee('INV-');
         $this->get(route('invoices.download', $student->invoices()->first()))
@@ -69,6 +70,7 @@ class PortalPagesTest extends TestCase
             'password_confirmation' => 'secret-pass',
             'preferred_track_id' => Track::where('code', Track::QURAN)->value('id'),
             'learner_type' => 'professional',
+            'age' => 29,
         ])->assertRedirect('/tracks/quran');
 
         $this->assertAuthenticated();

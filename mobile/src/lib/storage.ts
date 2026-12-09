@@ -31,8 +31,10 @@ export const tokenStorage = {
 export type Prefs = {
   language?: 'en' | 'ar';
   track?: 'pro' | 'quran';
-  learnerType?: 'professional' | 'child' | 'general';
+  learnerType?: 'professional' | 'general';
   onboardingStep?: number;
+  /** D-5: time (ms) until which self sign-up stays closed on this device after an answer under the age cut-off. */
+  ageGateUntil?: number;
 };
 
 const PREFS_KEY = 'lisan.prefs';

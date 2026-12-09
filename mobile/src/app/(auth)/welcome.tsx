@@ -65,7 +65,7 @@ export default function Welcome() {
     void prefsStorage.merge({ track: code });
   };
 
-  const chooseLearner = (type: LearnerType) => {
+  const chooseLearner = (type: Exclude<LearnerType, 'child'>) => {
     setLearner(type);
     void prefsStorage.merge({ learnerType: type });
   };
@@ -151,7 +151,8 @@ export default function Welcome() {
           <>
             <StepTitle title={t('onboarding.learnerType')} hint={t('onboarding.learnerTypeHint')} />
             <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
-              {(['professional', 'child', 'general'] as LearnerType[]).map((type) => (
+              {/* D-5: "child" is never self-selected; children come through the parent route. */}
+              {(['professional', 'general'] as const).map((type) => (
                 <RadioOption key={type} selected={learner === type} label={t(`learnerTypes.${type}`)} sublabel={t(`learnerTypes.${type}Body`)} onPress={() => chooseLearner(type)} />
               ))}
             </View>

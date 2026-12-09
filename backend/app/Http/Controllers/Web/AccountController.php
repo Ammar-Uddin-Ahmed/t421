@@ -49,7 +49,7 @@ class AccountController extends Controller
             'phone' => ['nullable', 'string', 'max:30'],
             'locale' => ['required', Rule::in(config('lisan.locales'))],
             'timezone' => ['required', 'timezone'],
-            'learner_type' => ['required', Rule::enum(LearnerType::class)],
+            'learner_type' => [$user->studentProfile?->learner_type === LearnerType::Child ? 'nullable' : 'required', Rule::in(LearnerType::selfSelectableValues())],
             'preferred_track_id' => ['nullable', 'exists:tracks,id'],
             'company_name' => ['nullable', 'string', 'max:150'],
             'vat_number' => ['nullable', 'string', 'max:20'],
@@ -62,6 +62,10 @@ class AccountController extends Controller
         ]);
 
         $user->update(collect($data)->only(['name', 'phone', 'locale', 'timezone'])->all());
+        // D-5: an account marked as a child cannot switch itself to an adult type.
+        if ($user->studentProfile?->learner_type === LearnerType::Child) {
+            unset($data['learner_type']);
+        }
         $user->studentProfile()->updateOrCreate(['user_id' => $user->id], collect($data)->only(['learner_type', 'preferred_track_id', 'company_name', 'vat_number', 'dialect_id', 'show_on_leaderboard', 'quiet_mode', 'grace_days_enabled', 'teacher_gender_preference', 'daily_goal'])->all());
         $request->session()->put('locale', $data['locale']);
 

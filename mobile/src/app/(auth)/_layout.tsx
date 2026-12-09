@@ -13,6 +13,7 @@ export default function AuthLayout() {
       <Stack.Screen name="register" />
       <Stack.Screen name="register-parent" />
       <Stack.Screen name="forgot-password" />
+      <Stack.Screen name="ask-a-parent" />
     </Stack>
   );
 }

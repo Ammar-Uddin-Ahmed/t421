@@ -58,7 +58,6 @@
                         <div class="mt-4 grid gap-3">
                             @foreach ([
                                 ['professional', 'briefcase', __('A working professional'), __('I need Arabic for my job or business.')],
-                                ['child', 'group', __('A child (via an Arabic institute)'), __('Enrolling a learner aged 8–12.')],
                                 ['general', 'user', __('Just me, for personal growth'), __('I want to understand Arabic for myself.')],
                             ] as [$value, $icon, $heading, $text])
                                 <button type="button" @click="type = '{{ $value }}'; step = 3" class="flex min-h-[64px] items-center gap-4 rounded-[20px] border border-line bg-card p-4 text-start transition hover:border-[var(--gold)] {{ $focus }}" :class="type === '{{ $value }}' ? 'shadow-[inset_0_0_0_2px_var(--accent)]' : ''">
@@ -77,7 +76,8 @@
                     <div x-cloak x-show="step === 3" class="space-y-4">
                         <x-ui.text-field name="name" :label="__('Full name')" :value="old('name')" :error="$errors->first('name')" required autocomplete="name" />
                         <x-ui.text-field name="email" type="email" :label="__('Email')" :value="old('email')" :error="$errors->first('email')" required autocomplete="email" />
-                        <div x-show="type === 'child'"><x-ui.text-field name="institute_name" :label="__('Institute name (optional)')" :value="old('institute_name')" /></div>
+                        {{-- D-5: neutral age question; no hint of any cut-off. Only an age range is kept. --}}
+                        <x-ui.text-field name="age" type="number" inputmode="numeric" min="3" max="120" :label="__('How old are you?')" :value="old('age')" :error="$errors->first('age')" required />
                         <div x-show="type === 'professional'"><x-ui.text-field name="company_name" :label="__('Company (optional)')" :value="old('company_name')" /></div>
                         <div class="grid gap-4 sm:grid-cols-2">
                             <x-ui.text-field name="password" type="password" :label="__('Password')" :error="$errors->first('password')" required autocomplete="new-password" />

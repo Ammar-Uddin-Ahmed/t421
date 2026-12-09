@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Track;
 use App\Models\User;
+use App\Services\AgeGate;
 use App\Services\AppProfile;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -74,8 +75,12 @@ class AuthController extends Controller
     }
 
     /** On the split sites sign-up is locked to that site's track; the combined site offers every active track. */
-    public function showRegister(Request $request, AppProfile $profile): View
+    public function showRegister(Request $request, AppProfile $profile, AgeGate $ageGate): View|RedirectResponse
     {
+        if ($ageGate->isLocked($request)) {
+            return redirect()->route('register.ask-a-parent');
+        }
+
         $siteTrack = $profile->trackCode();
 
         return view('auth.register', [
@@ -84,19 +89,29 @@ class AuthController extends Controller
         ]);
     }
 
-    public function register(Request $request): RedirectResponse
+    public function register(Request $request, AgeGate $ageGate): RedirectResponse
     {
+        if ($ageGate->isLocked($request)) {
+            return redirect()->route('register.ask-a-parent');
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
+            // D-5: neutral question, no hint of the cut-off; only the derived band is stored.
+            'age' => ['required', 'integer', 'between:3,120'],
             'preferred_track_id' => ['required', 'exists:tracks,id'],
-            'learner_type' => ['required', Rule::enum(LearnerType::class)],
-            'institute_name' => ['nullable', 'string', 'max:150'],
+            'learner_type' => ['required', Rule::in(LearnerType::selfSelectableValues())],
             'company_name' => ['nullable', 'string', 'max:150'],
         ]);
 
-        $user = DB::transaction(function () use ($data): User {
+        $band = $ageGate->bandFor((int) $data['age'], $request);
+        if ($band === null) {
+            return redirect()->route('register.ask-a-parent');
+        }
+
+        $user = DB::transaction(function () use ($data, $band): User {
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
@@ -108,7 +123,7 @@ class AuthController extends Controller
             $user->studentProfile()->create([
                 'learner_type' => $data['learner_type'],
                 'preferred_track_id' => $data['preferred_track_id'],
-                'institute_name' => $data['institute_name'] ?? null,
+                'age_band' => $band,
                 'company_name' => $data['company_name'] ?? null,
             ]);
 
@@ -122,6 +137,12 @@ class AuthController extends Controller
 
         return redirect()->intended(route('tracks.show', $track))
             ->with('status', __('Welcome to Lisan, :name! Choose a course to get started.', ['name' => $user->name]));
+    }
+
+    /** Shown when a learner is under the self sign-up age: a parent or guardian sets up their learning. */
+    public function askAParent(): View
+    {
+        return view('auth.ask-a-parent');
     }
 
     public function logout(Request $request): RedirectResponse

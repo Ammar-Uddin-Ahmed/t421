@@ -41,8 +41,8 @@
                         </select>
                     </div>
                     <div class="flex flex-col gap-1.5"><label for="learner_type" class="text-[14px] font-semibold">{{ __('I am learning as') }}</label>
-                        <select id="learner_type" name="learner_type" class="{{ $selectClass }}">
-                            @foreach (\App\Enums\LearnerType::cases() as $type)
+                        <select id="learner_type" name="learner_type" class="{{ $selectClass }}" @disabled($user->studentProfile?->learner_type === \App\Enums\LearnerType::Child)>
+                            @foreach ($user->studentProfile?->learner_type === \App\Enums\LearnerType::Child ? [\App\Enums\LearnerType::Child] : \App\Enums\LearnerType::selfSelectable() as $type)
                                 <option value="{{ $type->value }}" @selected($user->studentProfile?->learner_type === $type)>{{ $type->label() }}</option>
                             @endforeach
                         </select>

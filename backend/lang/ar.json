@@ -634,5 +634,11 @@
     "Play the lesson video": "شغّل فيديو الدرس",
     "The video is hosted by :host. It loads only when you press play.": "الفيديو مستضاف لدى :host. لا يُحمَّل إلا عند الضغط على تشغيل.",
     "Only after the learner presses play on a lesson video hosted on YouTube. Never shown to child accounts.": "فقط بعد أن يضغط المتعلّم على تشغيل فيديو درس مستضاف على يوتيوب. لا يُعرض أبدًا لحسابات الأطفال.",
-    "Only after the learner presses play on a lesson video hosted on Vimeo (do-not-track mode). Never shown to child accounts.": "فقط بعد أن يضغط المتعلّم على تشغيل فيديو درس مستضاف على فيميو (وضع عدم التتبّع). لا يُعرض أبدًا لحسابات الأطفال."
+    "Only after the learner presses play on a lesson video hosted on Vimeo (do-not-track mode). Never shown to child accounts.": "فقط بعد أن يضغط المتعلّم على تشغيل فيديو درس مستضاف على فيميو (وضع عدم التتبّع). لا يُعرض أبدًا لحسابات الأطفال.",
+    "How old are you?": "كم عمرك؟",
+    "Ask a parent to set up Lisan": "اطلب من أحد والديك إعداد لسان",
+    "A parent or guardian needs to set up your learning on Lisan. They create their own account and add you to it.": "يحتاج أحد الوالدين أو وليّ الأمر إلى إعداد تعلّمك على لسان. ينشئ حسابه الخاص ثم يضيفك إليه.",
+    "For parents: create a parent account": "لأولياء الأمور: أنشئ حساب وليّ أمر",
+    "Parent accounts are not open yet. Please check back soon.": "حسابات أولياء الأمور غير متاحة بعد. يُرجى العودة قريبًا.",
+    "A parent or guardian needs to set up your learning on Lisan.": "يحتاج أحد الوالدين أو وليّ الأمر إلى إعداد تعلّمك على لسان."
 }

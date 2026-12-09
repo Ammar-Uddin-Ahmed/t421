@@ -24,7 +24,8 @@ import { onDark, useRiwaq, useTheme } from '@/theme';
 import { ArchFrame, OrnamentEyebrow } from '@/components/Riwaq';
 import { Avatar, Button, Card, Chip, HeroPanel, IconTile, SegmentedControl, SettingsRow, Switch, Text, TextField, type ChipTone } from '@/ui';
 
-const LEARNER_TYPES: LearnerType[] = ['professional', 'child', 'general'];
+// D-5: learners pick only these; an account marked as a child keeps that type (the server enforces it too).
+const LEARNER_TYPES: LearnerType[] = ['professional', 'general'];
 
 function confirm(title: string, message: string, cancel: string): Promise<boolean> {
   if (Platform.OS === 'web') return Promise.resolve(window.confirm(message));
@@ -292,9 +293,11 @@ export default function Profile() {
 
       <Cap>{t('profile.learnerType')}</Cap>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {LEARNER_TYPES.map((lt) => (
-          <Chip key={lt} label={t(`learnerTypes.${lt}`)} selected={learnerType === lt} onPress={() => quickUpdate({ learner_type: lt })} />
-        ))}
+        {learnerType === 'child' ? (
+          <Chip label={t('learnerTypes.child')} selected />
+        ) : (
+          LEARNER_TYPES.map((lt) => <Chip key={lt} label={t(`learnerTypes.${lt}`)} selected={learnerType === lt} onPress={() => quickUpdate({ learner_type: lt })} />)
+        )}
       </View>
 
       {tracks.data && !LOCKED_TRACK ? (

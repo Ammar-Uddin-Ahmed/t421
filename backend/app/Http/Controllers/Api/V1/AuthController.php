@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\AgeGate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,19 +18,30 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function register(Request $request): JsonResponse
+    public function register(Request $request, AgeGate $ageGate): JsonResponse
     {
+        if ($ageGate->isLocked($request)) {
+            return $this->parentRequired();
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
+            // D-5: neutral question, no hint of the cut-off; only the derived band is stored.
+            'age' => ['required', 'integer', 'between:3,120'],
             'locale' => ['nullable', Rule::in(config('lisan.locales'))],
-            'learner_type' => ['nullable', Rule::enum(LearnerType::class)],
+            'learner_type' => ['nullable', Rule::in(LearnerType::selfSelectableValues())],
             'preferred_track_id' => ['nullable', 'exists:tracks,id'],
             'device_name' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $user = DB::transaction(function () use ($data): User {
+        $band = $ageGate->bandFor((int) $data['age'], $request);
+        if ($band === null) {
+            return $this->parentRequired();
+        }
+
+        $user = DB::transaction(function () use ($data, $band): User {
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
@@ -41,6 +53,7 @@ class AuthController extends Controller
             $user->studentProfile()->create([
                 'learner_type' => $data['learner_type'] ?? LearnerType::General,
                 'preferred_track_id' => $data['preferred_track_id'] ?? null,
+                'age_band' => $band,
             ]);
 
             return $user;
@@ -124,7 +137,7 @@ class AuthController extends Controller
             'locale' => ['sometimes', Rule::in(config('lisan.locales'))],
             'timezone' => ['sometimes', 'timezone'],
             'country' => ['sometimes', 'nullable', 'string', 'size:2'],
-            'learner_type' => ['sometimes', Rule::enum(LearnerType::class)],
+            'learner_type' => ['sometimes', Rule::in(LearnerType::selfSelectableValues())],
             'preferred_track_id' => ['sometimes', 'nullable', 'exists:tracks,id'],
             'arabic_level' => ['sometimes', Rule::in(['beginner', 'intermediate', 'advanced'])],
             'dialect_id' => ['sometimes', 'nullable', Rule::exists('dialects', 'id')->where('is_active', true)],
@@ -132,6 +145,11 @@ class AuthController extends Controller
             'company_name' => ['sometimes', 'nullable', 'string', 'max:150'],
             'institute_name' => ['sometimes', 'nullable', 'string', 'max:150'],
         ]);
+
+        // D-5: an account marked as a child cannot switch itself to an adult type.
+        if ($user->studentProfile?->learner_type === LearnerType::Child) {
+            unset($data['learner_type']);
+        }
 
         $profileKeys = ['learner_type', 'preferred_track_id', 'arabic_level', 'dialect_id', 'show_on_leaderboard', 'company_name', 'institute_name'];
         $user->update(collect($data)->except($profileKeys)->all());
@@ -166,5 +184,14 @@ class AuthController extends Controller
             'token' => $user->createToken($device)->plainTextToken,
             'user' => new UserResource($user->load('studentProfile')),
         ], $status);
+    }
+
+    /** D-5: under the self sign-up age (or still locked): no account; the app shows the parent route. */
+    private function parentRequired(): JsonResponse
+    {
+        return response()->json([
+            'code' => 'parent_required',
+            'message' => __('A parent or guardian needs to set up your learning on Lisan.'),
+        ], 403);
     }
 }

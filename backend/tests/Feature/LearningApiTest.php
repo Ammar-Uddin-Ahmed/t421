@@ -26,6 +26,7 @@ class LearningApiTest extends TestCase
             'password' => 'secret-pass',
             'password_confirmation' => 'secret-pass',
             'locale' => 'ar',
+            'age' => 34,
             'learner_type' => 'general',
             'preferred_track_id' => $track->id,
         ])->assertCreated()

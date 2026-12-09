@@ -52,6 +52,8 @@ export const Api = {
     email: string;
     password: string;
     password_confirmation: string;
+    /** D-5: neutral age question; the server stores only an age band. */
+    age: number;
     locale?: 'en' | 'ar';
     learner_type?: LearnerType;
     preferred_track_id?: number | null;
