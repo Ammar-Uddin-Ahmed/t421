@@ -2,6 +2,15 @@
 
 **Status:** the brand guide `docs/brand/37-brand-identity.md` does not exist in the repository, so the comparison below uses the only brand document that does: `docs/02-brand-and-design-system.md`. Per the instruction, the values already in the apps win. When file 37 is supplied, redo this comparison.
 
+## The four app accent values (before the change, 9 Dec 2026)
+
+| App | Web (CSS) | Mobile (`app.config.js` `extra.appProfile.accent`) |
+|---|---|---|
+| Lisan Pro (teal) | `--teal` `#0b5d4b` | `#3A5A50` |
+| Lisan Quran (emerald) | `--em` `#0f5a44` | `#187A56` |
+
+The combined app is `#0b5d4b` on both. Owner decision (9 Dec 2026): keep the existing colours; Lisan Quran is emerald and Lisan Pro is teal; where web and mobile differ, the web follows mobile (the approved 7 Dec Home is the mobile one). Gold is the action colour only.
+
 ## Token sources (one per surface)
 
 - Web: CSS variables in `backend/resources/css/app.css`.
