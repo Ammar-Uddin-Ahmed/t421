@@ -30,6 +30,18 @@ class SeedLessonDemo extends Command
 
     public const VIDEO_DIR = 'demo-media';
 
+    /** Length of each demo video in seconds: long enough to try seeking forwards and backwards. */
+    public const VIDEO_SECONDS = 90;
+
+    /**
+     * Where a demo video file is kept: storage/app/demo-media (not public/, so it is served by
+     * DemoMediaController, which supports HTTP Range and therefore seeking).
+     */
+    public static function videoPath(string $file = ''): string
+    {
+        return storage_path('app/'.self::VIDEO_DIR.($file === '' ? '' : '/'.basename($file)));
+    }
+
     protected $signature = 'lisan:seed-lesson-demo
         {--dry-run : Show what would change without writing anything}
         {--ffmpeg=ffmpeg : Path to the ffmpeg executable used for the demo videos}';
@@ -183,6 +195,18 @@ class SeedLessonDemo extends Command
     }
 
     /**
+     * Whether an existing demo video already has the expected length (older, shorter demo videos are remade).
+     */
+    private function hasDuration(string $ffmpeg, string $file, int $seconds): bool
+    {
+        $probe = new Process([$ffmpeg, '-hide_banner', '-i', $file]);
+        $probe->run();
+
+        return (bool) preg_match('/Duration: (\d+):(\d+):(\d+)/', $probe->getErrorOutput(), $m)
+            && ((int) $m[1] * 3600 + (int) $m[2] * 60 + (int) $m[3]) === $seconds;
+    }
+
+    /**
      * One plain title-card video per course, generated locally (no third-party footage). Not committed to git.
      *
      * @param  iterable<Course>  $courses
@@ -199,29 +223,34 @@ class SeedLessonDemo extends Command
             return;
         }
 
-        $dir = public_path(self::VIDEO_DIR);
+        $dir = self::videoPath();
         File::ensureDirectoryExists($dir);
         $font = collect(['C:/Windows/Fonts/arial.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/System/Library/Fonts/Supplemental/Arial.ttf'])->first(fn ($f) => is_file($f));
+        $fontOption = $font ? "fontfile='".str_replace(':', '\\:', $font)."':" : '';
+        $seconds = self::VIDEO_SECONDS;
 
         foreach ($courses as $course) {
-            $target = "{$dir}/{$course->slug}.mp4";
-            if (is_file($target)) {
+            $target = self::videoPath("{$course->slug}.mp4");
+            if (is_file($target) && $this->hasDuration($ffmpeg, $target, $seconds)) {
                 continue;
             }
 
             $textFile = tempnam(sys_get_temp_dir(), 'lisan-demo-');
             file_put_contents($textFile, "DEMO VIDEO\n\n{$course->title_en}\n\nReplace with the real lesson video\nin Admin > Lessons > Video URL");
-            $fontOption = $font ? "fontfile='".str_replace(':', '\\:', $font)."':" : '';
             $textOption = str_replace(':', '\\:', str_replace('\\', '/', $textFile));
-            $filter = "drawtext={$fontOption}textfile='{$textOption}':expansion=none:fontcolor=0xE0C78F:fontsize=40:line_spacing=14:x=(w-text_w)/2:y=(h-text_h)/2";
+            $title = "drawtext={$fontOption}textfile='{$textOption}':expansion=none:fontcolor=0xE0C78F:fontsize=40:line_spacing=14:x=(w-text_w)/2:y=(h-text_h)/2";
+            // A running clock, so it is easy to see that seeking moved the video.
+            $clock = "drawtext={$fontOption}text='%{pts\\:hms}':fontcolor=0xFFFFFF:fontsize=34:x=(w-text_w)/2:y=h-90";
 
-            $process = new Process([$ffmpeg, '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=0x063F33:s=1280x720:d=12:r=10',
-                '-vf', $filter, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '32', '-movflags', '+faststart', $target]);
-            $process->setTimeout(120)->run();
+            // A keyframe every second (-g 10 at 10 fps), so the player can jump to any second.
+            $process = new Process([$ffmpeg, '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', "color=c=0x063F33:s=1280x720:d={$seconds}:r=10",
+                '-vf', "{$title},{$clock}", '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '32', '-g', '10', '-keyint_min', '10',
+                '-movflags', '+faststart', $target]);
+            $process->setTimeout(300)->run();
             @unlink($textFile);
 
             $process->isSuccessful()
-                ? $this->line('Video: public/'.self::VIDEO_DIR."/{$course->slug}.mp4")
+                ? $this->line('Video: storage/app/'.self::VIDEO_DIR."/{$course->slug}.mp4")
                 : $this->warn("Could not generate the video for {$course->slug}: ".trim($process->getErrorOutput()));
         }
     }

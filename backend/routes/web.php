@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Dev\DashboardCardsPreviewController;
+use App\Http\Controllers\Dev\DemoMediaController;
 use App\Http\Controllers\Dev\PhrasePreviewController;
 use App\Http\Controllers\Dev\UiKitController;
 use App\Http\Controllers\Web\AccountController;
@@ -26,6 +27,11 @@ if (app()->environment('local')) {
     Route::get('/dev/ui-kit', UiKitController::class)->name('dev.ui-kit');
     Route::get('/dev/phrases', PhrasePreviewController::class)->name('dev.phrases');
     Route::get('/dev/dashboard-cards', DashboardCardsPreviewController::class)->name('dev.dashboard-cards');
+}
+
+// DEMO lesson videos (lisan:seed-lesson-demo), with Range support for seeking. Never in production.
+if (! app()->environment('production')) {
+    Route::get('/demo-media/{file}', DemoMediaController::class)->where('file', '[a-z0-9-]+\.mp4')->name('dev.demo-media');
 }
 
 // Public site & catalog
