@@ -15,6 +15,7 @@ import { CHAT_POLL_MS, REALTIME } from '@/lib/config';
 import { subscribeToConversation } from '@/lib/realtime';
 import { space, useTheme } from '@/theme';
 import { Bubble, type UiMessage } from '@/components/ChatParts';
+import { MessageActions } from '@/components/MessageActions';
 import { Button, Chip, Icon } from '@/ui';
 
 
@@ -54,6 +55,7 @@ export default function ConversationScreen() {
   const [hasMore, setHasMore] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [draft, setDraft] = useState('');
+  const [acting, setActing] = useState<UiMessage | null>(null);
   const [live, setLive] = useState(false);
   const tempId = useRef(-1);
   const messagesRef = useRef<UiMessage[]>([]);
@@ -202,7 +204,17 @@ export default function ConversationScreen() {
             renderItem={({ item, index }) => {
               const older = inverted[index + 1];
               const showName = isGroup && !item.is_mine && (!older || older.user.id !== item.user.id);
-              return <Bubble message={item} showName={showName || (!item.is_mine && item.user.role === 'tutor' && (!older || older.user.id !== item.user.id))} onRetry={() => send(item.body, item.id)} />;
+              const bubble = <Bubble message={item} showName={showName || (!item.is_mine && item.user.role === 'tutor' && (!older || older.user.id !== item.user.id))} onRetry={() => send(item.body, item.id)} />;
+              if (item.is_mine || item.id < 0) return bubble;
+              // F-101: long-press (or the screen-reader action) opens report / block for someone else's message.
+              return (
+                <Pressable
+                  onLongPress={() => setActing(item)}
+                  accessibilityActions={[{ name: 'report', label: t('chat.reportAction') }]}
+                  onAccessibilityAction={(e) => e.nativeEvent.actionName === 'report' && setActing(item)}>
+                  {bubble}
+                </Pressable>
+              );
             }}
           />
         )}
@@ -251,6 +263,7 @@ export default function ConversationScreen() {
           </Pressable>
         </View>
       </KeyboardAvoidingView>
+      <MessageActions message={acting} onClose={() => setActing(null)} onBlocked={(id) => setMessages((all) => all.filter((m) => m.user.id !== id))} />
     </SafeAreaView>
   );
 }

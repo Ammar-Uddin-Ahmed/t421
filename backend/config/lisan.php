@@ -86,6 +86,8 @@ return [
         // Parent sign-up and child-profile creation. OFF until counsel chooses the parent-verification method per
         // market (plan 20 s13 item 2, gap G-2).
         'parent_registration' => (bool) env('LISAN_FEATURE_PARENT_REGISTRATION', false),
+        // Chat for child accounts. OFF until the moderation queue is staffed and the owner approves (F-101).
+        'chat_for_minors' => (bool) env('LISAN_FEATURE_CHAT_FOR_MINORS', false),
         'offline_packs' => (bool) env('LISAN_FEATURE_OFFLINE_PACKS', false),
         'voice_commands' => (bool) env('LISAN_FEATURE_VOICE_COMMANDS', false),
     ],
@@ -97,6 +99,7 @@ return [
     'flag_info' => [
         'live_sessions' => ['label' => 'Live video sessions', 'description' => 'Live classes on web and mobile. Child accounts are always refused.', 'safety_gate' => true],
         'parent_registration' => ['label' => 'Parent sign-up', 'description' => 'Parent accounts and child profiles on web and API.', 'safety_gate' => true],
+        'chat_for_minors' => ['label' => 'Chat for child accounts', 'description' => 'Needs a staffed moderation queue. Adults are not affected.', 'safety_gate' => true],
         'quran_reader' => ['label' => 'Quran reader', 'description' => 'Reader for child profiles. Off in every release until the board exists.', 'safety_gate' => true],
         'verse_of_the_day' => ['label' => 'Verse of the day', 'description' => 'Needs a board-approved verse list.', 'safety_gate' => true],
         'ai_tutor' => ['label' => 'AI tutor', 'description' => 'No AI backend exists. Never for child accounts.', 'safety_gate' => true],

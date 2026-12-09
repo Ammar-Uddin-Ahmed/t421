@@ -90,12 +90,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('live-sessions/{liveSession}/join', [LiveSessionController::class, 'join'])->name('live-sessions.join');
         });
 
-        // Chat
-        Route::get('conversations', [ChatController::class, 'index'])->name('conversations.index');
-        Route::post('conversations/direct', [ChatController::class, 'direct'])->name('conversations.direct');
-        Route::get('conversations/{conversation}/messages', [ChatController::class, 'messages'])->name('conversations.messages');
-        Route::post('conversations/{conversation}/messages', [ChatController::class, 'send'])->middleware('throttle:60,1')->name('conversations.send');
-        Route::post('conversations/{conversation}/read', [ChatController::class, 'read'])->name('conversations.read');
+        // Chat: closed to child accounts until moderation is staffed and the owner opens chat_for_minors (F-101).
+        Route::middleware('child:chat_for_minors')->group(function (): void {
+            Route::get('conversations', [ChatController::class, 'index'])->name('conversations.index');
+            Route::post('conversations/direct', [ChatController::class, 'direct'])->name('conversations.direct');
+            Route::get('conversations/{conversation}/messages', [ChatController::class, 'messages'])->name('conversations.messages');
+            Route::post('conversations/{conversation}/messages', [ChatController::class, 'send'])->middleware('throttle:60,1')->name('conversations.send');
+            Route::post('conversations/{conversation}/read', [ChatController::class, 'read'])->name('conversations.read');
+            Route::post('messages/{message}/report', [ChatController::class, 'report'])->middleware('throttle:20,1')->name('messages.report');
+            Route::get('me/blocks', [ChatController::class, 'blocks'])->name('blocks.index');
+            Route::post('users/{user}/block', [ChatController::class, 'block'])->middleware('throttle:20,1')->name('users.block');
+            Route::delete('users/{user}/block', [ChatController::class, 'unblock'])->name('users.unblock');
+        });
 
         // Invoices
         Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');

@@ -106,6 +106,7 @@
                     </div>
                     <p class="mt-4 text-[18px] font-semibold">{{ $cohort->tutor->name }}</p>
                     <p class="mt-0.5 text-[13.5px] text-ink2">{{ $cohort->tutor->tutorProfile?->tr('headline') }}</p>
+                    @chat
                     <div class="mt-5 grid grid-cols-2 gap-2">
                         <form method="POST" action="{{ route('learn.message-tutor', $enrollment) }}">@csrf
                             <button type="submit" class="btn-outline inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 text-[14px] font-semibold {{ $focus }}"><x-ui.icon name="chat" class="h-4 w-4" />{{ __('Message') }}</button>
@@ -114,6 +115,7 @@
                             <a href="{{ route('chat', $cohort->conversation) }}" class="btn-outline inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 text-[14px] font-semibold no-underline {{ $focus }}"><x-ui.icon name="group" class="h-4 w-4" />{{ __('Cohort') }}</a>
                         @endif
                     </div>
+                    @endchat
                 </section>
             @endif
 

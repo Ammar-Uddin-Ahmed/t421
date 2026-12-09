@@ -29,20 +29,25 @@
         </header>
 
         <div class="mt-4 space-y-8">
-            @if (! empty($practice))
-                <x-learn.phrase-practice :practice="$practice" />
-            @endif
-
-            @if ($lesson->video_url)
-                <div class="frame-gold aspect-video overflow-hidden rounded-[28px] bg-ink-surface p-1.5">
-                    <iframe src="{{ $lesson->video_url }}" title="{{ __('Lesson video') }}" class="h-full w-full rounded-[22px]" allowfullscreen></iframe>
+            @php($video = \App\Support\VideoEmbed::from($lesson->video_url))
+            @if ($video?->type === 'iframe')
+                <div class="frame-gold aspect-video overflow-hidden rounded-[28px] bg-ink-surface p-1.5" data-lesson-video="iframe">
+                    <iframe src="{{ $video->src }}" title="{{ __('Lesson video') }}" class="h-full w-full rounded-[22px]" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </div>
+            @elseif ($video?->type === 'file')
+                <div class="frame-gold aspect-video overflow-hidden rounded-[28px] bg-ink-surface p-1.5" data-lesson-video="file">
+                    <video src="{{ $video->src }}" controls preload="metadata" playsinline class="h-full w-full rounded-[22px] bg-ink-surface" aria-label="{{ __('Lesson video') }}"></video>
                 </div>
             @endif
 
             @if ($lesson->tr('content'))
                 <div class="card-lift rounded-[28px] px-6 py-8 sm:px-10">
-                    <p class="max-w-[68ch] text-[17px] leading-[1.8]">{{ $lesson->tr('content') }}</p>
+                    <div class="max-w-[68ch] whitespace-pre-line text-[17px] leading-[1.8]">{{ $lesson->tr('content') }}</div>
                 </div>
+            @endif
+
+            @if (! empty($practice))
+                <x-learn.phrase-practice :practice="$practice" />
             @endif
         </div>
 
@@ -82,11 +87,13 @@
                 @endif
             </section>
 
+            @chat
             <section class="wash-gold frame-gold flex flex-col items-start gap-3 rounded-[24px] p-6">
                 <p class="text-[12px] font-semibold uppercase tracking-[0.1em] text-gold-d">{{ __('Questions?') }}</p>
                 <p class="text-[15px]">{{ __('Ask your tutor in the course chat.') }}</p>
                 <a href="{{ route('chat') }}" class="btn-outline mt-auto inline-flex min-h-[44px] items-center gap-2 rounded-full bg-card px-5 text-[14px] font-semibold no-underline {{ $focus }}"><x-ui.icon name="chat" class="h-4 w-4" />{{ __('Open chat') }}</a>
             </section>
+            @endchat
         </div>
     </article>
 </x-layouts.learner>

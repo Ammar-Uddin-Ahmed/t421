@@ -589,5 +589,21 @@
     "Reset your :site password": "أعد تعيين كلمة مرور :site",
     "We received a request to reset the password for your :site account.": "تلقّينا طلبًا لإعادة تعيين كلمة مرور حسابك في :site.",
     "This link works once and expires in :minutes minutes.": "يعمل هذا الرابط مرة واحدة وتنتهي صلاحيته خلال :minutes دقيقة.",
-    "If you did not ask for this, you can ignore this email. Your password stays the same.": "إذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة. تبقى كلمة مرورك كما هي."
+    "If you did not ask for this, you can ignore this email. Your password stays the same.": "إذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة. تبقى كلمة مرورك كما هي.",
+    "Inappropriate content": "محتوى غير لائق",
+    "Bullying or harassment": "تنمّر أو مضايقة",
+    "Asks for contact details or to meet": "يطلب بيانات تواصل أو لقاءً",
+    "Spam or advertising": "رسائل مزعجة أو إعلانات",
+    "Something else": "سبب آخر",
+    "Report": "إبلاغ",
+    "Block this person": "حظر هذا الشخص",
+    "Block this person? You will not see their messages.": "هل تريد حظر هذا الشخص؟ لن ترى رسائله.",
+    "Thank you. A moderator will review this message.": "شكرًا لك. سيراجع أحد المشرفين هذه الرسالة.",
+    "Blocked. You will not see their messages, and neither of you can message the other directly.": "تم الحظر. لن ترى رسائله، ولن يتمكن أيٌّ منكما من مراسلة الآخر مباشرة.",
+    "Unblocked.": "تم إلغاء الحظر.",
+    "Message hidden": "رسالة مخفية",
+    "You cannot send messages in this conversation.": "لا يمكنك إرسال رسائل في هذه المحادثة.",
+    "You cannot block yourself.": "لا يمكنك حظر نفسك.",
+    "You cannot report your own message.": "لا يمكنك الإبلاغ عن رسالتك.",
+    "This feature is not available for child accounts yet.": "هذه الميزة غير متاحة لحسابات الأطفال بعد."
 }

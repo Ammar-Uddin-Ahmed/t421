@@ -159,6 +159,7 @@
             </section>
             @endfeature
 
+            @chat
             <section class="card-lift rounded-[24px] p-5">
                 <div class="flex items-center justify-between gap-2"><h2 class="text-[17px] font-semibold">{{ __('Messages') }}</h2><a href="{{ route('chat') }}" class="inline-flex min-h-[44px] items-center gap-1 text-[13.5px] font-semibold text-[var(--accent-ink)] no-underline {{ $focus }}">{{ __('Open chat') }}<x-ui.icon name="chevron" class="h-4 w-4 rtl:rotate-180" /></a></div>
                 <ul class="mt-1 space-y-1">
@@ -169,7 +170,7 @@
                                 <x-ui.icon-tile :icon="$conversation->type === 'direct' ? 'chat' : 'group'" :tone="$conversation->type === 'direct' ? 'teal' : 'gold'" :size="36" />
                                 <span class="min-w-0 flex-1">
                                     <span class="flex items-center justify-between gap-2"><span class="truncate text-[14.5px] font-semibold">{{ $conversation->displayTitle($user) }}</span>@if ($unread)<x-ui.chip tone="on" class="!min-h-[22px] !px-2 !text-[12px]"><span class="sr-only">{{ __('Unread') }}</span>{{ $unread }}</x-ui.chip>@endif</span>
-                                    <span class="block truncate text-[13px] text-ink2">{{ $conversation->latestMessage ? $conversation->latestMessage->user?->name.': '.$conversation->latestMessage->body : __('No messages yet') }}</span>
+                                    <span class="block truncate text-[13px] text-ink2">{{ ! $conversation->latestMessage ? __('No messages yet') : (in_array($conversation->latestMessage->user_id, $blockedIds, true) ? __('Message hidden') : $conversation->latestMessage->user?->name.': '.$conversation->latestMessage->body) }}</span>
                                 </span>
                             </a>
                         </li>
@@ -178,6 +179,7 @@
                     @endforelse
                 </ul>
             </section>
+            @endchat
         </aside>
     </div>
 </x-layouts.learner>

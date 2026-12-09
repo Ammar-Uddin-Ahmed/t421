@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Conversation;
+use App\Services\ChatService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -22,7 +23,8 @@ class ConversationResource extends JsonResource
             'last_message_at' => $this->last_message_at?->toIso8601String(),
             'unread_count' => $this->unreadCountFor($viewer),
             'latest_message' => $this->whenLoaded('latestMessage', fn () => $this->latestMessage ? [
-                'body' => $this->latestMessage->body,
+                // A blocked person's message is not previewed (F-101).
+                'body' => $request->user() && in_array($this->latestMessage->user_id, app(ChatService::class)->blockedIds($request->user()), true) ? null : $this->latestMessage->body,
                 'user_name' => $this->latestMessage->user?->name,
                 'created_at' => $this->latestMessage->created_at?->toIso8601String(),
             ] : null),

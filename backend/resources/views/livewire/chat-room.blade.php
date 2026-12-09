@@ -36,7 +36,7 @@
                                     <span class="truncate text-[14.5px] font-semibold">{{ $conversation->displayTitle($user) }}</span>
                                     @if ($unread)<x-ui.chip tone="on" class="!min-h-[22px] !px-2 !text-[12px]"><span class="sr-only">{{ __('Unread') }}</span>{{ $unread }}</x-ui.chip>@endif
                                 </span>
-                                <span class="block truncate text-[13px] text-ink2">{{ $conversation->latestMessage?->body ?? __('No messages yet') }}</span>
+                                <span class="block truncate text-[13px] text-ink2">{{ in_array($conversation->latestMessage?->user_id, $blockedIds, true) ? __('Message hidden') : ($conversation->latestMessage?->body ?? __('No messages yet')) }}</span>
                             </span>
                         </button>
                     </li>
@@ -71,6 +71,9 @@
                     </label>
                 </header>
 
+                @if (session('chat-status'))
+                    <p class="border-b border-line bg-ok-t px-5 py-2.5 text-[14px] font-medium text-ok" role="status">{{ session('chat-status') }}</p>
+                @endif
                 <div x-ref="list" class="relative flex flex-1 flex-col gap-4 overflow-y-auto bg-paper px-5 py-6 sm:px-8">
                     @forelse ($messages as $message)
                         @php($mine = $message->user_id === $user->id)
@@ -87,7 +90,21 @@
                                     </p>
                                 @endunless
                                 <div @class(['px-4 py-3 text-[15px] leading-relaxed', 'rounded-[22px] rounded-ee-[6px] bg-[var(--accent)] text-white' => $mine, 'rounded-[22px] rounded-es-[6px] border border-line bg-card text-ink shadow-[0_8px_20px_-16px_rgb(18_48_42/0.4)]' => ! $mine])><span class="whitespace-pre-line" dir="auto">{{ $message->body }}</span></div>
-                                <p class="text-[12px] tabular-nums text-ink2">{{ $message->created_at->timezone($user->timezone)->format('H:i') }}</p>
+                                <div class="flex items-center gap-2">
+                                    <p class="text-[12px] tabular-nums text-ink2">{{ $message->created_at->timezone($user->timezone)->format('H:i') }}</p>
+                                    @unless ($mine)
+                                        {{-- F-101: report a message; reviewed by a moderator --}}
+                                        <details class="relative text-[12px]">
+                                            <summary class="inline-flex min-h-[32px] cursor-pointer list-none items-center rounded-full px-2 font-semibold text-ink2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">{{ __('Report') }}</summary>
+                                            <div class="absolute start-0 z-10 mt-1 flex w-60 flex-col rounded-2xl border border-line bg-card p-1 shadow-lg" role="menu">
+                                                @foreach (\App\Enums\ReportReason::cases() as $reason)
+                                                    <button type="button" role="menuitem" wire:click="report({{ $message->id }}, '{{ $reason->value }}')" class="min-h-[40px] rounded-xl px-3 text-start text-[13.5px] hover:bg-sunk">{{ $reason->getLabel() }}</button>
+                                                @endforeach
+                                                <button type="button" role="menuitem" wire:click="block({{ $message->user_id }})" wire:confirm="{{ __('Block this person? You will not see their messages.') }}" class="min-h-[40px] rounded-xl px-3 text-start text-[13.5px] font-semibold text-bad hover:bg-sunk">{{ __('Block this person') }}</button>
+                                            </div>
+                                        </details>
+                                    @endunless
+                                </div>
                             </div>
                         </div>
                     @empty

@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Enums\ReportReason;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Services\ChatService;
@@ -57,6 +58,35 @@ class ChatRoom extends Component
         $this->dispatch('message-sent');
     }
 
+    /** Report a message in the open conversation (F-101). Reviewed in Admin > Safety > Reported messages. */
+    public function report(int $messageId, string $reason, ChatService $chat): void
+    {
+        $message = Message::query()->where('conversation_id', $this->conversationId)->findOrFail($messageId);
+        abort_unless($message->conversation->hasParticipant(auth()->user()), 403);
+
+        $chat->report($message, auth()->user(), ReportReason::from($reason), null);
+        session()->flash('chat-status', __('Thank you. A moderator will review this message.'));
+    }
+
+    /** Block a member of the open conversation: their messages disappear for you and direct messages stop both ways. */
+    public function block(int $userId, ChatService $chat): void
+    {
+        $conversation = $this->activeConversation();
+        $other = $conversation?->participants->firstWhere('id', $userId);
+        abort_unless($other && $conversation->hasParticipant(auth()->user()), 404);
+
+        $chat->block(auth()->user(), $other);
+        session()->flash('chat-status', __('Blocked. You will not see their messages, and neither of you can message the other directly.'));
+    }
+
+    public function unblock(int $userId, ChatService $chat): void
+    {
+        $other = $this->activeConversation()?->participants->firstWhere('id', $userId);
+        abort_unless($other, 404);
+
+        $chat->unblock(auth()->user(), $other);
+    }
+
     #[On('echo-message')]
     public function refreshMessages(): void
     {
@@ -84,7 +114,10 @@ class ChatRoom extends Component
             return collect();
         }
 
-        return $conversation->messages()->with('user')->latest('id')->limit(100)->get()->reverse()->values();
+        return $conversation->messages()
+            ->with('user')
+            ->whereNotIn('user_id', app(ChatService::class)->blockedIds(auth()->user()))
+            ->latest('id')->limit(100)->get()->reverse()->values();
     }
 
     public function render(): View
@@ -97,6 +130,7 @@ class ChatRoom extends Component
             'active' => $active,
             'messages' => $this->messages($active),
             'user' => $user,
+            'blockedIds' => app(ChatService::class)->blockedIds($user),
         ])->title(__('Messages'));
     }
 }

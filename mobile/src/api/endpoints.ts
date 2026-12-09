@@ -118,6 +118,9 @@ export const Api = {
   directConversation: (cohortId: number) => unwrap(post<Envelope<Conversation>>('conversations/direct', { cohort_id: cohortId })),
   messages: (conversationId: number, params: { after_id?: number; before_id?: number } = {}) =>
     unwrap(get<Envelope<Message[]>>(`conversations/${conversationId}/messages`, params)),
+  reportMessage: (messageId: number, reason: string, note?: string) => post<{ message: string }>(`messages/${messageId}/report`, { reason, note }),
+  blockUser: (userId: number) => post<{ message: string }>(`users/${userId}/block`, {}),
+  unblockUser: (userId: number) => del<{ message: string }>(`users/${userId}/block`),
   sendMessage: (conversationId: number, body: string) =>
     unwrap(post<Envelope<Message>>(`conversations/${conversationId}/messages`, { body })),
   markRead: (conversationId: number) => post<{ ok: boolean }>(`conversations/${conversationId}/read`),

@@ -35,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
 
         // @feature('live_sessions') ... @endfeature: show a link only when its server flag is on for this site.
         Blade::if('feature', fn (string $key): bool => app(Features::class)->enabled($key));
+        // @chat ... @endchat: chat links only for accounts that may use chat (children need chat_for_minors, F-101).
+        Blade::if('chat', fn (): bool => ! auth()->user()?->isMinor() || app(Features::class)->enabled('chat_for_minors'));
 
         ResetPassword::toMailUsing(fn (object $notifiable, string $token): MailMessage => $this->resetMail($notifiable, $token));
 

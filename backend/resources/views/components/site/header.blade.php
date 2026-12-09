@@ -24,7 +24,9 @@
     } elseif ($user && ! $user->isAdmin() && ! $user->isTutor()) {
         $links[] = ['label' => __('My learning'), 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard', 'learn.*')];
         $links[] = ['label' => __('Leaderboard'), 'href' => route('leaderboard'), 'active' => request()->routeIs('leaderboard')];
-        $links[] = ['label' => __('Messages'), 'href' => route('chat'), 'active' => request()->routeIs('chat')];
+        if (! $user->isMinor() || app(\App\Services\Features::class)->enabled('chat_for_minors')) {
+            $links[] = ['label' => __('Messages'), 'href' => route('chat'), 'active' => request()->routeIs('chat')];
+        }
     }
 @endphp
 {{-- Site header (design v5): a thin accent strip with the site line, language and account links, then the sticky main bar. --}}

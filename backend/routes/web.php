@@ -95,12 +95,12 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/learn/{enrollment}/lessons/{lesson}/quiz', [QuizController::class, 'attempt'])->middleware('throttle:30,1')->name('learn.quiz.attempt');
     Route::get('/leaderboard', LeaderboardController::class)->name('leaderboard');
     Route::get('/live/{liveSession}/join', [LearnController::class, 'join'])->middleware('feature:live_sessions')->name('live.join');
-    Route::post('/learn/{enrollment}/message-tutor', [LearnController::class, 'messageTutor'])->name('learn.message-tutor');
+    Route::post('/learn/{enrollment}/message-tutor', [LearnController::class, 'messageTutor'])->middleware('child:chat_for_minors')->name('learn.message-tutor');
 
     Route::get('/teach', [TeachController::class, 'index'])->name('teach.index');
     Route::get('/teach/cohorts/{cohort}', [TeachController::class, 'cohort'])->name('teach.cohort');
 
-    Route::get('/chat/{conversation?}', ChatRoom::class)->name('chat');
+    Route::get('/chat/{conversation?}', ChatRoom::class)->middleware('child:chat_for_minors')->name('chat');
 
     Route::get('/account', [AccountController::class, 'show'])->name('account');
     Route::put('/account', [AccountController::class, 'update'])->name('account.update');

@@ -288,6 +288,18 @@ const en = {
   },
   chat: {
     subtitle: 'Tutors and classmates',
+    reportAction: 'Report or block',
+    reportTitle: 'Report this message',
+    reason: {
+      inappropriate: 'Inappropriate content',
+      bullying: 'Bullying or harassment',
+      contact_request: 'Asks for contact details or to meet',
+      spam: 'Spam or advertising',
+      other: 'Something else',
+    },
+    reported: 'Thank you. A moderator will review this message.',
+    block: 'Block {{name}}',
+    blocked: 'Blocked. You will not see their messages, and neither of you can message the other directly.',
     title: 'Messages',
     empty: 'No conversations yet. Message your tutor from any course.',
     cohortChat: 'Class group',

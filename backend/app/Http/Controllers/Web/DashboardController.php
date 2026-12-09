@@ -7,6 +7,7 @@ use App\Models\Enrollment;
 use App\Models\LiveSession;
 use App\Models\Track;
 use App\Services\AppProfile;
+use App\Services\ChatService;
 use App\Services\Features;
 use App\Services\GamificationService;
 use App\Services\VerseOfTheDay;
@@ -51,7 +52,8 @@ class DashboardController extends Controller
                 ->get()
             : collect();
 
-        $conversations = $user->conversations()->with(['latestMessage.user', 'participants'])->orderByDesc('last_message_at')->limit(4)->get();
+        // Chat previews only for accounts that may use chat (F-101).
+        $conversations = $user->isMinor() && ! app(Features::class)->enabled('chat_for_minors') ? collect() : $user->conversations()->with(['latestMessage.user', 'participants'])->orderByDesc('last_message_at')->limit(4)->get();
 
         $user->load('studentProfile.preferredTrack');
         $progress = $gamification->summary($user);
@@ -65,6 +67,7 @@ class DashboardController extends Controller
             'nextSession' => $nextSessions->first(),
             'upcomingSessions' => $nextSessions->skip(1),
             'conversations' => $conversations,
+            'blockedIds' => app(ChatService::class)->blockedIds($user),
             'progress' => $progress,
             'continueLesson' => $this->continueLesson($enrollments->first()),
             'verse' => $verse->today(),
