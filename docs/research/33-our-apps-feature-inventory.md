@@ -361,6 +361,24 @@ Sections 1 to 7 describe the code before Phase 1. The rows below supersede them 
 | O-067 to O-069 | Chat without moderation | **Unchanged** (Wave 1 item F-101) | none |
 | O-089 | No server flags | **Unchanged**: `feature:` middleware reads config values only, not per environment, brand or user, no audit log (Wave 1 item F-103) | `EnsureFeatureEnabled` |
 
+## 9. Wave 1 changes (safety and security, commits dd39222 to 522c240, 2026-12-10)
+
+Suite at 522c240: 350 tests, 349 passed, 1 skipped (PostgreSQL-only CHECK), 0 failed. Both mobile apps type-check and export for Android and web. No end-to-end tests exist yet.
+
+| Row | Now | Evidence |
+|---|---|---|
+| O-089 (server flags) | Built: `feature_flags` and append-only `feature_flag_audits`; `App\Services\Features` (all-apps value AND per-app value; per-app can only switch off); `lisan:flag`; Admin > Safety > Feature flags; `GET /api/v1/features`; mobile `useFeature` / `FeatureGate` | `FeatureFlagsTest` (11) |
+| O-063 to O-065 (live) | Gated: off unless `live_sessions` is on; child accounts never get a link (controllers and service) | `SafetyGatesTest` |
+| O-051 (parent sign-up) | Gated: parent sign-up and child creation off unless `parent_registration` is on | `SafetyGatesTest` |
+| O-042 (mobile reader) | `parent/reader/[id].tsx` and its button follow the `quran_reader` server flag | code; mobile type check |
+| O-008 (reset) | Built: password reset web, API, both mobile apps; devices list and sign out everywhere | `PasswordResetTest` (7), `DeviceSignOutTest` (4) |
+| new (staff MFA) | Built: authenticator app with recovery codes or email codes on both panels; optional (`LISAN_STAFF_MFA_REQUIRED`) | `StaffMultiFactorTest` (5) |
+| O-069 (chat moderation) | Built: report, block, admin moderation queue; chat closed to child accounts (`chat_for_minors`, off) | `ChatModerationTest` (8) |
+| O-058 (leaderboard) | Opt-in (existing profiles reset to unlisted); no child listed or shown a leaderboard; one board per app | `LeaderboardSafetyTest` (5) |
+| s4 logging and third parties | No tracking SDK; Google Fonts removed (self-hosted); list published at `/third-parties` | `ThirdPartyInventoryTest` (4); file 42 |
+| O-046 (AI) | `adult` middleware refuses child accounts on every AI route; `is_minor` in `/me` | `AiChildSafetyTest` (4); file 43 |
+| DOB column | Drop still not run; `lisan:verify-dob-removal` and a full runbook added | `VerifyDobRemovalTest` (2) |
+
 ## Change log
 - 2026-12-09: verification run added; every Built row labelled Verified (tests pass) or Code only (not run). Count of 176 test methods is confirmed; the runner reports 192 tests because of a data provider.
 - 2026-12-09 (Wave 0): section 8 added: what the Phase 1 slice and design v5 changed, checked at 5d3a22e.
