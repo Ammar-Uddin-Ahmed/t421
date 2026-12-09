@@ -608,5 +608,20 @@
     "This feature is not available for child accounts yet.": "هذه الميزة غير متاحة لحسابات الأطفال بعد.",
     "The leaderboard is for adult learners. Keep learning: your points and level still grow.": "لوحة المتصدرين للمتعلمين البالغين. واصل التعلّم: نقاطك ومستواك يستمران في النمو.",
     "You are not listed. Only learners who choose to appear are shown.": "أنت غير مُدرَج. لا يظهر إلا المتعلمون الذين يختارون الظهور.",
-    "Change this in your account": "غيّر ذلك من حسابك"
+    "Change this in your account": "غيّر ذلك من حسابك",
+    "Third-party services": "خدمات الأطراف الخارجية",
+    "Privacy": "الخصوصية",
+    "Every outside service our websites and apps can contact, and when. There are no advertising, analytics or tracking tools in any Lisan app.": "كل خدمة خارجية قد تتصل بها مواقعنا وتطبيقاتنا، ومتى يحدث ذلك. لا توجد أي أدوات إعلانات أو تحليلات أو تتبّع في أي تطبيق من تطبيقات لسان.",
+    "Can appear in learning pages": "قد تظهر في صفحات التعلّم",
+    "Card payment for adult course orders (sandbox only today).": "الدفع بالبطاقة لطلبات الدورات للبالغين (بيئة تجريبية حاليًا).",
+    "Only when an adult learner pays for a course.": "فقط عندما يدفع متعلّم بالغ مقابل دورة.",
+    "Live video classes.": "الحصص المرئية المباشرة.",
+    "Switched off. Live classes stay off until a provider is chosen and its data agreement is reviewed by counsel. Child accounts can never join.": "متوقفة. تبقى الحصص المباشرة متوقفة حتى يُختار مزوّد ويراجع المستشار القانوني اتفاقية البيانات الخاصة به. لا يمكن لحسابات الأطفال الانضمام أبدًا.",
+    "Lesson videos, when staff link a lesson to a YouTube video.": "فيديوهات الدروس، عندما يربط الفريق درسًا بفيديو على يوتيوب.",
+    "Only on lesson pages that have a YouTube video.": "فقط في صفحات الدروس التي تحتوي على فيديو من يوتيوب.",
+    "Lesson videos, when staff link a lesson to a Vimeo video.": "فيديوهات الدروس، عندما يربط الفريق درسًا بفيديو على فيميو.",
+    "Only on lesson pages that have a Vimeo video.": "فقط في صفحات الدروس التي تحتوي على فيديو من فيميو.",
+    "Source of the Quran text. Only a link on the credits page; the text itself is stored on our servers.": "مصدر نص القرآن الكريم. مجرد رابط في صفحة الشكر؛ أما النص نفسه فمحفوظ على خوادمنا.",
+    "Only if a visitor follows the link.": "فقط إذا فتح الزائر الرابط.",
+    "Fonts are served from our own servers. The mobile apps talk only to our servers, apart from the services above.": "تُقدَّم الخطوط من خوادمنا. لا تتصل تطبيقات الجوال إلا بخوادمنا، باستثناء الخدمات المذكورة أعلاه."
 }

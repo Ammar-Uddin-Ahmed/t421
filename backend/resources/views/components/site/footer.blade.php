@@ -26,6 +26,7 @@
                     @if ($site !== 'pro')<li><a href="{{ route('tracks.show', 'quran') }}" class="inline-flex min-h-[44px] items-center text-white/80 no-underline hover:text-white">{{ $site === 'quran' ? __('Courses') : __('Lisan Quran') }}</a></li>@endif
                     @feature('parent_registration')<li><a href="{{ route('register.parent') }}" class="inline-flex min-h-[44px] items-center text-white/80 no-underline hover:text-white">{{ __('Parent sign-up') }}</a></li>@endfeature
                     <li><a href="{{ route('credits') }}" class="inline-flex min-h-[44px] items-center text-white/80 no-underline hover:text-white">{{ __('About and credits') }}</a></li>
+                    <li><a href="{{ route('third-parties') }}" class="inline-flex min-h-[44px] items-center text-white/80 no-underline hover:text-white">{{ __('Third-party services') }}</a></li>
                 </ul>
             </div>
             <div class="md:col-span-4">

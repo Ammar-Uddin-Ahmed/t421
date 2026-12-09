@@ -7,7 +7,7 @@ use App\Http\Middleware\SetLocale;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Auth\MultiFactor\Email\EmailAuthentication;
-use Filament\FontProviders\GoogleFontProvider;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -57,11 +57,8 @@ class LisanPanel
                 'danger' => Color::hex('#C2362F'),
                 'info' => Color::hex('#3346A8'),
             ])
-            ->font(
-                'Inter',
-                url: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap',
-                provider: GoogleFontProvider::class,
-            )
+            // F-090: self-hosted fonts (public/fonts), no request to Google.
+            ->font('Inter', url: fn (): string => asset('fonts/fonts.css'), provider: LocalFontProvider::class)
             ->renderHook(
                 PanelsRenderHook::STYLES_AFTER,
                 fn (): HtmlString => new HtmlString(

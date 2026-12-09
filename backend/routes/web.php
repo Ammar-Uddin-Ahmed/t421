@@ -33,6 +33,7 @@ Route::get('/', [CatalogController::class, 'home'])->name('home');
 Route::get('/tracks/{track:slug}', [CatalogController::class, 'track'])->name('tracks.show');
 Route::get('/courses/{course:slug}', [CatalogController::class, 'course'])->name('courses.show');
 Route::get('/credits', CreditsController::class)->name('credits');
+Route::view('/third-parties', 'third-parties', ['services' => config('third_parties.services')])->name('third-parties');
 Route::get('/lang/{locale}', [AccountController::class, 'locale'])->whereIn('locale', ['en', 'ar'])->name('locale');
 
 // Auth
