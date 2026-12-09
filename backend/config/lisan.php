@@ -32,6 +32,18 @@ return [
     ],
 
     /*
+     * App profile: one platform, two branded front ends (Lisan Pro = Arabic, Lisan Quran). LISAN_APP picks the
+     * profile for this deployment; the accent is a token name (teal or em), never a new colour. Mobile mirrors
+     * this in app.config.js (extra.appProfile). Logos and icons are not part of the profile.
+     */
+    'app' => env('LISAN_APP', 'combined'),
+    'apps' => [
+        'combined' => ['name' => 'Lisan', 'accent' => 'teal', 'data_app' => 'arabic'],
+        'pro' => ['name' => 'Lisan Pro', 'accent' => 'teal', 'data_app' => 'arabic'],
+        'quran' => ['name' => 'Lisan Quran', 'accent' => 'em', 'data_app' => 'quran'],
+    ],
+
+    /*
      * Parent consent. The version is bumped whenever the consent text changes; consent given for an older version
      * stops counting and the parent is asked again. The text is a DRAFT for counsel (docs/research/31).
      */

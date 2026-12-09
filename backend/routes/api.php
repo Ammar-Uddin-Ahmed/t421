@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AppProfileController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\ChatController;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
     // Auth
     Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('auth.register');
+    Route::get('app-profile', AppProfileController::class)->name('app-profile');
     Route::post('auth/register-parent', [AuthController::class, 'registerParent'])->middleware('throttle:10,1')->name('auth.register-parent');
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('auth.login');
 
