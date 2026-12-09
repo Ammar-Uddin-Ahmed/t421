@@ -37,7 +37,7 @@ Published to users at `/third-parties` on both websites (source: `backend/config
 | `pusher-js` | Real-time chat over our own Reverb server | Off by default (`EXPO_PUBLIC_REALTIME_ENABLED`) |
 | `react-native-*` (gesture handler, reanimated, screens, safe area, svg, web, worklets) | UI runtime | None |
 
-**Removed (owner decision D-6, 2026-12-10):** the unused `@react-native-community/netinfo` (its default reachability check would call `clients3.google.com`) and `expo-device`.
+**Owner decision D-6 (2026-12-10):** `expo-device` removed. `@react-native-community/netinfo` had to be restored: `pusher-js` (real-time chat, off by default) imports it in its Android and iOS build, so removing it broke both native apps. Its reachability check is now pointed at our own `/up` endpoint before pusher-js loads, so it never calls `clients3.google.com`.
 
 ## 4. Backend and panels
 
@@ -55,3 +55,4 @@ Published to users at `/third-parties` on both websites (source: `backend/config
 - 2026-12-10: first version (Wave 1, F-090).
 - 2026-12-10: netinfo and expo-device removed (D-6).
 - 2026-12-10: video embeds made click-to-load and removed for child accounts (D-3).
+- 2026-12-10: netinfo restored (needed by pusher-js on native) and pointed at our own server.
