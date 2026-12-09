@@ -21,6 +21,10 @@ class DashboardController extends Controller
             return redirect('/admin');
         }
 
+        if ($user->isParent()) {
+            return redirect()->route('parent.home');
+        }
+
         if ($user->isTutor()) {
             return redirect('/tutor');
         }

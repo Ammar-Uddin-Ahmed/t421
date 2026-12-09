@@ -30,8 +30,15 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        // The student portal is for learners only; staff sign in at /admin/login or /tutor/login.
-        if (! Auth::attempt([...$credentials, 'is_active' => true, 'role' => UserRole::Student->value], $request->boolean('remember'))) {
+        // This portal is for learners and parents only; staff sign in at /admin/login or /tutor/login.
+        if (! Auth::attempt([...$credentials, 'is_active' => true], $request->boolean('remember'))) {
+            throw ValidationException::withMessages(['email' => __('auth.failed')]);
+        }
+
+        if (! in_array($request->user()->role, [UserRole::Student, UserRole::Parent], true)) {
+            Auth::logout();
+            $request->session()->invalidate();
+
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
 
@@ -41,6 +48,28 @@ class AuthController extends Controller
         $request->session()->put('locale', $user->locale);
 
         return redirect()->intended(route('dashboard'));
+    }
+
+    public function showRegisterParent(): View
+    {
+        return view('auth.register-parent');
+    }
+
+    public function registerParent(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:190', 'unique:users,email'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        $user = User::create([...$data, 'role' => UserRole::Parent, 'locale' => app()->getLocale()]);
+        $user->sendEmailVerificationNotification();
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('parent.home')->with('status', __('Account created. Please confirm your email address.'));
     }
 
     public function showRegister(Request $request): View

@@ -11,6 +11,7 @@ use App\Http\Controllers\Web\CreditsController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\LeaderboardController;
 use App\Http\Controllers\Web\LearnController;
+use App\Http\Controllers\Web\ParentPortalController;
 use App\Http\Controllers\Web\PaymentWebhookController;
 use App\Http\Controllers\Web\QuizController;
 use App\Http\Controllers\Web\SandboxPaymentController;
@@ -37,6 +38,8 @@ Route::get('/lang/{locale}', [AccountController::class, 'locale'])->whereIn('loc
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::get('/register/parent', [AuthController::class, 'showRegisterParent'])->name('register.parent');
+    Route::post('/register/parent', [AuthController::class, 'registerParent'])->middleware('throttle:10,1');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 });
@@ -60,6 +63,16 @@ Route::get('/checkout/{order:number}/return', [CheckoutController::class, 'retur
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::middleware('role:parent')->prefix('parent')->name('parent.')->group(function (): void {
+        Route::get('/', [ParentPortalController::class, 'index'])->name('home');
+        Route::post('/verification/resend', [ParentPortalController::class, 'resendVerification'])->middleware('throttle:3,1')->name('verification.resend');
+        Route::post('/children', [ParentPortalController::class, 'store'])->name('children.store');
+        Route::get('/children/{child}', [ParentPortalController::class, 'show'])->name('children.show');
+        Route::delete('/children/{child}', [ParentPortalController::class, 'destroy'])->name('children.destroy');
+        Route::post('/children/{child}/consent', [ParentPortalController::class, 'giveConsent'])->name('children.consent.give');
+        Route::delete('/children/{child}/consent', [ParentPortalController::class, 'withdrawConsent'])->name('children.consent.withdraw');
+    });
 
     Route::post('/enroll/{cohort}', [CheckoutController::class, 'start'])->name('checkout.start');
     Route::get('/checkout/{order:number}', [CheckoutController::class, 'show'])->name('checkout.show');
