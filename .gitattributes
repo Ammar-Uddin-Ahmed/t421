@@ -1,0 +1,2 @@
+# Tanzil data must stay byte-identical (checksum verified on import)
+backend/database/data/quran/* -text
