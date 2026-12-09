@@ -62,7 +62,8 @@ class LearningController extends Controller
                     'id' => $l->id,
                     'title' => $l->tr('title'),
                     'content' => $l->tr('content'),
-                    'video_url' => VideoEmbed::publicUrl($l->video_url),
+                    // D-3: child accounts never get a YouTube or Vimeo link, only self-hosted video.
+                    'video_url' => VideoEmbed::publicUrlFor($l->video_url, $request->user()),
                     'duration_minutes' => $l->duration_minutes,
                     'completed' => in_array($l->id, $done, true),
                     'has_quiz' => (bool) $l->quiz?->is_published,

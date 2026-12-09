@@ -16,9 +16,9 @@ class VideoEmbedTest extends TestCase
             'youtube short link' => ['https://youtu.be/dQw4w9WgXcQ?si=abc', 'iframe', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'],
             'youtube embed' => ['https://www.youtube.com/embed/dQw4w9WgXcQ', 'iframe', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'],
             'youtube shorts' => ['https://youtube.com/shorts/dQw4w9WgXcQ', 'iframe', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'],
-            'vimeo page' => ['https://vimeo.com/76979871', 'iframe', 'https://player.vimeo.com/video/76979871'],
-            'vimeo unlisted' => ['https://vimeo.com/76979871/abc123def', 'iframe', 'https://player.vimeo.com/video/76979871?h=abc123def'],
-            'vimeo player' => ['https://player.vimeo.com/video/76979871', 'iframe', 'https://player.vimeo.com/video/76979871'],
+            'vimeo page' => ['https://vimeo.com/76979871', 'iframe', 'https://player.vimeo.com/video/76979871?dnt=1'],
+            'vimeo unlisted' => ['https://vimeo.com/76979871/abc123def', 'iframe', 'https://player.vimeo.com/video/76979871?dnt=1&h=abc123def'],
+            'vimeo player' => ['https://player.vimeo.com/video/76979871', 'iframe', 'https://player.vimeo.com/video/76979871?dnt=1'],
             'https mp4' => ['https://cdn.example.com/lessons/1.mp4', 'file', 'https://cdn.example.com/lessons/1.mp4'],
             'site path webm' => ['/demo-media/lesson.webm', 'file', '/demo-media/lesson.webm'],
         ];

@@ -630,5 +630,9 @@
     "Sign out on every device, including this one?": "هل تريد تسجيل الخروج من جميع الأجهزة، بما فيها هذا الجهاز؟",
     "Signed-in devices": "الأجهزة المسجّل دخولها",
     "Lost a phone or used a shared computer? Sign out everywhere, then log in again here.": "فقدت هاتفًا أو استخدمت حاسوبًا مشتركًا؟ سجّل الخروج من كل مكان، ثم سجّل الدخول من جديد هنا.",
-    "Sign out on every device": "تسجيل الخروج من جميع الأجهزة"
+    "Sign out on every device": "تسجيل الخروج من جميع الأجهزة",
+    "Play the lesson video": "شغّل فيديو الدرس",
+    "The video is hosted by :host. It loads only when you press play.": "الفيديو مستضاف لدى :host. لا يُحمَّل إلا عند الضغط على تشغيل.",
+    "Only after the learner presses play on a lesson video hosted on YouTube. Never shown to child accounts.": "فقط بعد أن يضغط المتعلّم على تشغيل فيديو درس مستضاف على يوتيوب. لا يُعرض أبدًا لحسابات الأطفال.",
+    "Only after the learner presses play on a lesson video hosted on Vimeo (do-not-track mode). Never shown to child accounts.": "فقط بعد أن يضغط المتعلّم على تشغيل فيديو درس مستضاف على فيميو (وضع عدم التتبّع). لا يُعرض أبدًا لحسابات الأطفال."
 }

@@ -16,12 +16,12 @@ Published to users at `/third-parties` on both websites (source: `backend/config
 |---|---|---|---|
 | Alinma Pay | Adult course checkout | No | Sandbox only |
 | Jitsi Meet (`meet.jit.si`) | Live classes | No: child accounts can never join | **Off** (`live_sessions` gate) |
-| YouTube, privacy-enhanced mode (`youtube-nocookie.com`) | Lesson pages whose video is a YouTube link | **Yes**: learners in a child age band can open lessons | On when staff add such a link |
-| Vimeo player | Lesson pages whose video is a Vimeo link | **Yes** | On when staff add such a link; no `dnt=1` parameter is sent |
+| YouTube, privacy-enhanced mode (`youtube-nocookie.com`) | Only after a learner presses play on a YouTube lesson video | No: never shown to child accounts (web and API) | Click-to-load (D-3) |
+| Vimeo player | Only after a learner presses play on a Vimeo lesson video | No: never shown to child accounts | Click-to-load, `dnt=1` (D-3) |
 | Tanzil Project | Link on the credits page | Only if followed | Link only |
 | Email provider | Verification and reset emails | Parents | Not configured (log mailer) |
 
-**Open issue (needs a decision): video embeds on child-reachable pages.** YouTube's privacy-enhanced mode and Vimeo still contact their servers when the player loads. Ground rule 5 says no trackers in child flows. Options: (a) for child accounts, play only self-hosted video files and hide embeds; (b) add Vimeo's `dnt=1` and show a click-to-load placeholder so nothing loads until someone presses play; (c) both. Recommended: (c). The video code is `app/Support/VideoEmbed.php` (added by the parallel lesson-video session).
+**Resolved (owner decision D-3, 2026-12-10):** every lesson video loads only when pressed (no request to YouTube or Vimeo before the click; self-hosted files use `preload="none"`); Vimeo runs in do-not-track mode; child accounts never get a YouTube or Vimeo video on the web or through the API, only self-hosted files (`VideoEmbed::forViewer`, `LessonVideoTest`).
 
 ## 3. Mobile SDK list (both apps)
 
@@ -54,3 +54,4 @@ Published to users at `/third-parties` on both websites (source: `backend/config
 ## Change log
 - 2026-12-10: first version (Wave 1, F-090).
 - 2026-12-10: netinfo and expo-device removed (D-6).
+- 2026-12-10: video embeds made click-to-load and removed for child accounts (D-3).
