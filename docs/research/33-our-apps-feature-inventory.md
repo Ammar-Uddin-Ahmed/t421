@@ -337,5 +337,30 @@ Caution when removing: `onDark`, `.hero` dark panels, `--ink-surface` and `--col
 13. Statement "Certificates table and model exist" is correct, but there is no issuing code at all, not only no PDF.
 14. File 19 section 8 "Light mode only: Not met" is correct; counts in section 5 here are the verified footprint.
 
+## 8. Changes since this inventory (Phase 1 slice and design v5, checked at commit 5d3a22e, 2026-12-09)
+
+Sections 1 to 7 describe the code before Phase 1. The rows below supersede them where they differ. Checked by reading the code and running the suite at 5d3a22e: 262 tests, 261 passed, 1 skipped, 0 failed; mobile type check passed; both mobile apps export for Android and web. No end-to-end tests exist for web or mobile.
+
+| Row | Was | Now | Evidence |
+|---|---|---|---|
+| O-004 | Tokens never expire | Tokens expire after 30 days (`SANCTUM_EXPIRATION`) | `config/sanctum.php:53`; `DayOneSafetyTest::test_login_tokens_expire` · **Verified (tests pass)** |
+| O-005 | 3 roles | 4 roles: student, parent, tutor, admin; child profiles are student accounts with an age band, owned by a parent | `app/Enums/UserRole.php`; `GuardianChildApiTest`, `RolesAndPermissionsTest` · **Verified (tests pass)** |
+| O-007 | Learner type label only | Age band on child profiles (3-5 to 16-17) drives leaderboard exclusion and consent; `lisan:check-age-bands` command | `AgeBandTest`, `CheckAgeBandsCommandTest` · **Verified (tests pass)** |
+| O-008 | No reset, no verification | Email verification built (signed link, 60 minutes, branded per site, in the user's language; consent refused until verified). **Password reset still Not found** | `VerificationEmailTest`, `ParentConsentTest` · **Verified (tests pass)** |
+| O-012, s1.1 | One web site with two track pages | Two web sites chosen by host name (`LISAN_PRO_HOSTS`, `LISAN_QURAN_HOSTS`), each with its own home; other-app pages redirect to the sister site or 404; unknown host shows a chooser | `config/lisan.php:41-44`; `TwoSitesTest` · **Verified (tests pass)** |
+| s1.2 | Mobile variants differ by name, id and one tile | Design v5 "Riwaq" gives Lisan Pro and Lisan Quran distinct designs (commit 55cca24); app profile per app (`LISAN_APP`) | `AppProfileTest` · **Verified (tests pass)** for the profile; screens Code only |
+| O-037 | Tanzil data file absent | `database/data/quran/quran-uthmani.xml` and `.sha256` present; import checks the checksum | `QuranImportTest` · **Verified (tests pass)** |
+| O-039, O-042 | No reader | Reader API (surahs, ayat, last-read) behind `feature:quran_reader` middleware, 404 when off, off in every release; reading needs active consent; last-read records a progress event. Mobile screen `parent/reader/[id].tsx` exists but does **not** check the flag (plan 20 G-3) | `routes/api.php:69`; `QuranReaderTest` · **Verified (tests pass)** for the API |
+| O-041 | Verse of the day unflagged | Behind its own flag, off by default | `VerseOfTheDayFlagTest` · **Verified (tests pass)** |
+| O-043 | Typed Bismillah on Quran lessons | Removed; a test fails if typed religious text returns to the views | `NoTypedReligiousTextTest` · **Verified (tests pass)** |
+| O-051 | No parent accounts or consent | Parent sign-up (web and API), child profiles, versioned consent with withdrawal, parent portal with per-child progress | `ParentPortalTest`, `ParentConsentTest`, `GuardianChildApiTest` · **Verified (tests pass)** |
+| O-058 | Children listed by default | Child age bands never listed; adults still opt-out (listed by default) | `GamificationService.php:336-340`; `DayOneSafetyTest` · **Verified (tests pass)** |
+| O-088, s5 | Dark mode on web, mobile and panels | Light mode only: no dark palette, no theme switch, panels `darkMode(false)` | `LightModeOnlyTest` · **Verified (tests pass)** |
+| new | none | Admin and tutor panel sessions: 30 minutes idle, 8 hours absolute, "remember me" ignored | `StaffSessionLimitsTest` · **Verified (tests pass)** |
+| O-063 to O-065 | Live sessions on public Jitsi | **Unchanged**: still on by default with `meet.jit.si` and no child check (plan 20 G-1) | `config/lisan.php` |
+| O-067 to O-069 | Chat without moderation | **Unchanged** (Wave 1 item F-101) | none |
+| O-089 | No server flags | **Unchanged**: `feature:` middleware reads config values only, not per environment, brand or user, no audit log (Wave 1 item F-103) | `EnsureFeatureEnabled` |
+
 ## Change log
 - 2026-12-09: verification run added; every Built row labelled Verified (tests pass) or Code only (not run). Count of 176 test methods is confirmed; the runner reports 192 tests because of a data provider.
+- 2026-12-09 (Wave 0): section 8 added: what the Phase 1 slice and design v5 changed, checked at 5d3a22e.
