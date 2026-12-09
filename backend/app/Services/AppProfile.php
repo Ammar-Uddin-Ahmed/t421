@@ -12,7 +12,7 @@ class AppProfile
         return array_key_exists($key, config('lisan.apps')) ? $key : 'combined';
     }
 
-    /** @return array{variant: string, name: string, accent: string, data_app: string} */
+    /** @return array{variant: string, name: string, accent: string, accent_hex: string, data_app: string} */
     public function toArray(): array
     {
         return ['variant' => $this->key(), ...config('lisan.apps.'.$this->key())];

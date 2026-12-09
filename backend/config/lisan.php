@@ -33,14 +33,15 @@ return [
 
     /*
      * App profile: one platform, two branded front ends (Lisan Pro = Arabic, Lisan Quran). LISAN_APP picks the
-     * profile for this deployment; the accent is a token name (teal or em), never a new colour. Mobile mirrors
+     * profile for this deployment; the accent is the family name and accent_hex the value already used by the mobile app. Mobile mirrors
      * this in app.config.js (extra.appProfile). Logos and icons are not part of the profile.
      */
     'app' => env('LISAN_APP', 'combined'),
     'apps' => [
-        'combined' => ['name' => 'Lisan', 'accent' => 'teal', 'data_app' => 'arabic'],
-        'pro' => ['name' => 'Lisan Pro', 'accent' => 'teal', 'data_app' => 'arabic'],
-        'quran' => ['name' => 'Lisan Quran', 'accent' => 'em', 'data_app' => 'quran'],
+        // accent_hex mirrors mobile/app.config.js; the web matches mobile (docs/brand/37 s1).
+        'combined' => ['name' => 'Lisan', 'accent' => 'teal', 'accent_hex' => '#0B5D4B', 'data_app' => 'combined'],
+        'pro' => ['name' => 'Lisan Pro', 'accent' => 'teal', 'accent_hex' => '#3A5A50', 'data_app' => 'pro'],
+        'quran' => ['name' => 'Lisan Quran', 'accent' => 'emerald', 'accent_hex' => '#187A56', 'data_app' => 'quran'],
     ],
 
     /*

@@ -100,24 +100,37 @@
 }
 
 /*
- * Per-app accent. One platform, two branded front ends: <html data-app="arabic|quran"> (set by the app profile,
- * config/lisan.php 'apps') picks the accent. Existing token values are reused; nothing new is invented.
- * Arabic app (Lisan Pro): teal. Quran app (Lisan Quran): emerald.
+ * Per-app accent. One platform, two branded front ends: <html data-app="combined|pro|quran"> (set by the app profile,
+ * config/lisan.php 'apps'). Owner decision 9 Dec 2026 (docs/brand/37 s1, s4): Lisan Quran = emerald, Lisan Pro = teal,
+ * and where web and mobile differ the web matches mobile. The two accent values below are copied from
+ * mobile/app.config.js (extra.appProfile.accent); the dark, tint and text shades reuse the existing teal and em
+ * families. Gold is not an accent.
  */
+:root {
+    --pro-accent: #3a5a50;   /* = mobile Lisan Pro accent */
+    --quran-accent: #187a56; /* = mobile Lisan Quran accent */
+}
 :root,
-[data-app='arabic'] {
+[data-app='combined'] {
     --accent: var(--teal);
     --accent-d: var(--teal-d);
     --accent-t: var(--teal-t);
     --accent-x: var(--teal-x);
     --accent-ink: var(--teal-ink);
 }
+[data-app='pro'] {
+    --accent: var(--pro-accent);
+    --accent-d: var(--teal-d);
+    --accent-t: var(--teal-t);
+    --accent-x: var(--teal-x);
+    --accent-ink: var(--pro-accent);
+}
 [data-app='quran'] {
-    --accent: var(--em);
+    --accent: var(--quran-accent);
     --accent-d: var(--em-d);
     --accent-t: var(--em-t);
     --accent-x: var(--em-x);
-    --accent-ink: var(--em);
+    --accent-ink: var(--quran-accent);
 }
 
 /* v2 colours as utilities (bg-teal, text-ink2, border-line ...). `inline` keeps them pointing at the live variable. */
