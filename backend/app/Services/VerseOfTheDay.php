@@ -16,7 +16,8 @@ class VerseOfTheDay
     /** @return array{text: string, surah: int, ayah: int, surah_name: ?string, credit: string}|null */
     public function today(): ?array
     {
-        if (! Schema::hasTable('quran_ayat')) {
+        // Off until the scholarly board approves a verse list (owner, 9 Dec 2026): a random pick can land on any verse.
+        if (! config('lisan.features.verse_of_the_day') || ! Schema::hasTable('quran_ayat')) {
             return null;
         }
 

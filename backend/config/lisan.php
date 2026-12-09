@@ -65,6 +65,8 @@ return [
         'expert_booking' => (bool) env('LISAN_FEATURE_EXPERT_BOOKING', false),
         // Quran reader for child profiles. OFF by default and in every release; see QuranReaderTest.
         'quran_reader' => (bool) env('LISAN_FEATURE_QURAN_READER', false),
+        // Verse of the day on the home page and dashboard. OFF until the scholarly board approves a verse list.
+        'verse_of_the_day' => (bool) env('LISAN_FEATURE_VERSE_OF_THE_DAY', false),
         'kids_mode' => (bool) env('LISAN_FEATURE_KIDS_MODE', false),
     ],
 
