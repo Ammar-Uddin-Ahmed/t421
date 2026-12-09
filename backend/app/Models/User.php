@@ -8,6 +8,7 @@ use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -17,7 +18,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable implements FilamentUser, MustVerifyEmail
+class User extends Authenticatable implements FilamentUser, HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -33,6 +34,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'timezone' => 'Asia/Riyadh',
         'is_active' => true,
     ];
+
+    /** Emails and notifications are written in the language the user chose. */
+    public function preferredLocale(): string
+    {
+        return in_array($this->locale, ['en', 'ar'], true) ? $this->locale : 'en';
+    }
 
     /** @return array<string, string> */
     protected function casts(): array
