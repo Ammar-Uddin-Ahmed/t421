@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\AgeBand;
 use App\Enums\UserRole;
 use App\Models\Lesson;
 use App\Models\LessonPhrase;
@@ -335,6 +336,8 @@ class GamificationService
             ->where('student_profiles.show_on_leaderboard', true)
             ->where('users.is_active', true)
             ->where('users.role', UserRole::Student->value)
+            // Safety: learners in a child age band are never listed, whatever their setting says.
+            ->where(fn ($q) => $q->whereNull('student_profiles.age_band')->orWhereNotIn('student_profiles.age_band', AgeBand::childValues()))
             ->orderByDesc('scores.points')
             ->orderBy('users.id')
             ->limit($size)
