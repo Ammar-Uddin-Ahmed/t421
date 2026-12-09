@@ -4,35 +4,48 @@
         $statusTones = ['on_track' => 'ok', 'slowing' => 'gold', 'needs_nudge' => 'bad'];
         $statusLabels = ['on_track' => __('On track'), 'slowing' => __('Slowing'), 'needs_nudge' => __('Needs a nudge')];
         $nudge = array_values(array_filter($report['rows'], fn ($row) => $row['status'] === 'needs_nudge'));
+        $kpiLabel = 'text-[12px] font-semibold uppercase leading-snug tracking-[0.08em] text-ink2';
+        $kpiValue = 'mt-2 text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums';
     @endphp
-    <div class="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-8 sm:px-8">
-        <div class="flex flex-wrap items-end gap-4">
+    {{-- Tutor cohort report (design v5): a dark band with the class title, a floating four-part figure strip overlapping it,
+         then the learner table. Read-only: no export or nudge actions. --}}
+    <section class="relative overflow-hidden bg-[var(--accent)] text-white">
+        <x-star-pattern class="opacity-40" />
+        <div class="relative mx-auto flex max-w-[1200px] flex-wrap items-end gap-4 px-4 pb-28 pt-10 sm:px-8">
             <div class="min-w-0 flex-1 basis-80">
-                <p class="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink2">{{ __('Teacher view') }}</p>
-                <h1 class="mt-1.5 text-[32px] font-semibold leading-[1.15] tracking-[-0.02em]">{{ $courseTitle }} · {{ $cohort->name }}</h1>
-                <p class="mt-1 text-[13.5px] text-ink2">{{ trans_choice(':count learner|:count learners', $report['learners'], ['count' => $report['learners']]) }} · {{ $cohort->scheduleLabel() }}</p>
+                <p class="ornament ornament-start text-[12.5px] font-semibold uppercase tracking-[0.12em] !text-gold">{{ __('Teacher view') }}</p>
+                <h1 class="mt-3 text-[34px] font-semibold leading-[1.12] tracking-[-0.025em] sm:text-[40px]">{{ $courseTitle }} <span class="text-gold">· {{ $cohort->name }}</span></h1>
+                <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-white/75">
+                    <span class="inline-flex items-center gap-1.5"><x-ui.icon name="group" class="h-4 w-4 text-gold" />{{ trans_choice(':count learner|:count learners', $report['learners'], ['count' => $report['learners']]) }}</span>
+                    <span class="inline-flex items-center gap-1.5"><x-ui.icon name="calendar" class="h-4 w-4 text-gold" />{{ $cohort->scheduleLabel() }}</span>
+                </p>
             </div>
             @if ($cohorts->count() > 1)
-                <x-ui.chip :href="route('teach.index')" tone="neutral">{{ __('All classes') }}</x-ui.chip>
+                <a href="{{ route('teach.index') }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-[14px] font-semibold text-white no-underline shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.35)] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"><x-ui.icon name="grid" class="h-4 w-4" />{{ __('All classes') }}</a>
             @endif
         </div>
+    </section>
 
-        <div class="grid gap-4" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
-            <x-ui.kpi-card :label="__('Learners enrolled')" :value="$report['learners']" />
-            <x-ui.card>
-                <div class="text-[12px] font-semibold uppercase leading-snug tracking-[0.06em] text-ink2">{{ __('Active this week') }}</div>
-                <div class="mt-2 text-[32px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums">{{ $report['active_this_week'] }} <span class="text-[13.5px] font-normal text-ink2">{{ __('of :count', ['count' => $report['learners']]) }}</span></div>
+    <div class="relative mx-auto -mt-16 flex max-w-[1200px] flex-col gap-8 px-4 pb-16 sm:px-8">
+        <div class="card-lift relative z-10 grid gap-y-6 rounded-[28px] p-6 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+            <div>
+                <div class="{{ $kpiLabel }}">{{ __('Learners enrolled') }}</div>
+                <div class="{{ $kpiValue }}">{{ $report['learners'] }}</div>
+            </div>
+            <div class="lg:border-s lg:border-line lg:ps-8">
+                <div class="{{ $kpiLabel }}">{{ __('Active this week') }}</div>
+                <div class="{{ $kpiValue }}">{{ $report['active_this_week'] }} <span class="text-[13.5px] font-normal text-ink2">{{ __('of :count', ['count' => $report['learners']]) }}</span></div>
                 <x-ui.meter class="mt-3" :value="$report['active_this_week']" :max="max(1, $report['learners'])" :label="__('Active this week')" />
-            </x-ui.card>
-            <x-ui.card>
-                <div class="text-[12px] font-semibold uppercase leading-snug tracking-[0.06em] text-ink2">{{ __('Average progress') }}</div>
-                <div class="mt-2 text-[32px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums">{{ $report['average_progress'] }}%</div>
-                <x-ui.meter class="mt-3" :value="$report['average_progress']" :label="__('Average progress')" />
-            </x-ui.card>
-            <div class="rounded-[20px] border border-bad/25 bg-bad-t p-5 text-bad">
-                <div class="text-[12px] font-semibold uppercase leading-snug tracking-[0.06em]">{{ __('Needs a nudge') }}</div>
-                <div class="mt-2 text-[32px] font-semibold leading-[1.1] tabular-nums">{{ $report['needs_nudge'] }}</div>
-                <p class="mt-1.5 text-[13.5px] text-ink">{{ __('No activity for :days days', ['days' => \App\Services\CohortProgressReport::NUDGE_AFTER_DAYS]) }}</p>
+            </div>
+            <div class="lg:border-s lg:border-line lg:ps-8">
+                <div class="{{ $kpiLabel }}">{{ __('Average progress') }}</div>
+                <div class="{{ $kpiValue }}">{{ $report['average_progress'] }}%</div>
+                <x-ui.meter class="mt-3" :value="$report['average_progress']" tone="gold" :label="__('Average progress')" />
+            </div>
+            <div class="rounded-2xl bg-bad-t p-4 text-bad lg:ms-4">
+                <div class="text-[12px] font-semibold uppercase leading-snug tracking-[0.08em]">{{ __('Needs a nudge') }}</div>
+                <div class="mt-1 text-[34px] font-semibold leading-[1.1] tabular-nums">{{ $report['needs_nudge'] }}</div>
+                <p class="mt-1 text-[13px] text-ink">{{ __('No activity for :days days', ['days' => \App\Services\CohortProgressReport::NUDGE_AFTER_DAYS]) }}</p>
                 @if ($nudge)
                     <ul class="mt-2 flex flex-wrap gap-x-3 text-[13.5px] font-medium text-ink">
                         @foreach ($nudge as $row)<li dir="auto">{{ $row['name'] }}</li>@endforeach
@@ -41,20 +54,20 @@
             </div>
         </div>
 
-        <x-ui.card class="!rounded-3xl !px-2.5 !pb-1 !pt-1.5">
-            <h2 class="px-3 pb-1.5 pt-3.5 text-[18px] font-semibold">{{ __('Learner progress') }}</h2>
+        <section class="card-lift rounded-[28px] px-3 pb-2 pt-2">
+            <h2 class="flex items-center gap-3 px-4 pb-2 pt-4 text-[20px] font-semibold"><span class="grid h-10 w-10 place-items-center rounded-xl bg-[var(--accent-t)] text-[var(--accent-ink)]"><x-ui.icon name="chart" class="h-5 w-5" /></span>{{ __('Learner progress') }}</h2>
             @if ($report['rows'] === [])
-                <div class="p-8 text-center text-[14px] text-ink2">
-                    <x-ui.icon name="group" class="mx-auto h-8 w-8" />
-                    <p class="mt-3">{{ __('No learners are enrolled in this class yet.') }}</p>
+                <div class="p-10 text-center text-[14px] text-ink2">
+                    <span class="arch-sm frame-gold mx-auto grid h-24 w-20 place-items-center bg-gold-t text-gold-x"><x-ui.icon name="group" class="h-8 w-8" /></span>
+                    <p class="mt-4">{{ __('No learners are enrolled in this class yet.') }}</p>
                 </div>
             @else
                 <x-ui.data-table :caption="__('Learner progress')" :columns="[__('Learner'), __('Lessons done'), __('Progress'), __('Points'), __('Last activity'), __('Status')]">
                     @foreach ($report['rows'] as $row)
-                        <tr>
-                            <td class="border-b border-line p-3 align-middle"><div class="flex items-center gap-2.5"><x-ui.avatar :initials="$row['initials']" size="s" /><b dir="auto" class="font-medium">{{ $row['name'] }}</b></div></td>
+                        <tr class="hover:bg-paper">
+                            <td class="border-b border-line p-3 align-middle"><div class="flex items-center gap-2.5"><x-ui.avatar :initials="$row['initials']" size="m" /><b dir="auto" class="font-semibold">{{ $row['name'] }}</b></div></td>
                             <td class="border-b border-line p-3 align-middle tabular-nums">{{ $row['lessons_done'] }}</td>
-                            <td class="min-w-[150px] border-b border-line p-3 align-middle"><div class="flex items-center gap-2.5"><x-ui.meter class="flex-1" :value="$row['progress']" :label="__('Progress')" /><span class="w-10 text-[13.5px] tabular-nums">{{ $row['progress'] }}%</span></div></td>
+                            <td class="min-w-[160px] border-b border-line p-3 align-middle"><div class="flex items-center gap-2.5"><x-ui.meter class="flex-1" :value="$row['progress']" :label="__('Progress')" /><span class="w-10 text-[13.5px] tabular-nums">{{ $row['progress'] }}%</span></div></td>
                             <td class="border-b border-line p-3 align-middle font-semibold tabular-nums">{{ number_format($row['points']) }}</td>
                             <td class="whitespace-nowrap border-b border-line p-3 align-middle text-ink2">{{ $row['last_activity']?->locale(app()->getLocale())->diffForHumans() ?? __('No activity yet') }}</td>
                             <td class="border-b border-line p-3 align-middle"><x-ui.chip :tone="$statusTones[$row['status']]">{{ $statusLabels[$row['status']] }}</x-ui.chip></td>
@@ -62,6 +75,6 @@
                     @endforeach
                 </x-ui.data-table>
             @endif
-        </x-ui.card>
+        </section>
     </div>
 </x-layouts.teacher>

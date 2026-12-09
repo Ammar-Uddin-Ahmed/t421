@@ -6,7 +6,7 @@
 @php
     $accents = $practice['accents'];
     $segments = collect($accents)->map(fn ($a) => ['label' => $a['label'], 'value' => $a['code'], 'selected' => $a['code'] === $practice['default']])->all();
-    $iconButton = 'flex h-16 w-16 items-center justify-center rounded-full bg-teal-t text-teal-x focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-50';
+    $iconButton = 'flex h-16 w-16 items-center justify-center rounded-full bg-[var(--accent-t)] text-[var(--accent-ink)] ring-1 ring-[color-mix(in_srgb,var(--gold)_45%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-50';
 @endphp
 <section aria-labelledby="practice-title" class="mt-6"
     x-data="{
@@ -35,16 +35,16 @@
         go(step) { this.record(this.phrase); this.index = Math.max(0, Math.min(this.phrases.length - 1, this.index + step)); },
         play(rate) { const el = this.$refs.audio; if (!el) { return; } el.playbackRate = rate; el.currentTime = 0; el.play(); }
     }">
-    <div class="rounded-[28px] border border-line bg-card p-5 sm:p-8">
+    <div class="card-lift relative overflow-hidden rounded-[32px] p-5 sm:p-10">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h2 id="practice-title" class="text-[12px] font-semibold uppercase leading-snug tracking-[0.06em] text-ink2">{{ __('Practise phrases') }} · {{ __('Listen and read') }}</h2>
+            <h2 id="practice-title" class="ornament ornament-start text-[12px] font-semibold uppercase leading-snug tracking-[0.1em]">{{ __('Practise phrases') }} · {{ __('Listen and read') }}</h2>
             <span class="ms-auto text-[13px] text-ink2 tabular-nums" x-text="@js(__('Step :n of :m')).replace(':n', index + 1).replace(':m', phrases.length)"></span>
         </div>
         <div class="mt-2 h-2 overflow-hidden rounded-full bg-track" role="progressbar" aria-label="{{ __('Practise phrases') }}" aria-valuemin="1" x-bind:aria-valuemax="phrases.length" x-bind:aria-valuenow="index + 1">
-            <i class="block h-full rounded-full bg-teal" x-bind:style="'width:' + ((index + 1) / phrases.length * 100) + '%'"></i>
+            <i class="block h-full rounded-full bg-[var(--accent)]" x-bind:style="'width:' + ((index + 1) / phrases.length * 100) + '%'"></i>
         </div>
 
-        <div class="mt-5 flex flex-col items-center gap-4 text-center" aria-live="polite">
+        <div class="wash-gold frame-gold arch-sm mx-auto mt-6 flex max-w-[640px] flex-col items-center gap-4 px-6 pb-8 pt-12 text-center" aria-live="polite">
             <x-ui.chip tone="ind" icon="shield-check" class="max-w-full !whitespace-normal py-1.5 text-center" x-show="reviewer()"><span x-text="reviewer()"></span></x-ui.chip>
             <p lang="ar" dir="rtl" class="font-arabic text-[44px] font-semibold leading-[1.3] sm:text-[64px] lg:text-[80px]" x-text="variant.text_ar"></p>
             <div class="flex flex-col items-center gap-1">
@@ -78,13 +78,13 @@
         <template x-if="variant.audio_url"><audio x-ref="audio" x-bind:src="variant.audio_url" preload="none"></audio></template>
 
         <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <x-ui.button variant="quiet" icon="chevron" class="[&>svg]:rotate-180 rtl:[&>svg]:rotate-0" x-bind:disabled="index === 0" x-on:click="go(-1)" x-bind:class="index === 0 && 'cursor-not-allowed opacity-50'">{{ __('Previous phrase') }}</x-ui.button>
-            <x-ui.button variant="primary" press iconEnd="chevron" class="rtl:[&>svg:last-child]:rotate-180" x-bind:disabled="finished || (index === phrases.length - 1 && ! completeUrl)" x-on:click="index === phrases.length - 1 ? finish() : go(1)" x-bind:class="(finished || (index === phrases.length - 1 && ! completeUrl)) && 'cursor-not-allowed opacity-50'"><span x-text="index === phrases.length - 1 ? @js(__('Finish')) : @js(__('Next phrase'))">{{ __('Next phrase') }}</span></x-ui.button>
+            <x-ui.button variant="quiet" icon="chevron" class="!rounded-full [&>svg]:rotate-180 rtl:[&>svg]:rotate-0" x-bind:disabled="index === 0" x-on:click="go(-1)" x-bind:class="index === 0 && 'cursor-not-allowed opacity-50'">{{ __('Previous phrase') }}</x-ui.button>
+            <x-ui.button variant="gold" iconEnd="chevron" class="!rounded-full rtl:[&>svg:last-child]:rotate-180" x-bind:disabled="finished || (index === phrases.length - 1 && ! completeUrl)" x-on:click="index === phrases.length - 1 ? finish() : go(1)" x-bind:class="(finished || (index === phrases.length - 1 && ! completeUrl)) && 'cursor-not-allowed opacity-50'"><span x-text="index === phrases.length - 1 ? @js(__('Finish')) : @js(__('Next phrase'))">{{ __('Next phrase') }}</span></x-ui.button>
         </div>
     </div>
 
     <div class="mt-4 grid gap-4 md:grid-cols-2">
-        <x-ui.card class="!rounded-[22px]" x-show="variant.words && variant.words.length">
+        <div class="card-lift rounded-[24px] p-5" x-show="variant.words && variant.words.length">
             <h3 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink2">{{ __('Word by word') }}</h3>
             <ul class="mt-2">
                 <template x-for="(w, i) in variant.words" :key="i">
@@ -95,9 +95,9 @@
                 </template>
             </ul>
             <p class="mt-2 text-[13px] text-ink2">{{ __('Word meanings checked by the reviewer.') }}</p>
-        </x-ui.card>
+        </div>
 
-        <div class="rounded-[22px] border border-line bg-gold-t p-5" x-show="tips && phrase.tip">
+        <div class="wash-gold frame-gold rounded-[24px] p-5" x-show="tips && phrase.tip">
             <div class="flex items-center gap-3"><span class="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-card text-gold-x"><x-ui.icon name="bulb" class="h-5 w-5" /></span><h3 class="flex-1 text-[16px] font-semibold">{{ __('Optional grammar tip') }}</h3></div>
             <p class="mt-3 text-[14px]" x-text="phrase.tip"></p>
             <p class="mt-1 text-[13px] text-ink2">{{ __('This tip never blocks your progress.') }}</p>

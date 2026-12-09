@@ -2,7 +2,7 @@
 {{-- Web-2 "Streak" card and the "Daily goal" card. Quiet mode hides the Streak card (a streak is a reminder); the Daily goal ring stays
      because it is plain progress, with no praise or reminder text. Data comes from GamificationService::weekCard() and dailyGoal(). --}}
 @unless ($quiet)
-    <x-ui.card>
+    <section class="card-lift rounded-[24px] p-5">
         <div class="flex items-center justify-between gap-2">
             <h2 class="text-[17px] font-semibold">{{ __('Streak') }}</h2>
             <x-ui.chip :tone="$streak > 0 ? 'flame' : 'dim'" icon="flame">{{ __(':count-day streak', ['count' => $streak]) }}</x-ui.chip>
@@ -11,10 +11,10 @@
         @if ($streakCard['graceSentence'])
             <p class="mt-3.5 text-[13.5px] leading-snug text-ink2">{{ $streakCard['graceSentence'] }}</p>
         @endif
-    </x-ui.card>
+    </section>
 @endunless
 
-<x-ui.card>
+<section class="card-lift rounded-[24px] p-5">
     <div class="flex items-center gap-[18px]">
         <x-ui.ring :value="min($dailyGoal['done'], $dailyGoal['target'])" :max="max(1, $dailyGoal['target'])" :size="84" :stroke="8" tone="teal" :label="__('Daily goal')">
             <span class="text-[17px] font-semibold tabular-nums"><bdi>{{ $dailyGoal['done'] }}/{{ $dailyGoal['target'] }}</bdi></span>
@@ -25,6 +25,6 @@
         </div>
     </div>
     @if ($startHref && $dailyGoal['remaining'] > 0)
-        <x-ui.button variant="gold" press full class="mt-5" :href="$startHref">{{ __("Start today's phrases") }}</x-ui.button>
+        <a href="{{ $startHref }}" class="btn-gold mt-5 flex min-h-[48px] w-full items-center justify-center rounded-full px-6 text-[15px] font-semibold no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-paper">{{ __("Start today's phrases") }}</a>
     @endif
-</x-ui.card>
+</section>
