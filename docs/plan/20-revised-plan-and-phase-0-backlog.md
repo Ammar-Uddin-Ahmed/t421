@@ -187,7 +187,32 @@ Closed: other repos (P0-01); design direction (Dec 7 emerald Home, light only); 
 4. **Provider questions** to 8x8 and Whereby are drafted in file 36 for the owner to review. Nothing is sent.
 5. **Live sessions today:** unknown whether real children use them. The owner treats it as yes and applies the file 34 s9 checklist themselves.
 
+## 13. Owner decisions (2026-12-09, after the Phase 1 slice)
+1. **Brand:** file 37 supplied. Lisan Quran is emerald and Lisan Pro is teal, using the existing values; where web and mobile differ the web follows mobile (done: Pro `#3A5A50`, Quran `#187A56`). Gold is the action colour only (conflict with the current buttons is listed in `docs/brand/brand-token-differences.md`).
+2. **New release gate (parent verification):** parent registration is **not enabled for real children in any live environment** until counsel decides the verification method per market. Email-confirmed consent is an interim placeholder. Options and per-market comparison: file 38.
+3. **Date of birth:** dropping `student_profiles.date_of_birth` is approved as a separate, later migration. It is prepared but must not be run in any environment until `php artisan lisan:check-age-bands` passes on that environment and a database backup has been taken and checked (see `database/migrations-pending/README.md`).
+4. **Tatweel:** the stored Tanzil text stays verbatim. The affected places and a rendering comparison of both variants are prepared for a qualified reviewer (`docs/research/39-tatweel-review/`). No variant is chosen by us.
+5. **Tanzil commercial use:** licence wording quoted and a confirmation request drafted (file 40). Nothing sent.
+6. **Sessions and tokens:** API tokens for the parent and child apps expire after 30 days. Admin and tutor panel sessions are shorter: 30 minutes idle and 8 hours absolute, and a "remember me" login is not honoured on the panels.
+7. **Age bands (proposal for counsel):**
+
+| Band | Edges (age in whole years) | Reasoning |
+|---|---|---|
+| 3-5 | 3 to 5 | Pre-readers; every session is parent-led. |
+| 6-8 | 6 to 8 | Early readers (alphabet and Qaida stage); still parent-supervised. |
+| 9-12 | 9 to 12 | Independent readers who are still under 13, the US COPPA threshold and the UK age of digital consent. |
+| 13-15 | 13 to 15 | Above COPPA but under 16, the default GDPR age of digital consent (member states use 13 to 16), so parent consent is still assumed. |
+| 16-17 | 16 to 17 | Above every GDPR consent age but still minors (under 18 in KSA, the UAE and India). |
+| 18+ | 18 and over | Adults. Not offered for child profiles. |
+
+Edges align with the legal thresholds 13, 16 and 18. All bands under 18 are treated as children (leaderboard exclusion, parent consent). Counsel to confirm the edges per market.
+
+### Next steps added
+- **Password reset** for parent and learner accounts on web and mobile (email link, signed, expiring; no account enumeration).
+- Run `lisan:check-age-bands`, back up, then run the pending date-of-birth drop (only after approval per environment).
+
 ## Change log
 - 2026-12-09: P0-02 and P0-06 moved to done as draft after file 33 (own-apps inventory). File 33 adds slice inputs: remove the typed Bismillah, load the Tanzil file, guardian link and age signal, leaderboard default off for children, token expiry and password reset (see 08 O-16 to O-21).
 - 2026-12-09: backlog approved with the live-video condition; section 11 records the owner decisions after file 33; P0-19 criteria drafted (file 35).
 - 2026-12-09: section 12 added: file 34 join-flow design confirmed, Phase 1 unblocked, live-session release gate (provider chosen and DPA reviewed by counsel) recorded; provider questions drafted (file 36).
+- 2026-12-09: section 13 added: brand accents follow mobile, parent-verification release gate (file 38), date-of-birth drop prepared not run, tatweel review pack, Tanzil confirmation draft, staff session limits, age-band proposal, password reset added to next steps.
