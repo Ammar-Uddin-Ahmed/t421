@@ -53,7 +53,7 @@ export default function ParentHome() {
           {children.data.map((ch, i) => (
             <Pressable
               key={ch.id}
-              accessibilityRole="button"
+              role="button"
               accessibilityLabel={ch.nickname}
               onPress={() => router.push({ pathname: '/parent/[id]', params: { id: String(ch.id) } })}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.line, opacity: pressed ? 0.85 : 1 })}>

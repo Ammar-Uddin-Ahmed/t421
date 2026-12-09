@@ -59,7 +59,7 @@ export function CurvedHeader({
           <View style={{ minWidth: 48, alignItems: 'flex-end' }}>{right}</View>
         </View>
         <View style={{ alignItems: 'center', gap: 4 }}>
-          <Text weight="semibold" align="center" numberOfLines={3} accessibilityRole="header" style={{ ...size, letterSpacing: -0.4 }}>
+          <Text weight="semibold" align="center" numberOfLines={3} role="heading" style={{ ...size, letterSpacing: -0.4 }}>
             {title}
             {highlight ? ' ' : ''}
             {highlight ? (
@@ -88,7 +88,7 @@ export function CurvedHeader({
           {back ? <IconButton icon="back" label={t('common.back')} onPress={goBack} /> : null}
           <View style={{ flex: 1, gap: 6, paddingTop: back ? 2 : 4 }}>
             <Ornament label={brow} color={r.highlightOnDark} rule={r.rule} />
-            <Text weight="semibold" numberOfLines={3} accessibilityRole="header" color={c.onBrand} style={{ ...size, letterSpacing: -0.4 }}>
+            <Text weight="semibold" numberOfLines={3} role="heading" color={c.onBrand} style={{ ...size, letterSpacing: -0.4 }}>
               {title}
               {highlight ? ' ' : ''}
               {highlight ? (
@@ -169,9 +169,9 @@ export function Journey({ nodes, startLabel }: { nodes: JourneyNode[]; startLabe
             <Pressable
               disabled={disabled}
               onPress={n.onPress}
-              accessibilityRole="button"
+              role="button"
               accessibilityLabel={n.a11y ?? n.title}
-              accessibilityState={{ disabled }}
+              aria-disabled={disabled}
               style={{ width: 68, height: 68, borderRadius: 34, backgroundColor: look.bg, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 6, borderBottomColor: look.edge, boxShadow: `inset 0px 2px 0px rgba(255, 255, 255, 0.35), 0px 12px 16px -8px rgba(${c.shadowRgb}, 0.45)` }}>
               <Icon name={look.icon} size={26} color={look.fg} />
             </Pressable>

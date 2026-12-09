@@ -36,9 +36,9 @@ export function TabBar({ items, activeKey, onPress }: { items: TabItem[]; active
       <Pressable
         key={t.key}
         onPress={() => onPress(t.key)}
-        accessibilityRole="tab"
+        role="tab"
         accessibilityLabel={t.badge ? `${t.label}, ${t.badge}` : t.label}
-        accessibilityState={{ selected: on }}
+        aria-selected={on}
         style={{ flex: 1, minHeight: 48, alignItems: 'center', gap: 4, paddingTop: calm ? 6 : 4, marginTop: raised ? (calm ? -30 : -24) : 0 }}>
         {!calm && on && !raised ? <View style={{ position: 'absolute', top: -9, width: 28, height: 3, borderRadius: 2, backgroundColor: accent }} /> : null}
         {raised ? (
@@ -99,7 +99,7 @@ export function TabBar({ items, activeKey, onPress }: { items: TabItem[]; active
     return (
       <View style={{ backgroundColor: c.paper, paddingHorizontal: 12, paddingBottom: Math.max(insets.bottom, 10), paddingTop: 4 }}>
         <View
-          accessibilityRole="tablist"
+          role="tablist"
           style={{
             flexDirection: 'row',
             alignItems: 'flex-start',
@@ -120,7 +120,7 @@ export function TabBar({ items, activeKey, onPress }: { items: TabItem[]; active
 
   return (
     <View
-      accessibilityRole="tablist"
+      role="tablist"
       style={{
         flexDirection: 'row',
         alignItems: 'flex-start',
@@ -255,7 +255,7 @@ export function PathTimeline({ nodes, nowLabel }: { nodes: PathNode[]; nowLabel:
           </View>
         );
         return n.onPress && n.state !== 'locked' ? (
-          <Pressable key={n.key} onPress={n.onPress} accessibilityRole="button" accessibilityLabel={`${n.title}, ${n.meta}`}>
+          <Pressable key={n.key} onPress={n.onPress} role="button" accessibilityLabel={`${n.title}, ${n.meta}`}>
             {row}
           </Pressable>
         ) : (

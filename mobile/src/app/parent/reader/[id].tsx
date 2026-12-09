@@ -87,7 +87,7 @@ function Reader() {
         {(surahs.data ?? []).map((s) => (
           <Pressable
             key={s.surah}
-            accessibilityRole="button"
+            role="button"
             accessibilityLabel={surahTitle(s, t('parent.surahN', { n: s.surah }))}
             onPress={() => {
               setPicked({ surah: s.surah, from: 1 });
@@ -136,7 +136,7 @@ function Reader() {
               </Text>
             ) : null}
             <Pressable
-              accessibilityRole="button"
+              role="button"
               accessibilityLabel={t('parent.verseN', { n: a.ayah })}
               onPress={() => save(a.ayah)}
               style={{ minHeight: 48, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, backgroundColor: savedAyah === a.ayah ? c.goldT : undefined }}>

@@ -18,7 +18,7 @@ export function SegmentedControl<T extends string>({
   const colors = useTheme();
   return (
     <View
-      accessibilityRole="tablist"
+      role="tablist"
       style={{
         flexDirection: 'row',
         backgroundColor: colors.surface2,
@@ -32,8 +32,8 @@ export function SegmentedControl<T extends string>({
         return (
           <Pressable
             key={opt.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
+            role="tab"
+            aria-selected={selected}
             onPress={() => onChange(opt.value)}
             style={{
               flex: 1,

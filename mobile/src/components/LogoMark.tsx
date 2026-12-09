@@ -17,7 +17,7 @@ export function LogoMark({ size = 38, variant = 'teal' }: { size?: number; varia
   return (
     <View
       accessible
-      accessibilityRole="image"
+      role="img"
       accessibilityLabel="Lisan"
       style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} viewBox="0 0 40 40" style={{ position: 'absolute' }}>

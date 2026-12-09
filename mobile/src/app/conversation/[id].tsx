@@ -245,7 +245,7 @@ export default function ConversationScreen() {
             }}
           />
           <Pressable
-            accessibilityRole="button"
+            role="button"
             accessibilityLabel={t('chat.send')}
             disabled={!draft.trim()}
             onPress={() => send(draft)}

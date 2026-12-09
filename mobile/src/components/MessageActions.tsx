@@ -42,7 +42,7 @@ export function MessageActions({ message, onClose, onBlocked }: { message: Messa
   const row = (label: string, onPress: () => void, danger = false) => (
     <Pressable
       key={label}
-      accessibilityRole="button"
+      role="button"
       disabled={busy}
       onPress={onPress}
       style={({ pressed }) => ({ minHeight: 48, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: 14, backgroundColor: pressed ? c.surface2 : 'transparent' })}>
@@ -58,7 +58,7 @@ export function MessageActions({ message, onClose, onBlocked }: { message: Messa
         <Pressable onPress={() => {}} style={{ backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: space.md, gap: 4 }}>
           {notice ? (
             <>
-              <Text accessibilityRole="alert" weight="semibold" style={{ padding: space.md }}>
+              <Text role="alert" weight="semibold" style={{ padding: space.md }}>
                 {notice}
               </Text>
               {row(t('common.close'), close)}

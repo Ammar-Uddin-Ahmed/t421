@@ -77,7 +77,7 @@ export function TwoToneHeading({
   return (
     <View style={{ gap: 8, alignItems: centred ? 'center' : 'stretch' }}>
       {eyebrow ? <OrnamentEyebrow label={eyebrow} center={centred} onDark={dark} /> : null}
-      <Text weight="semibold" accessibilityRole="header" align={centred ? 'center' : undefined} color={dark ? c.onBrand : c.ink} style={{ ...fs, letterSpacing: -0.4 }}>
+      <Text weight="semibold" role="heading" align={centred ? 'center' : undefined} color={dark ? c.onBrand : c.ink} style={{ ...fs, letterSpacing: -0.4 }}>
         {title}
         {highlight ? (stacked ? '\n' : ' ') : ''}
         {highlight ? (
@@ -274,7 +274,7 @@ export function StatStrip({ items, floating = true }: { items: StatItem[]; float
           </View>
         );
         return s.onPress ? (
-          <Pressable key={i} onPress={s.onPress} accessibilityRole="button" accessibilityLabel={`${s.value}, ${s.label}`} style={{ flex: 1 }}>
+          <Pressable key={i} onPress={s.onPress} role="button" accessibilityLabel={`${s.value}, ${s.label}`} style={{ flex: 1 }}>
             {body}
           </Pressable>
         ) : (
@@ -365,7 +365,7 @@ export function StepPath({ steps, nowLabel }: { steps: StepItem[]; nowLabel: str
         );
         const label = s.meta ? `${i + 1}. ${s.title}, ${s.meta}` : `${i + 1}. ${s.title}`;
         return s.onPress && s.state !== 'locked' ? (
-          <Pressable key={s.key} onPress={s.onPress} accessibilityRole="button" accessibilityLabel={label} style={{ minHeight: 44 }}>
+          <Pressable key={s.key} onPress={s.onPress} role="button" accessibilityLabel={label} style={{ minHeight: 44 }}>
             {row}
           </Pressable>
         ) : (
@@ -420,7 +420,7 @@ export function WeekTimeline({ rows }: { rows: { key: string; when: string; titl
           </View>
         );
         return row.onPress ? (
-          <Pressable key={row.key} onPress={row.onPress} accessibilityRole="button" accessibilityLabel={`${row.when}, ${row.title}`}>
+          <Pressable key={row.key} onPress={row.onPress} role="button" accessibilityLabel={`${row.when}, ${row.title}`}>
             {body}
           </Pressable>
         ) : (

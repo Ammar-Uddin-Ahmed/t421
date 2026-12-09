@@ -17,7 +17,7 @@ export function Meter({ value, tone = 'teal', label, onPanel = false }: { value:
   return (
     <View
       accessible
-      accessibilityRole="progressbar"
+      role="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }}
       style={{ height: 8, borderRadius: 99, backgroundColor: tone === 'dark' || onPanel ? onDark.track : c.track, overflow: 'hidden' }}>
@@ -57,7 +57,7 @@ export function ProgressRing({
   return (
     <View
       accessible
-      accessibilityRole="progressbar"
+      role="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }}
       style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>

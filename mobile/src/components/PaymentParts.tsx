@@ -66,7 +66,7 @@ export function PaymentResultView({
             {phase === 'checking' ? <ActivityIndicator size="large" color={v.color} /> : <Icon name={v.icon} size={44} color={v.color} />}
           </View>
           <OrnamentEyebrow label={t('checkout.title')} center />
-          <Text variant="h1" align="center" accessibilityRole="header">
+          <Text variant="h1" align="center" role="heading">
             {v.title}
           </Text>
           <Text tone="muted" align="center" style={{ maxWidth: 360 }}>

@@ -59,7 +59,7 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.sm }}>
       <View style={{ flex: 1 }}>
-        <Text variant="h1" accessibilityRole="header">
+        <Text variant="h1" role="heading">
           {title}
         </Text>
         {subtitle ? (

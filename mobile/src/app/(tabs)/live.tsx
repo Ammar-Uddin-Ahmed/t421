@@ -109,7 +109,7 @@ function Live() {
 
               {scope === 'upcoming' ? (
                 <View>
-                  <Text variant="h3" accessibilityRole="header" style={{ marginBottom: 10 }}>
+                  <Text variant="h3" role="heading" style={{ marginBottom: 10 }}>
                     {month}
                   </Text>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -120,8 +120,8 @@ function Live() {
                         <Pressable
                           key={k}
                           onPress={() => setPicked(on ? null : k)}
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: on }}
+                          role="button"
+                          aria-selected={on}
                           accessibilityLabel={new Intl.DateTimeFormat(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' }).format(d)}
                           style={{ width: 46, minHeight: 64, paddingVertical: 9, alignItems: 'center', borderRadius: 16, borderWidth: on ? 2 : 0, borderColor: c.teal, backgroundColor: on ? c.tealT : 'transparent' }}>
                           <Text weight="semibold" style={{ fontSize: 17, lineHeight: 22 }}>{d.getDate()}</Text>

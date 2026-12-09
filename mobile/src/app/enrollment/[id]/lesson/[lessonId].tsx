@@ -98,7 +98,7 @@ export default function LessonView() {
       </View>
 
       {lesson.video_url ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={t('enrollment.watchVideo')} onPress={() => WebBrowser.openBrowserAsync(lesson.video_url!)}>
+        <Pressable role="button" accessibilityLabel={t('enrollment.watchVideo')} onPress={() => WebBrowser.openBrowserAsync(lesson.video_url!)}>
           <HeroPanel tone={quran ? 'em' : 'teal'} padding={0} style={{ aspectRatio: 16 / 9, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: onDark.chip, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="play-fill" size={30} color={c.onBrand} />

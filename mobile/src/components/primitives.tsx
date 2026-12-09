@@ -33,7 +33,7 @@ export function Card({
   if (!onPress) return <View style={[base, style]}>{children}</View>;
   return (
     <Pressable
-      accessibilityRole="button"
+      role="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       style={({ pressed }) => [base, { opacity: pressed ? 0.92 : 1, transform: [{ scale: pressed ? 0.995 : 1 }] }, style]}>
@@ -140,7 +140,7 @@ export function ProgressBar({ value, color, height = 6, track }: { value: number
   const pct = Math.max(0, Math.min(100, value));
   return (
     <View
-      accessibilityRole="progressbar"
+      role="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: pct }}
       style={{ height, borderRadius: radius.pill, backgroundColor: track ?? colors.surface2, overflow: 'hidden' }}>
       <View style={{ width: `${pct}%`, height: '100%', borderRadius: radius.pill, backgroundColor: color ?? colors.btn }} />
@@ -175,7 +175,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
         {title}
       </Text>
       {action ? (
-        <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+        <Pressable role="button" onPress={onAction} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
           <Text variant="small" weight="bold" color={colors.brand}>
             {action}
           </Text>
@@ -228,7 +228,7 @@ export function ListRow({
     <Pressable
       disabled={!onPress}
       onPress={onPress}
-      accessibilityRole={onPress ? 'button' : undefined}
+      role={onPress ? 'button' : undefined}
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
@@ -262,8 +262,8 @@ export function Chip({ label, selected, onPress, color }: { label: string; selec
   const accent = color ?? colors.btn;
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: !!selected }}
+      role="button"
+      aria-selected={!!selected}
       onPress={onPress}
       style={{
         paddingHorizontal: space.sm + 2,

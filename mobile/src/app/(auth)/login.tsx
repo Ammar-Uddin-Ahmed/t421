@@ -74,7 +74,7 @@ export default function Login() {
           onSubmitEditing={submit}
           error={error?.field('password')}
         />
-        <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-end' }} onPress={() => router.push('/forgot-password')}>
+        <Pressable role="link" style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-end' }} onPress={() => router.push('/forgot-password')}>
           <Text weight="semibold" tone="teal">
             {t('auth.forgotLink')}
           </Text>
@@ -86,7 +86,7 @@ export default function Login() {
         <Button label={t('parent.signUpLink')} icon="group" variant="quiet" full onPress={() => router.replace('/register-parent')} />
       ) : (
         <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => router.replace('/register-parent')}>
+          <Pressable role="link" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => router.replace('/register-parent')}>
             <Text weight="semibold" tone="teal">
               {t('parent.signUpLink')}
             </Text>
@@ -95,7 +95,7 @@ export default function Login() {
       )}
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
         <Text tone="muted">{t('auth.noAccount')}</Text>
-        <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: "center" }} onPress={() => router.replace('/register')}>
+        <Pressable role="link" style={{ minHeight: 44, justifyContent: "center" }} onPress={() => router.replace('/register')}>
           <Text weight="semibold" tone="teal">
             {t('auth.createOne')}
           </Text>

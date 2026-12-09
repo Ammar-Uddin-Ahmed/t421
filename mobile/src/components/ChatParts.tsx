@@ -43,7 +43,7 @@ export function Bubble({ message: m, showName, onRetry }: { message: UiMessage; 
       {bubble}
       {m.failed ? (
         <Pressable
-          accessibilityRole="button"
+          role="button"
           accessibilityLabel={`${t('chat.sendFailed')}`}
           onPress={onRetry}
           style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'flex-end' }}>

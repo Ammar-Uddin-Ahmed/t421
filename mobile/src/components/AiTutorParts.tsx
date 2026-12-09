@@ -69,7 +69,7 @@ export function AiMessageList({ messages }: { messages: AiMessage[] }) {
 export function ReplyChips({ suggestions = [], onSuggestion, onHint, onSlower, disabled = false }: { suggestions?: string[]; onSuggestion?: (s: string) => void; onHint?: () => void; onSlower?: () => void; disabled?: boolean }) {
   const { t } = useTranslation();
   return (
-    <View accessibilityState={{ disabled }} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, opacity: disabled ? 0.5 : 1 }} pointerEvents={disabled ? 'none' : 'auto'}>
+    <View aria-disabled={disabled} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, opacity: disabled ? 0.5 : 1 }} pointerEvents={disabled ? 'none' : 'auto'}>
       {suggestions.map((s) => (
         <Chip key={s} label={s} tone="teal" onPress={() => onSuggestion?.(s)} />
       ))}
@@ -91,7 +91,7 @@ export function ReplyInput({ value, onChangeText, onMic, disabled = false }: { v
         onChangeText={onChangeText}
         editable={!disabled}
         accessibilityLabel={t('ai.replyLabel')}
-        accessibilityState={{ disabled }}
+        aria-disabled={disabled}
         placeholder={t('ai.replyPlaceholder')}
         placeholderTextColor={c.ink2}
         textAlign={isRTL ? 'right' : 'left'}
@@ -99,9 +99,9 @@ export function ReplyInput({ value, onChangeText, onMic, disabled = false }: { v
       />
       <Pressable
         onPress={disabled ? undefined : onMic}
-        accessibilityRole="button"
+        role="button"
         accessibilityLabel={t('ai.speakReply')}
-        accessibilityState={{ disabled }}
+        aria-disabled={disabled}
         style={({ pressed }) => ({ width: 56, height: 56, borderRadius: 18, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center', boxShadow: `0px 3px 0px ${c.goldD}`, opacity: pressed ? 0.85 : 1 })}>
         <Icon name="mic" size={24} color={c.inkSurface} />
       </Pressable>
@@ -133,7 +133,7 @@ export function AiTutorView({ title, subtitle, banner, messages, suggestions, av
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
         {onBack ? <IconButton icon="back" label={t('common.back')} onPress={onBack} /> : null}
         <View style={{ flex: 1, alignItems: 'center' }}>
-          <Text weight="semibold" accessibilityRole="header" numberOfLines={1} style={{ fontSize: 16 }}>
+          <Text weight="semibold" role="heading" numberOfLines={1} style={{ fontSize: 16 }}>
             {title ?? t('ai.scenarioFallback')}
           </Text>
           {subtitle ? (

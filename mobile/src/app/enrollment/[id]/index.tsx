@@ -209,9 +209,9 @@ function ModuleBlock({
   return (
     <Card padding={0}>
       <Pressable
-        accessibilityRole="button"
+        role="button"
         accessibilityLabel={`${module.title}, ${done}/${module.lessons.length}`}
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={() => setOpen((v) => !v)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, minHeight: 64 }}>
         <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: all ? colors.ok : quran ? colors.emT : colors.tealT, alignItems: 'center', justifyContent: 'center' }}>
@@ -238,8 +238,8 @@ function ModuleBlock({
           {module.lessons.map((l) => (
             <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 }}>
               <Pressable
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: l.completed, disabled: l.completed }}
+                role="checkbox"
+                aria-checked={l.completed} aria-disabled={l.completed}
                 accessibilityLabel={`${t('enrollment.markComplete')}: ${l.title}`}
                 disabled={l.completed}
                 onPress={() => onComplete(l)}
@@ -259,7 +259,7 @@ function ModuleBlock({
                 </View>
               </Pressable>
               <Pressable
-                accessibilityRole="button"
+                role="button"
                 accessibilityLabel={l.title}
                 onPress={() => onOpen(l)}
                 style={{ flex: 1, minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingEnd: 8 }}>

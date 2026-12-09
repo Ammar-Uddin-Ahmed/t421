@@ -36,5 +36,5 @@ export function Text({
 
 export function Heading(props: AppTextProps) {
   const colors = useTheme();
-  return <Text variant="h3" weight="bold" color={colors.ink} accessibilityRole="header" {...props} />;
+  return <Text variant="h3" weight="bold" color={colors.ink} role="heading" {...props} />;
 }

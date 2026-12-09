@@ -77,7 +77,7 @@ export function FormError({ message }: { message?: string | null }) {
   const c = useTheme();
   if (!message) return null;
   return (
-    <View accessibilityRole="alert" style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: c.badT, padding: 12, borderRadius: 12 }}>
+    <View role="alert" style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: c.badT, padding: 12, borderRadius: 12 }}>
       <Icon name="info" size={18} color={c.bad} />
       <Text variant="sm" tone="bad" style={{ flex: 1 }}>
         {message}

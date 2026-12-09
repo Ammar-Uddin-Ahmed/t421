@@ -31,9 +31,9 @@ export function IconButton({
     <Pressable
       testID={testID}
       onPress={disabled ? undefined : onPress}
-      accessibilityRole="button"
+      role="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled }}
+      aria-disabled={disabled}
       style={({ pressed }) => ({
         width: size,
         height: size,

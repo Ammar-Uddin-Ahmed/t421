@@ -48,7 +48,7 @@ export function Card({
     <Pressable
       testID={testID}
       onPress={onPress}
-      accessibilityRole="button"
+      role="button"
       accessibilityLabel={accessibilityLabel}
       style={({ pressed }) => [base, { opacity: pressed ? 0.9 : 1 }, style]}>
       {children}
@@ -167,7 +167,7 @@ export function Avatar({ initials, size = 'm', me = false, label, ring }: { init
   return (
     <View
       accessible
-      accessibilityRole="image"
+      role="img"
       accessibilityLabel={label ?? initials}
       style={{
         width: dim,

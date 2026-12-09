@@ -43,7 +43,7 @@ export function FeatureTile({ icon, label, tone = 'teal', onPress, badge }: { ic
     flame: { bg: c.flame, edge: c.flameX, fg: c.onBrand },
   }[tone];
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={badge ? `${label}, ${badge}` : label} style={{ flex: 1, alignItems: 'center', gap: 8, minHeight: 88 }}>
+    <Pressable onPress={onPress} role="button" accessibilityLabel={badge ? `${label}, ${badge}` : label} style={{ flex: 1, alignItems: 'center', gap: 8, minHeight: 88 }}>
       <View style={{ width: 62, height: 62, borderRadius: 20, backgroundColor: map.bg, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 6, borderBottomColor: map.edge, boxShadow: `inset 0px 2px 0px rgba(255, 255, 255, 0.3), 0px 12px 16px -8px rgba(${c.shadowRgb}, 0.4)` }}>
         <Icon name={icon} size={28} color={map.fg} />
         {badge ? (
@@ -92,7 +92,7 @@ export function LearnCard({ icon, title, sub, tone = 'teal', onPress }: { icon: 
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="button"
+      role="button"
       accessibilityLabel={`${title}, ${sub}`}
       style={({ pressed }) => ({
         width: '48%',
@@ -147,7 +147,7 @@ export function ServiceTile({ icon, label, tone = 'teal', onPress, badge }: { ic
   const c = useTheme();
   const fg = tone === 'gold' ? c.goldD : c.teal;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={badge ? `${label}, ${badge}` : label} style={{ flex: 1, alignItems: 'center', gap: 8, minHeight: 92 }}>
+    <Pressable onPress={onPress} role="button" accessibilityLabel={badge ? `${label}, ${badge}` : label} style={{ flex: 1, alignItems: 'center', gap: 8, minHeight: 92 }}>
       <View style={{ width: 60, height: 60, borderRadius: 18, backgroundColor: tone === 'gold' ? c.goldT : c.tealT, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={26} color={fg} />
         {badge ? (

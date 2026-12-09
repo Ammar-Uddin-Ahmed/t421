@@ -59,10 +59,10 @@ export function MethodList({ methods, value, onChange }: { methods: MethodOption
   const { t } = useTranslation();
   return (
     <View style={{ gap: 12 }}>
-      <Text variant="h2" accessibilityRole="header">
+      <Text variant="h2" role="heading">
         {t('checkout.method')}
       </Text>
-      <View accessibilityRole="radiogroup" accessibilityLabel={t('checkout.method')} style={{ gap: 10 }}>
+      <View role="radiogroup" accessibilityLabel={t('checkout.method')} style={{ gap: 10 }}>
         {methods.map((m) => (
           <MethodRow key={m.value} method={m} label={t(`checkout.${m.value}`)} selected={m.value === value} onPress={() => onChange(m.value)} />
         ))}
@@ -75,9 +75,9 @@ function MethodRow({ method, label, selected, onPress }: { method: MethodOption;
   const c = useTheme();
   return (
     <Pressable
-      accessibilityRole="radio"
+      role="radio"
       accessibilityLabel={label}
-      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       onPress={onPress}
       style={{
         minHeight: 60,

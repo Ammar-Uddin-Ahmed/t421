@@ -38,9 +38,9 @@ export function SegmentedControl<T extends string>({
           <Pressable
             key={o.value}
             onPress={() => onChange(o.value)}
-            accessibilityRole="button"
+            role="button"
             accessibilityLabel={o.label}
-            accessibilityState={{ selected: on }}
+            aria-selected={on}
             style={{
               flex: 1,
               minHeight: 48,
@@ -81,9 +81,9 @@ export function Switch({
       onPress={() => onValueChange(!value)}
       disabled={disabled}
       hitSlop={{ top: 10, bottom: 10, left: 4, right: 4 }}
-      accessibilityRole="switch"
+      role="switch"
       accessibilityLabel={label}
-      accessibilityState={{ checked: value, disabled }}
+      aria-checked={value} aria-disabled={disabled}
       style={{
         width: 48,
         height: 28,
@@ -133,9 +133,9 @@ export function RadioOption({
     <Pressable
       testID={testID}
       onPress={onPress}
-      accessibilityRole="radio"
+      role="radio"
       accessibilityLabel={stateLabel ? `${label}, ${stateLabel}` : label}
-      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       style={{
         minHeight: 60,
         paddingVertical: 10,
@@ -261,7 +261,7 @@ export function TopBar({ title, onBack, backLabel, trailing }: { title?: string;
       {onBack ? <IconButton icon="back" label={backLabel ?? 'Back'} onPress={onBack} /> : null}
       <View style={{ flex: 1 }}>
         {title ? (
-          <Text variant="h3" accessibilityRole="header" numberOfLines={1}>
+          <Text variant="h3" role="heading" numberOfLines={1}>
             {title}
           </Text>
         ) : null}
@@ -304,7 +304,7 @@ export function SettingsRow({
   );
   if (!onPress) return body;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={sublabel ? `${label}, ${sublabel}` : label} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+    <Pressable onPress={onPress} role="button" accessibilityLabel={sublabel ? `${label}, ${sublabel}` : label} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
       {body}
     </Pressable>
   );

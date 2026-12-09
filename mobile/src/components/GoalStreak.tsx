@@ -54,7 +54,7 @@ export function StreakCard({ week, streak }: { week: WeekDay[]; streak: number }
   return (
     <Card padding={14} style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <Text variant="h3" accessibilityRole="header">
+        <Text variant="h3" role="heading">
           {t('home.streak')}
         </Text>
         {streak > 0 ? <Chip tone="flame" icon="flame" label={t('home.streakDays', { count: streak })} /> : null}

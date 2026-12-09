@@ -23,7 +23,7 @@ export function QuizQuestionsView({ quiz, answers, onAnswer }: { quiz: Quiz; ans
         <Meter value={(answered / quiz.questions.length) * 100} tone="gold" label={t('play.question', { current: answered, total: quiz.questions.length })} />
       </View>
       {quiz.questions.map((question, i) => (
-        <View key={question.id} accessibilityRole="radiogroup" style={{ gap: 8 }}>
+        <View key={question.id} role="radiogroup" style={{ gap: 8 }}>
           <OrnamentEyebrow label={t('play.question', { current: i + 1, total: quiz.questions.length })} />
           <Text variant="h3">{question.prompt}</Text>
           {question.options.map((option) => (

@@ -105,7 +105,7 @@ export default function CourseDetail() {
               <Text tone="muted">{t('course.noCohorts')}</Text>
             </SoftCard>
           ) : (
-            <View accessibilityRole="radiogroup" accessibilityLabel={t('course.chooseCohort')} style={{ gap: 10 }}>
+            <View role="radiogroup" accessibilityLabel={t('course.chooseCohort')} style={{ gap: 10 }}>
               {cohorts.map((x) => (
                 <CohortOption key={x.id} cohort={x} selected={x.id === effectiveCohortId} onPress={() => setCohortId(x.id)} />
               ))}
@@ -178,9 +178,9 @@ function ModuleAccordion({ module, index, quran, initiallyOpen, last }: { module
   return (
     <View style={{ borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }}>
       <Pressable
-        accessibilityRole="button"
+        role="button"
         accessibilityLabel={module.title}
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={() => setOpen((v) => !v)}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, minHeight: 64, opacity: pressed ? 0.85 : 1 })}>
         <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: quran ? c.emT : c.tealT, alignItems: 'center', justifyContent: 'center' }}>

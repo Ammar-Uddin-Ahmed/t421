@@ -103,9 +103,9 @@ export function Button({
     <Pressable
       testID={testID}
       onPress={off ? undefined : onPress}
-      accessibilityRole="button"
+      role="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ disabled: off, busy: loading }}
+      aria-disabled={off} aria-busy={loading}
       style={({ pressed }) => ({
         alignSelf: full ? 'stretch' : 'flex-start',
         borderRadius: s.radius,

@@ -8,7 +8,7 @@ import { Button, Icon, Text, type IconName } from '@/ui';
 export function LoadingState({ label, style }: { label?: string; style?: StyleProp<ViewStyle> }) {
   const c = useTheme();
   return (
-    <View accessibilityRole="progressbar" accessibilityLabel={label} style={[{ paddingVertical: space.xxl, alignItems: 'center', justifyContent: 'center', gap: space.sm }, style]}>
+    <View role="progressbar" accessibilityLabel={label} style={[{ paddingVertical: space.xxl, alignItems: 'center', justifyContent: 'center', gap: space.sm }, style]}>
       <ActivityIndicator color={c.teal} size="large" />
       {label ? (
         <Text tone="muted" align="center">

@@ -123,7 +123,7 @@ export default function Welcome() {
               </HeroPanel>
             )}
             <StepTitle title={t('onboarding.chooseLanguage')} hint={t('onboarding.languageHint')} />
-            <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
+            <View role="radiogroup" style={{ gap: 8 }}>
               {(['en', 'ar'] as Language[]).map((code) => (
                 <RadioOption
                   key={code}
@@ -140,7 +140,7 @@ export default function Welcome() {
         {step === 1 ? (
           <>
             <StepTitle title={t('onboarding.chooseTrack')} hint={t('onboarding.chooseTrackHint')} />
-            <View accessibilityRole="radiogroup" style={{ gap: 12 }}>
+            <View role="radiogroup" style={{ gap: 12 }}>
               <TrackCard code="pro" selected={track === 'pro'} onPress={() => chooseTrack('pro')} />
               <TrackCard code="quran" selected={track === 'quran'} onPress={() => chooseTrack('quran')} />
             </View>
@@ -150,7 +150,7 @@ export default function Welcome() {
         {step === 2 ? (
           <>
             <StepTitle title={t('onboarding.learnerType')} hint={t('onboarding.learnerTypeHint')} />
-            <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
+            <View role="radiogroup" style={{ gap: 8 }}>
               {/* D-5: "child" is never self-selected; children come through the parent route. */}
               {(['professional', 'general'] as const).map((type) => (
                 <RadioOption key={type} selected={learner === type} label={t(`learnerTypes.${type}`)} sublabel={t(`learnerTypes.${type}Body`)} onPress={() => chooseLearner(type)} />
@@ -162,13 +162,13 @@ export default function Welcome() {
         {step === 3 ? (
           <>
             <StepTitle title={t('onboarding.chooseAccent')} hint={t('onboarding.chooseAccentHint')} />
-            <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
+            <View role="radiogroup" style={{ gap: 8 }}>
               {shown.map((d) => (
                 <RadioOption key={d.id} selected={accent === d.id} label={d.name} sublabel={d.region ?? undefined} onPress={() => chooseAccent(d.id)} />
               ))}
               {!allAccents && list.length > ACCENTS_SHOWN ? (
                 <Pressable
-                  accessibilityRole="button"
+                  role="button"
                   onPress={() => setAllAccents(true)}
                   style={{ minHeight: 52, borderRadius: 16, backgroundColor: c.card, borderWidth: 1.5, borderColor: c.line, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 }}>
                   <View style={{ flex: 1 }}>
@@ -209,7 +209,7 @@ function TrackCard({ code, selected, onPress }: { code: TrackCode; selected: boo
   const { t } = useTranslation();
   const quran = code === 'quran';
   return (
-    <Pressable accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={t(`tracks.${code}`)} onPress={onPress}>
+    <Pressable role="radio" aria-checked={selected} accessibilityLabel={t(`tracks.${code}`)} onPress={onPress}>
       <HeroPanel tone={quran ? 'em' : 'teal'} padding={20} style={{ minHeight: 150, gap: 6, borderWidth: 3, borderColor: selected ? c.gold : 'transparent' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Chip tone="dark" label={t(`tracks.${code}`)} />

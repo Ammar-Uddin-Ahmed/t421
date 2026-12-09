@@ -64,7 +64,7 @@ function ConversationRow({ conversation: c, last }: { conversation: Conversation
 
   return (
     <Pressable
-      accessibilityRole="button"
+      role="button"
       accessibilityLabel={`${c.title}, ${kind}${unread ? `, ${t('chat.unread', { count: c.unread_count })}` : ''}`}
       onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: String(c.id), title: c.title } })}
       style={({ pressed }) => ({

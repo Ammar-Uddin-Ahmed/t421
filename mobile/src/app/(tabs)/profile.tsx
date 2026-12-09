@@ -40,7 +40,7 @@ function confirm(title: string, message: string, cancel: string): Promise<boolea
 /** Group label (design v5): the gold ornament eyebrow, start-aligned in Lisan Pro and centred in Lisan Quran. */
 function Cap({ children }: { children: string }) {
   return (
-    <View accessibilityRole="header" style={{ marginTop: 8 }}>
+    <View role="heading" style={{ marginTop: 8 }}>
       <OrnamentEyebrow label={children} />
     </View>
   );
@@ -64,7 +64,7 @@ function AccountHeader({ chips }: { chips: ReactNode }) {
             <Avatar initials={user?.initials || '·'} size="l" me label={user?.name} />
           </View>
         </ArchFrame>
-        <Text weight="semibold" align="center" numberOfLines={2} accessibilityRole="header" style={{ fontSize: 22, lineHeight: 28 }}>
+        <Text weight="semibold" align="center" numberOfLines={2} role="heading" style={{ fontSize: 22, lineHeight: 28 }}>
           {user?.name}
         </Text>
         <Text variant="sm" tone="muted" align="center" numberOfLines={1}>
@@ -80,7 +80,7 @@ function AccountHeader({ chips }: { chips: ReactNode }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Avatar initials={user?.initials || '·'} size="l" me label={user?.name} ring={r.goldTo} />
         <View style={{ flex: 1 }}>
-          <Text weight="semibold" color={c.onBrand} numberOfLines={1} accessibilityRole="header" style={{ fontSize: 21, lineHeight: 26, letterSpacing: -0.2 }}>
+          <Text weight="semibold" color={c.onBrand} numberOfLines={1} role="heading" style={{ fontSize: 21, lineHeight: 26, letterSpacing: -0.2 }}>
             {user?.name}
           </Text>
           <Text variant="sm" color={onDark.soft} numberOfLines={1}>
@@ -350,7 +350,7 @@ export default function Profile() {
           {invoices.data.map((inv, i) => (
             <Pressable
               key={inv.number}
-              accessibilityRole="button"
+              role="button"
               accessibilityLabel={`${inv.number} ${t('profile.openPdf')}`}
               onPress={() => openPdf(inv)}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.line, opacity: pressed ? 0.85 : 1 })}>

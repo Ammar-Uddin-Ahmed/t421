@@ -49,9 +49,9 @@ function RoundAction({
   return (
     <View
       accessible
-      accessibilityRole="button"
+      role="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: true }}
+      aria-disabled={true}
       style={{
         width: size,
         height: size,
@@ -83,9 +83,9 @@ export function WordByWord({
   return (
     <Card padding={0} style={{ borderRadius: 20 }}>
       <Pressable
-        accessibilityRole="button"
+        role="button"
         accessibilityLabel={t("speaking.wordByWord")}
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={() => setOpen((v) => !v)}
         style={{
           minHeight: layout.touchTarget,
@@ -243,7 +243,7 @@ function MoreAccentsSheet({
           }}
         >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <Text variant="h3" accessibilityRole="header" style={{ flex: 1 }}>
+            <Text variant="h3" role="heading" style={{ flex: 1 }}>
               {t("speaking.moreTitle")}
             </Text>
             <IconButton icon="x" label={t("common.close")} onPress={onClose} />
@@ -254,8 +254,8 @@ function MoreAccentsSheet({
               return (
                 <Pressable
                   key={o.code}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: on }}
+                  role="button"
+                  aria-selected={on}
                   accessibilityLabel={o.label}
                   onPress={() => onPick(o.code)}
                   style={{
@@ -447,7 +447,7 @@ export function PhraseCard({
             onChange={(v) => (v === MORE ? setSheet(true) : onAccent(v))}
           />
           {accentError ? (
-            <Text variant="sm" tone="bad" accessibilityRole="alert">
+            <Text variant="sm" tone="bad" role="alert">
               {t("speaking.accentError")}
             </Text>
           ) : null}

@@ -48,7 +48,7 @@ export default function ForgotPassword() {
     <AuthShell title={t('auth.forgotTitle')} subtitle={t('auth.forgotSubtitle')}>
       <View style={{ gap: 16 }}>
         {sent ? (
-          <Text accessibilityRole="alert" weight="semibold" tone="teal">
+          <Text role="alert" weight="semibold" tone="teal">
             {t('auth.forgotSent')}
           </Text>
         ) : (
@@ -70,7 +70,7 @@ export default function ForgotPassword() {
           </>
         )}
       </View>
-      <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }} onPress={() => router.replace('/login')}>
+      <Pressable role="link" style={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }} onPress={() => router.replace('/login')}>
         <Text weight="semibold" tone="teal">
           {t('auth.backToLogin')}
         </Text>

@@ -17,7 +17,7 @@ export const NO_FILTERS: ExpertFilterState = { accent: null, gender: 'any', form
 
 function FilterRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ gap: 6 }}>
+    <View role="radiogroup" accessibilityLabel={label} style={{ gap: 6 }}>
       <Text variant="cap" tone="muted">
         {label}
       </Text>
@@ -127,7 +127,7 @@ export function ExpertCard(p: ExpertCardProps) {
         ) : null}
       </View>
       {p.slots?.length ? (
-        <View accessibilityRole="radiogroup" accessibilityLabel={t('experts.availableTimes')}>
+        <View role="radiogroup" accessibilityLabel={t('experts.availableTimes')}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 16 }} style={{ marginHorizontal: -16 }}>
             {p.slots.map((s) => (
               <Chip key={s} label={s} selected={p.selectedSlot === s} onPress={() => p.onSlot?.(s)} />

@@ -107,7 +107,7 @@ function RegisterParent() {
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
         <Text tone="muted">{t('auth.haveAccount')}</Text>
-        <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => router.replace('/login')}>
+        <Pressable role="link" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => router.replace('/login')}>
           <Text weight="semibold" tone="teal">
             {t('auth.signIn')}
           </Text>

@@ -39,7 +39,7 @@ export function KidsHeader({ name, points }: { name?: string; points?: number })
           <Text weight="medium" style={{ fontSize: 15, lineHeight: 20 }}>
             {name ? t('kids.hiName', { name }) : t('kids.hi')}
           </Text>
-          <Text weight="semibold" accessibilityRole="header" style={{ fontSize: 22, lineHeight: 28 }}>
+          <Text weight="semibold" role="heading" style={{ fontSize: 22, lineHeight: 28 }}>
             {t('kids.letsPlay')}
           </Text>
         </View>
@@ -76,7 +76,7 @@ export function AdventureCard({ adventure, onPlay }: { adventure: KidsAdventure;
           </Text>
         ) : null}
       </View>
-      <View accessible accessibilityRole="image" accessibilityLabel={t('kids.starsOf', { count: adventure.stars, total })} style={{ flexDirection: 'row', gap: 8 }}>
+      <View accessible role="img" accessibilityLabel={t('kids.starsOf', { count: adventure.stars, total })} style={{ flexDirection: 'row', gap: 8 }}>
         {Array.from({ length: total }, (_, i) => {
           const on = i < adventure.stars;
           return (
@@ -101,9 +101,9 @@ export function KidsTile({ icon, tone, title, sub, onPress }: { icon: IconName; 
     <Pressable
       onPress={onPress}
       disabled={off}
-      accessibilityRole="button"
+      role="button"
       accessibilityLabel={`${title}, ${sub}`}
-      accessibilityState={{ disabled: off }}
+      aria-disabled={off}
       style={{ flex: 1, minHeight: 150, borderRadius: 26, padding: 16, gap: 10, alignItems: 'flex-start', backgroundColor: c.card, opacity: off ? 0.6 : 1, ...chunky(c.kidsShadow) }}>
       <IconTile icon={icon} tone={tone} size={52} round />
       <Text weight="semibold" style={{ fontSize: 18, lineHeight: 24 }}>
@@ -123,9 +123,9 @@ export function TeamUpTile() {
   return (
     <Pressable
       disabled
-      accessibilityRole="button"
+      role="button"
       accessibilityLabel={`${t('kids.teamUp')}, ${t('kids.teamUpOff')}`}
-      accessibilityState={{ disabled: true }}
+      aria-disabled={true}
       style={{ minHeight: 76, borderRadius: 26, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: c.card, opacity: 0.75, ...chunky(c.kidsShadow) }}>
       <IconTile icon="group" tone="flame" size={48} round />
       <View style={{ flex: 1 }}>
