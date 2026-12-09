@@ -20,6 +20,10 @@ class LiveSessionController extends Controller
         $user = $request->user();
         $scope = $request->query('scope', 'upcoming');
 
+        if ($user->isMinor()) {
+            return LiveSessionResource::collection(collect());
+        }
+
         $cohortIds = $user->isTutor()
             ? $user->taughtCohorts()->pluck('id')
             : $user->activeEnrollments()->pluck('cohort_id');
@@ -39,6 +43,8 @@ class LiveSessionController extends Controller
     public function join(Request $request, LiveSession $liveSession): JsonResponse
     {
         $user = $request->user();
+        abort_if($user->isMinor(), 403, __('Live classes are not available for child accounts.'));
+
         $allowed = $user->isAdmin()
             || $liveSession->tutor_id === $user->id
             || $user->isEnrolledIn($liveSession->cohort);

@@ -16,6 +16,13 @@ class ParentConsentTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** These tests cover the parent flow itself, so they run with its gate open; the shipped default is off (G-2). */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['lisan.features.parent_registration' => true]);
+    }
+
     /** @return array<string, mixed> */
     private function body(): array
     {

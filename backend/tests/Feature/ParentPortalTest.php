@@ -12,6 +12,13 @@ class ParentPortalTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** These tests cover the parent flow itself, so they run with its gate open; the shipped default is off (G-2). */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['lisan.features.parent_registration' => true]);
+    }
+
     public function test_parent_can_register_on_the_web_and_land_in_the_portal(): void
     {
         $this->post('/register/parent', ['name' => 'Test Parent', 'email' => 'pp@example.test', 'password' => 'password-123', 'password_confirmation' => 'password-123'])

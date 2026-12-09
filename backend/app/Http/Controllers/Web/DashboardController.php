@@ -7,6 +7,7 @@ use App\Models\Enrollment;
 use App\Models\LiveSession;
 use App\Models\Track;
 use App\Services\AppProfile;
+use App\Services\Features;
 use App\Services\GamificationService;
 use App\Services\VerseOfTheDay;
 use Illuminate\Contracts\View\View;
@@ -40,12 +41,15 @@ class DashboardController extends Controller
         [$enrollments, $otherEnrollments] = $allEnrollments->partition(fn (Enrollment $enrollment): bool => $site->shows($enrollment->course->track));
         $enrollments = $enrollments->values();
 
-        $nextSessions = LiveSession::query()
-            ->whereIn('cohort_id', $enrollments->pluck('cohort_id'))
-            ->with(['cohort.course.track', 'tutor'])
-            ->upcoming()
-            ->limit(4)
-            ->get();
+        // Live classes are listed only while the live_sessions gate is on, and never for a child account (G-1).
+        $nextSessions = app(Features::class)->enabled('live_sessions') && ! $user->isMinor()
+            ? LiveSession::query()
+                ->whereIn('cohort_id', $enrollments->pluck('cohort_id'))
+                ->with(['cohort.course.track', 'tutor'])
+                ->upcoming()
+                ->limit(4)
+                ->get()
+            : collect();
 
         $conversations = $user->conversations()->with(['latestMessage.user', 'participants'])->orderByDesc('last_message_at')->limit(4)->get();
 

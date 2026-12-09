@@ -38,8 +38,11 @@ Route::get('/lang/{locale}', [AccountController::class, 'locale'])->whereIn('loc
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
-    Route::get('/register/parent', [AuthController::class, 'showRegisterParent'])->name('register.parent');
-    Route::post('/register/parent', [AuthController::class, 'registerParent'])->middleware('throttle:10,1');
+    // Parent sign-up stays off until counsel chooses the verification method (G-2).
+    Route::middleware('feature:parent_registration')->group(function (): void {
+        Route::get('/register/parent', [AuthController::class, 'showRegisterParent'])->name('register.parent');
+        Route::post('/register/parent', [AuthController::class, 'registerParent'])->middleware('throttle:10,1');
+    });
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 });
@@ -67,7 +70,7 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:parent')->prefix('parent')->name('parent.')->group(function (): void {
         Route::get('/', [ParentPortalController::class, 'index'])->name('home');
         Route::post('/verification/resend', [ParentPortalController::class, 'resendVerification'])->middleware('throttle:3,1')->name('verification.resend');
-        Route::post('/children', [ParentPortalController::class, 'store'])->name('children.store');
+        Route::post('/children', [ParentPortalController::class, 'store'])->middleware('feature:parent_registration')->name('children.store');
         Route::get('/children/{child}', [ParentPortalController::class, 'show'])->name('children.show');
         Route::delete('/children/{child}', [ParentPortalController::class, 'destroy'])->name('children.destroy');
         Route::post('/children/{child}/consent', [ParentPortalController::class, 'giveConsent'])->name('children.consent.give');
@@ -85,7 +88,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/learn/{enrollment}/lessons/{lesson}/quiz', [QuizController::class, 'show'])->name('learn.quiz');
     Route::post('/learn/{enrollment}/lessons/{lesson}/quiz', [QuizController::class, 'attempt'])->middleware('throttle:30,1')->name('learn.quiz.attempt');
     Route::get('/leaderboard', LeaderboardController::class)->name('leaderboard');
-    Route::get('/live/{liveSession}/join', [LearnController::class, 'join'])->name('live.join');
+    Route::get('/live/{liveSession}/join', [LearnController::class, 'join'])->middleware('feature:live_sessions')->name('live.join');
     Route::post('/learn/{enrollment}/message-tutor', [LearnController::class, 'messageTutor'])->name('learn.message-tutor');
 
     Route::get('/teach', [TeachController::class, 'index'])->name('teach.index');

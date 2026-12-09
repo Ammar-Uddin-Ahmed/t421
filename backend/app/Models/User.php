@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EnrollmentStatus;
+use App\Enums\LearnerType;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -103,6 +104,22 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
     public function isStudent(): bool
     {
         return $this->role === UserRole::Student;
+    }
+
+    /**
+     * True for a learner account that belongs to a child: a child age band, or the self-chosen "child" learner type.
+     * Safety gates (live sessions, chat, AI, leaderboard) use this and refuse such accounts on the server.
+     * A learner with no band and another learner type counts as an adult; how age is assured is a counsel decision.
+     */
+    public function isMinor(): bool
+    {
+        if (! $this->isStudent()) {
+            return false;
+        }
+
+        $profile = $this->studentProfile;
+
+        return ($profile?->age_band?->isChild() ?? false) || $profile?->learner_type === LearnerType::Child;
     }
 
     /** Child profiles this guardian manages. */

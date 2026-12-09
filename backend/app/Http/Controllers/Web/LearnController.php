@@ -145,6 +145,7 @@ class LearnController extends Controller
     public function join(Request $request, LiveSession $liveSession, LiveSessionService $live): RedirectResponse
     {
         $user = $request->user();
+        abort_if($user->isMinor(), 403, __('Live classes are not available for child accounts.'));
         abort_unless($user->isAdmin() || $liveSession->tutor_id === $user->id || $user->isEnrolledIn($liveSession->cohort), 403);
 
         if (! $liveSession->isJoinable() && $liveSession->tutor_id !== $user->id) {

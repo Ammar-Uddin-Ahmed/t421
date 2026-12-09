@@ -117,7 +117,8 @@
                 </section>
             @endif
 
-            {{-- Live sessions --}}
+            @if (app(\App\Services\Features::class)->enabled('live_sessions') && ! auth()->user()->isMinor())
+            {{-- Live sessions (G-1: gate on, and never for a child account) --}}
             <section class="card-lift rounded-[24px] p-5">
                 <div class="flex items-center justify-between"><h2 class="text-[17px] font-semibold">{{ __('Live classes') }}</h2><span class="grid h-9 w-9 place-items-center rounded-xl bg-[var(--accent-t)] text-[var(--accent-ink)]"><x-ui.icon name="video" class="h-5 w-5" /></span></div>
                 <ul class="mt-4 space-y-2">
@@ -143,6 +144,7 @@
                     @endforeach
                 </ul>
             </section>
+            @endif
 
             {{-- Materials --}}
             <section class="wash-gold frame-gold rounded-[24px] p-5">

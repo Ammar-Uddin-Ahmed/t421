@@ -9,6 +9,7 @@ use App\Http\Resources\LiveSessionResource;
 use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\LessonPhrase;
+use App\Services\Features;
 use App\Services\GamificationService;
 use App\Services\LearningPathService;
 use Illuminate\Http\JsonResponse;
@@ -23,6 +24,8 @@ class LearningController extends Controller
             ->latest('enrolled_at')
             ->get();
 
+        $showSessions = $this->showsLiveSessions($request);
+
         return response()->json(['data' => $enrollments->map(fn (Enrollment $e) => [
             'id' => $e->id,
             'status' => $e->status->value,
@@ -30,7 +33,7 @@ class LearningController extends Controller
             'enrolled_at' => $e->enrolled_at?->toIso8601String(),
             'course' => new CourseResource($e->course),
             'cohort' => new CohortResource($e->cohort),
-            'next_session' => $e->cohort->liveSessions->first() ? new LiveSessionResource($e->cohort->liveSessions->first()) : null,
+            'next_session' => $showSessions && $e->cohort->liveSessions->first() ? new LiveSessionResource($e->cohort->liveSessions->first()) : null,
         ])]);
     }
 
@@ -68,8 +71,14 @@ class LearningController extends Controller
             'materials' => $enrollment->course->materials->map(fn ($m) => [
                 'id' => $m->id, 'title' => $m->title, 'type' => $m->type, 'url' => $m->url,
             ]),
-            'sessions' => LiveSessionResource::collection($enrollment->cohort->liveSessions),
+            'sessions' => LiveSessionResource::collection($this->showsLiveSessions($request) ? $enrollment->cohort->liveSessions : collect()),
         ]]);
+    }
+
+    /** Live classes are listed only while the live_sessions gate is on, and never to a child account (G-1). */
+    private function showsLiveSessions(Request $request): bool
+    {
+        return app(Features::class)->enabled('live_sessions') && ! $request->user()->isMinor();
     }
 
     public function path(Request $request, Enrollment $enrollment, LearningPathService $path): JsonResponse

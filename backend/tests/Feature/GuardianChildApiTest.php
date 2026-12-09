@@ -13,6 +13,13 @@ class GuardianChildApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** These tests cover the parent flow itself, so they run with its gate open; the shipped default is off (G-2). */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['lisan.features.parent_registration' => true]);
+    }
+
     private function registerPayload(array $override = []): array
     {
         return array_merge([

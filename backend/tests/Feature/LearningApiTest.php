@@ -81,6 +81,7 @@ class LearningApiTest extends TestCase
 
     public function test_live_session_join_window(): void
     {
+        config(['lisan.features.live_sessions' => true]); // the gate itself is covered by LiveSessionGateTest
         [$user, $enrollment] = $this->enrolledLearner();
         $live = app(LiveSessionService::class);
 

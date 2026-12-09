@@ -24,7 +24,7 @@
                 <ul class="mt-3 text-[14.5px]">
                     @if ($site !== 'quran')<li><a href="{{ route('tracks.show', 'professionals') }}" class="inline-flex min-h-[44px] items-center text-white/80 no-underline hover:text-white">{{ $site === 'pro' ? __('Courses') : __('Lisan Pro') }}</a></li>@endif
                     @if ($site !== 'pro')<li><a href="{{ route('tracks.show', 'quran') }}" class="inline-flex min-h-[44px] items-center text-white/80 no-underline hover:text-white">{{ $site === 'quran' ? __('Courses') : __('Lisan Quran') }}</a></li>@endif
-                    <li><a href="{{ route('register.parent') }}" class="inline-flex min-h-[44px] items-center text-white/80 no-underline hover:text-white">{{ __('Parent sign-up') }}</a></li>
+                    @feature('parent_registration')<li><a href="{{ route('register.parent') }}" class="inline-flex min-h-[44px] items-center text-white/80 no-underline hover:text-white">{{ __('Parent sign-up') }}</a></li>@endfeature
                     <li><a href="{{ route('credits') }}" class="inline-flex min-h-[44px] items-center text-white/80 no-underline hover:text-white">{{ __('About and credits') }}</a></li>
                 </ul>
             </div>

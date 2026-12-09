@@ -52,6 +52,7 @@
             </section>
 
             <aside class="min-w-0 lg:col-span-4">
+                @feature('parent_registration')
                 <form method="POST" action="{{ route('parent.children.store') }}" class="card-lift space-y-4 rounded-[28px] p-6 lg:sticky lg:top-28">
                     @csrf
                     <h2 class="flex items-center gap-3 text-[18px] font-semibold"><span class="grid h-10 w-10 place-items-center rounded-xl bg-gold-t text-gold-x"><x-ui.icon name="plus" class="h-5 w-5" /></span>{{ __('Add a child') }}</h2>
@@ -65,6 +66,9 @@
                     </div>
                     <button type="submit" class="btn-gold inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold {{ $focus }}"><x-ui.icon name="plus" class="h-5 w-5" />{{ __('Add child') }}</button>
                 </form>
+                @else
+                <p class="card-lift rounded-[28px] p-6 text-[14.5px] text-ink2" role="status">{{ __('Adding children is paused while we finish parent verification.') }}</p>
+                @endfeature
             </aside>
         </div>
     </div>

@@ -135,6 +135,7 @@
         <aside class="min-w-0 space-y-6 lg:col-span-4">
             <x-dashboard.streak-goal-cards :start-href="$continueHref" :streak-card="$streakCard" :daily-goal="$dailyGoal" :streak="$progress['current_streak']" :quiet="$quietMode" />
 
+            @feature('live_sessions')
             <section class="card-lift rounded-[24px] p-5">
                 <div class="flex items-center justify-between"><h2 class="text-[17px] font-semibold">{{ __('Upcoming classes') }}</h2><span class="grid h-9 w-9 place-items-center rounded-xl bg-[var(--accent-t)] text-[var(--accent-ink)]"><x-ui.icon name="calendar" class="h-5 w-5" /></span></div>
                 <ol class="mt-3 space-y-3">
@@ -156,6 +157,7 @@
                     @endforelse
                 </ol>
             </section>
+            @endfeature
 
             <section class="card-lift rounded-[24px] p-5">
                 <div class="flex items-center justify-between gap-2"><h2 class="text-[17px] font-semibold">{{ __('Messages') }}</h2><a href="{{ route('chat') }}" class="inline-flex min-h-[44px] items-center gap-1 text-[13.5px] font-semibold text-[var(--accent-ink)] no-underline {{ $focus }}">{{ __('Open chat') }}<x-ui.icon name="chevron" class="h-4 w-4 rtl:rotate-180" /></a></div>

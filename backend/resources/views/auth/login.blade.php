@@ -17,8 +17,10 @@
 
                 <div class="mt-8 border-t border-line pt-6 text-center text-[14.5px] text-ink2">
                     {{ __('New to Lisan?') }} <a href="{{ route('register') }}" class="inline-flex min-h-[44px] items-center font-semibold text-[var(--accent-ink)] underline-offset-4 hover:underline">{{ __('Create an account') }}</a>
+                    @feature('parent_registration')
                     <span class="mx-1" aria-hidden="true">·</span>
                     <a href="{{ route('register.parent') }}" class="inline-flex min-h-[44px] items-center font-semibold text-[var(--accent-ink)] underline-offset-4 hover:underline">{{ __('Parent sign-up') }}</a>
+                    @endfeature
                 </div>
             </div>
 

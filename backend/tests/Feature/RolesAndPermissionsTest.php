@@ -15,6 +15,13 @@ class RolesAndPermissionsTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** These tests cover the parent flow itself, so they run with its gate open; the shipped default is off (G-2). */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['lisan.features.parent_registration' => true]);
+    }
+
     public function test_only_the_guardian_can_use_a_child_profile(): void
     {
         $child = ChildProfile::factory()->create();

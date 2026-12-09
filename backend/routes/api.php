@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\CheckoutController;
 use App\Http\Controllers\Api\V1\ChildController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\DialectController;
+use App\Http\Controllers\Api\V1\FeatureController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\LearningController;
 use App\Http\Controllers\Api\V1\LiveSessionController;
@@ -22,7 +23,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     // Auth
     Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('auth.register');
     Route::get('app-profile', AppProfileController::class)->name('app-profile');
-    Route::post('auth/register-parent', [AuthController::class, 'registerParent'])->middleware('throttle:10,1')->name('auth.register-parent');
+    Route::get('features', FeatureController::class)->middleware('throttle:60,1')->name('features');
+    Route::post('auth/register-parent', [AuthController::class, 'registerParent'])->middleware(['feature:parent_registration', 'throttle:10,1'])->name('auth.register-parent');
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('auth.login');
 
     // Public catalog
@@ -38,7 +40,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::patch('me/settings', [AuthController::class, 'settings'])->name('me.settings');
 
         // Guardian-child profiles (parents only; authorised by ChildProfilePolicy)
-        Route::apiResource('children', ChildController::class)->parameters(['children' => 'child']);
+        // Creating a child profile is part of parent sign-up and follows the same gate (G-2).
+        Route::post('children', [ChildController::class, 'store'])->middleware('feature:parent_registration')->name('children.store');
+        Route::apiResource('children', ChildController::class)->parameters(['children' => 'child'])->except('store');
 
         Route::get('children/{child}/consent', [ConsentController::class, 'show'])->name('children.consent.show');
         Route::post('children/{child}/consent', [ConsentController::class, 'store'])->name('children.consent.store');
@@ -77,8 +81,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('leaderboard', [ProgressController::class, 'leaderboard'])->name('leaderboard.index');
 
         // Live sessions
-        Route::get('live-sessions', [LiveSessionController::class, 'index'])->name('live-sessions.index');
-        Route::post('live-sessions/{liveSession}/join', [LiveSessionController::class, 'join'])->name('live-sessions.join');
+        // Live sessions: off until a provider is chosen and its DPA reviewed (G-1); children refused in the controller.
+        Route::middleware('feature:live_sessions')->group(function (): void {
+            Route::get('live-sessions', [LiveSessionController::class, 'index'])->name('live-sessions.index');
+            Route::post('live-sessions/{liveSession}/join', [LiveSessionController::class, 'join'])->name('live-sessions.join');
+        });
 
         // Chat
         Route::get('conversations', [ChatController::class, 'index'])->name('conversations.index');

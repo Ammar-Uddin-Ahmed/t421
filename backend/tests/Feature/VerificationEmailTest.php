@@ -16,6 +16,13 @@ class VerificationEmailTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** These tests cover the parent flow itself, so they run with its gate open; the shipped default is off (G-2). */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['lisan.features.parent_registration' => true]);
+    }
+
     public function test_parent_sign_up_sends_a_branded_email_whose_link_verifies_the_account(): void
     {
         Notification::fake();

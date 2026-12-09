@@ -10,7 +10,7 @@
             <p class="mx-auto mt-6 max-w-[640px] text-[18px] leading-[1.7] text-ink2">{{ $track?->tr('description') ?? __('Quranic vocabulary, the fundamentals of grammar and morphology, and guided comprehension, with a qualified tutor.') }}</p>
             <div class="mt-8 flex flex-wrap justify-center gap-3">
                 <a href="#courses" class="btn-gold inline-flex min-h-[56px] items-center gap-2 rounded-full px-8 text-[16px] font-semibold no-underline">{{ __('Start learning') }}<x-ui.icon name="chevron" class="h-5 w-5 rtl:rotate-180" /></a>
-                <a href="{{ route('register.parent') }}" class="btn-outline inline-flex min-h-[56px] items-center gap-2 rounded-full px-7 text-[16px] font-semibold no-underline"><x-ui.icon name="group" class="h-5 w-5" />{{ __('For parents') }}</a>
+                @feature('parent_registration')<a href="{{ route('register.parent') }}" class="btn-outline inline-flex min-h-[56px] items-center gap-2 rounded-full px-7 text-[16px] font-semibold no-underline"><x-ui.icon name="group" class="h-5 w-5" />{{ __('For parents') }}</a>@endfeature
             </div>
         </div>
 
@@ -78,7 +78,7 @@
         <div class="grid items-center gap-12 lg:grid-cols-12">
             <div class="flex flex-col gap-6 lg:col-span-6">
                 <x-site.heading :eyebrow="__('For families')" :title="__('You stay in charge')" :highlight="__('of your child\'s learning.')" :lead="__('Create a parent account, add your child with a nickname and an age range, and give consent once you have confirmed your email.')" />
-                <div><a href="{{ route('register.parent') }}" class="btn-gold inline-flex min-h-[52px] items-center gap-2 rounded-full px-7 text-[15px] font-semibold no-underline">{{ __('Create a parent account') }}<x-ui.icon name="chevron" class="h-4 w-4 rtl:rotate-180" /></a></div>
+                @feature('parent_registration')<div><a href="{{ route('register.parent') }}" class="btn-gold inline-flex min-h-[52px] items-center gap-2 rounded-full px-7 text-[15px] font-semibold no-underline">{{ __('Create a parent account') }}<x-ui.icon name="chevron" class="h-4 w-4 rtl:rotate-180" /></a></div>@endfeature
             </div>
             <ul class="grid gap-4 sm:grid-cols-2 lg:col-span-6">
                 @foreach ([
