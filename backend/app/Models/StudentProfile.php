@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AgeBand;
 use App\Enums\LearnerType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,8 @@ class StudentProfile extends Model
     {
         return [
             'learner_type' => LearnerType::class,
+            'age_band' => AgeBand::class,
+            // Deprecated and unused: kept only until the owner approves dropping it (see the add_age_band migration).
             'date_of_birth' => 'date',
             'last_activity_on' => 'date',
             'show_on_leaderboard' => 'boolean',
