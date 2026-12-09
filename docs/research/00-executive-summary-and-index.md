@@ -14,6 +14,7 @@
 8. **Child voice is a hard technical risk.** Largest Arabic child dataset found: about 288 children. No vendor states child-speech accuracy for Arabic. Whisper large-v3 scored about 15.8% WER on MSA but about 57.5% on dialects (one zero-shot study; the seven dialects tested include no Saudi or Najdi set, and Saudi/Gulf is the planned launch accent). (02b s6)
 9. **Evidence for gamification on children is thin.** Leaderboards/badges lowered motivation in one university study; Roblox faces state attorney-general suits (allegations, denied); Quranly users complain of harsh streak resets. Design: grace days, no public child rankings, adult-controlled groups. (12)
 10. **Costs:** LLM and speech prices were checked against official pages in part (Anthropic verified; OpenAI/Gemini partial; Google speech unverified). On the model's assumptions (all inputs are assumptions): scholar review dominates at small scale (about 70% of cost); speech and live video dominate at medium and large scale; AI tokens are about 5 to 17%; premium revenue alone does not cover cost. School prices are mostly quote-only. (15)
+11. **Our own build is further from the brief than the earlier notes said (file 33, read from the code).** Today there is ONE web site with two track pages, not two web apps, and the two mobile builds differ only by name, id, icon colour and one Home tile. The Quran text file is not in the repo, so there is no Quran text to show and no reader on any surface; Quran lesson pages print a typed Bismillah. Child safety: no age signal is collected, "child" is a label no code acts on, children appear on the leaderboard by default, and live sessions use public Jitsi rooms with no lobby or token whose links still work after the session. API tokens never expire and there is no password reset. 176 backend tests exist but none were run. (33, 08 O-1 and O-16 to O-21)
 
 ## 2. Corrections to the 1 Dec internal notes and our own earlier drafts
 
@@ -47,9 +48,9 @@
 | 17 | Risks and owner decisions | section 6 and 7 below, 29 (register) | Draft |
 | 18 | References | 18 (generated from cited URLs), 29 (register) | Done; inclusion is not verification |
 
-Other Phase 0 outputs: 22 (LMS standards), 24 (curriculum configuration), 26 (Quran Foundation terms analysis), 27 (licence request drafts, NOT sent), 28 (design intake), 29 (research register), 32 (independent review).
+Other Phase 0 outputs: 33 (our own apps feature inventory, from the code), 22 (LMS standards), 24 (curriculum configuration), 26 (Quran Foundation terms analysis), 27 (licence request drafts, NOT sent), 28 (design intake), 29 (research register), 32 (independent review).
 
-**Done since the review (file 32):** the High findings fixed; Medium and Low findings applied across the other files (change logs in each); merged documents 03, 08, 09, 10 and bibliography 18 written. **Not done:** field testing of competitor apps; the independent review has not been repeated on the new documents; the "Our build" evidence in file 07 will be strengthened from file 33.
+**Done since the review (file 32):** the High findings fixed; Medium and Low findings applied across the other files (change logs in each); merged documents 03, 08, 09, 10 and bibliography 18 written. **Not done:** field testing of competitor apps; the independent review has not been repeated on the new documents; the "Our build" evidence in file 07 is now rebuilt from file 33 (our own apps, read from the code, nothing run).
 
 ## 4. Release gates (mandatory, not optional)
 
@@ -89,3 +90,6 @@ The phased plan, vertical slice and Phase 0 backlog are in `docs/plan/20-revised
 ## 8. What this pack should not be used to claim
 
 It does not show that any app lacks a feature, only that we did not find it. It does not establish accreditation requirements with cost or timeline for any country. It does not select a technology stack. Treat Partially verified and Unverified items as open questions until checked against primary sources.
+
+## Change log
+- 2026-12-09: added finding 11 from file 33 (our own build); file 07 'Our build' column rebuilt; file 33 added to the index.

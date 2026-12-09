@@ -91,11 +91,11 @@ Status key: **Draft exists** = in `docs/research/`, partly verified. **Not start
 | ID | Task | Output | Depends on | Status | Owner |
 |---|---|---|---|---|---|
 | P0-01 | Codebase reconciliation | Inventory (file 19) | none | **Closed** (owner confirmed `t421` is the seed; reopen only if other repos appear) | me |
-| P0-02 | Competitive and feature analysis of both existing apps, with evidence | Verified analysis | P0-01 | Draft exists (02a, 02b on reference apps; our own apps pending) | me |
+| P0-02 | Competitive and feature analysis of both existing apps, with evidence | Verified analysis | P0-01 | Done as draft: 02a, 02b (reference apps) and 33 (our own apps, read from the code; tests read, not run) | me |
 | P0-03 | Islamic LLM and AI platform directory by madhhab: accreditation, endorsement, human-reviewed, vendor claim kept separate; gaps explicit; availability and pricing | Directory | none | Draft exists (05), gaps remain | me |
 | P0-04 | Authenticated knowledge-source directory with licences in writing | Directory plus licence register | none | Draft exists (06); Sunnah.com, Dorar, KFGQPC unread | me, you |
 | P0-05 | **Corpus start:** choose approved sources (text, hadith grading, tafsir), record licence and grading for each, define ingestion format | Corpus spec and licence register | P0-04, board | Not started | me, board |
-| P0-06 | Master feature table, one feature per row, evidence referenced, App 1 and App 2 columns from real code | Table | P0-01, P0-02 | Draft exists (07); needs rebuild on real code | me |
+| P0-06 | Master feature table, one feature per row, evidence referenced, App 1 and App 2 columns from real code | Table | P0-01, P0-02 | Done as draft: 07 'Our build' column rebuilt from file 33 with row references; new rows F-100 to F-104; priorities still need owner approval | me |
 | P0-07 | **Accreditation roadmap:** KSA, GCC, Pakistan, Malaysia, Indonesia, UK, US (authority, process, cost, dependencies, blockers) | Roadmap | none | Draft exists (11), costs "not publicly stated" | me |
 | P0-08 | Curriculum configuration requirements derived from P0-07 | Config spec for per-country curricula | P0-07 | Draft exists (file 24); authority questions Unverified | me |
 | P0-09 | **Compliance matrix:** COPPA, GDPR, UK Children's Code, Saudi PDPL, residency, retention, deletion, plus UAE, India, Indonesia, Malaysia. **Add:** (a) the **consent-verification method** per market (what counts as verifiable parental consent, options and their costs and risks); (b) a **children's data protection impact assessment (DPIA)**; (c) consent text and privacy notice covering **both apps** with one account and shared XP | Matrix, gate checklist, consent-method options, DPIA, draft notice | none | Draft exists (file 13 with consent methods per market, file 30 DPIA draft, file 31 consent and notice draft); partly verified; counsel review needed | me, counsel |
@@ -170,3 +170,6 @@ Closed: other repos (P0-01); design direction (Dec 7 emerald Home, light only); 
 - **Cost:** keep small, medium and large scenarios; every number labelled an assumption while decision 9 is undecided.
 - **Still open, not blocking Phase 0 desk work:** scholarly board and independent chair (the owner will name them; P0-05 and P0-20 on hold); licence messages in file 27 (the owner is reviewing; none sent); backlog approval after the edit pass and the four merged documents.
 - **Do not:** start Phase 1; contact anyone outside this repo; push anything.
+
+## Change log
+- 2026-12-09: P0-02 and P0-06 moved to done as draft after file 33 (own-apps inventory). File 33 adds slice inputs: remove the typed Bismillah, load the Tanzil file, guardian link and age signal, leaderboard default off for children, token expiry and password reset (see 08 O-16 to O-21).

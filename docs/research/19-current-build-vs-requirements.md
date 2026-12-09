@@ -3,6 +3,8 @@
 **Surface structure the brief expects:** 2 mobile apps and 2 web apps (Quran and Islamic learning; Arabic learning).
 **Surface structure actually in the repo:** see section 1. This is the first thing to correct in any status statement to your manager.
 
+**Superseded in detail by [33-our-apps-feature-inventory.md](33-our-apps-feature-inventory.md) (2026-12-09).** File 33 is the row-by-row inventory with file and line evidence (O-001 to O-090). Where this file and file 33 differ, file 33 wins. The corrections from file 33 s7 are applied below and listed in the change log.
+
 **Method and limits.** I read routes, models, migrations, config, feature flags, services and screen files in `backend/` (Laravel + Filament) and `mobile/` (Expo), plus `docs/design-v2/PROGRESS.md`. I did **not** run either app, did not run tests, and did not open every screen. "Built" means the code path exists; it does not mean it was tested end to end or has real content. Where a conclusion rests on a file name only, it says so. Branch: `design-v4-nusuk` (commit a161018).
 
 Status key: **Built** (code path exists) · **Partial** · **Shell** (UI exists behind an off-by-default flag, no backend) · **Not found** (nothing in the code reviewed; not proof it is absent) · **N/A** (research or business item, not code).
@@ -44,10 +46,10 @@ Important correction on content: the "Quran app" today is a **Quranic-Arabic cou
 
 | Requirement | Status | Evidence / note |
 |---|---|---|
-| Quran text in the product | Partial | Tanzil Uthmani import (`QuranImporter`, `quran_ayat`, `quran_surahs`), API `GET v1/quran/surahs` and `v1/quran/ayat`, attribution on `/credits`, verbatim and CC BY 3.0 per `config/quran.php`. Tests: `QuranImportTest`, `QuranApiAndCreditsTest` |
+| Quran text in the product | Partial | Tanzil Uthmani import (`QuranImporter`, `quran_ayat`, `quran_surahs`), API `GET v1/quran/surahs` and `v1/quran/ayat`, attribution on `/credits`, verbatim and CC BY 3.0 per `config/quran.php`. Tests: `QuranImportTest`, `QuranApiAndCreditsTest`. **Correction (33 O-037):** the Tanzil data file is NOT in the repo (`database/data/quran/` has only README.md), so the tables are empty until the owner adds it and runs the importer. **Also (33 O-043):** every Quran-track lesson page prints a hard-coded Bismillah and four unreviewed glosses typed into the template |
 | Quran reader screen (web) | **Not found** | No reader route or view in `routes/web.php` |
 | Quran reader screen (mobile) | **Shell/flag only** | `quran_reader` flag is declared in `features.ts`; no reader route in `mobile/src/app`. Design progress: "09 Quran reader: blocked on the Tanzil import and your decisions" |
-| Verse of the day | Built | `VerseOfTheDay` service; mobile Home design replaces hardcoded verses |
+| Verse of the day | Partial | `VerseOfTheDay` service on the web home and dashboard only; the mobile app has no verse of the day and calls no Quran endpoint; it shows nothing until the Tanzil file is imported (33 O-041) |
 | Quran translations, tafsir, word-by-word | Not found | Not in schema or config |
 | Recitation audio, reciters | Not found | none |
 | Tajweed learning and assessment | Not found | Design note: tajweed colours off |
@@ -77,7 +79,7 @@ Important correction on content: the "Quran app" today is a **Quranic-Arabic cou
 | Tutor profile, cohorts, assigned tutor | Built | `tutor_profiles`, `cohorts`, tutor panel |
 | Scholar/expert registration with credential verification and admin approval | **Not found** | `TutorProfile` exists; no verification, qualification or approval workflow found in the files reviewed (not exhaustively checked) |
 | Specialisation by subject, language, fiqh | Not found | Dialect exists; no fiqh or subject tags on experts |
-| Live group sessions | Built | `live_sessions`, Jitsi (configurable provider; the default domain is the PUBLIC `meet.jit.si`, `config/lisan.php` lines 78-80, so not acceptable for child sessions, see file 13 gate D), join 10 minutes early, attendance records |
+| Live group sessions | Built, high-risk default | `live_sessions`, Jitsi (configurable provider; the default domain is the PUBLIC `meet.jit.si`, `config/lisan.php` lines 78-80, so not acceptable for child sessions, see file 13 gate D), join 10 minutes early, attendance records. Room-security facts (host URL equals join URL, no lobby or token, pre-join disabled, name in URL, link survives the session) are in file 33 s4 and file 08 O-1 |
 | On-demand / expert booking, paid consultations | **Shell** | `experts.tsx` behind `expert_booking` flag (off); "no expert data and no payments yet" |
 | Text chat with tutor | Built | Conversations, Livewire `ChatRoom`, mobile chat, Reverb real-time optional, polling fallback |
 | Human review of AI content, expert performance evaluation | Not found | none |
@@ -108,7 +110,7 @@ Important correction on content: the "Quran app" today is a **Quranic-Arabic cou
 | Educational games, storytelling adventures | Not found | Kids shell has no games |
 | Friend challenges, invites, referrals, private groups | **Not found** (kids Team up shell disabled) | none |
 | Team, school-vs-school competitions, tournaments, Ramadan challenges, prizes, gifts | Not found | none |
-| Safeguards against manipulative mechanics | Partial (by design) | Grace days, no hearts; leaderboard currently public to enrolled users (no age-banding found) |
+| Safeguards against manipulative mechanics | Partial (by design) | Grace days, no hearts; leaderboard currently public to enrolled users (no age-banding found); listing is ON by default for every learner including children, shown as "First L." and level (33 O-058) |
 
 ## 8. Brief section 5.7: language and voice
 
@@ -166,7 +168,7 @@ Important correction on content: the "Quran app" today is a **Quranic-Arabic cou
 | Area | Brief asks for | Today |
 |---|---|---|
 | Surfaces | 2 mobile + 2 web | 1 web (two tracks) + 1 mobile codebase buildable as 2 variants |
-| Quran product | Reader, recitation, hifz, tajweed, tafsir, stories, hadith, seerah | Quran text imported and served by API; **no reader UI**; Quranic-Arabic courses only (demo content) |
+| Quran product | Reader, recitation, hifz, tajweed, tafsir, stories, hadith, seerah | Quran importer and API built but **no Quran text in the repo**; **no reader UI**; Quranic-Arabic courses only (demo content) |
 | Arabic product | Spoken Arabic in many accents with speech feedback | Phrase listen-and-read lessons with dialect variants (demo content); speech scoring off; 2 UI languages |
 | AI | Grounded Islamic teacher, AI course generation | Shell only, no AI backend |
 | Human experts | Registered, verified, bookable | Tutors and live sessions work; verification and booking not built |
@@ -188,3 +190,4 @@ Real-device behaviour, test results, seeded counts of courses and phrases, wheth
 
 ## Change log
 - 2026-12-09 (R-06, R-10): added QuranMatcher and QuranTextNormaliser as Partial string-to-ayah matching; noted dark-mode footprint (light mode only is the plan); noted `student_profiles.date_of_birth` (nullable full date) and `guardian_name`; named `docs/README.md` as the README source; Jitsi default is the public instance. No status downgraded or upgraded without a code read.
+- 2026-12-09 (from file 33 s7): Quran data file absent (tables empty); verse of the day is web-only and empty until import; hard-coded Bismillah on Quran lesson pages; live sessions marked "Built, high-risk default"; leaderboard default-on for children. Further corrections recorded in file 33 s7 and not repeated here: `date_of_birth` is never written by any form or API; a reviewer gate exists (`is_content_reviewer` plus a database CHECK for phrases), so "no reviewer role" means no scholar workflow, not no gate; mobile variants differ only by the five `LOCKED_TRACK` uses and have no EAS config or per-app assets; Pro track slug is `professionals` and its logo colour is indigo while UI chips are teal; 176 test methods in 20 files, none for mobile; API tokens never expire and there is no password reset or email verification; `recording_url` is a pasted link; certificates have no issuing code at all.
