@@ -46,7 +46,7 @@ export type V2Tokens = {
   okT: string;
   bad: string;
   badT: string;
-  /** A dark surface for hero panels and the web sidebar: `ink` in light, a deeper surface in dark (where `ink` is the light text colour). */
+  /** A dark surface for hero panels and the web sidebar: a deep surface. */
   inkSurface: string;
   /** Border colours for correct / incorrect answer options. */
   okLine: string;
@@ -76,7 +76,7 @@ export type V2Tokens = {
   blobA: string;
   blobB: string;
   blobC: string;
-  /** Peak opacity of the ambient blobs. Light 0.5 keeps secondary text at 5.0:1 on glass; dark must stay at or below 0.18 (ink2 4.5:1 on glass over the strongest blob). */
+  /** Peak opacity of the ambient blobs. 0.5 keeps secondary text at 5.0:1 on glass. */
   blobOpacity: number;
 };
 
@@ -136,69 +136,6 @@ export const lightTokens: V2Tokens = {
   blobB: '#EBD9A4',
   blobC: '#CFE3DC',
   blobOpacity: 0.5,
-};
-
-/**
- * NOT IN DESIGN. The v2 design has no dark palette. These values are derived from the light tokens
- * (same hue per role, inverted lightness, text-on-fill pairs kept at WCAG AA) and are shown next to
- * the light values on the UI-kit screen for review. Change them freely once the design supplies dark values.
- */
-export const darkTokens: V2Tokens = {
-  live: '#187A56',
-  liveD: '#0F5A3F',
-  liveT: '#0E2F27',
-  ink: '#EEF4FA',
-  ink2: '#9FB4C8',
-  paper: '#08172B',
-  card: '#10243F',
-  sunk: '#0B1C33',
-  line: '#23405F',
-  line2: '#2F5073',
-  track: '#1B3350',
-  teal: '#25B9C9',
-  tealD: '#128A9B',
-  tealT: '#0E2F40',
-  tealT2: '#14414C',
-  tealX: '#7FDBE6',
-  gold: '#E3B35A',
-  goldD: '#B08630',
-  goldT: '#3A2F12',
-  goldX: '#F0D28F',
-  flame: '#E8602C',
-  flameT: '#3A1D10',
-  flameX: '#FF9D6E',
-  em: '#0F7B5F',
-  emD: '#0A5743',
-  emT: '#0E2F27',
-  emX: '#63D6B0',
-  ind: '#4457C4',
-  indT: '#1A2150',
-  indX: '#A9B3F6',
-  ok: '#4CC57E',
-  okT: '#10291C',
-  bad: '#EF6A62',
-  badT: '#3A1714',
-  inkSurface: '#050D18',
-  okLine: '#2C6B47',
-  badLine: '#7A3A2A',
-  podium: '#1D343D',
-  tealInk: '#5FD0DC',
-  kidsGround: '#2A2315',
-  kidsShadow: '#3D3320',
-  quranGround: '#0E1F1B',
-  overlay: 'rgba(0, 0, 0, 0.6)',
-  shadowRgb: '0, 0, 0',
-  heroFrom: '#12365E',
-  heroTo: '#0A2140',
-  skyline: '#0A1A30',
-  glass: 'rgba(255, 255, 255, 0.07)',
-  glassStrong: 'rgba(255, 255, 255, 0.12)',
-  glassBorder: 'rgba(255, 255, 255, 0.14)',
-  glassEdge: 'rgba(0, 0, 0, 0.35)',
-  blobA: '#25B9C9',
-  blobB: '#3B4BB0',
-  blobC: '#E3B35A',
-  blobOpacity: 0.18,
 };
 
 /** White. Text on every filled colour above. */

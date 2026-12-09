@@ -2,7 +2,7 @@
  * Colour sets and track palettes. Kept in their own file (not index.ts) so ThemeProvider can import them without a
  * circular import: index.ts re-exports ThemeProvider, and ThemeProvider needs these values at module load.
  */
-import { darkTokens, lightTokens, onFill, type V2Tokens } from './tokens';
+import { lightTokens, onFill, type V2Tokens } from './tokens';
 
 type LegacyColors = {
   // legacy names (aliases)
@@ -89,8 +89,6 @@ function buildColors(t: V2Tokens): ColorSet {
 }
 
 export const lightColors: ColorSet = buildColors(lightTokens);
-/** Dark values are NOT IN DESIGN: derived in ./tokens, pending review. */
-export const darkColors: ColorSet = buildColors(darkTokens);
 
 /** Default (light) set for non-React callers. Components should use `useTheme()`. */
 export const colors = lightColors;
@@ -116,12 +114,12 @@ export function trackPalette(code?: string | null, c: ColorSet = lightColors): T
   return { code: 'pro', main: c.teal, text: c.tealX, tint: c.tealT, deep: c.teal, from: c.teal, to: c.tealD, accent: c.tealT2, onMain: onFill };
 }
 
-/** Soft shadows; deeper in dark mode. v2 prefers borders to blur shadows, so use sparingly. */
-export function makeShadow(isDark: boolean) {
-  const rgb = isDark ? darkTokens.shadowRgb : lightTokens.shadowRgb;
+/** Soft shadows. v2 prefers borders to blur shadows, so use sparingly. */
+export function makeShadow() {
+  const rgb = lightTokens.shadowRgb;
   return {
-    card: { boxShadow: `0px 1px 2px rgba(${rgb}, ${isDark ? 0.3 : 0.06}), 0px 4px 14px rgba(${rgb}, ${isDark ? 0.25 : 0.05})` },
-    raised: { boxShadow: `0px 10px 28px rgba(${rgb}, ${isDark ? 0.45 : 0.14})` },
+    card: { boxShadow: `0px 1px 2px rgba(${rgb}, 0.06), 0px 4px 14px rgba(${rgb}, 0.05)` },
+    raised: { boxShadow: `0px 10px 28px rgba(${rgb}, 0.14)` },
   } as const;
 }
-export const shadow = makeShadow(false);
+export const shadow = makeShadow();

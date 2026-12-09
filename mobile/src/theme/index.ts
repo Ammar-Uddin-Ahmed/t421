@@ -104,4 +104,5 @@ export function textStyle(variant: TypeVariant, weight: FontWeightName, arabic: 
 export const theme = { colors, space, radius, shadow, typeScale };
 export default theme;
 
-export { AppThemeProvider, ThemeScope, useTheme, useThemeContext, useTrackPalette, useShadow, type ThemeMode } from './ThemeProvider';
+export { AppThemeProvider, useTheme, useTrackPalette, useShadow, useAppAccent } from './ThemeProvider';
+export { getAppProfile, type AppProfile, type AppVariant } from './appProfile';

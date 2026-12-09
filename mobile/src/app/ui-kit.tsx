@@ -13,7 +13,7 @@ import type { LeaderboardEntry, Quiz, QuizResult } from '@/api/types';
 import { QuizQuestionsView, QuizResultView } from '@/components/QuizViews';
 import { RanksBoard } from '@/components/RanksView';
 import { DirectionOverrideContext } from '@/i18n';
-import { quranFontFamily, radii, ThemeScope, useTheme, type ColorSet } from '@/theme';
+import { quranFontFamily, radii, useTheme, type ColorSet } from '@/theme';
 import {
   Avatar,
   Button,
@@ -378,25 +378,13 @@ function ScreenPreviews() {
   );
 }
 
-function Panel({ mode }: { mode: 'light' | 'dark' }) {
-  return (
-    <ThemeScope mode={mode}>
-      <PanelBody mode={mode} />
-    </ThemeScope>
-  );
-}
-
-function PanelBody({ mode }: { mode: 'light' | 'dark' }) {
+function Panel() {
   const c = useTheme();
   return (
     <View style={{ width: 420, backgroundColor: c.paper, borderRadius: 24, borderWidth: 1, borderColor: c.line, padding: 20, gap: 28 }}>
       <View style={{ gap: 4 }}>
-        <Text variant="h1">{mode === 'light' ? 'Light' : 'Dark'}</Text>
-        {mode === 'dark' ? (
-          <Chip label="NOT IN DESIGN: derived values, for review" tone="gold" icon="info" />
-        ) : (
-          <Text variant="sm" tone="muted">Values from lisan2.css</Text>
-        )}
+        <Text variant="h1">Light</Text>
+        <Text variant="sm" tone="muted">Values from lisan2.css</Text>
       </View>
       <Section title="Screen previews (fixture data)"><ScreenPreviews /></Section>
       <Section title="Colour tokens"><Swatches /></Section>
@@ -421,10 +409,9 @@ export default function UiKitScreen() {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24, gap: 16 }}>
       <Text variant="h2">UI kit (design v2)</Text>
-      <Text variant="sm" tone="muted">Light and dark side by side: swipe sideways on a phone. Dark values are not in the design.</Text>
+      <Text variant="sm" tone="muted">Light theme only.</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ gap: 16, alignItems: 'flex-start' }}>
-        <Panel mode="light" />
-        <Panel mode="dark" />
+        <Panel />
       </ScrollView>
     </ScrollView>
   );

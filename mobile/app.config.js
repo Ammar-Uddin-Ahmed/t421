@@ -7,8 +7,13 @@ const META = {
   quran: { name: 'Lisan Quran', slug: 'lisan-quran', id: 'academy.lisan.quran', scheme: 'lisanquran', accent: '#187A56' },
 };
 
+// Combined app: accent is the teal token value from src/theme/tokens.ts.
+const COMBINED = { name: 'Lisan', accent: '#0B5D4B' };
+
 module.exports = () => {
-  if (!variant) return { expo: base };
+  if (!variant) {
+    return { expo: { ...base, extra: { ...base.extra, appProfile: { variant: 'combined', name: COMBINED.name, accent: COMBINED.accent } } } };
+  }
   const m = META[variant];
   return {
     expo: {
@@ -18,7 +23,7 @@ module.exports = () => {
       scheme: m.scheme,
       ios: { ...base.ios, bundleIdentifier: m.id },
       android: { ...base.android, package: m.id, adaptiveIcon: { ...base.android.adaptiveIcon, backgroundColor: m.accent } },
-      extra: { ...base.extra, lockedTrack: variant },
+      extra: { ...base.extra, lockedTrack: variant, appProfile: { variant, name: m.name, accent: m.accent } },
     },
   };
 };

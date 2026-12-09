@@ -18,7 +18,7 @@ import { longDate, money2 } from '@/lib/format';
 import { openInvoicePdf } from '@/lib/invoices';
 import { prefsStorage } from '@/lib/storage';
 import { LOCKED_TRACK } from '@/lib/variant';
-import { onDark, useTheme, useThemeContext } from '@/theme';
+import { onDark, useTheme } from '@/theme';
 import { useTopInset } from '@/hooks/useTopInset';
 import { Avatar, Button, Card, Chip, HomeHeader, IconTile, SegmentedControl, SettingsRow, Switch, Text, TextField, type ChipTone } from '@/ui';
 
@@ -47,7 +47,6 @@ export default function Profile() {
   const topInset = useTopInset();
   const { t } = useTranslation();
   const { lang } = useDirection();
-  const { mode, setMode } = useThemeContext();
   const { user, updateProfile, logout, refreshUser } = useAuth();
   const tracks = useTracks();
   const dialects = useDialects();
@@ -240,18 +239,6 @@ export default function Profile() {
         options={[
           { value: 'en', label: 'English' },
           { value: 'ar', label: 'العربية' },
-        ]}
-      />
-
-      <Cap>{t('profile.appearance')}</Cap>
-      <SegmentedControl
-        label={t('profile.appearance')}
-        value={mode}
-        onChange={setMode}
-        options={[
-          { value: 'system', label: t('profile.themeSystem'), icon: 'circle-half' },
-          { value: 'light', label: t('profile.themeLight'), icon: 'sun' },
-          { value: 'dark', label: t('profile.themeDark'), icon: 'moon' },
         ]}
       />
 

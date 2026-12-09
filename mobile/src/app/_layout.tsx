@@ -3,7 +3,7 @@ import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansA
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { useFonts } from 'expo-font';
 import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { initLanguage, useDirection } from '@/i18n';
-import { AppThemeProvider, fontFamily, setFontsAvailable, useTheme, useThemeContext } from '@/theme';
+import { AppThemeProvider, fontFamily, setFontsAvailable, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // Web: completes the hosted-checkout popup when it lands back on /payment-result.
@@ -81,15 +81,14 @@ function RootNavigator() {
 
 function NavThemeShell({ children }: { children: ReactNode }) {
   const colors = useTheme();
-  const { isDark } = useThemeContext();
-  const base = isDark ? DarkTheme : DefaultTheme;
+  const base = DefaultTheme;
   const navTheme = useMemo(
-    () => ({ ...base, dark: isDark, colors: { ...base.colors, background: colors.bg, card: colors.bg, primary: colors.brand, text: colors.ink, border: colors.line } }),
-    [base, isDark, colors],
+    () => ({ ...base, dark: false, colors: { ...base.colors, background: colors.bg, card: colors.bg, primary: colors.brand, text: colors.ink, border: colors.line } }),
+    [base, colors],
   );
   return (
     <ThemeProvider value={navTheme}>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <StatusBar style="dark" />
       {children}
     </ThemeProvider>
   );

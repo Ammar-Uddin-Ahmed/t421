@@ -1,78 +1,32 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { useMemo, type ReactNode } from 'react';
 
-import { prefsStorage } from '@/lib/storage';
+import { lightColors, makeShadow, trackPalette, type ColorSet, type TrackPalette } from './palette';
+import { getAppProfile } from './appProfile';
 
-import { darkColors, lightColors, makeShadow, trackPalette, type ColorSet, type TrackPalette } from './palette';
-
-export type ThemeMode = 'system' | 'light' | 'dark';
-
-type ThemeValue = {
-  colors: ColorSet;
-  isDark: boolean;
-  mode: ThemeMode;
-  setMode: (mode: ThemeMode) => void;
-};
-
-const ThemeContext = createContext<ThemeValue>({ colors: lightColors, isDark: false, mode: 'system', setMode: () => {} });
-
-/** Follows the system colour scheme unless the user picked Light/Dark (persisted in prefs). */
+/** The app is light-only: this provider exists so the root layout keeps one place to wrap the tree. */
 export function AppThemeProvider({ children }: { children: ReactNode }) {
-  const system = useColorScheme();
-  const [mode, setModeState] = useState<ThemeMode>('system');
-
-  useEffect(() => {
-    let alive = true;
-    prefsStorage
-      .get()
-      .then((p) => {
-        if (alive && p.theme) setModeState(p.theme);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const setMode = useCallback((next: ThemeMode) => {
-    setModeState(next);
-    prefsStorage.merge({ theme: next }).catch(() => {});
-  }, []);
-
-  const isDark = mode === 'system' ? system === 'dark' : mode === 'dark';
-  const value = useMemo<ThemeValue>(() => ({ colors: isDark ? darkColors : lightColors, isDark, mode, setMode }), [isDark, mode, setMode]);
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return <>{children}</>;
 }
 
-/**
- * Forces light or dark for everything inside it, whatever the user's setting is. Used by the UI-kit screen to show
- * both themes side by side. Do not use it in product screens.
- */
-export function ThemeScope({ mode, children }: { mode: 'light' | 'dark'; children: ReactNode }) {
-  const isDark = mode === 'dark';
-  const value = useMemo<ThemeValue>(
-    () => ({ colors: isDark ? darkColors : lightColors, isDark, mode, setMode: () => {} }),
-    [isDark, mode],
-  );
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
-}
-
-/** Active colour set. */
+/** The (light) colour set. */
 export function useTheme(): ColorSet {
-  return useContext(ThemeContext).colors;
+  return lightColors;
 }
 
-/** Colour set plus isDark and the user's mode override. */
-export function useThemeContext(): ThemeValue {
-  return useContext(ThemeContext);
+/** Accent colour of the active app variant (Lisan Pro, Lisan Quran or the combined app). */
+export function useAppAccent(): string {
+  return getAppProfile().accent;
 }
 
+/** Track palette; for a single-track build the track's main colour is that app's accent. */
 export function useTrackPalette(code?: string | null): TrackPalette {
-  const { colors } = useContext(ThemeContext);
-  return useMemo(() => trackPalette(code, colors), [code, colors]);
+  const { variant, accent } = getAppProfile();
+  return useMemo(() => {
+    const p = trackPalette(code, lightColors);
+    return variant !== 'combined' && p.code === variant ? { ...p, main: accent, from: accent, deep: accent } : p;
+  }, [code, variant, accent]);
 }
 
 export function useShadow() {
-  const { isDark } = useContext(ThemeContext);
-  return useMemo(() => makeShadow(isDark), [isDark]);
+  return useMemo(() => makeShadow(), []);
 }

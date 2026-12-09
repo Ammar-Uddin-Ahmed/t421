@@ -21,7 +21,7 @@ import { PhraseCard, type AccentOption } from '@/components/PhraseParts';
 import { GoalRow, GraceRow, Group, QuietRow, TeacherPrefRow } from '@/components/SettingsRows';
 import { SessionCard } from '@/components/SessionCard';
 import { DirectionOverrideContext } from '@/i18n';
-import { ThemeScope, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 import { Button, Text } from '@/ui';
 
 const asTrack = (code: 'pro' | 'quran', name: string) => ({ id: code === 'pro' ? 1 : 2, code, slug: code, name, name_en: name, name_ar: name }) as unknown as Track;
@@ -204,13 +204,9 @@ const WEEK_MIXED: WeekDay[] = [day('2026-11-30', 'done'), day('2026-12-01', 'gra
 const WEEK_NEW: WeekDay[] = [day('2026-11-30', 'missed'), day('2026-12-01', 'missed'), day('2026-12-02', 'missed'), day('2026-12-03', 'missed'), day('2026-12-04', 'missed'), day('2026-12-05', 'today'), day('2026-12-06', 'future')];
 const goal = (done: number, target: number): DailyGoal => ({ target, done, remaining: Math.max(0, target - done), date: '2026-12-05' });
 
-/** Fixture panel: a theme and a direction, like the UI kit screen. */
-function Panel({ mode, dir, children }: { mode: 'light' | 'dark'; dir: 'ltr' | 'rtl'; children: React.ReactNode }) {
-  return (
-    <ThemeScope mode={mode}>
-      <PanelBody dir={dir}>{children}</PanelBody>
-    </ThemeScope>
-  );
+/** Fixture panel with a direction, like the UI kit screen. */
+function Panel({ dir, children }: { dir: 'ltr' | 'rtl'; children: React.ReactNode }) {
+  return <PanelBody dir={dir}>{children}</PanelBody>;
 }
 function PanelBody({ dir, children }: { dir: 'ltr' | 'rtl'; children: React.ReactNode }) {
   const c = useTheme();
@@ -365,17 +361,13 @@ export default function DevPreviews() {
       </Section>
 
       <Section title="HOME daily goal and streak week (G2/G3): 0, 2 and 3 of 3; done, grace, missed, today, future; light LTR">
-        <Panel mode="light" dir="ltr"><HomeGoalFixtures quiet={false} /></Panel>
+        <Panel dir="ltr"><HomeGoalFixtures quiet={false} /></Panel>
       </Section>
       <Section title="HOME with quiet mode ON: goal ring only (no streak, no goal-reached wording); light LTR">
-        <Panel mode="light" dir="ltr"><HomeGoalFixtures quiet /></Panel>
+        <Panel dir="ltr"><HomeGoalFixtures quiet /></Panel>
       </Section>
-      <Section title="HOME daily goal and streak week: dark RTL">
-        <Panel mode="dark" dir="rtl"><HomeGoalFixtures quiet={false} /></Panel>
-      </Section>
-      <Section title="ME rows: Calm and privacy, Live sessions, disabled while saving (light LTR, then dark RTL)">
-        <Panel mode="light" dir="ltr"><MeRowsFixtures /></Panel>
-        <Panel mode="dark" dir="rtl"><MeRowsFixtures /></Panel>
+      <Section title="ME rows: Calm and privacy, Live sessions, disabled while saving">
+        <Panel dir="ltr"><MeRowsFixtures /></Panel>
       </Section>
 
       <Section title="SPEAKING LESSON (design mobile-03): tip shown, no audio yet. Fixture phrase">

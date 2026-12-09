@@ -33,7 +33,6 @@ export type Prefs = {
   track?: 'pro' | 'quran';
   learnerType?: 'professional' | 'child' | 'general';
   onboardingStep?: number;
-  theme?: 'system' | 'light' | 'dark';
 };
 
 const PREFS_KEY = 'lisan.prefs';
