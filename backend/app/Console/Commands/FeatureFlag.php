@@ -18,7 +18,8 @@ class FeatureFlag extends Command
         {--on : Turn the flag on}
         {--off : Turn the flag off}
         {--reason= : Why (at least 10 characters)}
-        {--approval= : Owner approval reference; required to turn a flag on in production}';
+        {--approval= : Owner approval reference; required to turn a flag on in a live environment}
+        {--counsel= : Counsel sign-off reference; also required for a child-facing flag in a live environment}';
 
     protected $description = 'List or change server feature flags (audited)';
 
@@ -57,6 +58,7 @@ class FeatureFlag extends Command
                 null,
                 (string) $this->option('reason'),
                 $this->option('approval') ?: null,
+                $this->option('counsel') ?: null,
             );
         } catch (InvalidArgumentException $e) {
             $this->error($e->getMessage());

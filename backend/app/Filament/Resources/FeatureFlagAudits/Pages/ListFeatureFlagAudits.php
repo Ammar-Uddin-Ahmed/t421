@@ -50,12 +50,16 @@ class ListFeatureFlagAudits extends ListRecords
                     Textarea::make('reason')->label(__('Reason'))->required()->minLength(10)->maxLength(1000),
                     TextInput::make('approval_reference')
                         ->label(__('Owner approval reference'))
-                        ->helperText(__('Required to turn a flag on in production.'))
+                        ->helperText(__('Required to turn a flag on in a live environment.'))
+                        ->maxLength(200),
+                    TextInput::make('counsel_reference')
+                        ->label(__('Counsel sign-off reference'))
+                        ->helperText(__('Also required for a child-facing flag in a live environment.'))
                         ->maxLength(200),
                 ])
                 ->action(function (array $data) use ($features): void {
                     try {
-                        $features->set($data['key'], $data['app'] ?: null, (bool) $data['enabled'], auth()->user(), (string) $data['reason'], $data['approval_reference'] ?? null);
+                        $features->set($data['key'], $data['app'] ?: null, (bool) $data['enabled'], auth()->user(), (string) $data['reason'], $data['approval_reference'] ?? null, $data['counsel_reference'] ?? null);
                     } catch (InvalidArgumentException $e) {
                         Notification::make()->danger()->title($e->getMessage())->send();
 

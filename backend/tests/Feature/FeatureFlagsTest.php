@@ -97,10 +97,43 @@ class FeatureFlagsTest extends TestCase
         $this->app['env'] = 'production';
 
         $this->features()->set('live_sessions', null, false, null, 'Emergency stop of live video');
-        $audit = $this->features()->set('live_sessions', null, true, null, 'Provider chosen and DPA reviewed', 'Owner email 2027-01-15');
+        $audit = $this->features()->set('live_sessions', null, true, null, 'Provider chosen and DPA reviewed', 'Owner email 2027-01-15', 'Counsel memo 2027-01-10');
 
         $this->assertSame('Owner email 2027-01-15', $audit->approval_reference);
+        $this->assertSame('Counsel memo 2027-01-10', $audit->counsel_reference);
         $this->assertSame('production', $audit->environment);
+    }
+
+    public function test_child_facing_flags_need_counsel_sign_off_in_every_live_environment(): void
+    {
+        foreach (['production', 'staging'] as $env) {
+            $this->app['env'] = $env;
+            foreach (['chat_for_minors', 'live_sessions', 'parent_registration'] as $flag) {
+                try {
+                    $this->features()->set($flag, null, true, null, 'Owner approved, counsel not yet', 'Owner email 2027-02-01');
+                    $this->fail("{$flag} was switched on in {$env} without counsel's sign-off.");
+                } catch (InvalidArgumentException $e) {
+                    $this->assertStringContainsString('counsel', $e->getMessage());
+                }
+                $this->assertFalse($this->features()->enabled($flag, 'quran'));
+            }
+        }
+    }
+
+    public function test_a_flag_that_is_not_child_facing_needs_only_the_owners_approval(): void
+    {
+        $this->app['env'] = 'staging';
+
+        $this->features()->set('expert_booking', null, true, null, 'Owner approved the booking pilot', 'Owner email 2027-02-02');
+        $this->assertTrue($this->features()->enabled('expert_booking', 'pro'));
+    }
+
+    public function test_every_flag_is_marked_child_facing_or_not_and_live_environments_are_a_setting(): void
+    {
+        foreach ($this->features()->registry() as $key => $info) {
+            $this->assertIsBool($info['child_facing'] ?? null, $key);
+        }
+        $this->assertSame(['production', 'staging'], array_values(config('lisan.live_environments')));
     }
 
     public function test_audit_rows_cannot_be_changed_or_deleted(): void

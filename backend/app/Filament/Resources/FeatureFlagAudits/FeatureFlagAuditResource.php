@@ -63,6 +63,7 @@ class FeatureFlagAuditResource extends Resource
                 TextColumn::make('actor')->label(__('By')),
                 TextColumn::make('reason')->label(__('Reason'))->limit(60)->wrap(),
                 TextColumn::make('approval_reference')->label(__('Approval'))->placeholder('—'),
+                TextColumn::make('counsel_reference')->label(__('Counsel'))->placeholder('—'),
                 TextColumn::make('environment')->label(__('Environment'))->badge()->color('gray'),
             ])
             ->filters([

@@ -411,5 +411,9 @@
     "The sender can no longer sign in until an administrator reactivates the account.": "لن يتمكن المرسل من تسجيل الدخول حتى يعيد أحد المسؤولين تفعيل الحساب.",
     "Sender suspended.": "أُوقف حساب المرسل.",
     "Chat for child accounts": "المحادثة لحسابات الأطفال",
-    "Needs a staffed moderation queue. Adults are not affected.": "تحتاج إلى فريق إشراف يعمل على قائمة البلاغات. لا يتأثر البالغون."
+    "Needs a staffed moderation queue. Adults are not affected.": "تحتاج إلى فريق إشراف يعمل على قائمة البلاغات. لا يتأثر البالغون.",
+    "Required to turn a flag on in a live environment.": "مطلوب لتفعيل أي مفتاح في بيئة فعلية.",
+    "Counsel sign-off reference": "مرجع موافقة المستشار القانوني",
+    "Also required for a child-facing flag in a live environment.": "مطلوب أيضًا لأي مفتاح يخص الأطفال في بيئة فعلية.",
+    "Counsel": "المستشار القانوني"
 }

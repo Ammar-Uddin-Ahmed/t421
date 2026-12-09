@@ -11,7 +11,7 @@ class FeatureFlagAudit extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['key', 'app', 'old_value', 'new_value', 'environment', 'user_id', 'actor', 'reason', 'approval_reference'];
+    protected $fillable = ['key', 'app', 'old_value', 'new_value', 'environment', 'user_id', 'actor', 'reason', 'approval_reference', 'counsel_reference'];
 
     protected function casts(): array
     {

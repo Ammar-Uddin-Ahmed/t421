@@ -26,7 +26,7 @@ class Features
 
     public function __construct(private AppProfile $profile) {}
 
-    /** @return array<string, array{label: string, description: string, safety_gate: bool}> */
+    /** @return array<string, array{label: string, description: string, safety_gate: bool, child_facing: bool}> */
     public function registry(): array
     {
         return (array) config('lisan.flag_info');
@@ -82,7 +82,12 @@ class Features
      *
      * @param  string|null  $app  null for all apps, or 'pro' / 'quran'
      */
-    public function set(string $key, ?string $app, bool $enabled, ?User $actor, string $reason, ?string $approvalReference = null): FeatureFlagAudit
+    public function isLiveEnvironment(): bool
+    {
+        return app()->environment((array) config('lisan.live_environments'));
+    }
+
+    public function set(string $key, ?string $app, bool $enabled, ?User $actor, string $reason, ?string $approvalReference = null, ?string $counselReference = null): FeatureFlagAudit
     {
         if (! $this->exists($key)) {
             throw new InvalidArgumentException("Unknown feature flag [{$key}].");
@@ -93,13 +98,20 @@ class Features
         if (mb_strlen(trim($reason)) < 10) {
             throw new InvalidArgumentException('Give a reason of at least 10 characters.');
         }
-        if ($enabled && app()->environment('production') && blank($approvalReference)) {
-            throw new InvalidArgumentException('Turning a flag on in production needs the owner\'s written approval reference.');
+        // D-9: in a live environment, switching a flag on needs the owner's written approval for that environment,
+        // and a child-facing flag also needs counsel's sign-off. Switching off never needs either.
+        if ($enabled && $this->isLiveEnvironment()) {
+            if (blank($approvalReference)) {
+                throw new InvalidArgumentException('Turning a flag on in a live environment needs the owner\'s written approval reference.');
+            }
+            if (($this->registry()[$key]['child_facing'] ?? false) && blank($counselReference)) {
+                throw new InvalidArgumentException('This flag is child-facing: turning it on in a live environment also needs counsel\'s sign-off reference.');
+            }
         }
 
         $old = $this->stored($key, $app) ?? ($app === null ? $this->default($key) : true);
 
-        $audit = DB::transaction(function () use ($key, $app, $enabled, $actor, $reason, $approvalReference, $old): FeatureFlagAudit {
+        $audit = DB::transaction(function () use ($key, $app, $enabled, $actor, $reason, $approvalReference, $counselReference, $old): FeatureFlagAudit {
             FeatureFlag::query()->updateOrCreate(['key' => $key, 'app' => $app], ['enabled' => $enabled, 'updated_by' => $actor?->id]);
 
             return FeatureFlagAudit::query()->create([
@@ -112,6 +124,7 @@ class Features
                 'actor' => $actor?->email ?? 'console',
                 'reason' => trim($reason),
                 'approval_reference' => $approvalReference ? trim($approvalReference) : null,
+                'counsel_reference' => $counselReference ? trim($counselReference) : null,
             ]);
         });
 
