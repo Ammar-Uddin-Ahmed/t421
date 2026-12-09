@@ -49,6 +49,28 @@ class AuthController extends Controller
         return $this->tokenResponse($user, $data['device_name'] ?? 'mobile', 201);
     }
 
+    /** A parent or guardian account. Children never get an account: they are profiles under this one. */
+    public function registerParent(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:190', 'unique:users,email'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+            'locale' => ['nullable', Rule::in(config('lisan.locales'))],
+            'device_name' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => $data['password'],
+            'role' => UserRole::Parent,
+            'locale' => $data['locale'] ?? app()->getLocale(),
+        ]);
+
+        return $this->tokenResponse($user, $data['device_name'] ?? 'mobile', 201);
+    }
+
     public function login(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -59,8 +81,8 @@ class AuthController extends Controller
 
         $user = User::where('email', $data['email'])->first();
 
-        // The mobile app is the student app; staff accounts are rejected with the same generic error.
-        if (! $user || ! Hash::check($data['password'], $user->password) || ! $user->is_active || ! $user->isStudent()) {
+        // The mobile app is for learners and parents; staff accounts are rejected with the same generic error.
+        if (! $user || ! Hash::check($data['password'], $user->password) || ! $user->is_active || ! ($user->isStudent() || $user->isParent())) {
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
 

@@ -87,9 +87,20 @@ class User extends Authenticatable implements FilamentUser
         return $parts[0].$lastInitial;
     }
 
+    public function isParent(): bool
+    {
+        return $this->role === UserRole::Parent;
+    }
+
     public function isStudent(): bool
     {
         return $this->role === UserRole::Student;
+    }
+
+    /** Child profiles this guardian manages. */
+    public function children(): HasMany
+    {
+        return $this->hasMany(ChildProfile::class, 'guardian_id');
     }
 
     public function studentProfile(): HasOne

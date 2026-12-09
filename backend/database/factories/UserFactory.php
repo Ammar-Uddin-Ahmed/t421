@@ -39,6 +39,11 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => ['role' => UserRole::Student]);
     }
 
+    public function parent(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Parent]);
+    }
+
     public function tutor(): static
     {
         return $this->state(fn (array $attributes) => ['role' => UserRole::Tutor]);

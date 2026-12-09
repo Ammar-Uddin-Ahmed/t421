@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\CheckoutController;
+use App\Http\Controllers\Api\V1\ChildController;
 use App\Http\Controllers\Api\V1\DialectController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\LearningController;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
     // Auth
     Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('auth.register');
+    Route::post('auth/register-parent', [AuthController::class, 'registerParent'])->middleware('throttle:10,1')->name('auth.register-parent');
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('auth.login');
 
     // Public catalog
@@ -30,6 +32,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('me', [AuthController::class, 'me'])->name('me');
         Route::patch('me', [AuthController::class, 'update'])->name('me.update');
         Route::patch('me/settings', [AuthController::class, 'settings'])->name('me.settings');
+
+        // Guardian-child profiles (parents only; authorised by ChildProfilePolicy)
+        Route::apiResource('children', ChildController::class)->parameters(['children' => 'child']);
 
         // Orders & payments (Alinma Pay hosted checkout)
         Route::get('orders', [CheckoutController::class, 'index'])->name('orders.index');

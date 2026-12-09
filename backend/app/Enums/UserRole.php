@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 enum UserRole: string implements HasLabel
 {
     case Student = 'student';
+    case Parent = 'parent';
     case Tutor = 'tutor';
     case Admin = 'admin';
 
