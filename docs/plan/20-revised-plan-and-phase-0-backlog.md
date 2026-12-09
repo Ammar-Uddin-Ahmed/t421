@@ -108,7 +108,7 @@ Status key: **Draft exists** = in `docs/research/`, partly verified. **Not start
 | P0-16 | LMS standards scope: LTI 1.3, OneRoster, xAPI, QTI, Open Badges | Standards matrix | P0-07 | Draft exists (file 22) | me |
 | P0-17 | Offline and low-bandwidth design (data to cache, pack sizes, sync, conflicts) | Design note | P0-13 | Draft exists (file 23); Tanzil size not yet measured | me |
 | P0-18 | Payments for paid sessions: marketplace model, payouts, tax, refunds, gateway coverage in target markets | Design and options | P0-11 | Draft exists (file 21); tax and payout rails Partially verified or Unverified; app-store rule on paid live sessions unresolved | me |
-| P0-19 | Scholarly board: charter, selection criteria, madhhab balance, independent chair, publication, review procedure | Charter | you appoint | Not started | you, board |
+| P0-19 | Scholarly board: charter, selection criteria, madhhab balance, independent chair, publication, review procedure | Charter | you appoint | On hold. Selection criteria drafted for owner review (file 35); board and chair not chosen | you, board |
 | P0-20 | Content policy: Prophet and Companion depiction, differences of opinion shown side by side, AI limits | Policy | P0-19 | Not started | board |
 | P0-21 | Research register: every claim, source, status (Verified, Partially, Unverified), assumptions; after 3 failed attempts mark Unverified | Register file | all | Draft exists (file 29: 176 claims, 40 assumptions, 24 unverified-after-retries, 35 inconsistencies listed) | me |
 | P0-22 | Consolidate and clean the second-pass sections in files 05, 06, 11, 13 | Clean files | none | Done for 05, 06, 11, 13, 15, 14 (change logs at the end of each) | me |
@@ -163,7 +163,8 @@ Release gates; no invented religious content; no fabricated references; no speec
 
 ## 9. Status of owner inputs (2026-12-09)
 Closed: other repos (P0-01); design direction (Dec 7 emerald Home, light only); reader behind an off flag; one account with shared XP; contact rule for licence holders (approval per message, no commitments or payments); decision 9 no longer blocks anything.
-**Still required before Phase 1:** your approval of this revised backlog.
+**Backlog approved by the owner (2026-12-09), with one condition:** Phase 1 does not start until the live-video fix design ([34](../research/34-live-video-fix-design.md)) is agreed by the owner.
+**Still required before Phase 1:** owner agreement on file 34 (including the hosting option, A or B).
 
 ## 10. Additional owner decisions (2026-12-09, after the independent review)
 - **Child safety:** the public `meet.jit.si` default for live sessions is a **High** child-safety issue. Proposed fix (no code change yet): self-hosted or access-controlled video with guardian-controlled sessions; documented in the weaknesses document (08) and as a release gate in file 13.
@@ -171,5 +172,14 @@ Closed: other repos (P0-01); design direction (Dec 7 emerald Home, light only); 
 - **Still open, not blocking Phase 0 desk work:** scholarly board and independent chair (the owner will name them; P0-05 and P0-20 on hold); licence messages in file 27 (the owner is reviewing; none sent); backlog approval after the edit pass and the four merged documents.
 - **Do not:** start Phase 1; contact anyone outside this repo; push anything.
 
+## 11. Owner decisions (2026-12-09, after file 33)
+1. **Backlog approved** with the condition above (live-video fix design agreed first). Design drafted in file 34; no code changed.
+2. **Live sessions today:** the owner's message left blank whether real children use live sessions now. File 34 s9 lists the quickest safe step (cancel sessions; `LIVE_PROVIDER=external`) for the owner to apply if they do. Nothing was changed.
+3. **Board:** not chosen; P0-05, P0-19, P0-20 on hold. Selection criteria drafted (file 35).
+4. **Licence messages (file 27):** the owner reviews them; nothing is sent.
+5. **Tanzil data:** added when Phase 1 starts, not before. Text verbatim, attribution shown, checksum stored (the importer already has a checksum gate). Every Bismillah comes from the imported data; the hard-coded one in `learn/lesson.blade.php:25-31` (08 O-16) is removed in Phase 1. The reader stays behind the flag that is off in every release until the board exists.
+6. **Verification run (read-only):** backend 192 tests, 191 passed, 1 skipped (PostgreSQL-only CHECK), 0 failed; mobile type check passed and both apps (pro, quran) built for Android and web. Built rows in files 07 and 33 labelled Verified (tests pass) or Code only (not run).
+
 ## Change log
 - 2026-12-09: P0-02 and P0-06 moved to done as draft after file 33 (own-apps inventory). File 33 adds slice inputs: remove the typed Bismillah, load the Tanzil file, guardian link and age signal, leaderboard default off for children, token expiry and password reset (see 08 O-16 to O-21).
+- 2026-12-09: backlog approved with the live-video condition; section 11 records the owner decisions after file 33; P0-19 criteria drafted (file 35).

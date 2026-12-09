@@ -48,7 +48,7 @@
 | 17 | Risks and owner decisions | section 6 and 7 below, 29 (register) | Draft |
 | 18 | References | 18 (generated from cited URLs), 29 (register) | Done; inclusion is not verification |
 
-Other Phase 0 outputs: 33 (our own apps feature inventory, from the code), 22 (LMS standards), 24 (curriculum configuration), 26 (Quran Foundation terms analysis), 27 (licence request drafts, NOT sent), 28 (design intake), 29 (research register), 32 (independent review).
+Other Phase 0 outputs: 33 (our own apps feature inventory, from the code, with a verification run), 34 (live-video fix design, for agreement), 35 (board selection criteria, for review), 22 (LMS standards), 24 (curriculum configuration), 26 (Quran Foundation terms analysis), 27 (licence request drafts, NOT sent), 28 (design intake), 29 (research register), 32 (independent review).
 
 **Done since the review (file 32):** the High findings fixed; Medium and Low findings applied across the other files (change logs in each); merged documents 03, 08, 09, 10 and bibliography 18 written. **Not done:** field testing of competitor apps; the independent review has not been repeated on the new documents; the "Our build" evidence in file 07 is now rebuilt from file 33 (our own apps, read from the code, nothing run).
 
@@ -68,8 +68,11 @@ The phased plan, vertical slice and Phase 0 backlog are in `docs/plan/20-revised
 
 **Recorded by the owner (see plan 20 section 7):** structure 2 web + 2 mobile on one shared platform; stack approval only after the feasibility check; light mode only; languages (English, Arabic, then Urdu, then Indonesian and Turkish); madhhab policy (Hanafi, Shafi'i, Maliki, Hanbali side by side; Ja'fari only once Ja'fari scholars are on the board); named multi-madhhab scholarly board appointed by the owner, nothing religious released before it exists; AI scope (explain and cite approved content only; personal fatwa-type questions escalate to a human scholar); digital rewards only until counsel reviews each market; **design direction: the approved Dec 7 emerald Home design, light mode only (Showcase V4 night and sage themes are not used)**; **the public meet.jit.si default for live sessions is treated as a High child-safety issue, with a proposed fix of self-hosted or access-controlled video and guardian-controlled sessions (no code change yet)**; one account with shared XP across both apps; the first slice's Quran text is Tanzil only, behind a flag that stays off in every release; contact with licence holders only for sources the slice or Phase 3 uses and only after the owner approves each message.
 
+**Recorded 2026-12-09 (after file 33):** Phase 0 backlog approved, but Phase 1 waits for owner agreement on the live-video fix design (file 34); Tanzil data added only when Phase 1 starts (verbatim, attribution, checksum; every Bismillah from the data); licence messages stay unsent while the owner reviews them. Verification run: backend 191 of 192 tests passed, 1 skipped, 0 failed; both mobile apps build (file 33).
+
 **Still open:**
-1. **Scholarly board membership** and the independent chair (blocks all religious content).
+1. **Scholarly board membership** and the independent chair (blocks all religious content). Selection criteria drafted for review (file 35).
+1a. **Live-video fix design** (file 34): hosting option A or B, and agreement before Phase 1. Also: whether real children use live sessions today (file 34 s9 has the quickest safe step).
 2. **Prophet and Companion depiction policy** for kids' stories (board).
 3. **First markets, pilot schools, team size, target date** (decision 9; does not block Phase 0).
 4. **Approval of each licence request message** in file 27 before anything is sent (the owner is reviewing them; none sent).
@@ -93,3 +96,4 @@ It does not show that any app lacks a feature, only that we did not find it. It 
 
 ## Change log
 - 2026-12-09: added finding 11 from file 33 (our own build); file 07 'Our build' column rebuilt; file 33 added to the index.
+- 2026-12-09: owner decisions after file 33 recorded; files 34 and 35 added to the index; verification result added.

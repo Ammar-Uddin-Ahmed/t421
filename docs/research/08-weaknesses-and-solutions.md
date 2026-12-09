@@ -35,6 +35,8 @@ All rows were checked against file 33; O-1 facts were also re-read in the code o
 
 Goal: no child ever joins a video room that is public, guessable or unmoderated. **No code change is made yet.**
 
+**The agreed-design draft is now [34-live-video-fix-design.md](34-live-video-fix-design.md)** (single-use expiring links, lobby, no personal data in links, guardian-controlled sessions, and the quickest safe step for today). Phase 1 waits for owner agreement on it.
+
 | Control | Proposal |
 |---|---|
 | Hosting | **Option A, self-hosted Jitsi** with token (JWT) authentication, TURN, region pinned to the market. **Option B, contracted provider** (for example a hosted Jitsi or Daily-class provider) with a signed DPA and room tokens. Choose after the cost and residency check (files 13 s4, 15, 14) |
@@ -108,3 +110,4 @@ References: files 02a, 02b, 13, 14, 15, 19, 22, 26, 32 and the bibliography (fil
 
 ## Change log
 - 2026-12-09: O-1 evidence replaced with the room-name and access-control facts from file 33 and the code; O-10, O-11 (raised to High), O-15 updated; O-16 to O-21 added from file 33.
+- 2026-12-09: pointer to the fix design in file 34.
