@@ -623,5 +623,6 @@
     "Only on lesson pages that have a Vimeo video.": "فقط في صفحات الدروس التي تحتوي على فيديو من فيميو.",
     "Source of the Quran text. Only a link on the credits page; the text itself is stored on our servers.": "مصدر نص القرآن الكريم. مجرد رابط في صفحة الشكر؛ أما النص نفسه فمحفوظ على خوادمنا.",
     "Only if a visitor follows the link.": "فقط إذا فتح الزائر الرابط.",
-    "Fonts are served from our own servers. The mobile apps talk only to our servers, apart from the services above.": "تُقدَّم الخطوط من خوادمنا. لا تتصل تطبيقات الجوال إلا بخوادمنا، باستثناء الخدمات المذكورة أعلاه."
+    "Fonts are served from our own servers. The mobile apps talk only to our servers, apart from the services above.": "تُقدَّم الخطوط من خوادمنا. لا تتصل تطبيقات الجوال إلا بخوادمنا، باستثناء الخدمات المذكورة أعلاه.",
+    "This feature is not available for child accounts.": "هذه الميزة غير متاحة لحسابات الأطفال."
 }

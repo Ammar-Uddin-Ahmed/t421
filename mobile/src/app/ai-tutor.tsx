@@ -5,13 +5,24 @@
 import { Redirect, router, Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAuth } from '@/auth/AuthProvider';
 import { AiTutorView } from '@/components/AiTutorParts';
-import { features } from '@/lib/features';
+import { FeatureGate } from '@/components/FeatureGate';
 import { useTheme } from '@/theme';
 
-export default function AiTutorScreen() {
+/** F-093: never for a child account, and only while the ai_tutor server flag is on for this app. */
+export default function GuardedAiTutor() {
+  const { user } = useAuth();
+  if (user?.is_minor) return <Redirect href="/" />;
+  return (
+    <FeatureGate name="ai_tutor" fallback="/">
+      <AiTutorScreen />
+    </FeatureGate>
+  );
+}
+
+function AiTutorScreen() {
   const c = useTheme();
-  if (!features.ai_tutor) return <Redirect href="/" />;
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: c.paper, paddingHorizontal: 20, paddingTop: 12 }}>
       <Stack.Screen options={{ headerShown: false }} />

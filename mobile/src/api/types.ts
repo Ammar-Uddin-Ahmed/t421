@@ -62,6 +62,8 @@ export type LeaderboardEntry = { rank: number; name: string; points: number; lev
 
 export type User = {
   id: number;
+  /** Child account: AI, chat, live classes and the leaderboard are refused by the server (F-093, F-101, G-1, F-081). */
+  is_minor?: boolean;
   name: string;
   email: string;
   role: 'student' | 'tutor' | 'admin' | string;

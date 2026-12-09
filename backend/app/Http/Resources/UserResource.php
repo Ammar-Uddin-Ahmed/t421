@@ -22,6 +22,8 @@ class UserResource extends JsonResource
             'country' => $this->country,
             'timezone' => $this->timezone,
             'initials' => $this->initials(),
+            // Child account (age band or learner type): apps hide child-unsafe features; the server enforces them too.
+            'is_minor' => $this->isMinor(),
             'profile' => $this->whenLoaded('studentProfile', fn () => $this->studentProfile ? [
                 'learner_type' => $this->studentProfile->learner_type?->value,
                 'preferred_track_id' => $this->studentProfile->preferred_track_id,
