@@ -1,0 +1,172 @@
+# 20 - Revised plan and Phase 0 backlog (v2, owner approvals recorded 2026-12-09; no implementation started)
+
+Date: 2026-12-09. Supersedes the earlier plan. Structure reminder: **2 mobile apps and 2 web apps (Quran learning, Arabic learning)** on one shared platform.
+
+## 1. Codebase reconciliation (your change 1)
+
+**What I inspected.** `c:\laragon\www\t421` (git remote `Ammar-Uddin-Ahmed/t421`), every other folder in `c:\laragon\www`, git worktrees, and all local and remote-tracking branches.
+
+| Finding | Evidence |
+|---|---|
+| `t421` holds **one Laravel backend** (`backend/`) and **one Expo app** (`mobile/`) | folder listing, `routes/web.php`, `routes/api.php`, `mobile/package.json` |
+| Web: **one site serving two tracks** (Pro = Arabic, Quran), not two web apps | `tracks` table, `Track::PRO` / `Track::QURAN` |
+| Mobile: one codebase that can be built as **Lisan Pro** or **Lisan Quran** | `mobile/app.config.js`, `scripts/variant.cjs`, `src/lib/variant.ts` |
+| All branches (`design-v2`, `v3`, `v4-nusuk`, `phase-1/2/3`) are the same repo, not other apps | `git branch -a`, `git worktree list` |
+| Other folders under `c:\laragon\www` are unrelated projects (Fandaqah-EMS, control, fandaqah, fandaqah_api, ps5-web-rnd, GestureControl); none mention Quran, Lisan or tajweed | file search |
+| GitHub account could not be listed (`gh` is not installed here) | tool missing |
+
+**Conclusion (confirmed by owner, 2026-12-09):** the structure is **2 web apps (Arabic, Quran) and 2 mobile apps (Arabic, Quran)**, matching the two tracks and two build variants already in `t421`. `t421` is the seed of the shared platform. **P0-01 is closed** unless other repos are found later; if they are, it reopens and the findings merge into the feature table.
+
+## 2. Structure: one platform, two branded front ends (your change 2)
+
+```
+                    Quran web      Arabic web      Quran mobile      Arabic mobile
+                        \             |                |               /
+                         +------ app profile (brand, enabled modules, tracks, locales) ------+
+                                              |
+                +-----------------------------+-----------------------------+
+                |                  SHARED PLATFORM (one backend)            |
+                | Identity and roles | Guardian-child and consent | Orgs/classes |
+                | LMS and assessment | Gamification | Experts and live | Payments |
+                | Content/CMS and review workflow | Notifications | Analytics      |
+                | Trust and safety | Admin (Filament)                          |
+                +-----------------------------+-----------------------------+
+                                              |
+                  Separate services: AI/RAG service, Speech/voice service, Approved-source corpus
+```
+
+**A feature lives once.** Each module is built once in the platform. An **app profile** (a config record per app: Quran, Arabic) says which modules show, which tracks and content scopes apply, default locales, theme and store ids. Front ends only decide layout and branding.
+
+| Feature | Built once in | Quran app | Arabic app |
+|---|---|---|---|
+| Account, parent-child link, consent | Identity and consent | yes | yes |
+| Classes, teachers, assignments, exams, certificates | LMS | yes | yes |
+| XP, streaks, badges, competitions | Gamification | yes | yes |
+| Experts, booking, live sessions, paid sessions | Experts and payments | yes | yes |
+| AI teacher and course drafting | AI service | Quran/Islamic corpus | accent corpus |
+| Speech scoring | Speech service, two engines behind one interface | recitation engine | accent engine |
+| Quran reader, tajweed, hifz | Quran module | **only** | no (word links) |
+| Accent courses, placement, conversation | Arabic module | no | **only** |
+| Islamic stories, seerah, hadith, comparative religion | Content module | yes | optional |
+
+**Approved:** one account and **shared XP across both apps**, with **progress and leaderboards kept per app**. The consent text and privacy notice must therefore cover both apps (P0-09).
+
+## 3. Revised phases
+
+| Phase | Name | Notes |
+|---|---|---|
+| **0** | **Research and feasibility** (runs first, alongside the slice) | Section 5 backlog. Includes accreditation, compliance, costs, corpus licences, build-versus-buy, codebase audit |
+| **1** | **Vertical slice** (your decision 10) | Guardian-child model and consent, Quran reader, one portal, end to end. Section 4 |
+| 2 | Approved-source corpus and review workflow | Corpus ingestion with licence, grade, source and version per item; scholar approval workflow in the CMS. Starts after the board exists |
+| 3 | Quran learning depth | Translations, tafsir, audio, hifz, tajweed course, kid reader, offline and low-bandwidth packs. Each source only after its licence is in writing |
+| 4 | Arabic app and speech service | Accent courses, placement, spaced repetition, speech service as a **separate service**, offline packs |
+| 5 | New Islamic content | Stories, hadith by stories, seerah, Khulafa, prophets, comparative religion, social responsibilities, worship, fiqh side by side, new-Muslim path. Only through the review pipeline |
+| 6 | AI service (separate) | RAG over the corpus, citation verification, explain-and-cite only, escalation to scholars, AI drafting for courses and quizzes (human review required) |
+| 7 | Experts, live sessions, payments | Registration, credential check, admin approval, specialisation by subject, language and madhhab, scheduling, **payments for paid sessions** (payouts, tax, refunds) |
+| 8 | LMS and institutions | Assignments, exams, grading, attendance, transcripts, certificates, academic year, per-country curriculum configuration (from Phase 0 roadmap), **LTI 1.3, OneRoster, xAPI** |
+| 9 | Gamification and social | Digital rewards only; referral by guardian approval; moderated groups; no gambling-like mechanics |
+| 10 | Hardening and launch | Release-gate audits, pilot schools, accreditation applications (only on your approval) |
+
+**Cross-cutting, in every phase:** compliance gates (COPPA, GDPR, UK Children's Code, Saudi PDPL, data residency, retention and deletion), offline and low-bandwidth design, accessibility, tests and a clean tree.
+
+## 4. Phase 1 vertical slice (definition, for approval)
+
+**Goal:** one real path through the whole stack.
+
+1. A **parent** registers and creates a **child profile** (age band recorded).
+2. **Verifiable consent** is captured and stored with timestamp and version; withdrawing consent works.
+3. The child opens the **Quran app shell** (web and mobile), **light mode only**, using the original design in P0-24.
+4. The child opens the **Quran reader** (Arabic text from the existing Tanzil import, verbatim, attribution visible, last-read saved).
+5. A **progress event** is recorded.
+6. The parent sees it in the **parent portal** (the one portal in the slice).
+
+**In the slice:** guardian-child model, consent (text and privacy notice covering both apps), roles and permissions for parent and child, Quran reader (text only), parent portal (progress, consent management), app profile mechanism. **Out of the slice:** translations, tafsir, audio, tajweed, hifz, AI, experts, LMS, social features, other portals.
+
+**Tension to resolve (your decisions 5 and 6).** You said nothing religious is built until the board exists, and licences must be in writing. The reader displays Quran text. **Approved handling:** the reader is built **behind a flag that stays off in every release**, uses **only the Tanzil text, verbatim, with attribution**, and gets no translations, tafsir or audio until each licence is in writing.
+
+## 5. Phase 0 backlog (your change 3, 4, 6, 7)
+
+Status key: **Draft exists** = in `docs/research/`, partly verified. **Not started.** Owner: me, you, or board.
+
+| ID | Task | Output | Depends on | Status | Owner |
+|---|---|---|---|---|---|
+| P0-01 | Codebase reconciliation | Inventory (file 19) | none | **Closed** (owner confirmed `t421` is the seed; reopen only if other repos appear) | me |
+| P0-02 | Competitive and feature analysis of both existing apps, with evidence | Verified analysis | P0-01 | Draft exists (02a, 02b on reference apps; our own apps pending) | me |
+| P0-03 | Islamic LLM and AI platform directory by madhhab: accreditation, endorsement, human-reviewed, vendor claim kept separate; gaps explicit; availability and pricing | Directory | none | Draft exists (05), gaps remain | me |
+| P0-04 | Authenticated knowledge-source directory with licences in writing | Directory plus licence register | none | Draft exists (06); Sunnah.com, Dorar, KFGQPC unread | me, you |
+| P0-05 | **Corpus start:** choose approved sources (text, hadith grading, tafsir), record licence and grading for each, define ingestion format | Corpus spec and licence register | P0-04, board | Not started | me, board |
+| P0-06 | Master feature table, one feature per row, evidence referenced, App 1 and App 2 columns from real code | Table | P0-01, P0-02 | Draft exists (07); needs rebuild on real code | me |
+| P0-07 | **Accreditation roadmap:** KSA, GCC, Pakistan, Malaysia, Indonesia, UK, US (authority, process, cost, dependencies, blockers) | Roadmap | none | Draft exists (11), costs "not publicly stated" | me |
+| P0-08 | Curriculum configuration requirements derived from P0-07 | Config spec for per-country curricula | P0-07 | Draft exists (file 24); authority questions Unverified | me |
+| P0-09 | **Compliance matrix:** COPPA, GDPR, UK Children's Code, Saudi PDPL, residency, retention, deletion, plus UAE, India, Indonesia, Malaysia. **Add:** (a) the **consent-verification method** per market (what counts as verifiable parental consent, options and their costs and risks); (b) a **children's data protection impact assessment (DPIA)**; (c) consent text and privacy notice covering **both apps** with one account and shared XP | Matrix, gate checklist, consent-method options, DPIA, draft notice | none | Draft exists (file 13 with consent methods per market, file 30 DPIA draft, file 31 consent and notice draft); partly verified; counsel review needed | me, counsel |
+| P0-10 | Data residency and hosting options per market | Options and constraints | P0-09 | Draft exists (file 13 s4); regions mostly Unverified | me |
+| P0-11 | **Cost model:** AI, voice, hosting, scholarly review, human teaching, payments, in **three labelled scenarios (small, medium, large)**; every number marked as an assumption or as sourced | Model | none | Draft exists (file 15, three scenarios; arithmetic re-checked; all usage inputs are assumptions) | me |
+| P0-12 | Scenario assumptions (users, usage, sessions) written down as labelled assumptions; replaced later when decision 9 is made | Assumption sheet | P0-11 | Draft exists (file 15 s3); **does not wait for decision 9** | me |
+| P0-13 | **Stack feasibility and build-versus-buy:** Laravel, Postgres, Filament, Expo against the requirements; AI and voice as a separate service | Decision memo | P0-06 | Draft exists (file 14 memo, recommendation for approval); vendor claims partly Unverified | me |
+| P0-14 | **Quran Foundation terms check:** does the ban on training or evaluating models apply to our recitation scoring and answer-quality testing? Prefer sources with no such limit; do not use its content for evaluation sets without written permission | Written finding and recommendation | none | Draft exists (file 26): fine-tuning and evaluation clearly inside the ban; scoring and RAG ambiguous; counsel to confirm | me, counsel |
+| P0-15 | Written licences, **only for sources the slice or Phase 3 will use**. I may contact licence holders **only after you approve each message**; no commitments, no payments | Licence register; **draft messages for approval (not sent)** | P0-04 | Drafts exist (file 27), **not sent**; waiting for your approval per message | you approve, me |
+| P0-16 | LMS standards scope: LTI 1.3, OneRoster, xAPI, QTI, Open Badges | Standards matrix | P0-07 | Draft exists (file 22) | me |
+| P0-17 | Offline and low-bandwidth design (data to cache, pack sizes, sync, conflicts) | Design note | P0-13 | Draft exists (file 23); Tanzil size not yet measured | me |
+| P0-18 | Payments for paid sessions: marketplace model, payouts, tax, refunds, gateway coverage in target markets | Design and options | P0-11 | Draft exists (file 21); tax and payout rails Partially verified or Unverified; app-store rule on paid live sessions unresolved | me |
+| P0-19 | Scholarly board: charter, selection criteria, madhhab balance, independent chair, publication, review procedure | Charter | you appoint | Not started | you, board |
+| P0-20 | Content policy: Prophet and Companion depiction, differences of opinion shown side by side, AI limits | Policy | P0-19 | Not started | board |
+| P0-21 | Research register: every claim, source, status (Verified, Partially, Unverified), assumptions; after 3 failed attempts mark Unverified | Register file | all | Draft exists (file 29: 176 claims, 40 assumptions, 24 unverified-after-retries, 35 inconsistencies listed) | me |
+| P0-22 | Consolidate and clean the second-pass sections in files 05, 06, 11, 13 | Clean files | none | Done for 05, 06, 11, 13, 15, 14 (change logs at the end of each) | me |
+| P0-23 | Independent completeness and evidence review by a fresh reviewer | Review report | P0-21 | Done (file 32: 3 High, 8 Medium, 12 Low); High fixed, Medium and Low in an edit pass | me, reviewer |
+| P0-24 | Design intake from the **approved Lisan mobile Home redesign (Dec 7)** and the **Lisan Design Showcase**: extract tokens, components, screens; **light mode only** (dark mode to be removed from web and mobile when building starts) | Design inventory | none | Done (file 28). **Owner decision: the approved Dec 7 emerald Home design; light mode only** | me |
+
+**Phase 0 exit gate (reduced):** every row has evidence or an explicit "Unverified" with the evidence gap recorded; the board exists; written licences exist for any source the slice or Phase 3 will use; the compliance additions in P0-09 are complete. **Real values for markets, pilot schools, team size and target date are NOT required**; the cost model uses the three labelled scenarios.
+
+## 6. Coverage check (all brief sections)
+
+| Brief section | Covered by |
+|---|---|
+| 1 Objective | Sections 2, 3 |
+| 2 Competitive analysis | P0-01, P0-02 |
+| 3 Islamic LLMs and sources | P0-03, P0-04, P0-05, P0-14, P0-15; Phase 6 |
+| 4 Audiences | Phase 1 (parent), Phase 8 (teachers, schools), Phases 3 to 5 (kids, teens, adults, new Muslims) |
+| 5.1 Knowledge and education | Phases 3, 5 |
+| 5.2 AI learning | Phase 6 |
+| 5.3 Experts | Phase 7 |
+| 5.4 LMS | Phase 8 |
+| 5.5 Gamification | Phase 9 |
+| 5.6 Tracking dashboards | Phase 1 (parent portal), Phase 8 (teacher, institution) |
+| 5.7 Languages and voice | Phase 1 framework (English, Arabic; then Urdu, Indonesian, Turkish), Phase 4 speech |
+| 5.8 UI/UX | Phase 1 onward, using your original design |
+| 6 Authenticity and governance | P0-19, P0-20; Phases 2, 5, 6 |
+| 7 Accreditation | P0-07, P0-08; Phase 8, Phase 10 |
+| 8 Child safety and privacy | P0-09, P0-10; Phase 1 gates; every phase |
+| 9 Master feature table | P0-06 |
+| 10 Architecture | P0-13, P0-17, section 2 |
+| 11 Business model and costs | P0-11, P0-12, P0-18 |
+| 12 Execution loop (verification) | P0-21, P0-22, P0-23 |
+| 13 Deliverables 01 to 18 | Index and status in file 00 s3. Not yet standalone documents: 03, 08, 09, 10; 16 is this plan; 18 is the per-file lists plus the register (file 29) |
+| 14 Acceptance and stop conditions | Phase 0 exit gate |
+
+## 7. Decisions recorded and what is still blank
+
+| # | Decision | State |
+|---|---|---|
+| 1 | Stack approved only after P0-13; AI and voice a separate service | Recorded |
+| 2 | Your original design, no mockup stage, **light mode only** | Recorded: **the approved Dec 7 emerald Home design** is the direction; Showcase V4 night and sage themes are not used (P0-24) |
+| 3 | English, Arabic, then Urdu, then Indonesian and Turkish; others by demand data | Recorded; Urdu needs a Nastaliq font choice |
+| 4 | Hanafi, Shafi'i, Maliki, Hanbali at launch, side by side; Ja'fari only with Ja'fari scholars on the board | Recorded |
+| 5 | Named multi-madhhab board, independent chair, appointed by you, published; nothing religious built before | Recorded; reader slice resolved: built behind a flag that stays off in every release (section 4) |
+| 6 | Licences in writing; check Quran Foundation ban | Recorded as P0-14 and P0-15 |
+| 7 | AI explains and cites approved content only; personal fatwa-type questions go to a human scholar | Recorded |
+| 8 | Digital rewards only until counsel reviews each market | Recorded |
+| 9 | First markets, pilot schools, team size, target date | **Not decided; work does not wait.** Cost model uses small, medium, large scenarios |
+| 10 | First slice: Phase 1 plus Quran app shell, Phase 0 alongside | Recorded |
+
+## 8. Rules kept
+Release gates; no invented religious content; no fabricated references; no speech scoring for young children until validated; tests and a clean tree each phase.
+
+## 9. Status of owner inputs (2026-12-09)
+Closed: other repos (P0-01); design direction (Dec 7 emerald Home, light only); reader behind an off flag; one account with shared XP; contact rule for licence holders (approval per message, no commitments or payments); decision 9 no longer blocks anything.
+**Still required before Phase 1:** your approval of this revised backlog.
+
+## 10. Additional owner decisions (2026-12-09, after the independent review)
+- **Child safety:** the public `meet.jit.si` default for live sessions is a **High** child-safety issue. Proposed fix (no code change yet): self-hosted or access-controlled video with guardian-controlled sessions; documented in the weaknesses document (08) and as a release gate in file 13.
+- **Cost:** keep small, medium and large scenarios; every number labelled an assumption while decision 9 is undecided.
+- **Still open, not blocking Phase 0 desk work:** scholarly board and independent chair (the owner will name them; P0-05 and P0-20 on hold); licence messages in file 27 (the owner is reviewing; none sent); backlog approval after the edit pass and the four merged documents.
+- **Do not:** start Phase 1; contact anyone outside this repo; push anything.
