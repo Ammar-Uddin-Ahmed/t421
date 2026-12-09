@@ -35,11 +35,9 @@ Published to users at `/third-parties` on both websites (source: `backend/config
 | `expo-web-browser`, `expo-sharing` | Opens payment pages and invoice PDFs | Opens the page the user chose |
 | `expo-updates` | Used only to reload the app after a language change | No update server configured (`updates.url` unset) |
 | `pusher-js` | Real-time chat over our own Reverb server | Off by default (`EXPO_PUBLIC_REALTIME_ENABLED`) |
-| `@react-native-community/netinfo` | Not imported anywhere | None while unused. If used, its default reachability check calls `clients3.google.com`; configure `reachabilityUrl` to our `/up` first |
-| `expo-device` | Not imported anywhere | None |
 | `react-native-*` (gesture handler, reanimated, screens, safe area, svg, web, worklets) | UI runtime | None |
 
-**Recommended (needs approval, it changes dependencies):** remove the unused `@react-native-community/netinfo` and `expo-device`.
+**Removed (owner decision D-6, 2026-12-10):** the unused `@react-native-community/netinfo` (its default reachability check would call `clients3.google.com`) and `expo-device`.
 
 ## 4. Backend and panels
 
@@ -55,3 +53,4 @@ Published to users at `/third-parties` on both websites (source: `backend/config
 
 ## Change log
 - 2026-12-10: first version (Wave 1, F-090).
+- 2026-12-10: netinfo and expo-device removed (D-6).
