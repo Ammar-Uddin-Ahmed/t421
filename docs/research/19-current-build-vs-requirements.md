@@ -32,7 +32,7 @@ Important correction on content: the "Quran app" today is a **Quranic-Arabic cou
 | Parents (supervision, consent, progress) | **Not found** | No parent role, no guardian link, no consent model. Design v2 notes say parent view "waits for G7 (parent accounts and consent)" |
 | Islamic scholars as a role | **Not found** | No scholar role or reviewer role |
 | Schools, boards, institutions, embassies | **Not found** | No organisation or tenant table. Design notes: embassy portal "waits for G8 (organisations)" |
-| Child learner type | Partial | `LearnerType::Child` exists as a label chosen at signup; nothing enforces age, consent or a child-safe mode |
+| Child learner type | Partial | `LearnerType::Child` exists as a label chosen at signup; nothing enforces age, consent or a child-safe mode. `student_profiles.date_of_birth` is a nullable full date (migration 2026_11_29_170000_create_catalog_tables.php line 37) beside `guardian_name`; files 30 and 31 assume year of birth only (see their notes) |
 | Teacher dashboard | Partial | `/teach` and `/teach/cohorts/{cohort}` are **read-only**, real data only. No assignments, scores or exports (design notes) |
 | Tutor panel (Filament) | Built | Cohorts, live sessions, chat; scoped to the tutor (`TutorScope`) |
 | Admin panel (Filament) | Built | Courses, cohorts, lessons, quizzes, dialects, orders, payments, refunds, invoices, users, webhook events, revenue widgets |
@@ -65,7 +65,8 @@ Important correction on content: the "Quran app" today is a **Quranic-Arabic cou
 | AI-generated courses / quizzes / assignments with human review | Not found | Content is authored by humans in Filament (Course, Lesson, Quiz resources) |
 | Adaptive plans, weakness detection, recommendations | Partial | `LearningPathService` and `enrollments/{id}/path`; sequential unlock; daily goal. No weakness analysis or AI recommendations |
 | Escalation from AI to scholar; fatwa gate | Not found | none |
-| RAG over authenticated sources; citation checks | Not found | Only the verbatim Quran table exists as a possible retrieval base |
+| RAG over authenticated sources | Not found | Only the verbatim Quran table exists as a possible retrieval base |
+| Citation checks / string-to-ayah matching | Partial | `QuranMatcher` (matches an arbitrary string to stored ayat, exact and near, with diffs) and `QuranTextNormaliser` exist in `backend/app/Services`. They are not an AI citation verifier but are the natural base for one and for recitation diffing. Read 2026-12-09 |
 | Real-time translation | Not found | none |
 | Independent learning without a teacher | Partial | Self-paced lessons, phrases and quizzes exist alongside cohort model |
 
@@ -76,7 +77,7 @@ Important correction on content: the "Quran app" today is a **Quranic-Arabic cou
 | Tutor profile, cohorts, assigned tutor | Built | `tutor_profiles`, `cohorts`, tutor panel |
 | Scholar/expert registration with credential verification and admin approval | **Not found** | `TutorProfile` exists; no verification, qualification or approval workflow found in the files reviewed (not exhaustively checked) |
 | Specialisation by subject, language, fiqh | Not found | Dialect exists; no fiqh or subject tags on experts |
-| Live group sessions | Built | `live_sessions`, Jitsi (configurable provider), join 10 minutes early, attendance records |
+| Live group sessions | Built | `live_sessions`, Jitsi (configurable provider; the default domain is the PUBLIC `meet.jit.si`, `config/lisan.php` lines 78-80, so not acceptable for child sessions, see file 13 gate D), join 10 minutes early, attendance records |
 | On-demand / expert booking, paid consultations | **Shell** | `experts.tsx` behind `expert_booking` flag (off); "no expert data and no payments yet" |
 | Text chat with tutor | Built | Conversations, Livewire `ChatRoom`, mobile chat, Reverb real-time optional, polling fallback |
 | Human review of AI content, expert performance evaluation | Not found | none |
@@ -92,7 +93,7 @@ Important correction on content: the "Quran app" today is a **Quranic-Arabic cou
 | Assignments, homework, manual grading | **Not found** | none |
 | Examinations, transcripts, promotion, academic year, classrooms | Not found | none |
 | Attendance | Partial | `session_attendances` for live sessions |
-| Certificates | **Partial (stub)** | `certificates` table and model exist; README states the PDF generation is not built |
+| Certificates | **Partial (stub)** | `certificates` table and model exist; `docs/README.md` (not the stock `backend/README.md`) states the PDF generation is not built |
 | Country-specific or school-specific curriculum configuration | Not found | none |
 | Standards (LTI, OneRoster, QTI, xAPI, SCORM) | Not found | none |
 | Tax invoices (ZATCA phase 1) | Built | PDF invoice with QR; refund with credit note. Phase 2 not built |
@@ -119,6 +120,7 @@ Important correction on content: the "Quran app" today is a **Quranic-Arabic cou
 | Offline / low bandwidth | **Shell** | `offline_packs` flag off |
 | Voice-first navigation / voice commands | **Shell** | `voice_commands` flag exists, off (screens not confirmed) |
 | Accessibility | Partial | Design v2 notes list accessibility pass as open (Phase 7 unchecked): "targets, labels, contrast, focus order" not yet verified |
+| Light mode only (plan requirement) | Not met | Dark mode EXISTS in both web and mobile and is to be removed from both when building starts (plan P0-24). Footprint is listed in file 28 section 4: mobile `theme/ThemeProvider.tsx`, `theme/palette.ts` (`darkColors`), `(tabs)/profile.tsx` theme setting; web `resources/css/app.css` (4 dark theme blocks), pre-paint script in `components/layouts/app.blade.php`, `dev/ui-kit.blade.php`, `welcome.blade.php` |
 | Originals vs translations vs AI text clearly separated | Partial | AI labelling exists in the AI shell; Quran text is verbatim with attribution |
 
 ## 9. Brief sections 6 to 8: authenticity, accreditation, child safety
@@ -154,8 +156,8 @@ Important correction on content: the "Quran app" today is a **Quranic-Arabic cou
 
 | Business item (brief 11) | Status |
 |---|---|
-| Paid cohort courses, VAT, invoices, refunds | Built (sandbox gateway; Alinma Pay credentials pending per README) |
-| Free tier, family plans, school licensing, scholarships, sponsorship, donations | Not found (README: pricing shows real course fees, no Free/Plus) |
+| Paid cohort courses, VAT, invoices, refunds | Built (sandbox gateway; Alinma Pay credentials pending per `docs/README.md`) |
+| Free tier, family plans, school licensing, scholarships, sponsorship, donations | Not found (`docs/README.md`: pricing shows real course fees, no Free/Plus) |
 
 ---
 
@@ -183,3 +185,6 @@ Important correction on content: the "Quran app" today is a **Quranic-Arabic cou
 ## 13. Not checked
 
 Real-device behaviour, test results, seeded counts of courses and phrases, whether tutor approval exists beyond the admin panel, whether `voice_commands` has any screen, the Android/iOS build of each variant, and every Blade view in detail. Run the test suite and one walkthrough per surface before quoting any "Built" line externally.
+
+## Change log
+- 2026-12-09 (R-06, R-10): added QuranMatcher and QuranTextNormaliser as Partial string-to-ayah matching; noted dark-mode footprint (light mode only is the plan); noted `student_profiles.date_of_birth` (nullable full date) and `guardian_name`; named `docs/README.md` as the README source; Jitsi default is the public instance. No status downgraded or upgraded without a code read.

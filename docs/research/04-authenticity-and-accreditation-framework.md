@@ -37,7 +37,7 @@ Rows below override any conflicting statement lower in this file. Status: V = Ve
 | Saudi General Presidency of Scholarly Research and Ifta / Council of Senior Scholars | Official ifta in KSA | Hanbali-leaning rulings, animation/images rulings | Not publicly stated | Unverified |
 | UAE: General Authority of Islamic Affairs, Endowments and Zakat (Awqaf); UAE Fatwa Council | Fatwa and mosque/religious content regulation | UAE market | Not publicly stated | Unverified |
 | Jordan: Dar al-Ifta; Royal Aal al-Bayt Institute; Ministry of Awqaf | Fatwa and scholarship | Jordan, plus Amman Message as pluralism reference | Not publicly stated | Unverified |
-| Pakistan: Wafaq-ul-Madaris (Deobandi, Barelvi, Ahl-e-Hadith, Shia, Jamaat-e-Islami boards) and Ittehad-e-Tanzeemat-e-Madaris Pakistan (umbrella) | Madrasa boards that award Shahadah ul Alamiyah (recognised as MA equivalent by HEC) | Curriculum partners and distribution; each board is sectarian-specific, so one endorsement does not cover others | Not publicly stated | Unverified |
+| Pakistan: five separate sectarian madrasa boards, named here from background knowledge (Unverified): Wafaq-ul-Madaris Al-Arabia (Deobandi), Tanzeem-ul-Madaris Ahl-e-Sunnat (Barelvi), Wafaq-ul-Madaris Al-Salafia (Ahl-e-Hadith), Wafaq-ul-Madaris (Shia) (Ja'fari: blocked per policy), Rabita-ul-Madaris Al-Islamia (Jamaat-e-Islami); and Ittehad-e-Tanzeemat-e-Madaris Pakistan (umbrella) | Madrasa boards that award Shahadah ul Alamiyah (recognised as MA equivalent by HEC) | Curriculum partners and distribution; each board is sectarian-specific, so one endorsement does not cover others | Not publicly stated | Unverified |
 | Indonesia: Kemenag (Ministry of Religious Affairs) via Lajnah Pentashih Mushaf Al-Qur'an; MUI | Lajnah Pentashih tashih (proofreading authorisation) of Mushaf and digital Quran in Indonesia; MUI issues fatwas | Indonesian law requires tashih for printed and digital Quran (as understood) | Not publicly stated | Unverified |
 | Malaysia: KDN (Home Ministry) Quranic text licensing board; JAKIM for translations/tafsir | See verification section: KDN licences Quran text incl. digital; JAKIM approves translation/tafsir | Malaysia approval of Quran text/app | Fee/timeline not publicly stated | Partially verified |
 | UK: Muslim Council of Britain, Association of Muslim Schools UK (AMS-UK), Islamic Shari'a Council, Ofsted for school inspection, Independent Schools Inspectorate / Schools Inspection Service | Representative/network bodies; Ofsted inspects, not endorses | Reputation endorsement via AMS-UK; no statutory approval for apps | Not publicly stated | Unverified |
@@ -52,18 +52,20 @@ Rows below override any conflicting statement lower in this file. Status: V = Ve
 
 Product consequences: store a canonical text hash per release; show "reviewed by X, version Y, date" badges only when a letter exists; never display scholar names or logos without written permission.
 
-## 4. Quran-specific rules to build in (common scholarly practice; verify with reviewers)
+## 4. Quran-specific rules to build in (PROPOSALS for the scholarly board; not sourced; schools differ)
+Status of every bullet below: proposal for the board to accept, change or reject. None is cited to a source, and rulings (for example on ritual purity before touching a mushaf) differ between schools, so none is presented as universal.
 - Use an approved digital Mushaf text, not retyped text; ship the exact glyph set (e.g. KFGQPC fonts under their licence).
 - Support only riwayat for which approved text/audio exist (Hafs an Asim first; Warsh, Qalun, Duri etc. only with approved sources).
 - Tajweed colour coding is a visual aid; label which tajweed scheme it follows.
-- Treat the Mushaf with respect in UI: ritual-purity notice (wudu) and no ads/games over ayat; no ayat in reward pop-ups or as game text; no ayat in background music.
+- Treat the Mushaf with respect in UI (proposal; the board decides whether a ritual-purity notice (wudu) is shown, since purity rules for touching a mushaf differ between schools) and no ads/games over ayat; no ayat in reward pop-ups or as game text; no ayat in background music.
 - AI recitation feedback: say it is an aid, not a replacement for a qualified teacher; offer teacher review. Do not issue "ijazah" from software.
 - Translations: use named published translators with licence; label as "meaning translation".
 
 ## 5. Fiqh differences
 - Sunni: four madhhabs (Hanafi, Maliki, Shafii, Hanbali); plus Ahl-e-Hadith/Salafi approaches; Ja'fari (Twelver Shia) and Ibadi are separate.
-- Recommended approach (design): (a) content tagged with a "madhhab profile" in the data model (default: neutral/agreed core: pillars, aqidah basics, adab); (b) ruling-dependent items (wudu details, prayer postures, zakat nisab, funeral, Eid times) shown per selected madhhab; (c) source citations to a named fiqh manual per profile; (d) for kids, teach the agreed core and defer differences to parents/teachers; (e) institutional customers (e.g. Pakistan board, Iranian-aligned school, Saudi MoE) get a locked profile; (f) no cross-madhhab criticism language, mark disputed matters as "scholars differ".
-- Ja'fari requires its own reviewer panel (e.g. recognised hawza/Ayatollah-office content); do not reuse Sunni endorsements.
+- Owner policy (recorded in plan file 20, decision 4): the four Sunni schools (Hanafi, Shafi'i, Maliki, Hanbali) are shown SIDE BY SIDE for every ruling-dependent item (wudu details, prayer postures, zakat nisab, funeral, Eid times), each with a named fiqh manual per school and a 'scholars differ' label. No single view is presented as universal. Ja'fari content is BLOCKED until Ja'fari scholars sit on the board; Ibadi and others are not supported until a board decision.
+- Proposals for the board: (a) content tagged with a madhhab profile in the data model; (b) for kids, an agreed core (pillars, aqidah basics, adab) with differences shown side by side or deferred to parents and teachers, as the board decides; (c) per-madhhab filtering is an OPTIONAL view only (never the default, never the only view); (d) institutional customers may request a locked view only after board approval; (e) no cross-madhhab criticism language.
+- Ja'fari needs its own reviewer panel (recognised hawza or marja office content); do not reuse Sunni endorsements, and do not build from Ja'fari sources until that panel exists.
 - Status: design recommendation; Unverified as to partner availability.
 
 ## 6. Hadith grading
@@ -72,22 +74,20 @@ Product consequences: store a canonical text hash per release; show "reviewed by
 - Data model: hadith record = text, source, number, grade, grader, reviewer, status. Unverified (policy).
 
 ## 7. Depicting Prophets and Companions in animation
-- Scholarly landscape (general understanding, Unverified in this session):
-  - (Background text below is superseded by the sourced list in the verification section above; examples of apps are withdrawn.)
-  - Prophets: the large majority of contemporary scholars, including Al-Azhar's historic positions and the Saudi Council of Senior Scholars, prohibit physically depicting Prophets (and often the Rightly-Guided Caliphs and sometimes all Companions) in film/animation, citing reverence and risk of mockery. Al-Azhar has issued statements against dramatisation of the Prophets and Companions (e.g. on "The Message"-era productions and the 2012 Innocence of Muslims controversy context); the Islamic Fiqh Academy has addressed it in resolutions (verify numbers).
-  - Shia scholars hold differing views, with some allowance for depiction in Iranian works (e.g. "Muhammad: The Messenger of God", 2015), and Sunni bodies objected.
-  - Some scholars permit depiction of Companions in limited, respectful roles; positions differ by body.
-- What existing children's apps/products do (general knowledge, not verified this session): the common safe pattern is not to show Prophets' faces/forms at all; use light/flame, silhouettes from behind, narration only, or calligraphy; Companions shown rarely or as faceless/silhouette figures; stories told via objects, maps, nature, voice-over. Examples reputed to follow this: Mishary Alafasy-type story channels, Omar & Hana, Miniature Muslim-style content, Billionaire Studios' approaches; the Egyptian series "Prophet stories" use narration. Confirm each before citing publicly.
+- Scholarly landscape: see the sourced list in the verification section above (item 4). The earlier unsourced background paragraph (Council of Senior Scholars, Al-Azhar and Fiqh Academy claims, and app examples) was deleted on 2026-12-09 (R-09) because it was superseded and unsourced.
 - Our rule (proposal): No visual depiction of any Prophet, the Prophet's family, the Rightly-Guided Caliphs; Companions only as non-identifiable silhouettes or avoided; no voice acting as Prophets; do not display Prophets' names with images of "angel figures" (no angels depicted); jinn/Satan not depicted as characters scary for kids. Provide a per-country "strict" and "standard" setting only if reviewers agree. Make this a release gate (see doc 13 checklist for content flags).
 - Animals/figurative art for kids: majority of contemporary rulings allow cartoons of non-Prophet characters for children; some stricter Salafi views oppose any animate imagery. Offer a "no-faces" mode for conservative schools (design option).
 
 ## 8. Suggested path
-1. Day 0: source text/audio only from licensed/approved sources (KFGQPC developer platform; Tanzil is a community source and should not be treated as certified).
+1. Day 0: for the flagged slice use Tanzil (CC BY 3.0, verbatim, credit and link; see files 06 and 27). Tanzil's own page says its text was 'examined thoroughly against Medina Mushaf' in a manual verification step and that Uthmani and Imlaei forms were 'derived automatically from the core text'; it does not name the King Fahd Complex (https://tanzil.net/docs/tanzil_project, fetched 2026-12-09). Tanzil is a community source, not certified. Use KFGQPC developer-platform text and fonts only after its terms are read and written permission is obtained (terms unread; fonts reported proprietary, file 27).
 2. Form an in-house scholarly review board (named, with ijazah, reputable) with written reviewer protocol and version-tagged sign-off logs.
-3. Seek per-country letters in the order of the target market: KSA/Egypt first for Arabic/Quran, then Indonesia (tashih), Malaysia (JAKIM), Pakistan (relevant board), UK (AMS-UK network).
+3. Seek per-country letters in the order of the target market: KSA/Egypt first for Arabic/Quran, then Indonesia (tashih), Malaysia (KDN for Quran text; JAKIM for translation/tafsir), Pakistan (relevant board), UK (AMS-UK network).
 4. Do not advertise endorsement until a signed letter is held; keep letters scoped to version.
 
 ## References (with date seen)
 - https://qurancomplex.gov.sa/en/?p=394 (KFGQPC divisions) seen 2026-12-09, Partially verified.
 - https://qurancomplex.gov.sa/en/?p=5536 (KFGQPC developer content, per search snippet) seen 2026-12-09, Partially verified.
 - All other claims: from background knowledge; no URL fetched; **Unverified**. Primary sources to check: azhar.eg, dar-alifta.org, iifa-aifi.org, kemenag.go.id (Lajnah Pentashih), islam.gov.my (JAKIM), wafaqulmadaris.org, ams-uk.org, ofsted.gov.uk.
+
+## Change log
+- 2026-12-09 (R-07, R-09, R-19, R-20 from file 32): section 5 rewritten to side-by-side policy with Ja'fari gate (per-madhhab filter optional only); superseded unsourced paragraph in section 7 deleted; section 4 marked as board proposals; section 8 step 1 aligned to plan (Tanzil for slice, KFGQPC only after written permission, Tanzil wording quoted from its page, fetched 2026-12-09); Pakistan boards named separately (Unverified background); Malaysia step reworded to KDN/JAKIM. Evidence statuses unchanged.

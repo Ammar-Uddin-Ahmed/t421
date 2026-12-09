@@ -17,7 +17,7 @@
 5. **No competitor shows an institution product in a form we could verify.** Only Arabius (Corporate Solutions logos, no detail) and AlifBee (links to "For Business/Educators", out of scope) hint at one.
 6. **Nobody states native-speaker or scholar review of the text content.** Arabius says guides are native Saudi and trained; Lahja says audio is native-recorded. Reviewer process for written content: Not stated by any.
 7. **Duolingo Max (AI roleplay/video call) does not list Arabic** in any source found, but the official language list was not read, so this stays Partially verified.
-8. **Speech tech:** Whisper-class models are far worse on dialects than MSA (15.8% vs 57.9% WER, one zero-shot study). Azure is the only major vendor with per-country Arabic STT locales including ar-SA, but Azure pronunciation assessment for Arabic could not be confirmed. Children's Arabic ASR data is tiny.
+8. **Speech tech:** Whisper-class models are far worse on dialects than MSA (15.8% vs about 57.5% WER, one zero-shot study; no Saudi or Najdi set in that study). Azure is the only major vendor with per-country Arabic STT locales including ar-SA, but Azure pronunciation assessment for Arabic could not be confirmed. Children's Arabic ASR data is tiny.
 
 ---
 
@@ -215,7 +215,7 @@ Columns: Arab = Arabius, Duo = Duolingo, Mon = Mondly, Kal = Kaleela, Pim = Pims
 | 20 | Leagues / leaderboards / friends | PS (rankings) | FS | PS | NV | NS | NV | PS (weekly racing) | FS |
 | 21 | Hands-free / audio-first mode | NS | NS | FS (notes) | NS | FS | NV | PS | NV |
 | 22 | Offline use | NV | NV | NV | NV | FS | NV | FS | NV |
-| 23 | Learn from own language (UI localisation) | NS (EN) | FS (33) | FS (31 per notes) | FS (10) | PS (3) | FS (8-9) | PS (4) | NS (EN) |
+| 23 | Learn from own language (UI localisation) | NS (EN) | FS (33) | FS (31 per notes) | FS (10 course languages, not UI languages) | PS (3) | FS (8-9) | PS (4) | NS (EN) |
 | 24 | Latin transliteration / Arabizi aid | NS | PS (Arabeezy per 2019 report) | FS (notes) | FS (notes) | NV | NV | NV | FS (Arabizi hints) |
 | 25 | Islamic/Quranic content | NS | NS | NS | NS | NS | NS | NS | NS |
 | 26 | Kids version / child-specific mode | NS | NV | PS (kids version per notes) | NS | NS | NS | NS | NS |
@@ -256,7 +256,7 @@ All pricing is vendor-listed or third-party as marked; confirm before budgeting.
 | **Google Cloud** (https://docs.cloud.google.com/text-to-speech/docs/list-voices-and-types ; https://docs.cloud.google.com/speech-to-text/docs/models/chirp-3) | STT Chirp 3 lists ar-SA and ar-EG (Preview per page; one page says batch only for those). TTS: single code ar-XA = MSA, 38 voices (30 Chirp3-HD, 4 WaveNet, 4 Standard) in the first part of the page read | Not stated | Not read | No | Partially verified |
 | **ElevenLabs** (https://elevenlabs.io/speech-to-text/arabic , https://elevenlabs.io/text-to-speech/arabic) | Scribe STT claims MSA, Egyptian, Levantine, Gulf, Maghrebi; FAQ puts Arabic in the "Good" tier (10-25% WER); page figures conflict (3.1% vs 11.1% FLEURS) so treat as vendor claims. TTS page names no dialects; "adapts to regional accents" only; a separate Egyptian-accent TTS page exists | Not stated | Scribe $0.40/hour (vendor, promo noted) | Not mentioned | Partially verified |
 | **OpenAI** (https://developers.openai.com/api/docs/models/gpt-4o-transcribe) | Arabic in supported list per secondary sources; no official dialect statement; a forum report says GPT-4o voice output in Arabic dialects was poor | Not stated | gpt-4o-transcribe about $0.006/min, mini $0.003/min (secondary; one snippet marks the page deprecated) | No | Partially verified; dialect claims Unverified |
-| **Whisper (open weights)** | Zero-shot study: large-v3 about 15.8% WER on MSA vs about 57.9% on dialects (https://arxiv.org/pdf/2511.18774). Casablanca (Moroccan) v2 WER 0.52 (https://arxiv.org/html/2410.04527v1). Fine-tuning helps (https://arxiv.org/pdf/2506.02627) | Whisper struggles on child speech (Arabic Little STT, https://arxiv.org/pdf/2510.23319) | Self-host compute | No | Partially verified (papers differ in normalisation) |
+| **Whisper (open weights)** | Zero-shot study: large-v3 about 15.8% WER on MSA vs about 57.5% on dialects (paper text: 15.79 MSA average and 57.46 Casa-Dialects average, read 2026-12-09 at arxiv.org/html/2511.18774; the Table 1 row was hard to read; dialects are Algerian, Jordanian, Palestinian, Emirati, Yemeni plus external Egyptian and Moroccan sets; NO Saudi or Najdi set, which matters because Saudi/Gulf is the launch accent). Partially verified (https://arxiv.org/pdf/2511.18774). Casablanca (Moroccan) v2 WER 0.52 (https://arxiv.org/html/2410.04527v1). Fine-tuning helps (https://arxiv.org/pdf/2506.02627) | Whisper struggles on child speech (Arabic Little STT, https://arxiv.org/pdf/2510.23319) | Self-host compute | No | Partially verified (papers differ in normalisation) |
 | **HUMAIN Voice** (Saudi) (https://www.middleeastainews.com/p/humain-launches-arabic-first-voice , dated 2026-11-20) | Claims Najdi, Hijazi, Khaleeji, Arabic-English code-switching; ASR (Bayan), phone-band ASR (Nida), TTS (Nebula) per search snippet of docs; open-weight Lite-80M (Apache 2.0) is described inconsistently ("released" vs "coming soon") | Not stated | Not stated | Not stated | Partially verified; no independent benchmarks seen; SDAIA's own speech models: Unverified (not found) |
 | **Saudi dialect research baseline** | MMS-1B fine-tuned on SADA with 4-gram LM: WER 40.9%, CER 17.6% on SADA clean test (https://arxiv.org/abs/2508.12968) | TV adult speech | Free research models | No | Verified (paper) |
 | **Open dialect TTS** | Habibi, unified-dialectal open-source TTS benchmarked against ElevenLabs on 7 dialects incl. Saudi, Egyptian, Levantine (https://arxiv.org/html/2601.13802v2) | Not stated | Open | Not stated | Partially verified (not tested) |
@@ -319,3 +319,6 @@ Speech technology: Azure https://learn.microsoft.com/en-us/azure/ai-services/spe
 Internal: c:\laragon\www\t421\docs\01-competitor-research.md ; the two PDFs named in the brief.
 
 Items not researched (Unverified by omission): Google Play listings, Arabius privacy-policy text, Duolingo official Max language list, Mondly official pages, Madinah Arabic / Bayyinah / Preply / italki beyond the 01 doc, SDAIA speech models, Azure Arabic pronunciation-assessment locale list.
+
+## Change log
+- 2026-12-09 (R-13, R-21): Whisper dialect figure corrected to about 57.5% and 'no Saudi dialect' added; Kaleela '10' labelled as course languages in matrix row 23. Statuses unchanged.
