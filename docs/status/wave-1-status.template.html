@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lisan Wave 1 Status</title>
+<meta name="claude:search" content="Status report for the Lisan learning platform after its first safety and security build wave. It shows every planned feature as a tick, half or empty mark grouped by phase, the test results, decisions waiting for the owner and ranked risks. Reads like a project handover ledger in emerald and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a status report a manager scans in one minute, then checks line by line
+   IDEA a builder's handover ledger: every feature is a square on the site plan, filled as it is built
+   PICTURE 96 squares grouped by phase, coloured done / partly built / not started
+   COLOUR Lisan emerald #187A56 band, white paper, ink, gold #C8A24A for what needs the owner
+   TYPE Readex Pro (the app's Arabic-friendly display face) + Inter
+   LAYOUT emerald band: finding and figures left, square plan right; phone: stacked, plan under the figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1613);--ink:light-dark(#14201b,#e6efe9);--soft:light-dark(#4d5c55,#a5b5ad);--line:light-dark(#dfe6e2,#26332d);--em:#187A56;--emd:light-dark(#0f5a3f,#0b3a29);--part:light-dark(#86c6a8,#3f8f6b);--none:light-dark(#e9eeeb,#24302a);--gold:#C8A24A;--goldt:light-dark(#fbf3df,#2d2615);--card:light-dark(#f7faf8,#141e1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Readex Pro',Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--emd);color:#f1f8f4}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:start}
+.hero h1{font-size:clamp(32px,4.2vw,50px);text-wrap:balance}
+.hero p{color:#cfe5d9;max-width:60ch;margin:14px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-top:26px}
+.fig{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px}
+.fig b{display:block;font:600 clamp(26px,3vw,34px)/1 'Readex Pro',sans-serif;white-space:nowrap}
+.fig span{font-size:13.5px;color:#cfe5d9}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.ph h3{font:600 13.5px/1.3 Inter,sans-serif;color:#cfe5d9;margin:0 0 6px}
+.sq{display:flex;flex-wrap:wrap;gap:4px}
+.sq i{width:16px;height:16px;border-radius:4px;background:rgba(255,255,255,.14)}
+.sq i.part{background:#86c6a8}.sq i.done{background:var(--gold)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:13.5px;color:#cfe5d9}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.waves{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:18px}
+.wv{border-top:6px solid var(--none);padding-top:8px;font-size:14px}
+.wv.ok{border-color:var(--em)}.wv.stop{border-color:var(--gold)}
+.wv b{display:block;font-family:'Readex Pro',sans-serif}
+.wv span{color:var(--soft)}
+section h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:6px}
+section .lead{color:var(--soft);margin:0 0 18px;max-width:75ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:start;font-weight:600;font-size:13.5px;color:var(--soft);border-bottom:1.5px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--goldt);color:light-dark(#7a5a12,#e5c983);white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.box h3{font-size:18px;margin-bottom:10px}
+ul.items{list-style:none;margin:0;padding:0}
+ul.items li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+ul.items li:last-child{border-bottom:0}
+.m{width:18px;height:18px;border-radius:5px;margin-top:3px;border:1.5px solid var(--soft)}
+.m.done{background:var(--em);border-color:var(--em);position:relative}
+.m.done::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.m.part{background:linear-gradient(135deg,var(--part) 50%,transparent 50%);border-color:var(--em)}
+.id{color:var(--soft);font-size:13px;white-space:nowrap;margin-inline-end:6px}
+.note{display:block;color:var(--soft);font-size:13.5px}
+.risk li{grid-template-columns:2.2em minmax(0,1fr)}
+.risk b.r{font-family:'Readex Pro',sans-serif;color:var(--em)}
+.nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14.5px;margin-top:22px}
+.nav a{color:#f1f8f4}
+footer{color:var(--soft);font-size:13.5px;border-top:1px solid var(--line)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft);font-size:12.5px;flex:none;width:7.5em}.waves{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Wave 1 is built: every safety gate is in and enforced on the server</h1>
+      <p>Lisan has two apps (Quran and Arabic), each on web and mobile: four surfaces on one platform. Wave 1 closed the open safety gaps and stopped for the owner's go-ahead. No feature counts as done yet: the definition of done needs end-to-end tests, and adding that tooling needs approval (decision D-1).</p>
+      <div class="figs">
+        <div class="fig"><b>{{TOTAL}}</b><span>planned features</span></div>
+        <div class="fig"><b>0</b><span>done</span></div>
+        <div class="fig"><b>{{PART}}</b><span>partly built</span></div>
+        <div class="fig"><b>{{NOT}}</b><span>not started</span></div>
+        <div class="fig"><b>349/350</b><span>backend tests pass, 1 skipped, 0 failed</span></div>
+      </div>
+      <nav class="nav" aria-label="Sections"><a href="#wave1">Wave 1</a><a href="#tests">Tests</a><a href="#decisions">Decisions</a><a href="#risks">Risks</a><a href="#features">All features</a></nav>
+    </div>
+    <div>
+      <div class="plan" id="plan" aria-label="Every planned feature as a square, by phase"></div>
+      <div class="key"><span><i style="background:var(--gold)"></i>Done</span><span><i style="background:#86c6a8"></i>Partly built</span><span><i style="background:rgba(255,255,255,.14)"></i>Not started</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="wave1">
+  <div class="wrap">
+    <h2>Wave 1 closed the safety gaps, all switched off by default</h2>
+    <p class="lead">Each item is enforced on the server, has backend tests, works in English and Arabic, and covers both brands. Each stays partly built until end-to-end tests exist.</p>
+    <div class="waves" aria-label="Waves">
+      <div class="wv ok"><b>Wave 0</b><span>Stabilise: done</span></div>
+      <div class="wv stop"><b>Wave 1</b><span>Safety: done, paused</span></div>
+      <div class="wv"><b>Wave 2</b><span>Platform</span></div>
+      <div class="wv"><b>Wave 3</b><span>Quran depth</span></div>
+      <div class="wv"><b>Wave 4</b><span>Speech and AI</span></div>
+      <div class="wv"><b>Wave 5</b><span>Blocked items</span></div>
+    </div>
+    <div class="scroll" style="margin-top:22px">
+      <table class="stack">
+        <thead><tr><th>Item</th><th>What now exists</th><th>Tests</th></tr></thead>
+        <tbody id="w1"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tests" style="background:var(--card)">
+  <div class="wrap cols">
+    <div>
+      <h2>Tests at commit 522c240</h2>
+      <p class="lead">Run on the in-memory test database; the development database was not touched.</p>
+      <table>
+        <thead><tr><th>Check</th><th class="n">Run</th><th class="n">Passed</th><th class="n">Skipped</th><th class="n">Failed</th></tr></thead>
+        <tbody>
+          <tr><td>Backend (PHPUnit)</td><td class="n">350</td><td class="n">349</td><td class="n">1</td><td class="n">0</td></tr>
+          <tr><td>Mobile type check, both apps</td><td class="n">1</td><td class="n">1</td><td class="n">0</td><td class="n">0</td></tr>
+          <tr><td>Builds: Lisan Pro and Lisan Quran, Android and web</td><td class="n">4</td><td class="n">4</td><td class="n">0</td><td class="n">0</td></tr>
+          <tr><td>End-to-end, 4 surfaces</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:10px">The skipped test needs PostgreSQL (database rule on publishing phrases). Lint: 0 errors, 6 older warnings. Wave 0 baseline at 5d3a22e: 262 run, 261 passed, 1 skipped.</p>
+    </div>
+    <div class="box">
+      <h3>Before and after Wave 1</h3>
+      <table>
+        <thead><tr><th>Features</th><th class="n">Wave 0</th><th class="n">Wave 1</th></tr></thead>
+        <tbody>
+          <tr><td>Done</td><td class="n">0</td><td class="n">0</td></tr>
+          <tr><td>Partly built</td><td class="n">37</td><td class="n">{{PART}}</td></tr>
+          <tr><td>Not started</td><td class="n">59</td><td class="n">{{NOT}}</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:10px">96 rows: 84 from the original register (F-042 merged into F-096) plus 13 brief features that had no row (F-105 to F-117). Prizes and physical gifts (F-084, F-085) are out of scope.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="decisions">
+  <div class="wrap">
+    <h2>Nine decisions are waiting; D-1 blocks every "done"</h2>
+    <p class="lead">Prepared, not taken. Recommendations are mine; the choice belongs to the owner, the board or counsel.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>#</th><th>Decision</th><th>Owner</th><th>Recommended</th><th>Needed by</th></tr></thead>
+        <tbody id="dec"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="risks" style="background:var(--card)">
+  <div class="wrap cols">
+    <div>
+      <h2>Risks, highest first</h2>
+      <ul class="items risk" id="risk"></ul>
+    </div>
+    <div>
+      <h2>Phase 0 and the Phase 1 slice</h2>
+      <div class="box" style="margin-top:12px"><h3>Phase 0 research</h3><ul class="items" id="p0"></ul></div>
+      <div class="box" style="margin-top:16px"><h3>Phase 1 slice</h3><ul class="items" id="p1"></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <h2>All {{TOTAL}} features by phase</h2>
+    <p class="lead">Ticked = done; half = partly built (what exists is noted); empty = not started. Source: file 07, recounted at 522c240.</p>
+    <div class="cols" id="list"></div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Sources in the repository: docs/research/07 (feature register), docs/plan/20 section 15 (waves, decisions), docs/research/33 section 9 (code inventory), 42 (third parties), 43 (AI moderation design). Branch phase-1/slice, nothing pushed or deployed. Two Claude sessions worked on the branch; lesson video work (commits 8c28403, 3c16fd8) came from the parallel session.</div></footer>
+
+<script>
+{
+const DATA=/*DATA*/[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mark=st=>`<span class="m ${st==='done'?'done':st==='part'?'part':''}" role="img" aria-label="${st==='done'?'Done':st==='part'?'Partly built':'Not started'}"></span>`;
+
+document.getElementById('plan').innerHTML=DATA.map(p=>`<div class="ph"><h3>Phase ${esc(p.phase)} · ${esc(p.title.split(' (')[0])}</h3><div class="sq">${p.items.map(i=>`<i class="${i.st}" title="${esc(i.id+' '+i.name)}"></i>`).join('')}</div></div>`).join('');
+
+document.getElementById('list').innerHTML=DATA.map(p=>{
+  const part=p.items.filter(i=>i.st==='part').length;
+  return `<div class="box"><h3>Phase ${esc(p.phase)}: ${esc(p.title)}</h3><p class="note" style="margin:-4px 0 8px">${p.items.length} features · ${part} partly built · ${p.items.length-part} not started</p><ul class="items">${p.items.map(i=>`<li>${mark(i.st)}<span><span class="id">${esc(i.id)}</span>${esc(i.name)}${i.note?`<span class="note">${esc(i.note)}</span>`:''}</span></li>`).join('')}</ul></div>`;
+}).join('');
+
+const W1=[
+ ['F-103 Server feature flags','Flags per environment and per app, audited, switched in the admin or console; a per-app value can only switch a feature off; turning one on in production needs an approval reference','11'],
+ ['G-1 Live video','Kill switch (off by default) on web, API and both apps; child accounts can never get a join link','9'],
+ ['G-2 Parent sign-up','Sign-up and child creation off until counsel picks the verification method','in 9 above'],
+ ['G-3 Mobile reader','Reader screen and button follow the server reader flag','type check'],
+ ['F-100 Password reset','Web, API, both apps; single use, 60 minutes, no account enumeration, rate limits, signs out everywhere','7'],
+ ['F-100 Devices and staff MFA','Sign out everywhere; authenticator app or email codes on both panels (optional until D-2)','9'],
+ ['F-101 Chat safety','Report, block, admin moderation queue (hide, dismiss, suspend); chat closed to child accounts','8'],
+ ['F-090 Third parties','No tracking SDK in any app; Google Fonts removed; list published at /third-parties on both sites','4'],
+ ['F-081 Leaderboard','Opt-in; children never listed or shown one; one leaderboard per app','5'],
+ ['F-093 AI and children','Hard server rule: AI refused for child accounts; moderation design written (file 43)','4'],
+ ['Date of birth removal','Runbook, backup and rollback steps, verification command; not run anywhere','2']];
+document.getElementById('w1').innerHTML=W1.map(r=>`<tr><td data-l="Item"><b>${esc(r[0])}</b></td><td data-l="Now">${esc(r[1])}</td><td data-l="Tests" class="n">${esc(r[2])}</td></tr>`).join('');
+
+const DEC=[
+ ['D-1','Add end-to-end test tooling: Playwright (websites and the apps\' web builds), Maestro (native Android)','Owner','Approve both','Before Wave 2'],
+ ['D-2','Require MFA for all staff','Owner','Yes','Before first deployment'],
+ ['D-3','YouTube and Vimeo lesson videos on pages children can open','Owner','Click-to-load for all; self-hosted video only for children','Before children open lessons'],
+ ['D-4','Approve design v5 "Riwaq"','Owner','Decide; Wave 2 builds logic first meanwhile','Start of Wave 2'],
+ ['D-5','Age check for learners who sign up themselves','Counsel','Interim "I am 18 or older" step, confirmed per market','Before public launch'],
+ ['D-6','Remove two unused mobile packages (netinfo, expo-device)','Owner','Remove','Any time'],
+ ['D-7','AI pass marks, log retention, which ages could ever use AI','Owner, counsel','As proposed in file 43; under 13 never in v1','Before Wave 4'],
+ ['D-8','How long to keep chat reports and hidden messages','Counsel','Reports 12 months, hidden messages 90 days','Before launch'],
+ ['D-9','Opening child chat, live video or parent sign-up in a live environment','Owner','Keep off; written approval per environment','Ongoing']];
+document.getElementById('dec').innerHTML=DEC.map(r=>`<tr><td data-l="#"><span class="pill">${esc(r[0])}</span></td><td data-l="Decision">${esc(r[1])}</td><td data-l="Owner">${esc(r[2])}</td><td data-l="Recommended">${esc(r[3])}</td><td data-l="Needed by">${esc(r[4])}</td></tr>`).join('');
+
+const RISK=[
+ 'No end-to-end tests on any surface: screens can break without a failing test, and no feature can be signed off as done.',
+ 'A child who signs up as an adult skips every child protection; age assurance is still a counsel decision (D-5).',
+ 'Live video still points to public Jitsi rooms; it is switched off, but switching it on before a provider decision would reopen the risk.',
+ 'YouTube and Vimeo players can load on lesson pages children can open (D-3).',
+ 'Two sessions edited the same branch; one commit carried the other session\'s lesson changes. Coordination now in place.',
+ 'The scholarly board is not formed, which blocks all religious content (Phases 2, 3 and 5).',
+ 'Arabic text in Wave 1 was written by Claude and needs a native reviewer.',
+ 'New database changes (flags, MFA, chat moderation, leaderboard opt-in) have not been applied to the development database; run the migrations locally when ready.'];
+document.getElementById('risk').innerHTML=RISK.map((r,i)=>`<li><b class="r">${i+1}</b><span>${esc(r)}</span></li>`).join('');
+
+const P0=[['done','P0-01 Codebase check'],['done','P0-02 Competitor and own-app analysis'],['done','P0-06 Master feature table'],['done','P0-22 Research clean-up'],['done','P0-23 Independent review'],['done','P0-24 Design intake'],
+ ['part','P0-03 Islamic AI directory'],['part','P0-04 Approved sources (3 sites unread)'],['part','P0-07 Accreditation roadmap'],['part','P0-08 Curriculum by country'],['part','P0-09 Compliance, DPIA, consent text'],['part','P0-10 Data residency'],['part','P0-11, P0-12 Cost model'],['part','P0-13 Stack memo'],['part','P0-14 Quran Foundation terms'],['part','P0-15 Licence messages (not sent)'],['part','P0-16 LMS standards'],['part','P0-17 Offline design'],['part','P0-18 Payments for sessions'],['part','P0-21 Research register'],
+ ['none','P0-05 Choose sources (board)'],['none','P0-19 Board charter (criteria drafted)'],['none','P0-20 Content policy (board)']];
+document.getElementById('p0').innerHTML=P0.map(r=>`<li>${mark(r[0])}<span>${esc(r[1])}</span></li>`).join('');
+const P1=[['part','Parent signs up, adds a child with an age band (gated off)'],['part','Consent with version, time and withdrawal'],['part','Quran app shell, web and mobile, light mode'],['part','Quran reader from Tanzil text, behind an off flag'],['part','Progress shown in the parent portal'],['part','Two websites and two distinct mobile apps (design v5, awaiting approval)'],['part','Email verification, password reset, token expiry'],['part','Date of birth removal (prepared, not run)']];
+document.getElementById('p1').innerHTML=P1.map(r=>`<li>${mark(r[0])}<span>${esc(r[1])}</span></li>`).join('');
+}
+</script>
+</body>
+</html>
