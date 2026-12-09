@@ -4,7 +4,7 @@
 @php
     $tones = ['teal' => 'bg-teal', 'em' => 'bg-em', 'ink' => 'bg-ink-surface', 'live' => 'bg-live'];
 @endphp
-<div {{ $attributes->class(['relative overflow-hidden rounded-[28px] text-white [&>*:not(.star-pattern)]:relative', $tones[$tone] ?? $tones['teal'], 'hero-gradient' => $gradient && $tone === 'teal']) }}>
+<div {{ $attributes->class(['relative overflow-hidden rounded-[28px] text-white [&>*:not(.star-pattern):not(.skyline)]:relative', $tones[$tone] ?? $tones['teal'], 'hero-gradient' => $gradient && $tone === 'teal']) }}>
     <x-star-pattern />
     {{ $slot }}
 </div>

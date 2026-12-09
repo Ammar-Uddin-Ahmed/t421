@@ -4,7 +4,8 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
-import { Button, Card, IconTile, Text, type IconName } from '@/ui';
+import { Button, Card, IconTile, Text, type IconName, AmbientBackground } from '@/ui';
+import { useTopInset } from '@/hooks/useTopInset';
 import { useTheme } from '@/theme';
 
 /** v2 page shell: paper background, real safe-area insets, 20px side padding, optional pull to refresh. */
@@ -28,8 +29,11 @@ export function V2Screen({
   contentStyle?: StyleProp<ViewStyle>;
 }) {
   const c = useTheme();
+  const topInset = useTopInset();
   return (
-    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.paper }}>
+    <SafeAreaView edges={edges.filter((e) => e !== 'top')} style={{ flex: 1, backgroundColor: c.paper }}>
+      <AmbientBackground />
+      {edges.includes('top') ? <View style={{ height: topInset }} /> : null}
       {scroll ? (
         <ScrollView
           contentContainerStyle={[{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32, gap }, contentStyle]}
@@ -81,7 +85,11 @@ export function V2Empty({
           {body}
         </Text>
       ) : null}
-      {action ? <Button label={action} onPress={onAction} variant="quiet" size="sm" /> : null}
+      {action ? (
+        <View style={{ alignSelf: 'center', alignItems: 'center' }}>
+          <Button label={action} onPress={onAction} variant="quiet" size="sm" />
+        </View>
+      ) : null}
     </View>
   );
 }

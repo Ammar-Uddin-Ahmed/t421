@@ -6,7 +6,7 @@ import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { useCurrentLesson } from '@/hooks/useCurrentLesson';
 import { features } from '@/lib/features';
 import { onDark } from '@/theme';
-import { Button, Card, Chip, HeroPanel, Text } from '@/ui';
+import { Button, Card, Chip, CurvedHeader, HeroPanel, Text } from '@/ui';
 
 /**
  * Speak tab. Voice scoring is not built, so this opens the current lesson in listen-and-read mode (the existing lesson
@@ -18,10 +18,10 @@ export default function Speak() {
   const href = current.href;
 
   return (
-    <V2Screen>
-      <Text variant="h1" accessibilityRole="header" style={{ fontSize: 28, lineHeight: 33 }}>
-        {t('tabs.speak')}
-      </Text>
+    <V2Screen contentStyle={{ paddingBottom: 120 }}>
+      <View style={{ marginHorizontal: -20, marginTop: -12 }}>
+        <CurvedHeader title={t('tabs.speak')} />
+      </View>
       {current.isLoading ? (
         <V2Loading />
       ) : current.enrollments.isError && !current.enrollments.data ? (

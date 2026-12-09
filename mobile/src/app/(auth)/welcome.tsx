@@ -7,21 +7,24 @@ import { useTranslation } from 'react-i18next';
 import { useDialects } from '@/api/hooks';
 import type { LearnerType, TrackCode } from '@/api/types';
 import { setLanguage, useDirection, type Language } from '@/i18n';
+import { useTopInset } from '@/hooks/useTopInset';
 import { accentPref } from '@/lib/accentPref';
 import { prefsStorage } from '@/lib/storage';
+import { LOCKED_TRACK } from '@/lib/variant';
 import { onDark, useTheme } from '@/theme';
-import { Button, Chip, HeroPanel, Icon, IconButton, LogoMark, Meter, RadioOption, Text } from '@/ui';
+import { Button, Chip, HeroPanel, Icon, IconButton, LogoMark, Meter, RadioOption, Text, AmbientBackground } from '@/ui';
 
 const TOTAL = 4;
 const ACCENTS_SHOWN = 5;
 
 export default function Welcome() {
   const c = useTheme();
+  const topInset = useTopInset();
   const { t } = useTranslation();
   const { lang } = useDirection();
   const dialects = useDialects();
   const [step, setStep] = useState(0);
-  const [track, setTrack] = useState<TrackCode | null>(null);
+  const [track, setTrack] = useState<TrackCode | null>(LOCKED_TRACK);
   const [learner, setLearner] = useState<LearnerType | null>(null);
   const [accent, setAccent] = useState<number | null>(null);
   const [allAccents, setAllAccents] = useState(false);
@@ -35,9 +38,12 @@ export default function Welcome() {
       if (p.learnerType) setLearner(p.learnerType);
     });
     accentPref.get().then(setAccent);
+    if (LOCKED_TRACK) void prefsStorage.merge({ track: LOCKED_TRACK });
   }, []);
 
-  const goTo = (next: number) => {
+  // A single-track app skips the track step.
+  const goTo = (target: number, from = step) => {
+    const next = LOCKED_TRACK && target === 1 ? (from < 1 ? 2 : 0) : target;
     setStep(next);
     void prefsStorage.merge({ onboardingStep: next });
   };
@@ -69,7 +75,9 @@ export default function Welcome() {
   const shown = allAccents ? list : list.slice(0, ACCENTS_SHOWN);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
+      <AmbientBackground />
+      <View style={{ height: topInset }} />
       <View style={{ paddingHorizontal: 20, paddingTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }}>
         {step > 0 ? <IconButton icon="back" label={t('common.back')} onPress={() => goTo(step - 1)} /> : <LogoMark size={40} />}
         <View style={{ flex: 1 }}>

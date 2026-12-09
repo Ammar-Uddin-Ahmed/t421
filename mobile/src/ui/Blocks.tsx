@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { layout, useTheme } from '@/theme';
 
 import { Chip } from './Chip';
+import { useGlassStyle } from './glass';
 import { Icon, type IconName } from './Icon';
 import { Avatar, Card } from './Surfaces';
 import { Text } from './Text';
@@ -21,19 +22,21 @@ export type TabItem = { key: string; label: string; icon: IconName; badge?: numb
 export function TabBar({ items, activeKey, onPress }: { items: TabItem[]; activeKey: string; onPress: (key: string) => void }) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
+  const glass = useGlassStyle({ strong: true });
+  // Glass: a floating pill over the screen (the raised centre button keeps its bump above the pill).
   return (
+    <View style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 10) }}>
     <View
       accessibilityRole="tablist"
       style={{
         flexDirection: 'row',
         alignItems: 'flex-start',
-        backgroundColor: c.card,
-        borderTopWidth: 1,
-        borderTopColor: c.line,
+        ...glass,
+        borderRadius: 28,
         paddingTop: 8,
         paddingHorizontal: 6,
-        paddingBottom: Math.max(insets.bottom, 12),
-        minHeight: 54 + Math.max(insets.bottom, 12),
+        paddingBottom: 8,
+        minHeight: 64,
       }}>
       {items.map((t) => {
         const on = t.key === activeKey;
@@ -52,13 +55,14 @@ export function TabBar({ items, activeKey, onPress }: { items: TabItem[]; active
                   width: layout.micButton,
                   height: layout.micButton,
                   borderRadius: layout.micButton / 2,
-                  backgroundColor: on ? c.teal : c.gold,
+                  backgroundColor: t.center || on ? c.teal : c.gold,
                   alignItems: 'center',
                   justifyContent: 'center',
                   borderWidth: 6,
                   borderColor: c.card,
+                  boxShadow: `inset 0px 2px 0px rgba(255, 255, 255, 0.35), inset 0px -5px 0px rgba(0, 0, 0, 0.2), 0px 14px 20px -6px rgba(${c.shadowRgb}, 0.5)`,
                 }}>
-                <Icon name={t.center ? t.icon : 'mic'} size={28} color={on ? c.onBrand : c.inkSurface} />
+                <Icon name={t.center ? t.icon : 'mic'} size={28} color={t.center || on ? c.onBrand : c.inkSurface} />
               </View>
             ) : (
               <View>
@@ -90,6 +94,7 @@ export function TabBar({ items, activeKey, onPress }: { items: TabItem[]; active
           </Pressable>
         );
       })}
+    </View>
     </View>
   );
 }
@@ -143,14 +148,14 @@ export function StreakWeek({ days, graceLabel, todayLabel }: { days: StreakDay[]
                 borderRadius: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: done ? c.flame : grace ? c.card : today ? c.flameT : c.sunk,
+                backgroundColor: done ? c.flame : grace ? c.card : today ? c.tealT : c.sunk,
                 borderWidth: grace ? 2 : 0,
                 borderColor: grace ? c.flame : undefined,
               }}>
               {today ? (
                 <>
                   <View pointerEvents="none" style={{ position: 'absolute', top: -2, start: -2, end: -2, bottom: -2, borderRadius: 18, borderWidth: 2, borderColor: c.card }} />
-                  <View pointerEvents="none" style={{ position: 'absolute', top: -4, start: -4, end: -4, bottom: -4, borderRadius: 20, borderWidth: 2, borderColor: c.flame }} />
+                  <View pointerEvents="none" style={{ position: 'absolute', top: -4, start: -4, end: -4, bottom: -4, borderRadius: 20, borderWidth: 2, borderColor: c.teal }} />
                 </>
               ) : null}
               {done ? (
@@ -158,7 +163,7 @@ export function StreakWeek({ days, graceLabel, todayLabel }: { days: StreakDay[]
               ) : grace ? (
                 <Icon name="shield" size={16} color={c.flameX} />
               ) : (
-                <Text weight="semibold" color={today ? c.flameX : c.ink2} style={{ fontSize: 12, lineHeight: 14 }}>
+                <Text weight="semibold" color={today ? c.teal : c.ink2} style={{ fontSize: 12, lineHeight: 14 }}>
                   {d.initial}
                 </Text>
               )}
@@ -301,7 +306,8 @@ export function Podium({ entries, topLabel, youLabel }: { entries: PodiumEntry[]
         const e = byRank(r);
         if (!e) return <View key={r} style={{ flex: 1 }} />;
         const first = r === 1;
-        const block = first ? { h: 60, bg: c.gold, fs: 24, fg: c.inkSurface } : r === 2 ? { h: 44, bg: c.podium, fs: 20, fg: c.ink } : { h: 32, bg: c.goldT, fs: 20, fg: c.goldX };
+        // Compact podium: gold accents, shorter blocks. 1st solid gold; 2nd and 3rd soft gold.
+        const block = first ? { h: 46, bg: c.gold, fs: 20, fg: c.inkSurface } : r === 2 ? { h: 34, bg: c.goldT, fs: 16, fg: c.goldX } : { h: 26, bg: c.goldT, fs: 16, fg: c.goldX };
         return (
           <View key={r} accessible accessibilityLabel={`${r}, ${e.me ? youLabel : e.name}`} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
             {first ? <Chip label={topLabel} tone="gold" /> : null}

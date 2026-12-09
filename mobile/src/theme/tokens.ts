@@ -64,36 +64,50 @@ export type V2Tokens = {
   overlay: string;
   /** RGB triplet used for soft shadows. */
   shadowRgb: string;
+  /** V4 hero gradient stops (white text on both passes 4.65:1 in light) and the skyline silhouette colour drawn on a hero. */
+  heroFrom: string;
+  heroTo: string;
+  skyline: string;
+  /** Glassmorphism: translucent fills, light edge and outline for glass surfaces, plus three blob colours for the ambient layer behind screens (alpha is baked in). */
+  glass: string;
+  glassStrong: string;
+  glassBorder: string;
+  glassEdge: string;
+  blobA: string;
+  blobB: string;
+  blobC: string;
+  /** Peak opacity of the ambient blobs. Light 0.5 keeps secondary text at 5.0:1 on glass; dark must stay at or below 0.18 (ink2 4.5:1 on glass over the strongest blob). */
+  blobOpacity: number;
 };
 
 export const lightTokens: V2Tokens = {
   live: '#187A56',
   liveD: '#0F5A3F',
   liveT: '#E0F2EA',
-  ink: '#0E2A33',
-  ink2: '#4B5B62',
-  paper: '#F8F5EF',
+  ink: '#12302A',
+  ink2: '#4F6660',
+  paper: '#F6F3EB',
   card: '#FFFFFF',
-  sunk: '#F2EDE4',
-  line: '#E7E0D4',
-  line2: '#D6CCBA',
-  track: '#ECE6DB',
-  teal: '#0E5E6F',
-  tealD: '#0A4552',
-  tealT: '#E4F0F1',
-  tealT2: '#C6E0E4',
-  tealX: '#0B4E5C',
-  gold: '#C8963E',
-  goldD: '#9A6F24',
-  goldT: '#F7EEDB',
-  goldX: '#77510F',
+  sunk: '#EFEBDF',
+  line: '#E6E1D3',
+  line2: '#D9D3C2',
+  track: '#E6E1D3',
+  teal: '#0B5D4B',
+  tealD: '#063F33',
+  tealT: '#E3F0EB',
+  tealT2: '#CDE3DA',
+  tealX: '#063F33',
+  gold: '#C9A24B',
+  goldD: '#8A6A1F',
+  goldT: '#FBF4DF',
+  goldX: '#6B4E10',
   flame: '#C2410C',
   flameT: '#FCEBE1',
   flameX: '#9A3412',
-  em: '#0F7B5F',
-  emD: '#0B5E48',
-  emT: '#E2F2EA',
-  emX: '#0A5743',
+  em: '#0F5A44',
+  emD: '#08382B',
+  emT: '#E1F0E8',
+  emX: '#08382B',
   ind: '#3B4BB0',
   indT: '#E9ECFA',
   indX: '#2F3C93',
@@ -101,16 +115,27 @@ export const lightTokens: V2Tokens = {
   okT: '#E3F3E9',
   bad: '#B4361A',
   badT: '#FBE8E1',
-  inkSurface: '#0E2A33',
+  inkSurface: '#063F33',
   okLine: '#A9D8BC',
   badLine: '#EDB9A8',
   podium: '#E6DED0',
-  tealInk: '#0E5E6F',
+  tealInk: '#0B5D4B',
   kidsGround: '#FFF4DD',
   kidsShadow: '#EFD9A8',
-  quranGround: '#FBF8EF',
-  overlay: 'rgba(14, 42, 51, 0.45)',
-  shadowRgb: '14, 42, 51',
+  quranGround: '#FBF4DF',
+  overlay: 'rgba(6, 40, 32, 0.45)',
+  shadowRgb: '6, 63, 51',
+  heroFrom: '#0B5D4B',
+  heroTo: '#063F33',
+  skyline: '#052F26',
+  glass: 'rgba(255, 255, 255, 0.68)',
+  glassStrong: 'rgba(255, 255, 255, 0.84)',
+  glassBorder: 'rgba(255, 255, 255, 0.85)',
+  glassEdge: 'rgba(11, 93, 75, 0.14)',
+  blobA: '#BFD8CD',
+  blobB: '#EBD9A4',
+  blobC: '#CFE3DC',
+  blobOpacity: 0.5,
 };
 
 /**
@@ -122,22 +147,22 @@ export const darkTokens: V2Tokens = {
   live: '#187A56',
   liveD: '#0F5A3F',
   liveT: '#0E2F27',
-  ink: '#E9F0F2',
-  ink2: '#9FB0B7',
-  paper: '#0B1A20',
-  card: '#12262E',
-  sunk: '#0E2027',
-  line: '#24404A',
-  line2: '#33525D',
-  track: '#1D343D',
-  teal: '#137487',
-  tealD: '#0E5E6F',
-  tealT: '#0F2F38',
+  ink: '#EEF4FA',
+  ink2: '#9FB4C8',
+  paper: '#08172B',
+  card: '#10243F',
+  sunk: '#0B1C33',
+  line: '#23405F',
+  line2: '#2F5073',
+  track: '#1B3350',
+  teal: '#25B9C9',
+  tealD: '#128A9B',
+  tealT: '#0E2F40',
   tealT2: '#14414C',
-  tealX: '#8ED6E3',
-  gold: '#D9A94E',
-  goldD: '#A97420',
-  goldT: '#33290F',
+  tealX: '#7FDBE6',
+  gold: '#E3B35A',
+  goldD: '#B08630',
+  goldT: '#3A2F12',
   goldX: '#F0D28F',
   flame: '#E8602C',
   flameT: '#3A1D10',
@@ -153,16 +178,27 @@ export const darkTokens: V2Tokens = {
   okT: '#10291C',
   bad: '#EF6A62',
   badT: '#3A1714',
-  inkSurface: '#08141A',
+  inkSurface: '#050D18',
   okLine: '#2C6B47',
   badLine: '#7A3A2A',
   podium: '#1D343D',
-  tealInk: '#5CC4D6',
+  tealInk: '#5FD0DC',
   kidsGround: '#2A2315',
   kidsShadow: '#3D3320',
   quranGround: '#0E1F1B',
   overlay: 'rgba(0, 0, 0, 0.6)',
   shadowRgb: '0, 0, 0',
+  heroFrom: '#12365E',
+  heroTo: '#0A2140',
+  skyline: '#0A1A30',
+  glass: 'rgba(255, 255, 255, 0.07)',
+  glassStrong: 'rgba(255, 255, 255, 0.12)',
+  glassBorder: 'rgba(255, 255, 255, 0.14)',
+  glassEdge: 'rgba(0, 0, 0, 0.35)',
+  blobA: '#25B9C9',
+  blobB: '#3B4BB0',
+  blobC: '#E3B35A',
+  blobOpacity: 0.18,
 };
 
 /** White. Text on every filled colour above. */
@@ -173,6 +209,9 @@ export const onDark = {
   border: 'rgba(255, 255, 255, 0.4)',
   chip: 'rgba(255, 255, 255, 0.14)',
   track: 'rgba(255, 255, 255, 0.2)',
+  /** Smoked glass for chips and controls drawn on the hero gradient (white text stays above 6:1; a white-tinted glass would not pass). */
+  glass: 'rgba(10, 26, 22, 0.28)',
+  glassBorder: 'rgba(255, 255, 255, 0.35)',
   text2: '#BCCDD3',
   soft: '#E4F0F1',
 } as const;
@@ -197,12 +236,12 @@ export const layout = {
   tabBarHeight: 88,
   micButton: 60,
   touchTarget: 44,
-  press: 3, // px of solid "press" base under learner primary buttons
+  press: 4, // px of solid "press" base under learner primary buttons (V4)
 } as const;
 
 /**
- * Type scale. size / lineHeight are in px. Arabic keeps the same sizes (Readex Pro was drawn for Latin and
- * Arabic together) and never takes letter-spacing.
+ * Type scale. size / lineHeight are in px. Arabic keeps the same sizes (Inter for Latin, IBM Plex Sans Arabic for Arabic)
+ * and never takes letter-spacing.
  * Body is 15 on the web and 16 on mobile; the smallest text anywhere is 11 (tab bar labels).
  */
 export const typeStyles = {

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { Order, Payment } from '@/api/types';
 import { money2 } from '@/lib/format';
 import { space, useTheme } from '@/theme';
-import { Button, Card, Icon, Text, type IconName } from '@/ui';
+import { Button, Card, Icon, Text, type IconName, AmbientBackground } from '@/ui';
 
 export type PaymentPhase = 'checking' | 'success' | 'failed' | 'pending';
 
@@ -41,6 +41,7 @@ export function PaymentResultView({
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+      <AmbientBackground />
       <View style={{ flex: 1, padding: 20, justifyContent: 'center', gap: 24 }}>
         <View style={{ alignItems: 'center', gap: 16 }}>
           <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: v.tint, alignItems: 'center', justifyContent: 'center' }}>
@@ -75,7 +76,7 @@ export function PaymentResultView({
             </View>
             {payment?.card_last4 ? (
               <Text variant="sm" tone="muted">
-                {(payment.card_brand ?? payment.method ?? '').toUpperCase()} •••• {payment.card_last4}
+                {(payment.card_brand ?? payment.method ?? '').toUpperCase()} ï¿½ï¿½ï¿½ï¿½ {payment.card_last4}
               </Text>
             ) : null}
           </Card>

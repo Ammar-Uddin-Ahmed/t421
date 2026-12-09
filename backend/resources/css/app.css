@@ -24,35 +24,35 @@
 [data-theme='light'] {
     color-scheme: light;
 
-    --ink: #0e2a33;
-    --ink2: #4b5b62;
-    --paper: #f8f5ef;
+    --ink: #12302a;
+    --ink2: #4f6660;
+    --paper: #f6f3eb;
     --card: #ffffff;
-    --sunk: #f2ede4;
-    --line: #e7e0d4;
-    --line2: #d6ccba;
-    --track: #ece6db;
+    --sunk: #efebdf;
+    --line: #e6e1d3;
+    --line2: #d9d3c2;
+    --track: #e6e1d3;
 
-    --teal: #0e5e6f;
-    --teal-d: #0a4552;
-    --teal-t: #e4f0f1;
-    --teal-t2: #c6e0e4;
-    --teal-x: #0b4e5c;
-    --teal-ink: #0e5e6f; /* teal as text or an icon on paper or card (links) */
+    --teal: #0b5d4b;
+    --teal-d: #063f33;
+    --teal-t: #e3f0eb;
+    --teal-t2: #cde3da;
+    --teal-x: #063f33;
+    --teal-ink: #0b5d4b; /* teal as text or an icon on paper or card (links) */
 
-    --gold: #c8963e;
-    --gold-d: #9a6f24;
-    --gold-t: #f7eedb;
-    --gold-x: #77510f;
+    --gold: #c9a24b;
+    --gold-d: #8a6a1f;
+    --gold-t: #fbf4df;
+    --gold-x: #6b4e10;
 
     --flame: #c2410c;
     --flame-t: #fcebe1;
     --flame-x: #9a3412;
 
-    --em: #0f7b5f;
-    --em-d: #0b5e48;
-    --em-t: #e2f2ea;
-    --em-x: #0a5743;
+    --em: #0f5a44;
+    --em-d: #08382b;
+    --em-t: #e1f0e8;
+    --em-x: #08382b;
 
     --ind: #3b4bb0;
     --ind-t: #e9ecfa;
@@ -65,15 +65,25 @@
     --ok-line: #a9d8bc;
     --bad-line: #edb9a8;
 
-    --ink-surface: #0e2a33; /* dark surfaces: sidebar, ink hero panels */
+    --ink-surface: #063f33; /* dark surfaces: sidebar, ink hero panels */
     --podium: #e6ded0;
 
     --kids-ground: #fff4dd;
     --kids-shadow: #efd9a8;
     --quran-ground: #fbf8ef;
 
-    --sh-card: 0 1px 2px rgb(14 42 51 / 0.05);
-    --sh-lift: 0 2px 4px rgb(14 42 51 / 0.06), 0 24px 48px -16px rgb(14 42 51 / 0.28);
+    --sh-card: 0 1px 0 #fff inset, 0 2px 4px rgb(38 70 58 / 0.06), 0 16px 30px -8px rgb(38 70 58 / 0.2);
+    --sh-lift: 0 2px 4px rgb(38 70 58 / 0.08), 0 24px 48px -16px rgb(38 70 58 / 0.3);
+
+    /* Glassmorphism (see .glass): translucent fills, lit border, edge line, soft shadow, and the ambient blobs behind the page. */
+    --glass: rgb(255 255 255 / 0.68);
+    --glass-strong: rgb(255 255 255 / 0.84);
+    --glass-border: rgb(255 255 255 / 0.85);
+    --glass-edge: rgb(11 93 75 / 0.14);
+    --glass-shadow: 0 18px 40px -16px rgb(38 70 58 / 0.28);
+    --blob-1: rgb(191 216 205 / 0.4);
+    --blob-2: rgb(235 217 164 / 0.35);
+    --blob-3: rgb(207 227 220 / 0.4);
 }
 
 /*
@@ -85,9 +95,9 @@
     --live: #187a56;
     --live-d: #0f5a3f;
     --live-t: #e0f2ea;
-    --hero-from: var(--teal);
-    --hero-to: var(--teal-d);
-    --sh-hero: 0 12px 30px rgb(14 94 111 / 0.25);
+    --hero-from: #0b5d4b;
+    --hero-to: #063f33;
+    --sh-hero: 0 24px 38px -14px rgb(6 63 51 / 0.45);
 }
 
 /*
@@ -99,25 +109,25 @@
 [data-theme='dark'] {
     color-scheme: dark;
 
-    --ink: #e9f0f2;
-    --ink2: #9fb0b7;
-    --paper: #0b1a20;
-    --card: #12262e;
-    --sunk: #0e2027;
-    --line: #24404a;
-    --line2: #33525d;
-    --track: #1d343d;
+    --ink: #eef4fa;
+    --ink2: #9fb4c8;
+    --paper: #08172b;
+    --card: #10243f;
+    --sunk: #0b1c33;
+    --line: #23405f;
+    --line2: #2f5073;
+    --track: #1b3350;
 
-    --teal: #137487;
-    --teal-d: #0e5e6f;
-    --teal-t: #0f2f38;
+    --teal: #25b9c9;
+    --teal-d: #128a9b;
+    --teal-t: #0e2f40;
     --teal-t2: #14414c;
-    --teal-x: #8ed6e3;
-    --teal-ink: #5cc4d6;
+    --teal-x: #7fdbe6;
+    --teal-ink: #5fd0dc;
 
-    --gold: #d9a94e;
-    --gold-d: #a97420;
-    --gold-t: #33290f;
+    --gold: #e3b35a;
+    --gold-d: #b08630;
+    --gold-t: #3a2f12;
     --gold-x: #f0d28f;
 
     --flame: #e8602c;
@@ -140,7 +150,7 @@
     --ok-line: #2c6b47;
     --bad-line: #7a3a2a;
 
-    --ink-surface: #08141a;
+    --ink-surface: #050d18;
     --podium: #1d343d;
 
     --kids-ground: #2a2315;
@@ -149,6 +159,16 @@
 
     --sh-card: 0 1px 2px rgb(0 0 0 / 0.4);
     --sh-lift: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -16px rgb(0 0 0 / 0.7);
+
+    /* Night glass is translucent navy, not a white tint: a white tint lightens the fill and drops secondary text to 3.9:1 over the cyan blob; navy keeps 6.3:1 or better. */
+    --glass: rgb(16 36 63 / 0.55);
+    --glass-strong: rgb(16 36 63 / 0.78);
+    --glass-border: rgb(255 255 255 / 0.14);
+    --glass-edge: rgb(0 0 0 / 0.35);
+    --glass-shadow: 0 20px 40px -14px rgb(0 0 0 / 0.6);
+    --blob-1: rgb(37 185 201 / 0.22);
+    --blob-2: rgb(59 75 176 / 0.2);
+    --blob-3: rgb(227 179 90 / 0.1);
 }
 
 /* v2 colours as utilities (bg-teal, text-ink2, border-line ...). `inline` keeps them pointing at the live variable. */
@@ -204,6 +224,12 @@
 
     --shadow-sm: var(--sh-card);
     --shadow-lg: var(--sh-lift);
+
+    --color-glass: var(--glass);
+    --color-glass-strong: var(--glass-strong);
+    --color-glass-border: var(--glass-border);
+    --color-glass-edge: var(--glass-edge);
+    --shadow-glass: var(--glass-shadow);
 }
 
 /*
@@ -247,15 +273,15 @@
 /* Type, plus the few colours that stay the same in both themes (text on dark hero panels). */
 @theme {
     /* Readex Pro for all interface text, Latin and Arabic. Amiri for Quran text and fully vowelled examples only. */
-    --font-sans: 'Readex Pro', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-sans: 'Inter', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-arabic: 'Readex Pro', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
     --font-quran: 'Amiri', 'Traditional Arabic', 'Times New Roman', serif;
 
-    --color-brand-900: #0e2a33; /* ink on dark hero panels; does not flip in dark mode */
-    --color-brand-600: #137487;
-    --color-brand-500: #1a8a9e;
-    --color-mist: #c6e0e4; /* light text on dark hero panels */
-    --color-gold-soft: #f7eedb;
+    --color-brand-900: #16262b; /* ink on dark hero panels; does not flip in dark mode */
+    --color-brand-600: #5f7a72;
+    --color-brand-500: #6c847d;
+    --color-mist: #dcebe4; /* light text on dark hero panels */
+    --color-gold-soft: #fbf0d8;
 
     /* Radius: 12 small controls and inputs, 14 buttons (16 large), 20 cards, 24 to 28 hero panels, 999 chips. */
     --radius-card: 20px;
@@ -269,6 +295,24 @@
 
     body {
         @apply bg-paper text-ink;
+    }
+
+    /*
+     * Ambient layer for the glass look: three large soft blobs fixed behind the page, so translucent surfaces have something
+     * to show. Purely decorative (a pseudo-element, so it is not in the accessibility tree), static, never catches pointer events.
+     * z-index -1 paints above the canvas colour and below all content.
+     */
+    body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image:
+            radial-gradient(46rem 38rem at 12% 8%, var(--blob-1), transparent 70%),
+            radial-gradient(40rem 34rem at 92% 30%, var(--blob-2), transparent 70%),
+            radial-gradient(48rem 40rem at 30% 105%, var(--blob-3), transparent 70%);
+        background-repeat: no-repeat;
     }
 
     /* Arabic needs more vertical room for diacritics and reads better a step larger. */
@@ -324,6 +368,64 @@
 
     .card {
         @apply rounded-card border border-line bg-card shadow-sm;
+    }
+
+    /*
+     * Glassmorphism. .glass is a translucent card (fill, lit border, inner top highlight, layered shadow, blurred backdrop);
+     * .glass-strong is the more opaque variant for text-heavy panes and the sticky header; .glass-bar is the header strip
+     * (bottom border only, no radius). Radius and padding come from the element. Without backdrop-filter support, and with
+     * prefers-reduced-transparency or forced-colors, they fall back to the plain opaque card so text contrast never depends on the blur.
+     */
+    .glass,
+    .glass-strong,
+    .glass-bar {
+        background: var(--card);
+        border: 1px solid var(--line);
+        box-shadow: var(--sh-card);
+    }
+    .glass-bar {
+        border-width: 0 0 1px;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .glass,
+        .glass-strong,
+        .glass-bar {
+            -webkit-backdrop-filter: blur(18px) saturate(1.4);
+            backdrop-filter: blur(18px) saturate(1.4);
+            border-color: var(--glass-border);
+            box-shadow:
+                inset 0 1px 0 var(--glass-border),
+                0 0 0 1px var(--glass-edge),
+                var(--glass-shadow);
+        }
+        .glass {
+            background: var(--glass);
+        }
+        .glass-strong,
+        .glass-bar {
+            background: var(--glass-strong);
+        }
+        .glass-bar {
+            box-shadow:
+                inset 0 -1px 0 var(--glass-edge),
+                0 10px 24px -18px rgb(38 70 58 / 0.35);
+        }
+    }
+    @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+        .glass,
+        .glass-strong,
+        .glass-bar {
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+            background: var(--card);
+            border-color: var(--line);
+            box-shadow: var(--sh-card);
+        }
+        .glass-bar {
+            box-shadow: none;
+        }
     }
 
     .input {
@@ -404,15 +506,65 @@
     /* Hero gradient (V3): teal at 160deg. Opt in with <x-ui.hero-panel gradient>. */
     .hero-gradient {
         background-image: linear-gradient(160deg, var(--hero-from), var(--hero-to));
-        box-shadow: var(--sh-hero);
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.28),
+            var(--sh-hero);
     }
     .hero-gradient .star-pattern {
         opacity: 0.07;
     }
+    /* Glass sheen: a soft diagonal light across the top-start corner, under the content (the panel's children are positioned later). */
+    .hero-gradient::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: linear-gradient(135deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04) 32%, transparent 55%);
+    }
+    [dir='rtl'] .hero-gradient::before {
+        background-image: linear-gradient(225deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04) 32%, transparent 55%);
+    }
+    @media (forced-colors: active) {
+        body::before {
+            display: none;
+        }
+    }
+
+    /*
+     * V4 "slight 3D": raised surfaces. .raise-tile layers a soft light-to-shade gradient over any tone background and adds
+     * an inset bottom edge, so tinted icon tiles, avatars and round controls look slightly pressed out of the page.
+     */
+    .raise-tile {
+        background-image: linear-gradient(145deg, rgb(255 255 255 / 0.7), rgb(0 0 0 / 0.05));
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.65),
+            inset 0 -2px 0 rgb(38 70 58 / 0.12),
+            0 8px 14px -4px rgb(38 70 58 / 0.28);
+    }
+    [data-theme='dark'] .raise-tile {
+        background-image: linear-gradient(145deg, rgb(255 255 255 / 0.14), rgb(0 0 0 / 0.1));
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.25),
+            inset 0 -2px 0 rgb(0 0 0 / 0.25),
+            0 10px 16px -5px rgb(0 0 0 / 0.6);
+    }
+    .raise-round {
+        background-image: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(233 242 238 / 0.9));
+        box-shadow:
+            inset 0 1px 0 #fff,
+            inset 0 -2px 0 rgb(38 70 58 / 0.1),
+            0 8px 14px -5px rgb(38 70 58 / 0.3);
+    }
+    [data-theme='dark'] .raise-round {
+        background-image: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.25),
+            0 8px 14px -5px rgb(0 0 0 / 0.5);
+    }
 
     /* Primary action on a dark hero panel: stays white in both themes. */
     .btn-white {
-        @apply bg-white text-brand-900 hover:bg-[#eef7f9];
+        @apply bg-white text-brand-900 hover:bg-[#eef5f1];
         box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.35);
     }
     .btn-white-outline {

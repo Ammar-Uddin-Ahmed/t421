@@ -1,2 +1,2 @@
-{{-- Lisan v2 soft card: sunk background, no border, radius 20, padding 20. --}}
-<div {{ $attributes->class('rounded-[20px] bg-sunk p-5') }}>{{ $slot }}</div>
+{{-- Lisan soft card (glass in V4), radius 20, padding 20. --}}
+<div {{ $attributes->class('glass rounded-[20px] p-5') }}>{{ $slot }}</div>

@@ -141,6 +141,12 @@ const ar: Shape<Resources> = {
     hideMe: 'أخفِني',
   },
   home: {
+    learnSection: 'تعلّم',
+    continueSection: 'تابع',
+    tileLessonsSub: 'شاهد وراجع',
+    tileQuranSub: 'ابنِ مفرداتك',
+    tilePhrasesSub: 'استمع واقرأ',
+    tileSpeakingSub: 'تدرّب بصوت عالٍ',
     tileLessons: 'الدروس',
     tileQuran: 'كلمات القرآن',
     tilePhrases: 'العبارات',

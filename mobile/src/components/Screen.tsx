@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
+import { useTopInset } from '@/hooks/useTopInset';
 import { space, useTheme } from '@/theme';
 import { Text } from '@/ui';
 
@@ -32,8 +33,10 @@ export function Screen({
   tabs,
 }: Props) {
   const colors = useTheme();
+  const topInset = useTopInset();
   return (
-    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: background ?? colors.bg }}>
+    <SafeAreaView edges={edges.filter((e) => e !== 'top')} style={{ flex: 1, backgroundColor: background ?? colors.bg }}>
+      {edges.includes('top') ? <View style={{ height: topInset }} /> : null}
       {scroll ? (
         <ScrollView
           contentContainerStyle={[{ padding: 20, paddingTop: space.md, paddingBottom: tabs ? 110 : space.xxl, gap: space.lg + 4 }, contentStyle]}

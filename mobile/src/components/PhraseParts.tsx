@@ -14,6 +14,7 @@ import {
   Meter,
   SegmentedControl,
   Text,
+  useGlassStyle,
 } from "@/ui";
 
 export type AccentOption = { code: string; label: string };
@@ -29,15 +30,22 @@ function textDir(value: string): "rtl" | "ltr" {
 const isolate = (value: string) => `\u2068${value}\u2069`;
 const MAX_SHOWN = 3;
 
-/** Round 56px audio button. There is no audio library yet (expo-audio needs approval), so it is always disabled. */
-function AudioButton({
+/**
+ * V4 raised round action: 56px (or 76px and accent-filled when `main`) with a lit top edge, a darker bottom edge and a soft shadow.
+ * There is no audio library yet (expo-audio needs approval), so Listen and Slow are always disabled; the note under the bar says so.
+ */
+function RoundAction({
   icon,
   label,
+  main = false,
 }: {
-  icon: "speaker" | "gauge";
+  icon: "speaker" | "gauge" | "mic";
   label: string;
+  main?: boolean;
 }) {
   const c = useTheme();
+  const glass = useGlassStyle({ strong: true });
+  const size = main ? 76 : 56;
   return (
     <View
       accessible
@@ -45,16 +53,22 @@ function AudioButton({
       accessibilityLabel={label}
       accessibilityState={{ disabled: true }}
       style={{
-        width: 56,
-        height: 56,
-        borderRadius: 28,
-        backgroundColor: c.tealT,
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        ...(main
+          ? {
+              backgroundColor: c.teal,
+              borderWidth: 0,
+              boxShadow: `inset 0px 2px 0px rgba(255, 255, 255, 0.4), inset 0px -5px 0px rgba(0, 0, 0, 0.18), 0px 12px 18px -6px rgba(${c.shadowRgb}, 0.4)`,
+            }
+          : glass),
         alignItems: "center",
         justifyContent: "center",
-        opacity: 0.5,
+        opacity: 0.6,
       }}
     >
-      <Icon name={icon} size={26} color={c.tealX} />
+      <Icon name={icon} size={main ? 32 : 24} color={main ? c.onBrand : c.ink} />
     </View>
   );
 }
@@ -217,7 +231,7 @@ function MoreAccentsSheet({
         onPress={onClose}
         style={{
           flex: 1,
-          backgroundColor: "rgba(14,42,51,0.45)",
+          backgroundColor: c.overlay,
           justifyContent: "flex-end",
         }}
       >
@@ -309,7 +323,6 @@ export function PhraseCard({
   wordsDefaultOpen?: boolean;
   showSpeak?: boolean;
 }) {
-  const c = useTheme();
   const { t } = useTranslation();
   const [sheet, setSheet] = useState(false);
 
@@ -325,6 +338,7 @@ export function PhraseCard({
     ...(overflow ? [{ value: MORE, label: `+${rest.length}` }] : []),
   ];
   const isLast = step.current >= step.total;
+  const barGlass = useGlassStyle({ strong: true });
   const audioNote = phrase.audio_url
     ? t("speaking.audioSoon")
     : t("speaking.noAudio");
@@ -393,7 +407,7 @@ export function PhraseCard({
             arabic
             weight="semibold"
             align="center"
-            style={{ fontSize: 54, lineHeight: 70, writingDirection: "rtl" }}
+            style={{ fontSize: 64, lineHeight: 84, writingDirection: "rtl" }}
           >
             {phrase.text_ar}
           </Text>
@@ -454,38 +468,19 @@ export function PhraseCard({
           flexDirection: "row",
           justifyContent: "center",
           alignItems: "center",
-          gap: 28,
+          gap: 14,
           marginTop: 6,
+          marginHorizontal: 16,
+          paddingVertical: 16,
+          paddingHorizontal: 22,
+          borderRadius: 44,
+          alignSelf: "center",
+          ...barGlass,
         }}
       >
-        <AudioButton
-          icon="speaker"
-          label={`${t("speaking.listen")}. ${audioNote}`}
-        />
-        {showSpeak ? (
-          <View
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel={t("play.holdToSpeak")}
-            accessibilityState={{ disabled: true }}
-            style={{
-              width: 92,
-              height: 92,
-              borderRadius: 46,
-              backgroundColor: c.gold,
-              alignItems: "center",
-              justifyContent: "center",
-              opacity: 0.5,
-              boxShadow: `0px 0px 0px 10px ${c.goldT}`,
-            }}
-          >
-            <Icon name="mic" size={40} color={c.inkSurface} />
-          </View>
-        ) : null}
-        <AudioButton
-          icon="gauge"
-          label={`${t("speaking.slowDown")}. ${audioNote}`}
-        />
+        <RoundAction icon="gauge" label={`${t("speaking.slowDown")}. ${audioNote}`} />
+        <RoundAction main icon="speaker" label={`${t("speaking.listen")}. ${audioNote}`} />
+        {showSpeak ? <RoundAction icon="mic" label={`${t("play.holdToSpeak")}. ${audioNote}`} /> : null}
       </View>
       <Text variant="sm" tone="muted" align="center" style={{ marginTop: 2 }}>
         {showSpeak ? `${t("play.holdToSpeak")} · ${audioNote}` : audioNote}

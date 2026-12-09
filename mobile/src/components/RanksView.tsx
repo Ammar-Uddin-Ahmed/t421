@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useLeaderboard, useProgress } from '@/api/hooks';
 import type { LeaderboardEntry, LeaderboardPeriod } from '@/api/types';
 import { V2Empty, V2Error, V2Loading } from '@/components/V2Screen';
 import { useCurrentLesson } from '@/hooks/useCurrentLesson';
-import { onDark, useTheme } from '@/theme';
-import { Avatar, Button, Card, CurvedHeader, HeroPanel, Podium, SegmentedControl, Text, type PodiumEntry } from '@/ui';
+import { ScrimScrollView } from '@/ui/ScrimScrollView';
+import { useTheme } from '@/theme';
+import { Avatar, Button, Card, CurvedHeader, Podium, SegmentedControl, Text, type PodiumEntry, AmbientBackground } from '@/ui';
 
 const initialsOf = (name: string) =>
   name
@@ -35,8 +36,9 @@ export function RanksView({ back = false }: { back?: boolean }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: 32 }}
+      <AmbientBackground />
+      <ScrimScrollView
+        contentContainerStyle={{ paddingBottom: 120 }}
         refreshControl={
           <RefreshControl
             refreshing={board.isRefetching && !board.isLoading}
@@ -48,17 +50,17 @@ export function RanksView({ back = false }: { back?: boolean }) {
             colors={[c.teal]}
           />
         }>
-        <CurvedHeader back={back} title={t('play.leaderboard')} subtitle={t('ranks.subtitle')} />
+        <CurvedHeader back={back} title={t('play.leaderboard')} subtitle={t('ranks.subtitle')} overlap={48} />
         <View style={{ padding: 20, gap: 14 }}>
           {p ? (
-            <HeroPanel gradient padding={20} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Card padding={18} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: -64, borderRadius: 24, boxShadow: `0px 12px 28px -12px rgba(${c.shadowRgb}, 0.35)` }}>
               <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center' }}>
                 <Text weight="bold" color={c.inkSurface} style={{ fontSize: 22, lineHeight: 28, fontVariant: ['tabular-nums'] }}>
                   {p.level}
                 </Text>
               </View>
               <View style={{ flex: 1, gap: 6 }}>
-                <Text weight="semibold" tone="onFill">
+                <Text weight="semibold">
                   {t('play.level', { level: p.level })}
                 </Text>
                 <View
@@ -66,14 +68,14 @@ export function RanksView({ back = false }: { back?: boolean }) {
                   accessibilityRole="progressbar"
                   accessibilityLabel={t('play.toNext', { count: p.points_to_next_level, level: p.level + 1 })}
                   accessibilityValue={{ min: 0, max: 100, now: p.level_progress_percent }}
-                  style={{ height: 8, borderRadius: 4, backgroundColor: onDark.track, overflow: 'hidden' }}>
-                  <View style={{ width: `${Math.max(2, Math.min(100, p.level_progress_percent))}%`, height: 8, borderRadius: 4, backgroundColor: c.gold }} />
+                  style={{ height: 6, borderRadius: 4, backgroundColor: c.tealT, overflow: 'hidden' }}>
+                  <View style={{ width: `${Math.max(2, Math.min(100, p.level_progress_percent))}%`, height: 6, borderRadius: 4, backgroundColor: c.gold }} />
                 </View>
-                <Text variant="sm" color={onDark.soft}>
+                <Text variant="sm" tone="muted">
                   {t('play.toNext', { count: p.points_to_next_level, level: p.level + 1 })}
                 </Text>
               </View>
-            </HeroPanel>
+            </Card>
           ) : null}
           <SegmentedControl
             value={period}
@@ -101,7 +103,7 @@ export function RanksView({ back = false }: { back?: boolean }) {
             <RanksBoard entries={entries} />
           )}
         </View>
-      </ScrollView>
+      </ScrimScrollView>
     </View>
   );
 }
@@ -124,7 +126,7 @@ export function RanksBoard({ entries }: { entries: LeaderboardEntry[] }) {
               key={`${e.rank}-${e.name}`}
               accessible
               accessibilityLabel={`${e.rank}, ${e.is_me ? t('play.you') : e.name}, ${t('play.points', { count: e.points })}`}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, borderBottomWidth: i === rest.length - 1 ? 0 : 1, borderBottomColor: c.line }}>
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 6, borderRadius: 12, backgroundColor: e.is_me ? c.tealT : 'transparent', borderBottomWidth: i === rest.length - 1 ? 0 : 1, borderBottomColor: c.line, borderStyle: 'dashed' }}>
               <Text weight="semibold" style={{ width: 24, fontVariant: ['tabular-nums'] }}>
                 {e.rank}
               </Text>

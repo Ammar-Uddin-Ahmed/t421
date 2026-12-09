@@ -1,14 +1,15 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useConversations } from '@/api/hooks';
 import type { Conversation } from '@/api/types';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { initials, relativeStamp } from '@/lib/format';
+import { ScrimScrollView } from '@/ui/ScrimScrollView';
 import { useTheme } from '@/theme';
-import { Avatar, Card, CurvedHeader, Icon, IconTile, Text } from '@/ui';
+import { Avatar, Card, CurvedHeader, Icon, IconTile, Text, AmbientBackground } from '@/ui';
 
 /** Messages (V3): curved header, then one rounded card of conversation rows; unread rows are tinted with a teal count badge. */
 export default function ChatList() {
@@ -27,7 +28,8 @@ export default function ChatList() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView
+      <AmbientBackground />
+      <ScrimScrollView
         contentContainerStyle={{ paddingBottom: 32 }}
         refreshControl={
           <RefreshControl refreshing={conversations.isRefetching && !conversations.isLoading} onRefresh={() => void conversations.refetch()} tintColor={colors.teal} colors={[colors.teal]} />
@@ -48,7 +50,7 @@ export default function ChatList() {
             </Card>
           )}
         </View>
-      </ScrollView>
+      </ScrimScrollView>
     </View>
   );
 }
@@ -76,6 +78,7 @@ function ConversationRow({ conversation: c, last }: { conversation: Conversation
         backgroundColor: unread ? colors.tealT : colors.card,
         borderBottomWidth: last ? 0 : 1,
         borderBottomColor: colors.line,
+        borderStyle: 'dashed',
         opacity: pressed ? 0.9 : 1,
       })}>
       {isGroup ? <IconTile icon="group" size={48} /> : <Avatar initials={initials(c.title)} size="l" label={c.title} />}
@@ -93,7 +96,7 @@ function ConversationRow({ conversation: c, last }: { conversation: Conversation
             {preview}
           </Text>
           {unread ? (
-            <View style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: colors.teal, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: colors.bad, alignItems: 'center', justifyContent: 'center' }}>
               <Text weight="semibold" color={colors.onBrand} style={{ fontSize: 12, lineHeight: 16 }}>
                 {c.unread_count > 99 ? '99+' : c.unread_count}
               </Text>

@@ -26,8 +26,9 @@
             {{-- Lattice panel (V3). The verse is the real ayah of the day from the imported Tanzil text; no verse and no word chips when
                  nothing is imported (there is no word-by-word source yet). Verse selection NEEDS SCHOLARLY REVIEW before release. --}}
             <x-ui.hero-panel gradient class="flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-[32px] p-6 sm:p-10 lg:min-h-[440px]">
+                <x-ui.skyline />
                 @if ($verse)
-                    <div class="w-full rounded-3xl bg-card p-6 text-center text-ink">
+                    <div class="glass-strong w-full rounded-3xl p-6 text-center text-ink">
                         <p class="text-[13px] font-medium text-ink2">{{ __('Verse of the day') }} · {{ $verse['surah_name'] ? $verse['surah_name'].' ' : '' }}<bdi>{{ $verse['surah'] }}:{{ $verse['ayah'] }}</bdi></p>
                         <p lang="ar" dir="rtl" class="font-quran mt-2 text-[28px] leading-[1.8] text-teal-x sm:text-[32px]">{{ $verse['text'] }}</p>
                         <p class="mt-2 text-[12.5px] text-ink2">{{ $verse['credit'] }}</p>
@@ -42,7 +43,7 @@
 
     {{-- Accents, from the dialects table --}}
     @if ($dialects->isNotEmpty())
-        <section aria-labelledby="accents-heading" class="border-y border-line bg-card">
+        <section aria-labelledby="accents-heading" class="glass-bar border-y">
             <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-2.5 px-4 py-7 sm:px-8">
                 <h2 id="accents-heading" class="me-2 text-xs font-semibold uppercase tracking-[0.06em] text-ink2">{{ __('Arabic accents') }}</h2>
                 <ul class="flex flex-wrap justify-center gap-2.5">
@@ -65,7 +66,7 @@
             @foreach ([$pro, $quran] as $track)
                 @continue(! $track)
                 @php($isQuran = $track->isQuran())
-                <a href="{{ route('tracks.show', $track) }}" @class(['group flex flex-col gap-3.5 rounded-[28px] border p-8 no-underline sm:p-9', $focus, 'border-[#C3E4D3] bg-em-t shadow-[0_6px_0_var(--em-d)]' => $isQuran, 'border-line bg-card shadow-[0_6px_0_var(--line2)]' => ! $isQuran])>
+                <a href="{{ route('tracks.show', $track) }}" @class(['group flex flex-col gap-3.5 rounded-[28px] border p-8 no-underline sm:p-9', $focus, 'border-[#C3E4D3] bg-em-t/85 backdrop-blur-[18px] shadow-[0_6px_0_var(--em-d)]' => $isQuran, 'glass-strong shadow-[0_6px_0_var(--line2)]' => ! $isQuran])>
                     <div class="flex items-center gap-3.5">
                         <x-logo-star :variant="$isQuran ? 'em' : 'teal'" class="h-12 w-12" />
                         <x-ui.chip :tone="$isQuran ? 'em' : 'teal'">{{ $track->tr('name') }}</x-ui.chip>
@@ -146,7 +147,7 @@
                 @foreach ([$pro, $quran] as $track)
                     @continue(! $track || $track->publishedCourses->isEmpty())
                     @php($isQuran = $track->isQuran())
-                    <div class="flex flex-col gap-4 rounded-3xl border border-line bg-card p-7">
+                    <div class="flex flex-col gap-4 glass rounded-3xl p-7">
                         <div class="flex items-center"><h3 class="text-[17px] font-semibold">{{ $track->tr('name') }}</h3><x-ui.chip :tone="$isQuran ? 'em' : 'teal'" class="ms-auto">{{ trans_choice(':count course|:count courses', $track->published_courses_count) }}</x-ui.chip></div>
                         <p class="text-[32px] font-semibold leading-[1.1] tabular-nums">{{ __('from') }} <x-money :amount="$track->publishedCourses->min('price')" /></p>
                         <hr class="border-line">

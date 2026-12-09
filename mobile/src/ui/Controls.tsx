@@ -6,6 +6,7 @@ import { layout, useTheme } from '@/theme';
 
 import { IconButton } from './IconButton';
 import { Icon, type IconName } from './Icon';
+import { useGlassStyle } from './glass';
 import { Text } from './Text';
 import { IconTile } from './Surfaces';
 import type { Tone } from './tones';
@@ -26,8 +27,10 @@ export function SegmentedControl<T extends string>({
   label?: string;
 }) {
   const c = useTheme();
+  const track = useGlassStyle({ flat: true });
+  const thumb = useGlassStyle({ strong: true });
   return (
-    <View accessibilityLabel={label} style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 14, backgroundColor: c.sunk }}>
+    <View accessibilityLabel={label} style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 14, ...track }}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -46,8 +49,7 @@ export function SegmentedControl<T extends string>({
               alignItems: 'center',
               justifyContent: 'center',
               gap: 6,
-              backgroundColor: on ? c.card : 'transparent',
-              boxShadow: on ? `0px 1px 2px rgba(${c.shadowRgb}, 0.14)` : undefined,
+              ...(on ? thumb : {}),
             }}>
             {o.icon ? <Icon name={o.icon} size={16} color={on ? c.ink : c.ink2} /> : null}
             <Text weight={on ? 'semibold' : 'medium'} tone={on ? 'ink' : 'muted'} style={{ fontSize: 13.5, lineHeight: 18 }}>
@@ -207,6 +209,7 @@ export function TextField({
   const c = useTheme();
   const { isRTL } = useDirection();
   const [focused, setFocused] = useState(false);
+  const glass = useGlassStyle({ strong: true, flat: true });
   return (
     <View style={{ gap: 6 }}>
       <Text variant="sm" weight="semibold">
@@ -222,8 +225,8 @@ export function TextField({
         style={{
           minHeight: 52,
           paddingHorizontal: 16,
+          ...glass,
           borderRadius: 16,
-          backgroundColor: c.card,
           borderWidth: focused || error ? 2 : 1.5,
           borderColor: error ? c.bad : focused ? c.teal : c.line2,
           color: c.ink,

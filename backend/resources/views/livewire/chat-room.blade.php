@@ -12,7 +12,7 @@
      x-init="subscribe({{ $active?->id ?? 'null' }}); scroll()"
      @conversation-changed.window="subscribe($event.detail.id); scroll()"
      @message-sent.window="scroll()">
-    <div class="grid h-[calc(100vh-9rem)] min-h-[520px] overflow-hidden rounded-3xl border border-line bg-card shadow-[0_6px_22px_rgb(14_94_111/0.09)] md:grid-cols-[330px_1fr]">
+    <div class="grid h-[calc(100vh-9rem)] min-h-[520px] glass-strong overflow-hidden rounded-3xl md:grid-cols-[330px_1fr]">
         {{-- Conversation list --}}
         <aside class="hidden flex-col border-e border-line md:flex">
             <div class="border-b border-line p-4"><h1 class="text-[20px] font-semibold">{{ __('Messages') }}</h1></div>

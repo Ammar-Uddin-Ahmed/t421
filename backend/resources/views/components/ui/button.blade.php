@@ -13,10 +13,10 @@
         'link' => 'bg-transparent text-teal-x px-1.5',
     ];
     $presses = [
-        'primary' => 'shadow-[0_3px_0_var(--teal-d)]',
-        'gold' => 'shadow-[0_3px_0_var(--gold-d)]',
-        'em' => 'shadow-[0_3px_0_var(--em-d)]',
-        'ind' => 'shadow-[0_3px_0_var(--ind-x)]',
+        'primary' => 'shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_3px_0_var(--teal-d)]',
+        'gold' => 'shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_3px_0_var(--gold-d)]',
+        'em' => 'shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_3px_0_var(--em-d)]',
+        'ind' => 'shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_3px_0_var(--ind-x)]',
         'quiet' => 'shadow-[inset_0_0_0_1.5px_var(--line2),0_3px_0_var(--line2)]',
     ];
     $sizes = [
@@ -31,7 +31,7 @@
         $full ? 'flex w-full' : 'inline-flex',
         $variants[$variant] ?? $variants['primary'],
         $sizes[$size] ?? $sizes['md'],
-        $press ? ($presses[$variant] ?? '') : '',
+        $press ? ($presses[$variant] ?? '') : (in_array($variant, ['primary', 'gold', 'em', 'ind', 'ink'], true) ? 'shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]' : ''),
         $disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
     ];
     $asLink = $href && ! $disabled;

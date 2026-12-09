@@ -15,7 +15,7 @@ import { CHAT_POLL_MS, REALTIME } from '@/lib/config';
 import { subscribeToConversation } from '@/lib/realtime';
 import { space, useTheme } from '@/theme';
 import { Bubble, type UiMessage } from '@/components/ChatParts';
-import { Button, Chip, Icon } from '@/ui';
+import { Button, Chip, Icon, AmbientBackground } from '@/ui';
 
 
 const PAGE = 50;
@@ -172,6 +172,7 @@ export default function ConversationScreen() {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.paper }}>
+      <AmbientBackground />
       <Stack.Screen
         options={{
           title,

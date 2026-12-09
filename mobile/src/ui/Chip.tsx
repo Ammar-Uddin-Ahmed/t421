@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { onDark, useTheme } from '@/theme';
 
+import { useReduceTransparency } from './glass';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
@@ -29,11 +30,12 @@ export function Chip({
   testID?: string;
 }) {
   const c = useTheme();
+  const reduce = useReduceTransparency();
   const tappable = !!onPress;
   const t: ChipTone = selected ? 'on' : tone;
 
   const map: Record<ChipTone, { bg: string; fg: string; border?: string }> = {
-    neutral: { bg: c.card, fg: c.ink, border: c.line },
+    neutral: reduce ? { bg: c.card, fg: c.ink, border: c.line } : { bg: c.glassStrong, fg: c.ink, border: c.glassBorder },
     teal: { bg: c.tealT, fg: c.tealX },
     gold: { bg: c.goldT, fg: c.goldX },
     flame: { bg: c.flameT, fg: c.flameX },
@@ -43,7 +45,7 @@ export function Chip({
     bad: { bg: c.badT, fg: c.bad },
     dim: { bg: c.sunk, fg: c.ink2 },
     on: { bg: c.teal, fg: c.onBrand },
-    dark: { bg: onDark.chip, fg: c.onBrand },
+    dark: { bg: onDark.glass, fg: c.onBrand, border: onDark.glassBorder },
   };
   const { bg, fg, border } = map[t];
 

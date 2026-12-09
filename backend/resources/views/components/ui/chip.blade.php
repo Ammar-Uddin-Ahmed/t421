@@ -1,5 +1,5 @@
 @props(['tone' => 'neutral', 'href' => null, 'button' => false, 'icon' => null])
-{{-- Lisan v2 chip. Props: tone neutral|teal|gold|flame|em|ind|ok|bad|dim|on|dark, icon (x-ui.icon name), href (renders <a>) or button (renders <button>): both are
+{{-- Lisan v2 chip. Props: tone neutral|teal|gold|flame|em|ind|ok|bad|dim|glass|on|dark (dark = glass over a hero panel), icon (x-ui.icon name), href (renders <a>) or button (renders <button>): both are
      tappable and 44px high; a plain chip is a 30px <span> label. --}}
 @php
     $tones = [
@@ -12,8 +12,9 @@
         'ok' => 'bg-ok-t text-ok',
         'bad' => 'bg-bad-t text-bad',
         'dim' => 'bg-sunk text-ink2',
+        'glass' => 'glass text-ink2 !shadow-none',
         'on' => 'bg-teal text-white',
-        'dark' => 'bg-white/15 text-white',
+        'dark' => 'bg-[rgb(14_30_26/0.24)] text-white backdrop-blur-md shadow-[inset_0_0_0_1px_rgb(255_255_255/0.22),inset_0_1px_0_rgb(255_255_255/0.3)]',
     ];
     $tappable = $href || $button;
     $classes = [

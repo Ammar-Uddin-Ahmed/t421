@@ -85,6 +85,7 @@ export function Button({
         borderRadius: s.radius,
         backgroundColor: baseColor,
         paddingBottom: baseColor ? layout.press : 0,
+        boxShadow: baseColor ? `0px 12px 16px -10px rgba(${c.shadowRgb}, 0.45)` : undefined,
         opacity: disabled ? 0.5 : !baseColor && pressed ? 0.85 : 1,
       })}>
       {({ pressed }) => (
@@ -100,6 +101,7 @@ export function Button({
             alignItems: 'center',
             justifyContent: 'center',
             gap: 8,
+            boxShadow: baseColor ? 'inset 0px 1px 0px rgba(255, 255, 255, 0.35)' : undefined,
             transform: [{ translateY: baseColor && pressed ? layout.press - 1 : 0 }],
           }}>
           {loading ? <ActivityIndicator color={ink} /> : icon ? <Icon name={icon} size={20} color={ink} /> : null}

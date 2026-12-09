@@ -17,8 +17,10 @@ import { features } from '@/lib/features';
 import { longDate, money2 } from '@/lib/format';
 import { openInvoicePdf } from '@/lib/invoices';
 import { prefsStorage } from '@/lib/storage';
-import { useTheme, useThemeContext } from '@/theme';
-import { Avatar, Button, Card, Chip, IconTile, SegmentedControl, SettingsRow, Switch, Text, TextField, type ChipTone } from '@/ui';
+import { LOCKED_TRACK } from '@/lib/variant';
+import { onDark, useTheme, useThemeContext } from '@/theme';
+import { useTopInset } from '@/hooks/useTopInset';
+import { Avatar, Button, Card, Chip, HomeHeader, IconTile, SegmentedControl, SettingsRow, Switch, Text, TextField, type ChipTone } from '@/ui';
 
 const LEARNER_TYPES: LearnerType[] = ['professional', 'child', 'general'];
 
@@ -42,6 +44,7 @@ function Cap({ children }: { children: string }) {
 
 export default function Profile() {
   const c = useTheme();
+  const topInset = useTopInset();
   const { t } = useTranslation();
   const { lang } = useDirection();
   const { mode, setMode } = useThemeContext();
@@ -129,23 +132,27 @@ export default function Profile() {
   };
 
   return (
-    <V2Screen refreshing={refreshing} onRefresh={onRefresh} gap={12}>
-      {/* Header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Avatar initials={user?.initials || '·'} size="l" me label={user?.name} />
-        <View style={{ flex: 1 }}>
-          <Text weight="semibold" numberOfLines={1} style={{ fontSize: 21, lineHeight: 26 }}>
-            {user?.name}
-          </Text>
-          <Text variant="sm" tone="muted" numberOfLines={1}>
-            {user?.email}
-          </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
-            {progress.data ? <Chip tone="ok" label={t('play.level', { level: progress.data.level })} /> : null}
-            {progress.data ? <Chip tone="gold" label={String(progress.data.points)} /> : null}
-            {learnerType ? <Chip tone="dim" label={t(`learnerTypes.${learnerType}`)} /> : null}
+    <V2Screen refreshing={refreshing} onRefresh={onRefresh} gap={12} contentStyle={{ paddingBottom: 120 }}>
+      {/* Header: emerald block with the avatar, name and level chips (same top bar as Home) */}
+      <View style={{ marginHorizontal: -20, marginTop: -12 }}>
+        <HomeHeader bottomPad={28}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: topInset + 12, paddingHorizontal: 20 }}>
+            <Avatar initials={user?.initials || '·'} size="l" me label={user?.name} />
+            <View style={{ flex: 1 }}>
+              <Text weight="semibold" tone="onFill" numberOfLines={1} style={{ fontSize: 21, lineHeight: 26 }}>
+                {user?.name}
+              </Text>
+              <Text variant="sm" color={onDark.soft} numberOfLines={1}>
+                {user?.email}
+              </Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+                {progress.data ? <Chip tone="ok" label={t('play.level', { level: progress.data.level })} /> : null}
+                {progress.data ? <Chip tone="gold" label={String(progress.data.points)} /> : null}
+                {learnerType ? <Chip tone="dim" label={t(`learnerTypes.${learnerType}`)} /> : null}
+              </View>
+            </View>
           </View>
-        </View>
+        </HomeHeader>
       </View>
 
       {/* Quick rows */}
@@ -255,7 +262,7 @@ export default function Profile() {
         ))}
       </View>
 
-      {tracks.data ? (
+      {tracks.data && !LOCKED_TRACK ? (
         <>
           <Cap>{t('profile.preferredTrack')}</Cap>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

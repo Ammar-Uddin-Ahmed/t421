@@ -1,6 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useLiveSessions } from '@/api/hooks';
@@ -10,11 +10,12 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { useJoinSession } from '@/hooks/useJoinSession';
 import { useNow } from '@/hooks/useNow';
 import { countdown, dateTime } from '@/lib/format';
-import { onDark, space, useTheme } from '@/theme';
-import { Button, Card, CurvedHeader, HeroPanel, SegmentedControl, Text } from '@/ui';
+import { ScrimScrollView } from '@/ui/ScrimScrollView';
+import { space, useTheme } from '@/theme';
+import { Button, Card, Chip, CurvedHeader, IconTile, SegmentedControl, Text, AmbientBackground } from '@/ui';
 
 /**
- * Classes (V3): curved header with the month, the next class highlighted in live green with its join state, the rest of the schedule as rows.
+ * Classes (V4): the next class as a hero with the skyline and its join state, a seven-day date strip (days that have a real class carry a dot; tapping a day shows only that day's classes), the schedule as icon rows.
  * "Add to calendar" and "Remind me" from the design are not built: the app has no calendar or notification module, so they are left out.
  */
 export default function Live() {
@@ -25,36 +26,27 @@ export default function Live() {
   const { join, joiningId } = useJoinSession();
   const now = useNow(30_000);
 
+  const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
   const month = new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric' }).format(new Date(now));
   const list: LiveSession[] = sessions.data ?? [];
   const next = scope === 'upcoming' ? list[0] : undefined;
   const rest = scope === 'upcoming' ? list.slice(1) : list;
   const joinable = next ? canJoin(next, now) : false;
+  const [picked, setPicked] = useState<string | null>(null);
+  const days = Array.from({ length: 7 }, (_, i) => new Date(now + i * 86_400_000));
+  const busy = new Set(list.map((x) => dayKey(new Date(x.starts_at))));
+  const shown = scope === 'upcoming' && picked ? rest.filter((x) => dayKey(new Date(x.starts_at)) === picked) : rest;
+  const weekday = new Intl.DateTimeFormat(i18n.language, { weekday: 'short' });
 
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: 32 }}
+      <AmbientBackground />
+      <ScrimScrollView
+        contentContainerStyle={{ paddingBottom: 120 }}
         refreshControl={<RefreshControl refreshing={sessions.isRefetching && !sessions.isLoading} onRefresh={() => void sessions.refetch()} tintColor={c.teal} colors={[c.teal]} />}>
-        <CurvedHeader title={t('tabs.classes')} subtitle={t('live.subtitle')}>
-          <View style={{ marginTop: 16, backgroundColor: onDark.chip, borderRadius: 16, padding: 12, alignItems: 'center' }}>
-            <Text weight="semibold" tone="onFill">
-              {month}
-            </Text>
-          </View>
-        </CurvedHeader>
+        <CurvedHeader title={t('tabs.classes')} subtitle={t('live.subtitle')} overlap={48} />
 
         <View style={{ padding: 16, gap: space.md }}>
-          <SegmentedControl
-            label={t('live.title')}
-            value={scope}
-            onChange={setScope}
-            options={[
-              { value: 'upcoming', label: t('live.upcoming') },
-              { value: 'past', label: t('live.past') },
-            ]}
-          />
-
           {sessions.isLoading ? (
             <LoadingState />
           ) : sessions.isError && !sessions.data ? (
@@ -64,24 +56,24 @@ export default function Live() {
           ) : (
             <>
               {next ? (
-                <HeroPanel tone="live" padding={18} style={{ borderRadius: 24, gap: 6 }}>
-                  <Text variant="cap" color={onDark.soft}>
+                <Card padding={20} style={{ borderRadius: 24, gap: 6, marginTop: -64, boxShadow: `0px 12px 28px -12px rgba(${c.shadowRgb}, 0.35)` }}>
+                  <Text variant="cap" tone="teal">
                     {sessionPhase(next, now) === 'live' ? t('live.liveNow') : t('home.nextLive')}
                   </Text>
-                  <Text weight="semibold" tone="onFill" style={{ fontSize: 20, lineHeight: 26 }}>
+                  <Text weight="semibold" style={{ fontSize: 20, lineHeight: 26 }}>
                     {next.title}
                   </Text>
-                  <Text variant="sm" color={onDark.soft}>
+                  <Text variant="sm" tone="muted">
                     {[next.cohort?.course_title, dateTime(next.starts_at)].filter(Boolean).join(' · ')}
                   </Text>
-                  <Text variant="sm" weight="semibold" tone="onFill">
+                  <Text variant="sm" weight="semibold" tone="gold">
                     {sessionPhase(next, now) === 'live' ? t('live.liveNow') : t('live.startsIn', { time: countdown(next.starts_at, now) })}
                   </Text>
                   <View style={{ marginTop: 8 }}>
                     <Button
                       label={t('live.join')}
                       icon="video"
-                      variant="gold"
+                      variant="primary"
                       press
                       disabled={!joinable}
                       loading={joiningId === next.id}
@@ -89,23 +81,63 @@ export default function Live() {
                       accessibilityLabel={`${t('live.join')} ${next.title}`}
                     />
                     {!joinable ? (
-                      <Text variant="sm" color={onDark.soft} style={{ marginTop: 8 }}>
+                      <Text variant="sm" tone="muted" style={{ marginTop: 8 }}>
                         {t('live.opensSoon')}
                       </Text>
                     ) : null}
                   </View>
-                </HeroPanel>
+                </Card>
               ) : null}
 
-              {rest.length > 0 ? (
+              <SegmentedControl
+                label={t('live.title')}
+                value={scope}
+                onChange={setScope}
+                options={[
+                  { value: 'upcoming', label: t('live.upcoming') },
+                  { value: 'past', label: t('live.past') },
+                ]}
+              />
+
+              {scope === 'upcoming' ? (
+                <View>
+                  <Text variant="h3" accessibilityRole="header" style={{ marginBottom: 10 }}>
+                    {month}
+                  </Text>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                    {days.map((d) => {
+                      const k = dayKey(d);
+                      const on = picked === k;
+                      return (
+                        <Pressable
+                          key={k}
+                          onPress={() => setPicked(on ? null : k)}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: on }}
+                          accessibilityLabel={new Intl.DateTimeFormat(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' }).format(d)}
+                          style={{ width: 46, minHeight: 64, paddingVertical: 9, alignItems: 'center', borderRadius: 16, borderWidth: on ? 1 : 0, borderColor: c.teal, backgroundColor: on ? c.card : 'transparent', boxShadow: on ? `inset 0px 1px 0px rgba(255, 255, 255, 0.9), 0px 12px 18px -8px rgba(${c.shadowRgb}, 0.35)` : undefined }}>
+                          <Text weight="semibold" style={{ fontSize: 17, lineHeight: 22 }}>{d.getDate()}</Text>
+                          <Text variant="sm" tone="muted" style={{ fontSize: 12, lineHeight: 16 }}>{weekday.format(d)}</Text>
+                          <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 3, backgroundColor: busy.has(k) ? c.gold : 'transparent' }} />
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              ) : null}
+
+              {scope === 'upcoming' && picked && shown.length === 0 ? (
+                <Text tone="muted" align="center">
+                  {t('live.emptyUpcoming')}
+                </Text>
+              ) : null}
+
+              {shown.length > 0 ? (
                 scope === 'upcoming' ? (
-                  <Card padding={0} style={{ borderRadius: 24, overflow: 'hidden' }}>
-                    {rest.map((s, i) => (
-                      <View
-                        key={s.id}
-                        accessible
-                        accessibilityLabel={`${s.title}, ${s.cohort?.course_title ?? ''}, ${dateTime(s.starts_at)}`}
-                        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: i === rest.length - 1 ? 0 : 1, borderBottomColor: c.line }}>
+                  <View style={{ gap: 10 }}>
+                    {shown.map((s) => (
+                      <Card key={s.id} padding={12} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }} accessibilityLabel={`${s.title}, ${s.cohort?.course_title ?? ''}, ${dateTime(s.starts_at)}`}>
+                        <IconTile icon="calendar" size={44} />
                         <View style={{ flex: 1 }}>
                           <Text weight="semibold">{s.title}</Text>
                           {s.cohort?.course_title ? (
@@ -114,15 +146,13 @@ export default function Live() {
                             </Text>
                           ) : null}
                         </View>
-                        <Text weight="semibold" variant="sm">
-                          {dateTime(s.starts_at)}
-                        </Text>
-                      </View>
+                        <Chip tone="gold" label={dateTime(s.starts_at)} />
+                      </Card>
                     ))}
-                  </Card>
+                  </View>
                 ) : (
                   <View style={{ gap: space.sm }}>
-                    {rest.map((s) => (
+                    {shown.map((s) => (
                       <SessionCard key={s.id} session={s} now={now} onJoin={join} joining={joiningId === s.id} onRecording={(url) => WebBrowser.openBrowserAsync(url)} />
                     ))}
                   </View>
@@ -131,7 +161,7 @@ export default function Live() {
             </>
           )}
         </View>
-      </ScrollView>
+      </ScrimScrollView>
     </View>
   );
 }

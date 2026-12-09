@@ -5,6 +5,7 @@
     $when = $session->starts_at->timezone($timezone ?? config('app.timezone'))->locale(app()->getLocale())->translatedFormat('l j M · H:i');
 @endphp
 <x-ui.hero-panel tone="live" :attributes="$attributes->class('p-6 shadow-[0_10px_24px_rgb(15_90_63/0.28)]')">
+    <x-ui.skyline />
     <div class="flex flex-wrap items-center gap-5">
         <span class="grid h-14 w-14 flex-none place-items-center rounded-[18px] bg-white/20"><x-ui.icon name="video" class="h-7 w-7" /></span>
         <div class="min-w-0 flex-1">

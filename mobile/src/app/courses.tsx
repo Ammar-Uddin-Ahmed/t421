@@ -10,8 +10,10 @@ import { CourseCard } from '@/components/CourseCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { useDirection } from '@/i18n';
 import { prefsStorage } from '@/lib/storage';
+import { LOCKED_TRACK } from '@/lib/variant';
+import { ScrimScrollView } from '@/ui/ScrimScrollView';
 import { space, useTheme } from '@/theme';
-import { Chip, CurvedHeader, Icon, SegmentedControl, Text } from '@/ui';
+import { Chip, CurvedHeader, Icon, SegmentedControl, Text, AmbientBackground } from '@/ui';
 
 const LEVELS = ['', 'beginner', 'intermediate', 'advanced'] as const;
 
@@ -24,7 +26,7 @@ export default function Courses() {
   const tracks = useTracks();
   const { track: trackParam } = useLocalSearchParams<{ track?: string }>();
   const fromParam = trackParam === 'quran' || trackParam === 'pro' ? trackParam : null;
-  const [track, setTrack] = useState<TrackCode>(fromParam ?? 'pro');
+  const [track, setTrack] = useState<TrackCode>(LOCKED_TRACK ?? fromParam ?? 'pro');
   const [level, setLevel] = useState<string>('');
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
@@ -33,7 +35,7 @@ export default function Courses() {
   // Default segment: onboarding choice, else the profile's preferred track.
   useEffect(() => {
     // /courses?track=quran starts on that track (the Home shortcut); without the param the default below applies.
-    if (fromParam) return;
+    if (LOCKED_TRACK || fromParam) return;
     prefsStorage.get().then((p) => {
       if (p.track) return setTrack(p.track);
       const preferred = tracks.data?.find((tr) => tr.id === user?.profile?.preferred_track_id)?.code;
@@ -59,12 +61,14 @@ export default function Courses() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScrollView
+      <AmbientBackground />
+      <ScrimScrollView
         contentContainerStyle={{ paddingBottom: 32 }}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={courses.isRefetching && !courses.isLoading} onRefresh={() => void courses.refetch()} tintColor={c.teal} colors={[c.teal]} />}>
       <CurvedHeader back title={t(quran ? 'tracks.quran' : 'tracks.pro')} subtitle={meta?.tagline ?? t(`tracks.${track}Tagline`)} />
       <View style={{ padding: 20, gap: space.md + 2 }}>
+      {LOCKED_TRACK ? null : (
       <SegmentedControl
         label={t('courses.track')}
         value={track}
@@ -74,6 +78,7 @@ export default function Courses() {
           { value: 'quran', label: t('tracks.quran') },
         ]}
       />
+      )}
 
 
       <View style={{ gap: space.sm }}>
@@ -120,21 +125,28 @@ export default function Courses() {
       ) : courses.isError && !courses.data ? (
         <ErrorState error={courses.error} onRetry={() => courses.refetch()} />
       ) : courses.data && courses.data.length > 0 ? (
-        <View style={{ gap: space.md }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={282}
+          decelerationRate="fast"
+          style={{ marginHorizontal: -20 }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 6, gap: 12 }}>
           {courses.data.map((course) => (
-            <CourseCard
-              key={course.id}
-              course={course}
-              enrolled={enrolledCourseIds.has(course.id)}
-              onPress={() => router.push({ pathname: '/course/[slug]', params: { slug: course.slug } })}
-            />
+            <View key={course.id} style={{ width: 270 }}>
+              <CourseCard
+                course={course}
+                enrolled={enrolledCourseIds.has(course.id)}
+                onPress={() => router.push({ pathname: '/course/[slug]', params: { slug: course.slug } })}
+              />
+            </View>
           ))}
-        </View>
+        </ScrollView>
       ) : (
         <EmptyState icon="book" title={t('courses.empty')} body={q || level ? t('courses.emptyHint') : undefined} />
       )}
       </View>
-      </ScrollView>
+      </ScrimScrollView>
     </View>
   );
 }

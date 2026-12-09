@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -10,8 +10,9 @@ import { MetaLine, SectionTitle } from '@/components/CourseParts';
 import { ErrorState, LoadingState } from '@/components/States';
 import { useDirection } from '@/i18n';
 import { longDate, money } from '@/lib/format';
+import { ScrimScrollView } from '@/ui/ScrimScrollView';
 import { space, useTheme } from '@/theme';
-import { Avatar, Button, Card, Chip, CurvedHeader, Icon, RadioOption, SoftCard, Text } from '@/ui';
+import { Avatar, Button, Card, Chip, CurvedHeader, Icon, RadioOption, SoftCard, Text, AmbientBackground } from '@/ui';
 
 export default function CourseDetail() {
   const c = useTheme();
@@ -39,7 +40,8 @@ export default function CourseDetail() {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: space.xl }}>
+      <AmbientBackground />
+      <ScrimScrollView contentContainerStyle={{ paddingBottom: space.xl }}>
         <CurvedHeader back title={data.title} subtitle={subtitle} />
         <View style={{ padding: 20, gap: 24 }}>
         {secondaryTitle || (data.summary && data.summary !== data.title) ? (
@@ -131,7 +133,7 @@ export default function CourseDetail() {
           )}
         </View>
         </View>
-      </ScrollView>
+      </ScrimScrollView>
 
       {/* Enroll bar: total (incl. VAT) and the action */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, paddingVertical: 12, backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1, borderTopColor: c.line }}>

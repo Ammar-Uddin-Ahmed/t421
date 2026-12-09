@@ -2,6 +2,7 @@
     @php($isQuran = $track->isQuran())
     <div class="mx-auto max-w-[1200px] px-4 pt-6 sm:px-8">
     <x-ui.hero-panel :tone="$isQuran ? 'em' : 'teal'" gradient class="rounded-[32px]">
+        <x-ui.skyline />
         <div class="px-6 py-10 sm:px-12 sm:py-14">
             <div class="flex items-center gap-4">
                 <x-logo-star variant="light" class="h-14 w-14" />

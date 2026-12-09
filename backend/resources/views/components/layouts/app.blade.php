@@ -25,7 +25,7 @@
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -43,17 +43,17 @@
             $navLinks[] = ['label' => __('Messages'), 'href' => route('chat'), 'active' => request()->routeIs('chat')];
         }
     @endphp
-    <header class="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur" x-data="{ open: false }">
+    <header class="sticky top-0 z-40 bg-ink-surface text-white" x-data="{ open: false }">
         <div class="mx-auto flex min-h-[76px] max-w-[1200px] flex-wrap items-center gap-x-7 gap-y-2 px-4 sm:px-8">
-            <a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center gap-2.5 text-[21px] font-semibold tracking-[-0.02em] text-ink no-underline {{ $focus }}">
+            <a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center gap-2.5 text-[21px] font-semibold tracking-[-0.02em] text-white no-underline {{ $focus }}">
                 <x-logo-star class="h-[38px] w-[38px]" />
-                <span>Lisan</span><span lang="ar" class="font-arabic text-base font-semibold text-teal-x">لسان</span>
+                <span>Lisan</span><span lang="ar" class="font-arabic text-base font-semibold text-gold">لسان</span>
             </a>
 
             <nav aria-label="{{ __('Main') }}" class="hidden flex-wrap gap-x-6 md:flex">
                 @foreach ($navLinks as $link)
                     <a href="{{ $link['href'] }}" @if ($link['active']) aria-current="page" @endif
-                       class="relative inline-flex min-h-[44px] items-center text-[15px] no-underline {{ $focus }} {{ $link['active'] ? 'font-semibold text-teal-x' : 'font-medium text-ink' }}">{{ $link['label'] }}@if ($link['active'])<span aria-hidden="true" class="absolute inset-x-0 bottom-1.5 h-0.5 rounded-sm bg-teal"></span>@endif</a>
+                       class="relative inline-flex min-h-[44px] items-center text-[15px] no-underline {{ $focus }} {{ $link['active'] ? 'font-semibold text-gold' : 'font-medium text-white' }}">{{ $link['label'] }}@if ($link['active'])<span aria-hidden="true" class="absolute inset-x-0 bottom-1.5 h-0.5 rounded-sm bg-gold"></span>@endif</a>
                 @endforeach
             </nav>
 
@@ -67,13 +67,13 @@
                         </a>
                     @endif
                 @endauth
-                <a href="{{ route('locale', $isRtl ? 'en' : 'ar') }}" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-[15px] font-medium text-ink no-underline {{ $focus }}" title="{{ __('Switch language') }}" hreflang="{{ $isRtl ? 'en' : 'ar' }}">
+                <a href="{{ route('locale', $isRtl ? 'en' : 'ar') }}" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-[15px] font-medium text-white no-underline {{ $focus }}" title="{{ __('Switch language') }}" hreflang="{{ $isRtl ? 'en' : 'ar' }}">
                     <x-ui.icon name="language" class="h-5 w-5" />
                     <span lang="{{ $isRtl ? 'en' : 'ar' }}">{{ $isRtl ? 'English' : 'العربية' }}</span>
                 </a>
                 <button type="button" x-data="{ dark: document.documentElement.dataset.theme === 'dark' }"
                         @click="dark = ! dark; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; try { localStorage.setItem('lisan-theme', dark ? 'dark' : 'light'); } catch (e) {}"
-                        class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink {{ $focus }}" x-bind:aria-label="dark ? '{{ __('Switch to light mode') }}' : '{{ __('Switch to dark mode') }}'" x-bind:title="dark ? '{{ __('Switch to light mode') }}' : '{{ __('Switch to dark mode') }}'">
+                        class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-white {{ $focus }}" x-bind:aria-label="dark ? '{{ __('Switch to light mode') }}' : '{{ __('Switch to dark mode') }}'" x-bind:title="dark ? '{{ __('Switch to light mode') }}' : '{{ __('Switch to dark mode') }}'">
                     <x-ui.icon name="moon" class="h-5 w-5" x-show="! dark" />
                     <x-ui.icon name="sun" class="h-5 w-5" x-cloak x-show="dark" />
                 </button>
@@ -82,7 +82,7 @@
                         <button type="button" @click="menu = !menu" x-bind:aria-expanded="menu" aria-haspopup="true" aria-label="{{ auth()->user()->name }}" class="inline-flex h-11 w-11 items-center justify-center rounded-full {{ $focus }}">
                             <x-ui.avatar :initials="auth()->user()->initials()" />
                         </button>
-                        <div x-cloak x-show="menu" x-transition class="absolute end-0 mt-2 w-60 rounded-[20px] border border-line bg-card p-1.5 shadow-lg">
+                        <div x-cloak x-show="menu" x-transition class="absolute end-0 mt-2 w-60 rounded-[20px] border border-line bg-card p-1.5 text-ink shadow-lg">
                             <div class="px-3 py-2">
                                 <p class="text-sm font-semibold">{{ auth()->user()->name }}</p>
                                 <p class="truncate text-[13px] text-ink2" dir="ltr">{{ auth()->user()->email }}</p>
@@ -98,7 +98,7 @@
                     <x-ui.button variant="quiet" size="sm" :href="route('login')" class="!hidden sm:!inline-flex">{{ __('Log in') }}</x-ui.button>
                     <x-ui.button size="sm" :href="route('register')">{{ __('Get started') }}</x-ui.button>
                 @endauth
-                <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink md:hidden {{ $focus }}" @click="open = !open" x-bind:aria-expanded="open" aria-controls="mobile-menu" aria-label="{{ __('Menu') }}"><x-ui.icon name="menu" class="h-6 w-6" /></button>
+                <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-white md:hidden {{ $focus }}" @click="open = !open" x-bind:aria-expanded="open" aria-controls="mobile-menu" aria-label="{{ __('Menu') }}"><x-ui.icon name="menu" class="h-6 w-6" /></button>
             </div>
         </div>
         <nav id="mobile-menu" x-cloak x-show="open" aria-label="{{ __('Main') }}" class="border-t border-line bg-paper px-4 py-2 md:hidden">
@@ -134,7 +134,7 @@
                 <a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center gap-2.5 text-lg font-semibold tracking-[-0.02em] text-ink no-underline"><x-logo-star class="h-[30px] w-[30px]" />Lisan <span lang="ar" class="font-arabic text-base text-teal-x">لسان</span></a>
                 <p class="mt-2 max-w-sm text-[13.5px] leading-snug text-ink2">{{ __('Arabic for professionals and for understanding the Quran — weekly live classes with your own tutor.') }}</p>
                 <ul class="mt-4 flex flex-wrap items-center gap-2" aria-label="{{ __('Payment methods') }}">
-                    @foreach (['mada', 'VISA', 'Mastercard', 'Apple Pay'] as $method)<li><x-ui.chip tone="dim" dir="ltr">{{ $method }}</x-ui.chip></li>@endforeach
+                    @foreach (['mada', 'VISA', 'Mastercard', 'Apple Pay'] as $method)<li><x-ui.chip tone="glass" dir="ltr">{{ $method }}</x-ui.chip></li>@endforeach
                 </ul>
             </div>
             <div>

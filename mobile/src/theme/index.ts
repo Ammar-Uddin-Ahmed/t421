@@ -36,12 +36,19 @@ export const radius = {
 
 export type FontWeightName = 'regular' | 'medium' | 'semibold' | 'bold';
 
-/** Readex Pro for all interface text, Latin and Arabic. Amiri for Quran text and fully vowelled examples only. */
+/** Inter for Latin interface text (design V4), IBM Plex Sans Arabic for Arabic interface text (Inter has no Arabic glyphs). Amiri for Quran text and fully vowelled examples only. */
 const uiFamilies: Record<FontWeightName, string> = {
-  regular: 'ReadexPro_400Regular',
-  medium: 'ReadexPro_500Medium',
-  semibold: 'ReadexPro_600SemiBold',
-  bold: 'ReadexPro_700Bold',
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+};
+
+const arabicUiFamilies: Record<FontWeightName, string> = {
+  regular: 'IBMPlexSansArabic_400Regular',
+  medium: 'IBMPlexSansArabic_500Medium',
+  semibold: 'IBMPlexSansArabic_600SemiBold',
+  bold: 'IBMPlexSansArabic_700Bold',
 };
 
 const quranFamilies = { regular: 'Amiri_400Regular', bold: 'Amiri_700Bold' } as const;
@@ -52,10 +59,10 @@ export function setFontsAvailable(value: boolean) {
   fontsAvailable = value;
 }
 
-/** `arabic` is kept for existing callers; Readex Pro covers both scripts. */
-export function fontFamily(weight: FontWeightName, _arabic?: boolean): string | undefined {
+/** Pass `arabic` for Arabic interface text so it uses IBM Plex Sans Arabic. */
+export function fontFamily(weight: FontWeightName, arabic?: boolean): string | undefined {
   if (!fontsAvailable) return undefined;
-  return uiFamilies[weight];
+  return arabic ? arabicUiFamilies[weight] : uiFamilies[weight];
 }
 
 /** Amiri, for Quran text and fully vowelled example sentences only. Never use it for interface text. */
@@ -84,8 +91,8 @@ export function textStyle(variant: TypeVariant, weight: FontWeightName, arabic: 
   const bump = arabic && (variant === 'body' || variant === 'small' || variant === 'caption') ? 1 : 0;
   const fam = fontFamily(weight, arabic);
   return {
-    fontSize: scale.size + bump,
-    lineHeight: arabic ? scale.arLine : scale.line,
+    fontSize: (scale.size + bump) * 0.88,
+    lineHeight: (arabic ? scale.arLine : scale.line) * 0.88,
     fontFamily: fam,
     // Only needed when the system font is used; custom families encode weight.
     fontWeight: fam ? undefined : weight === 'bold' ? '700' : weight === 'semibold' ? '600' : weight === 'medium' ? '500' : '400',

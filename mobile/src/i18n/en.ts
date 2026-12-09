@@ -137,6 +137,12 @@ const en = {
     hideMe: 'Hide me',
   },
   home: {
+    learnSection: 'Learn',
+    continueSection: 'Continue',
+    tileLessonsSub: 'Watch & review',
+    tileQuranSub: 'Build vocabulary',
+    tilePhrasesSub: 'Listen & read',
+    tileSpeakingSub: 'Practise aloud',
     tileLessons: 'Lessons',
     tileQuran: 'Quran words',
     tilePhrases: 'Phrases',

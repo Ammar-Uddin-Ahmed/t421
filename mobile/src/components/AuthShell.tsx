@@ -5,15 +5,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { useKeyboardInset } from '@/hooks/useKeyboardInset';
+import { useTopInset } from '@/hooks/useTopInset';
 import { useTheme } from '@/theme';
-import { Icon, IconButton, LogoMark, Text } from '@/ui';
+import { Icon, IconButton, LogoMark, Text, AmbientBackground } from '@/ui';
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   const c = useTheme();
   const { t } = useTranslation();
   const keyboardInset = useKeyboardInset();
+  const topInset = useTopInset();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
+      <AmbientBackground />
+      <View style={{ height: topInset }} />
       <KeyboardAvoidingView style={{ flex: 1, paddingBottom: keyboardInset }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 20, gap: 24, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>

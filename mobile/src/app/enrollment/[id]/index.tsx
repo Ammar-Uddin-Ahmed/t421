@@ -1,7 +1,7 @@
 import * as WebBrowser from 'expo-web-browser';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Alert, Platform, Pressable, RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
@@ -13,8 +13,9 @@ import { SessionCard, sessionPhase } from '@/components/SessionCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { useJoinSession } from '@/hooks/useJoinSession';
 import { useNow } from '@/hooks/useNow';
+import { ScrimScrollView } from '@/ui/ScrimScrollView';
 import { onDark, useTheme } from '@/theme';
-import { Avatar, Button, Card, Chip, CurvedHeader, Icon, Journey, Meter, SettingsRow, Text, type IconName, type JourneyNode } from '@/ui';
+import { Avatar, Button, Card, Chip, CurvedHeader, Icon, Journey, Meter, SettingsRow, Text, type IconName, type JourneyNode, AmbientBackground } from '@/ui';
 
 export default function EnrollmentScreen() {
   const colors = useTheme();
@@ -67,7 +68,8 @@ export default function EnrollmentScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView
+      <AmbientBackground />
+      <ScrimScrollView
         contentContainerStyle={{ paddingBottom: 40 }}
         refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); void path.refetch(); }} tintColor={colors.teal} colors={[colors.teal]} />}>
       <CurvedHeader back title={e.course.title} subtitle={`${e.cohort.name} · ${e.cohort.schedule_label}`}>
@@ -173,7 +175,7 @@ export default function EnrollmentScreen() {
         <EmptyState icon="video" title={t('enrollment.noSessions')} />
       ) : null}
       </View>
-      </ScrollView>
+      </ScrimScrollView>
     </View>
   );
 }
