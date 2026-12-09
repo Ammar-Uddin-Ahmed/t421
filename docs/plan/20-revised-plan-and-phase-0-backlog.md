@@ -164,7 +164,7 @@ Release gates; no invented religious content; no fabricated references; no speec
 ## 9. Status of owner inputs (2026-12-09)
 Closed: other repos (P0-01); design direction (Dec 7 emerald Home, light only); reader behind an off flag; one account with shared XP; contact rule for licence holders (approval per message, no commitments or payments); decision 9 no longer blocks anything.
 **Backlog approved by the owner (2026-12-09), with one condition:** Phase 1 does not start until the live-video fix design ([34](../research/34-live-video-fix-design.md)) is agreed by the owner.
-**Still required before Phase 1:** owner agreement on file 34 (including the hosting option, A or B).
+**Superseded 2026-12-09 by section 12:** the join-flow design in file 34 is confirmed and Phase 1 is unblocked.
 
 ## 10. Additional owner decisions (2026-12-09, after the independent review)
 - **Child safety:** the public `meet.jit.si` default for live sessions is a **High** child-safety issue. Proposed fix (no code change yet): self-hosted or access-controlled video with guardian-controlled sessions; documented in the weaknesses document (08) and as a release gate in file 13.
@@ -180,6 +180,14 @@ Closed: other repos (P0-01); design direction (Dec 7 emerald Home, light only); 
 5. **Tanzil data:** added when Phase 1 starts, not before. Text verbatim, attribution shown, checksum stored (the importer already has a checksum gate). Every Bismillah comes from the imported data; the hard-coded one in `learn/lesson.blade.php:25-31` (08 O-16) is removed in Phase 1. The reader stays behind the flag that is off in every release until the board exists.
 6. **Verification run (read-only):** backend 192 tests, 191 passed, 1 skipped (PostgreSQL-only CHECK), 0 failed; mobile type check passed and both apps (pro, quran) built for Android and web. Built rows in files 07 and 33 labelled Verified (tests pass) or Code only (not run).
 
+## 12. Owner decisions (2026-12-09, after the provider comparison)
+1. **File 34:** the join-flow design (single-use expiring links, lobby, guardian-controlled sessions, no personal data in the link, acceptance tests) is **confirmed in writing**. The provider is **not** confirmed: leading candidate 8x8 JaaS, fallback Whereby, pending written answers.
+2. **Phase 1 is unblocked.** Its slice (section 4) contains no video. This replaces the condition in section 9 and the "do not start Phase 1" line in section 10.
+3. **New release gate (live sessions):** no live-session feature ships until a video provider is chosen **and** its data-processing agreement has been reviewed by counsel. This applies to every surface (Quran and Arabic, web and mobile) and to any pilot with real learners.
+4. **Provider questions** to 8x8 and Whereby are drafted in file 36 for the owner to review. Nothing is sent.
+5. **Live sessions today:** unknown whether real children use them. The owner treats it as yes and applies the file 34 s9 checklist themselves.
+
 ## Change log
 - 2026-12-09: P0-02 and P0-06 moved to done as draft after file 33 (own-apps inventory). File 33 adds slice inputs: remove the typed Bismillah, load the Tanzil file, guardian link and age signal, leaderboard default off for children, token expiry and password reset (see 08 O-16 to O-21).
 - 2026-12-09: backlog approved with the live-video condition; section 11 records the owner decisions after file 33; P0-19 criteria drafted (file 35).
+- 2026-12-09: section 12 added: file 34 join-flow design confirmed, Phase 1 unblocked, live-session release gate (provider chosen and DPA reviewed by counsel) recorded; provider questions drafted (file 36).
