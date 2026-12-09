@@ -16,6 +16,7 @@ use App\Services\ChatService;
 use App\Services\LiveSessionService;
 use App\Services\Payments\Data\GatewayNotification;
 use App\Services\Payments\PaymentService;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -100,13 +101,26 @@ class DemoSeeder extends Seeder
         return ['pro' => $pro, 'quran' => $quran];
     }
 
+    /**
+     * Staff MFA is required (owner decision D-2). Demo staff set it up themselves at first sign-in in development;
+     * only the automated test suite seeds them with the factory test secret so panel tests can sign in.
+     */
+    private function withTestMfa(User $staff): User
+    {
+        if (app()->runningUnitTests()) {
+            $staff->saveAppAuthenticationSecret(UserFactory::TEST_MFA_SECRET);
+        }
+
+        return $staff;
+    }
+
     /** @return array<string, User> */
     private function users(): array
     {
-        User::create([
+        $this->withTestMfa(User::create([
             'name' => 'Lisan Admin', 'email' => 'admin@lisan.test', 'password' => 'password',
             'role' => UserRole::Admin, 'email_verified_at' => now(),
-        ]);
+        ]));
 
         $tutorData = [
             'omar' => ['Omar Al-Harbi', 'Business Arabic coach · 9 yrs in corporate training', 'مدرب العربية للأعمال · ٩ سنوات في تدريب الشركات', ['business', 'presentations'], 9],
@@ -120,6 +134,7 @@ class DemoSeeder extends Seeder
                 'name' => $name, 'email' => "tutor.{$key}@lisan.test", 'password' => 'password',
                 'role' => UserRole::Tutor, 'email_verified_at' => now(),
             ]);
+            $this->withTestMfa($tutor);
             $tutor->tutorProfile()->create([
                 'headline_en' => $headlineEn, 'headline_ar' => $headlineAr,
                 'bio_en' => "{$name} has taught Arabic to non-native speakers for {$years} years.",

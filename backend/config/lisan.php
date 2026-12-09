@@ -58,8 +58,9 @@ return [
     'staff_session' => [
         'idle_minutes' => (int) env('LISAN_STAFF_IDLE_MINUTES', 30),
         'absolute_hours' => (int) env('LISAN_STAFF_ABSOLUTE_HOURS', 8),
-        // Require multi-factor sign-in on the admin and tutor panels. Owner decision; recommended true before go-live.
-        'mfa_required' => (bool) env('LISAN_STAFF_MFA_REQUIRED', false),
+        // Multi-factor sign-in on the admin and tutor panels (and the scholar portal once it exists): required, owner
+        // decision D-2 (2026-12-10). Only a local troubleshooting override should ever set this to false.
+        'mfa_required' => (bool) env('LISAN_STAFF_MFA_REQUIRED', true),
     ],
 
     /*

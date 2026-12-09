@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\UserRole;
 use App\Http\Middleware\EnforceStaffSessionLimits;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,7 +13,7 @@ class StaffSessionLimitsTest extends TestCase
 
     private function admin(): User
     {
-        return User::factory()->create(['role' => UserRole::Admin]);
+        return User::factory()->admin()->create();
     }
 
     public function test_active_admin_stays_signed_in(): void
@@ -36,7 +35,7 @@ class StaffSessionLimitsTest extends TestCase
 
     public function test_tutor_is_signed_out_after_8_hours_even_when_active(): void
     {
-        $this->actingAs(User::factory()->create(['role' => UserRole::Tutor]))->get('/tutor')->assertSuccessful();
+        $this->actingAs(User::factory()->tutor()->create())->get('/tutor')->assertSuccessful();
         for ($i = 0; $i < 17; $i++) {
             $this->travel(29)->minutes();
             $this->get('/tutor');
