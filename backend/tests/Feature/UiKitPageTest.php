@@ -34,7 +34,7 @@ class UiKitPageTest extends TestCase
 
         $response->assertSee('dir="rtl"', false)
             ->assertSee('dir="ltr"', false)
-            ->assertSee('data-theme="dark"', false)
+            ->assertDontSee('data-theme="dark"', false)
             ->assertSee('data-theme="light"', false)
             ->assertSee('role="switch"', false)
             ->assertSee('role="progressbar"', false)
@@ -48,7 +48,7 @@ class UiKitPageTest extends TestCase
             ->assertSee('Continue')
             ->assertSee('تابع')
             ->assertSee('Bilal H.')
-            ->assertSee('Dark (not in design)')
+            ->assertDontSee('Dark (not in design)')
             ->assertSee('Enter a valid email address');
     }
 }

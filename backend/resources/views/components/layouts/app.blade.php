@@ -9,18 +9,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="color-scheme" content="light dark">
-    {{-- Apply the stored (or system) theme before first paint so there is no light flash in dark mode. --}}
-    <script>
-        (function () {
-            var theme = null;
-            try { theme = localStorage.getItem('lisan-theme'); } catch (e) {}
-            if (theme !== 'light' && theme !== 'dark') {
-                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-            }
-            document.documentElement.setAttribute('data-theme', theme);
-        })();
-    </script>
+    <meta name="color-scheme" content="light">
     <title>{{ $title ? $title.' · ' : '' }}{{ $isRtl ? $brand['name_ar'] : $brand['name'] }}</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,12 +60,6 @@
                     <x-ui.icon name="language" class="h-5 w-5" />
                     <span lang="{{ $isRtl ? 'en' : 'ar' }}">{{ $isRtl ? 'English' : 'العربية' }}</span>
                 </a>
-                <button type="button" x-data="{ dark: document.documentElement.dataset.theme === 'dark' }"
-                        @click="dark = ! dark; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; try { localStorage.setItem('lisan-theme', dark ? 'dark' : 'light'); } catch (e) {}"
-                        class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-white {{ $focus }}" x-bind:aria-label="dark ? '{{ __('Switch to light mode') }}' : '{{ __('Switch to dark mode') }}'" x-bind:title="dark ? '{{ __('Switch to light mode') }}' : '{{ __('Switch to dark mode') }}'">
-                    <x-ui.icon name="moon" class="h-5 w-5" x-show="! dark" />
-                    <x-ui.icon name="sun" class="h-5 w-5" x-cloak x-show="dark" />
-                </button>
                 @auth
                     <div class="relative" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape.window="menu = false">
                         <button type="button" @click="menu = !menu" x-bind:aria-expanded="menu" aria-haspopup="true" aria-label="{{ auth()->user()->name }}" class="inline-flex h-11 w-11 items-center justify-center rounded-full {{ $focus }}">

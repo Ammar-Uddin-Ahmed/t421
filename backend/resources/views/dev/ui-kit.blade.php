@@ -15,14 +15,14 @@
     @endphp
     <main class="mx-auto max-w-[1400px] p-4 sm:p-6">
         <h1 class="mb-1 text-[30px] font-semibold">UI kit</h1>
-        <p class="mb-6 text-[14px] text-ink2">Design v2 components. Local only. Left column is the light theme, right column the derived dark theme (not in design); each shows English (LTR) and Arabic (RTL).</p>
+        <p class="mb-6 text-[14px] text-ink2">Design v2 components. Local only. Light mode only; each section shows English (LTR) and Arabic (RTL).</p>
 
-        <h2 class="mb-3 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink2">Colour tokens (light | dark)</h2>
+        <h2 class="mb-3 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink2">Colour tokens</h2>
         <div class="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             @foreach ($tokens as $token)
                 <div class="flex items-center gap-2 text-[12px]">
                     <span class="w-20 flex-none font-semibold">{{ $token }}</span>
-                    @foreach (['light', 'dark'] as $theme)
+                    @foreach (['light'] as $theme)
                         <span data-theme="{{ $theme }}" class="flex flex-1 items-center gap-1.5">
                             <span class="h-6 w-6 flex-none rounded-md border border-line2" style="background: var(--{{ $token }})"></span>
                             <code data-token="{{ $token }}" class="text-ink2"></code>
@@ -33,7 +33,7 @@
         </div>
 
         <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
-            @foreach (['light' => 'Light', 'dark' => 'Dark (not in design)'] as $theme => $title)
+            @foreach (['light' => 'Light'] as $theme => $title)
                 <div class="min-w-0">
                     <h2 class="mb-3 text-[18px] font-semibold">{{ $title }}</h2>
                     <div class="flex flex-col gap-6">

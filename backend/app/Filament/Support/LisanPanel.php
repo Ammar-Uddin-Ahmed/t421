@@ -34,6 +34,7 @@ class LisanPanel
         return $panel
             ->login()
             ->brandName('Lisan')
+            ->darkMode(false)
             ->colors([
                 // Explicit brand scale: buttons use shade 600, which must be Lisan Teal (#0E5E6F).
                 'primary' => [
