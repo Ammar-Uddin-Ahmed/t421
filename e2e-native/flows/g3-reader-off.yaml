@@ -1,0 +1,22 @@
+# G-3: the reader screen redirects to the parent area while the reader flag is off.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- tapOn: "I already have an account"
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: ${EMAIL}
+- tapOn:
+    text: "Password"
+    index: 1
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Kid"
+    timeout: 20000
+- openLink: ${SCHEME}://parent/reader/${CHILD_ID}
+- assertNotVisible: "Choose a surah"
+- assertVisible: "Kid"

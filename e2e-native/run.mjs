@@ -1,0 +1,77 @@
+// Runs the Maestro flows for both native Android apps on a running emulator, against the e2e backend.
+// Before: `npm run prepare-backend` and the backend servers (`node scripts/serve-backend.mjs`) in ../e2e,
+// an emulator or device (adb devices), and APKs from `node scripts/build-apks.mjs`.
+// iOS: flows are the same YAML; running them needs a macOS runner (reported as a gap until one exists).
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { BACKEND, backendEnv } from '../e2e/scripts/env.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const maestro = process.env.MAESTRO_BIN ?? path.join(os.homedir(), '.maestro', 'maestro', 'bin', process.platform === 'win32' ? 'maestro.bat' : 'maestro');
+const apps = {
+  pro: { appId: 'academy.lisan.pro', scheme: 'lisanpro', apk: path.join(here, '.apks', 'lisan-pro.apk') },
+  quran: { appId: 'academy.lisan.quran', scheme: 'lisanquran', apk: path.join(here, '.apks', 'lisan-quran.apk') },
+};
+
+const artisan = (...args) => execFileSync('php', ['artisan', ...args], { cwd: BACKEND, env: backendEnv(), encoding: 'utf8' });
+const tinker = (php) => artisan('tinker', '--execute', php).trim().split(/\s+/).pop();
+const flag = (key, on) => artisan('lisan:flag', key, on ? '--on' : '--off', '--reason=Native end-to-end run');
+let n = 0;
+const email = (p) => `${p}.${Date.now()}.${++n}@e2e.test`;
+
+function learner(band = '18+') {
+  const e = email(`native-${band === '18+' ? 'adult' : 'child'}`);
+  tinker(`$u=App\\Models\\User::create(['name'=>'Native Learner','email'=>'${e}','password'=>'e2e-pass-123','role'=>'student','email_verified_at'=>now()]);$u->studentProfile()->create(['age_band'=>'${band}']);echo 1;`);
+  return e;
+}
+
+const cases = [
+  { flow: 'g1-live-off.yaml', setup: () => ({ EMAIL: learner() }) },
+  { flow: 'g1-live-on.yaml', setup: () => { flag('live_sessions', true); return { EMAIL: learner() }; }, after: () => flag('live_sessions', false) },
+  { flow: 'g2-parent-off.yaml', setup: () => ({}) },
+  {
+    flow: 'g3-reader-off.yaml',
+    setup: () => {
+      const e = email('native-parent');
+      const child = tinker(`$p=App\\Models\\User::create(['name'=>'Native Parent','email'=>'${e}','password'=>'e2e-pass-123','role'=>'parent','email_verified_at'=>now()]);$c=$p->children()->create(['nickname'=>'Kid','age_band'=>'6-8']);App\\Models\\GuardianConsent::factory()->create(['child_profile_id'=>$c->id]);echo $c->id;`);
+      return { EMAIL: e, CHILD_ID: child };
+    },
+  },
+  { flow: 'f100-forgot.yaml', setup: () => ({ EMAIL: learner() }) },
+  { flow: 'f081-leaderboard.yaml', setup: () => ({ EMAIL: learner() }) },
+  { flow: 'f081-child.yaml', setup: () => ({ EMAIL: learner('9-12') }) },
+  {
+    flow: 'f101-report-block.yaml',
+    setup: () => {
+      const a = learner();
+      const b = learner();
+      const id = tinker(`$a=App\\Models\\User::where('email','${a}')->first();$b=App\\Models\\User::where('email','${b}')->first();$c=App\\Models\\Conversation::create(['type'=>'direct']);$s=app(App\\Services\\ChatService::class);$s->addParticipant($c,$a,'student');$s->addParticipant($c,$b,'student');$s->send($c,$b,'meet me after class at the park');echo $c->id;`);
+      return { EMAIL: a, CONVERSATION_ID: id };
+    },
+  },
+  { flow: 'f093-ai-child.yaml', setup: () => { flag('ai_tutor', true); return { EMAIL: learner('9-12') }; }, after: () => flag('ai_tutor', false) },
+  { flow: 'd5-age.yaml', setup: () => ({ EMAIL: email('native-young') }) },
+];
+
+const only = process.argv.slice(2);
+const results = [];
+for (const [variant, app] of Object.entries(apps)) {
+  if (only.length && !only.includes(variant)) continue;
+  execFileSync('adb', ['install', '-r', app.apk], { stdio: 'inherit' });
+  for (const c of cases) {
+    const vars = { APP_ID: app.appId, SCHEME: app.scheme, PASSWORD: 'e2e-pass-123', ...c.setup() };
+    const args = ['test', ...Object.entries(vars).flatMap(([k, v]) => ['-e', `${k}=${v}`]), path.join(here, 'flows', c.flow)];
+    const r = spawnSync(maestro, args, { stdio: 'inherit', shell: process.platform === 'win32' });
+    c.after?.();
+    results.push({ app: variant, flow: c.flow, ok: r.status === 0 });
+  }
+}
+
+fs.writeFileSync(path.join(here, 'results.json'), JSON.stringify(results, null, 2));
+for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.app}  ${r.flow}`);
+const failed = results.filter((r) => !r.ok).length;
+console.log(`${results.length - failed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

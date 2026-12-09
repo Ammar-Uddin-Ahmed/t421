@@ -1,0 +1,5 @@
+# G-1: no Live tab while live classes are switched off.
+appId: ${APP_ID}
+---
+- runFlow: _login.yaml
+- assertNotVisible: "Live"

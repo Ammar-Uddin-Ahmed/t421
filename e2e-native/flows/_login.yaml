@@ -1,0 +1,19 @@
+# Sub-flow: fresh app, sign in with ${EMAIL} / ${PASSWORD}.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- tapOn: "I already have an account"
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: ${EMAIL}
+- tapOn:
+    text: "Password"
+    index: 1
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 20000

@@ -1,0 +1,8 @@
+# G-2: no parent sign-up link while parent sign-up is switched off.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- tapOn: "I already have an account"
+- assertVisible: "Sign in"
+- assertNotVisible: "Parent? Create a parent account"

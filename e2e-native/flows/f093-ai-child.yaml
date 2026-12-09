@@ -1,0 +1,7 @@
+# F-093: the AI tutor screen never opens for a child account, even with its flag on.
+appId: ${APP_ID}
+---
+- runFlow: _login.yaml
+- openLink: ${SCHEME}://ai-tutor
+- assertVisible: "Home"
+- assertNotVisible: "AI tutor"

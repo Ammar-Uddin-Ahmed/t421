@@ -1,0 +1,16 @@
+# F-100: forgot password gives the same answer for every email.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- tapOn: "I already have an account"
+- tapOn: "Forgot your password?"
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: ${EMAIL}
+- hideKeyboard
+- tapOn: "Send the reset link"
+- extendedWaitUntil:
+    visible: "If that email has an account.*"
+    timeout: 15000

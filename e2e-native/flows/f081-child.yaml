@@ -1,0 +1,8 @@
+# F-081: a child account gets no leaderboard.
+appId: ${APP_ID}
+---
+- runFlow: _login.yaml
+- tapOn: "Ranks"
+- extendedWaitUntil:
+    visible: "For adult learners"
+    timeout: 15000

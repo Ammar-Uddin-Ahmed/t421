@@ -1,0 +1,16 @@
+# F-081: an adult is unlisted until they opt in from Me.
+appId: ${APP_ID}
+---
+- runFlow: _login.yaml
+- tapOn: "Ranks"
+- extendedWaitUntil:
+    visible: "You are not listed.*"
+    timeout: 15000
+- tapOn: "Me"
+- scrollUntilVisible:
+    element: "Show me on the leaderboard"
+- tapOn:
+    text: "Show me on the leaderboard"
+    index: 1
+- tapOn: "Ranks"
+- assertNotVisible: "You are not listed.*"
