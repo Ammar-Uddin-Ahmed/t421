@@ -48,7 +48,12 @@ class CatalogController extends Controller
             ->orderBy('price')
             ->get();
 
-        return view('tracks.show', ['track' => $track, 'courses' => $courses]);
+        return view('tracks.show', [
+            'track' => $track,
+            'courses' => $courses,
+            'courseCount' => $track->publishedCourses()->count(),
+            'isSplit' => $profile->isSplit(),
+        ]);
     }
 
     public function course(Request $request, Course $course, AppProfile $profile): View|RedirectResponse

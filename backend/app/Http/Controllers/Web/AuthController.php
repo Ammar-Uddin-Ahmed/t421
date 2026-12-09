@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Track;
 use App\Models\User;
+use App\Services\AppProfile;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,11 +73,14 @@ class AuthController extends Controller
         return redirect()->route('parent.home')->with('status', __('Account created. Please confirm your email address.'));
     }
 
-    public function showRegister(Request $request): View
+    /** On the split sites sign-up is locked to that site's track; the combined site offers every active track. */
+    public function showRegister(Request $request, AppProfile $profile): View
     {
+        $siteTrack = $profile->trackCode();
+
         return view('auth.register', [
-            'tracks' => Track::active()->get(),
-            'selectedTrack' => $request->query('track'),
+            'tracks' => Track::active()->when($siteTrack, fn ($query, $code) => $query->where('code', $code))->get(),
+            'selectedTrack' => $siteTrack ?? $request->query('track'),
         ]);
     }
 
