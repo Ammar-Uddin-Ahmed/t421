@@ -1,43 +1,28 @@
 <x-layouts.learner :title="__('My learning')">
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
         <div class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <p class="text-[14px] text-ink2">{{ __('Ahlan wa sahlan') }} 👋</p>
-                <h1 class="text-[28px] font-semibold leading-tight sm:text-[34px]">{{ __('Welcome back, :name', ['name' => \Illuminate\Support\Str::before($user->name, ' ')]) }}</h1>
+            <div class="flex flex-col gap-1.5">
+                <h1 class="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[30px]">{{ __('Welcome back, :name', ['name' => \Illuminate\Support\Str::before($user->name, ' ')]) }}</h1>
+                <p class="text-[15px] text-ink2">{{ __('Pick up where you left off.') }}</p>
             </div>
-            <x-ui.button variant="quiet" :href="route('tracks.show', $user->studentProfile?->preferredTrack ?? 'professionals')">{{ __('Browse courses') }}</x-ui.button>
+            <x-ui.button variant="quiet" size="sm" :href="route('tracks.show', $user->studentProfile?->preferredTrack ?? 'professionals')">{{ __('Browse courses') }}</x-ui.button>
         </div>
-
-        <nav aria-label="{{ __('Shortcuts') }}" class="mt-8 grid grid-cols-3 gap-2 sm:grid-cols-6">
-            <a href="{{ $continueLesson ? route('learn.lesson', [$continueLesson['enrollment'], $continueLesson['lesson']]) : route('tracks.show', 'professionals') }}" class="group flex flex-col items-center gap-2 text-center text-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper rounded-2xl p-2">
-                <span class="grid h-[60px] w-[60px] place-items-center rounded-full bg-card text-teal shadow-[0_6px_14px_-4px_rgb(6_63_51/0.2)] transition group-hover:-translate-y-0.5"><x-ui.icon name="play" class="h-[26px] w-[26px]" /></span>
-                <span class="text-[13.5px] font-semibold leading-tight">{{ __('Lessons') }}</span>
-            </a>
-            <a href="{{ route('tracks.show', 'professionals') }}" class="group flex flex-col items-center gap-2 text-center text-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper rounded-2xl p-2">
-                <span class="grid h-[60px] w-[60px] place-items-center rounded-full bg-card text-teal shadow-[0_6px_14px_-4px_rgb(6_63_51/0.2)] transition group-hover:-translate-y-0.5"><x-ui.icon name="briefcase" class="h-[26px] w-[26px]" /></span>
-                <span class="text-[13.5px] font-semibold leading-tight">{{ __('Lisan Pro') }}</span>
-            </a>
-            <a href="{{ route('tracks.show', 'quran') }}" class="group flex flex-col items-center gap-2 text-center text-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper rounded-2xl p-2">
-                <span class="grid h-[60px] w-[60px] place-items-center rounded-full bg-card text-teal shadow-[0_6px_14px_-4px_rgb(6_63_51/0.2)] transition group-hover:-translate-y-0.5"><x-ui.icon name="book" class="h-[26px] w-[26px]" /></span>
-                <span class="text-[13.5px] font-semibold leading-tight">{{ __('Lisan Quran') }}</span>
-            </a>
-            <a href="{{ route('leaderboard') }}" class="group flex flex-col items-center gap-2 text-center text-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper rounded-2xl p-2">
-                <span class="grid h-[60px] w-[60px] place-items-center rounded-full bg-card text-gold-d shadow-[0_6px_14px_-4px_rgb(6_63_51/0.2)] transition group-hover:-translate-y-0.5"><x-ui.icon name="trophy" class="h-[26px] w-[26px]" /></span>
-                <span class="text-[13.5px] font-semibold leading-tight">{{ __('Leaderboard') }}</span>
-            </a>
-            <a href="{{ route('chat') }}" class="group flex flex-col items-center gap-2 text-center text-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper rounded-2xl p-2">
-                <span class="grid h-[60px] w-[60px] place-items-center rounded-full bg-card text-gold-d shadow-[0_6px_14px_-4px_rgb(6_63_51/0.2)] transition group-hover:-translate-y-0.5"><x-ui.icon name="chat" class="h-[26px] w-[26px]" /></span>
-                <span class="text-[13.5px] font-semibold leading-tight">{{ __('Messages') }}</span>
-            </a>
-            <a href="{{ route('account') }}" class="group flex flex-col items-center gap-2 text-center text-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper rounded-2xl p-2">
-                <span class="grid h-[60px] w-[60px] place-items-center rounded-full bg-card text-gold-d shadow-[0_6px_14px_-4px_rgb(6_63_51/0.2)] transition group-hover:-translate-y-0.5"><x-ui.icon name="receipt" class="h-[26px] w-[26px]" /></span>
-                <span class="text-[13.5px] font-semibold leading-tight">{{ __('Account & invoices') }}</span>
-            </a>
-        </nav>
 
         <div class="mt-8 grid gap-6 lg:grid-cols-3">
             <div class="min-w-0 space-y-6 lg:col-span-2">
-                <x-progress-card :progress="$progress" :quiet="$quietMode" />
+                @if ($continueLesson)
+                    @php($isQuranCourse = $continueLesson['enrollment']->course->track->isQuran())
+                    <x-ui.hero-panel :tone="$isQuranCourse ? 'em' : 'teal'" class="flex flex-col gap-4 p-7 sm:p-8">
+                        <span class="inline-flex min-h-[30px] items-center self-start rounded-full bg-white/15 px-3 text-[13px] font-medium">{{ $continueLesson['enrollment']->course->track->tr('name') }} · {{ $continueLesson['enrollment']->course->tr('title') }}</span>
+                        <h2 class="text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] sm:text-[30px]">{{ $continueLesson['lesson']->tr('title') }}</h2>
+                        <div class="flex items-center gap-3">
+                            <div class="h-2 flex-1 overflow-hidden rounded-full bg-white/20" role="img" aria-label="{{ __('Progress') }} {{ $continueLesson['enrollment']->progress_percent }}%"><i class="block h-full rounded-full bg-gold" style="width: {{ max(2, $continueLesson['enrollment']->progress_percent) }}%"></i></div>
+                            <span class="text-[13.5px] tabular-nums">{{ $continueLesson['enrollment']->progress_percent }}%</span>
+                        </div>
+                        <div><x-ui.button variant="gold" size="lg" press icon-end="chevron" :href="route('learn.lesson', [$continueLesson['enrollment'], $continueLesson['lesson']])">{{ __('Continue lesson') }}</x-ui.button></div>
+                    </x-ui.hero-panel>
+                @endif
+
 
                 @if ($verse)
                     <x-ui.hero-panel gradient class="p-8">
@@ -52,26 +37,13 @@
                     <x-ui.live-class-card :session="$nextSession" :timezone="$user->timezone" />
                 @endif
 
-                @if ($continueLesson)
-                    @php($isQuranCourse = $continueLesson['enrollment']->course->track->isQuran())
-                    <x-ui.card class="flex flex-wrap items-center gap-[18px] !p-[22px]">
-                        <span class="grid h-14 w-14 flex-none place-items-center rounded-full bg-gold text-brand-900 shadow-[0_5px_0_var(--gold-d)]"><x-ui.icon name="play" class="h-6 w-6 rtl-flip" /></span>
-                        <div class="min-w-0 flex-1">
-                            <x-ui.chip :tone="$isQuranCourse ? 'em' : 'teal'">{{ $continueLesson['enrollment']->course->track->tr('name') }}</x-ui.chip>
-                            <h2 class="mt-1.5 text-[17px] font-semibold leading-snug">{{ $continueLesson['enrollment']->course->tr('title') }}</h2>
-                            <p class="text-[13.5px] text-ink2">{{ __('Next: :lesson', ['lesson' => $continueLesson['lesson']->tr('title')]) }}</p>
-                        </div>
-                        <x-ui.button variant="gold" press :href="route('learn.lesson', [$continueLesson['enrollment'], $continueLesson['lesson']])">{{ __('Continue') }}</x-ui.button>
-                    </x-ui.card>
-                @endif
-
                 {{-- My courses --}}
                 <section aria-labelledby="my-courses">
-                    <h2 id="my-courses" class="text-[20px] font-semibold">{{ __('My courses') }}</h2>
+                    <h2 id="my-courses" class="text-[22px] font-semibold tracking-[-0.01em]">{{ __('Your courses') }}</h2>
                     <div class="mt-4 grid gap-4 sm:grid-cols-2">
                         @forelse ($enrollments as $enrollment)
                             @php($isQuran = $enrollment->course->track->isQuran())
-                            <a href="{{ route('learn.show', $enrollment) }}" class="glass group block rounded-[20px] p-5 text-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper">
+                            <a href="{{ route('learn.show', $enrollment) }}" class="group block rounded-[20px] border border-line bg-card p-5 hover:border-line2 text-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <x-ui.chip :tone="$isQuran ? 'em' : 'teal'">{{ $enrollment->course->track->tr('name') }}</x-ui.chip>
                                     <span class="text-[13px] text-ink2">{{ $enrollment->cohort->name }}</span>
@@ -99,6 +71,8 @@
             </div>
 
             <aside class="min-w-0 space-y-6">
+                <x-progress-card :progress="$progress" :quiet="$quietMode" />
+
                 <x-dashboard.streak-goal-cards :start-href="$continueLesson ? route('learn.lesson', [$continueLesson['enrollment'], $continueLesson['lesson']]) : null" :streak-card="$streakCard" :daily-goal="$dailyGoal" :streak="$progress['current_streak']" :quiet="$quietMode" />
 
                 <x-ui.card>

@@ -32,17 +32,17 @@
             $navLinks[] = ['label' => __('Messages'), 'href' => route('chat'), 'active' => request()->routeIs('chat')];
         }
     @endphp
-    <header class="sticky top-0 z-40 bg-ink-surface text-white" x-data="{ open: false }">
+    <header class="sticky top-0 z-40 border-b border-line bg-paper text-ink" x-data="{ open: false }">
         <div class="mx-auto flex min-h-[76px] max-w-[1200px] flex-wrap items-center gap-x-7 gap-y-2 px-4 sm:px-8">
-            <a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center gap-2.5 text-[21px] font-semibold tracking-[-0.02em] text-white no-underline {{ $focus }}">
+            <a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center gap-2.5 text-[21px] font-semibold tracking-[-0.02em] text-ink no-underline {{ $focus }}">
                 <x-logo-star class="h-[38px] w-[38px]" />
-                <span>Lisan</span><span lang="ar" class="font-arabic text-base font-semibold text-gold">لسان</span>
+                <span>Lisan</span><span lang="ar" class="font-arabic text-base font-semibold text-teal-x">لسان</span>
             </a>
 
             <nav aria-label="{{ __('Main') }}" class="hidden flex-wrap gap-x-6 md:flex">
                 @foreach ($navLinks as $link)
                     <a href="{{ $link['href'] }}" @if ($link['active']) aria-current="page" @endif
-                       class="relative inline-flex min-h-[44px] items-center text-[15px] no-underline {{ $focus }} {{ $link['active'] ? 'font-semibold text-gold' : 'font-medium text-white' }}">{{ $link['label'] }}@if ($link['active'])<span aria-hidden="true" class="absolute inset-x-0 bottom-1.5 h-0.5 rounded-sm bg-gold"></span>@endif</a>
+                       class="relative inline-flex min-h-[44px] items-center text-[15px] no-underline {{ $focus }} {{ $link['active'] ? 'font-semibold text-teal-x' : 'font-medium text-ink' }}">{{ $link['label'] }}@if ($link['active'])<span aria-hidden="true" class="absolute inset-x-0 bottom-1.5 h-0.5 rounded-sm bg-teal"></span>@endif</a>
                 @endforeach
             </nav>
 
@@ -56,7 +56,7 @@
                         </a>
                     @endif
                 @endauth
-                <a href="{{ route('locale', $isRtl ? 'en' : 'ar') }}" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-[15px] font-medium text-white no-underline {{ $focus }}" title="{{ __('Switch language') }}" hreflang="{{ $isRtl ? 'en' : 'ar' }}">
+                <a href="{{ route('locale', $isRtl ? 'en' : 'ar') }}" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-[15px] font-medium text-ink no-underline {{ $focus }}" title="{{ __('Switch language') }}" hreflang="{{ $isRtl ? 'en' : 'ar' }}">
                     <x-ui.icon name="language" class="h-5 w-5" />
                     <span lang="{{ $isRtl ? 'en' : 'ar' }}">{{ $isRtl ? 'English' : 'العربية' }}</span>
                 </a>
@@ -79,9 +79,9 @@
                     </div>
                 @else
                     <x-ui.button variant="quiet" size="sm" :href="route('login')" class="!hidden sm:!inline-flex">{{ __('Log in') }}</x-ui.button>
-                    <x-ui.button size="sm" :href="route('register')">{{ __('Get started') }}</x-ui.button>
+                    <x-ui.button variant="gold" size="sm" :href="route('register')">{{ __('Get started') }}</x-ui.button>
                 @endauth
-                <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-white md:hidden {{ $focus }}" @click="open = !open" x-bind:aria-expanded="open" aria-controls="mobile-menu" aria-label="{{ __('Menu') }}"><x-ui.icon name="menu" class="h-6 w-6" /></button>
+                <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink md:hidden {{ $focus }}" @click="open = !open" x-bind:aria-expanded="open" aria-controls="mobile-menu" aria-label="{{ __('Menu') }}"><x-ui.icon name="menu" class="h-6 w-6" /></button>
             </div>
         </div>
         <nav id="mobile-menu" x-cloak x-show="open" aria-label="{{ __('Main') }}" class="border-t border-line bg-paper px-4 py-2 md:hidden">

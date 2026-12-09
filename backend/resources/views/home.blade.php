@@ -3,40 +3,43 @@
     @php($quran = $tracks['quran'] ?? null)
     @php($focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper')
 
-    {{-- Hero --}}
+    {{-- Hero (redesign v2). The right-hand card is a fixed example phrase (an everyday greeting), not religious text and
+         not a score: voice scoring is not built yet, so the card has no microphone and no feedback bubble. --}}
     <div class="mx-auto max-w-[1200px] px-4 pb-16 pt-10 sm:px-8 md:pb-20">
         <div class="grid items-center gap-x-16 gap-y-12 lg:grid-cols-2">
-            <div class="flex flex-col gap-6">
-                <x-ui.chip tone="teal" icon="star" class="self-start">{{ __('Weekly live classes · Your own tutor') }}</x-ui.chip>
+            <div class="flex flex-col gap-[26px]">
+                @if ($dialects->isNotEmpty())
+                    <x-ui.chip tone="teal" class="self-start">{{ __('Arabic in the accent you need') }}</x-ui.chip>
+                @endif
                 <h1 class="text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[52px] lg:text-[64px]">
-                    {{ __('Speak it.') }}<br><span class="text-teal-x">{{ __('Understand it.') }}</span>
+                    {{ __('Speak Arabic the way people') }} <span class="text-teal-x">{{ __('really speak it.') }}</span>
                 </h1>
-                @if (app()->getLocale() === 'ar')<p class="text-2xl font-semibold text-ink2"><span dir="ltr">Speak it. Understand it.</span></p>@else<p class="font-arabic text-2xl font-semibold text-ink2"><span dir="rtl">تكلّمها… وافهمها</span></p>@endif
-                <p class="max-w-[540px] text-[19px] leading-[1.55] text-ink2">{{ __('Arabic for non-Arabic speakers, in two dedicated tracks: Arabic for the workplace, and Arabic for understanding the Quran. Learn at your pace, meet your tutor live every week, and chat with them any time.') }}</p>
+                <p class="max-w-[540px] text-[19px] leading-[1.55] text-ink2">{{ __('Two dedicated tracks: Arabic for the workplace, and Arabic for understanding the Quran. Learn phrases in the accent you choose, at your own pace, with a tutor and a small group.') }}</p>
                 <div class="flex flex-wrap gap-3.5">
                     <x-ui.button variant="gold" size="lg" press href="#tracks" icon-end="chevron">{{ __('Choose your track') }}</x-ui.button>
                     @guest<x-ui.button size="lg" variant="quiet" :href="route('login')">{{ __('I already have an account') }}</x-ui.button>@endguest
                 </div>
-                <ul class="flex flex-wrap gap-x-6 gap-y-2.5 text-[13.5px] font-medium">
+                <ul class="flex flex-wrap gap-x-[22px] gap-y-2.5 text-[13.5px] font-medium">
                     <li class="flex items-center gap-2"><x-ui.icon name="check" class="h-5 w-5 text-ok" />{{ __('Pay with mada, Visa, Mastercard or Apple Pay') }}</li>
                     <li class="flex items-center gap-2"><x-ui.icon name="check" class="h-5 w-5 text-ok" />{{ __('VAT invoices included') }}</li>
+                    <li class="flex items-center gap-2"><x-ui.icon name="check" class="h-5 w-5 text-ok" />{{ __('Works in Arabic and English') }}</li>
                 </ul>
             </div>
 
-            {{-- Lattice panel (V3). The verse is the real ayah of the day from the imported Tanzil text; no verse and no word chips when
-                 nothing is imported (there is no word-by-word source yet). Verse selection NEEDS SCHOLARLY REVIEW before release. --}}
-            <x-ui.hero-panel gradient class="flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-[32px] p-6 sm:p-10 lg:min-h-[440px]">
-                <x-ui.skyline />
-                @if ($verse)
-                    <div class="glass-strong w-full rounded-3xl p-6 text-center text-ink">
-                        <p class="text-[13px] font-medium text-ink2">{{ __('Verse of the day') }} · {{ $verse['surah_name'] ? $verse['surah_name'].' ' : '' }}<bdi>{{ $verse['surah'] }}:{{ $verse['ayah'] }}</bdi></p>
-                        <p lang="ar" dir="rtl" class="font-quran mt-2 text-[28px] leading-[1.8] text-teal-x sm:text-[32px]">{{ $verse['text'] }}</p>
-                        <p class="mt-2 text-[12.5px] text-ink2">{{ $verse['credit'] }}</p>
+            <x-ui.hero-panel class="flex min-h-[360px] flex-col justify-center gap-4 rounded-[32px] px-6 py-10 sm:px-9 lg:min-h-[480px]">
+                <div class="rounded-3xl bg-card p-7 text-ink">
+                    <div class="flex items-center gap-3">
+                        <x-ui.chip tone="teal">{{ $dialects->first()?->tr('name') ?? __('Arabic') }}</x-ui.chip>
+                        <span class="ms-auto text-[13.5px] text-ink2">{{ __('Example phrase') }}</span>
                     </div>
-                @else
-                    <x-logo-star variant="light" class="h-24 w-24" />
-                    <p class="text-center text-xl font-semibold">{{ __('Speak it.') }} {{ __('Understand it.') }}</p>
-                @endif
+                    <p lang="ar" dir="rtl" class="mt-4 text-center text-[40px] font-semibold leading-[1.35] sm:text-[48px]">كيف حالك؟</p>
+                    <p class="mt-1 text-center text-[17px] italic text-ink2" dir="ltr">kayf haalak?</p>
+                    <p class="mt-1 text-center text-[17px] font-semibold">{{ __('How are you?') }}</p>
+                </div>
+                <div class="ms-14 flex items-center gap-3 rounded-[20px] bg-card px-[18px] py-3.5 text-ink">
+                    <x-ui.icon-tile icon="language" tone="ind" />
+                    <p class="text-[13.5px]"><b class="font-semibold">{{ __('Same phrase, other accents.') }}</b><br><span class="text-ink2">{{ __('Switch the accent on any phrase in a lesson.') }}</span></p>
+                </div>
             </x-ui.hero-panel>
         </div>
     </div>
@@ -66,7 +69,7 @@
             @foreach ([$pro, $quran] as $track)
                 @continue(! $track)
                 @php($isQuran = $track->isQuran())
-                <a href="{{ route('tracks.show', $track) }}" @class(['group flex flex-col gap-3.5 rounded-[28px] border p-8 no-underline sm:p-9', $focus, 'border-[#C3E4D3] bg-em-t/85 backdrop-blur-[18px] shadow-[0_6px_0_var(--em-d)]' => $isQuran, 'glass-strong shadow-[0_6px_0_var(--line2)]' => ! $isQuran])>
+                <a href="{{ route('tracks.show', $track) }}" @class(['group flex flex-col gap-3.5 rounded-[28px] border p-8 no-underline sm:p-9', $focus, 'border-[#C3E4D3] bg-em-t' => $isQuran, 'border-line bg-card' => ! $isQuran])>
                     <div class="flex items-center gap-3.5">
                         <x-logo-star :variant="$isQuran ? 'em' : 'teal'" class="h-12 w-12" />
                         <x-ui.chip :tone="$isQuran ? 'em' : 'teal'">{{ $track->tr('name') }}</x-ui.chip>
@@ -107,23 +110,6 @@
         </ol>
     </section>
 
-    {{-- Audience --}}
-    <section class="mx-auto max-w-[1200px] px-4 pb-16 sm:px-8 md:pb-[88px]">
-        <ul class="grid gap-6 md:grid-cols-3">
-            @foreach ([
-                ['briefcase', 'teal', __('Working professionals'), __('Expats and teams in KSA and the GCC who need Arabic for meetings, clients and daily office life.')],
-                ['group', 'gold', __('Children in Arabic institutes'), __('Story-based Quranic Arabic for ages 8–12, with progress updates for parents and institutes.')],
-                ['language', 'ind', __('Learners worldwide'), __('Anyone, anywhere, who wants to finally understand Arabic — with a real tutor, not just an app.')],
-            ] as [$icon, $tone, $heading, $text])
-                <li><x-ui.card class="h-full p-6">
-                    <x-ui.icon-tile :icon="$icon" :tone="$tone" />
-                    <h3 class="mt-4 text-[17px] font-semibold leading-[1.3]">{{ $heading }}</h3>
-                    <p class="mt-2 text-[13.5px] leading-[1.45] text-ink2">{{ $text }}</p>
-                </x-ui.card></li>
-            @endforeach
-        </ul>
-    </section>
-
     {{-- Schools and embassies: plain marketing copy, no figures --}}
     <section class="mx-auto max-w-[1200px] px-4 pb-16 sm:px-8 md:pb-[88px]">
         <x-ui.hero-panel tone="ink" class="rounded-[32px] p-8 sm:p-14">
@@ -147,7 +133,7 @@
                 @foreach ([$pro, $quran] as $track)
                     @continue(! $track || $track->publishedCourses->isEmpty())
                     @php($isQuran = $track->isQuran())
-                    <div class="flex flex-col gap-4 glass rounded-3xl p-7">
+                    <div class="flex flex-col gap-4 rounded-3xl border border-line bg-card p-7">
                         <div class="flex items-center"><h3 class="text-[17px] font-semibold">{{ $track->tr('name') }}</h3><x-ui.chip :tone="$isQuran ? 'em' : 'teal'" class="ms-auto">{{ trans_choice(':count course|:count courses', $track->published_courses_count) }}</x-ui.chip></div>
                         <p class="text-[32px] font-semibold leading-[1.1] tabular-nums">{{ __('from') }} <x-money :amount="$track->publishedCourses->min('price')" /></p>
                         <hr class="border-line">
@@ -163,14 +149,4 @@
         </section>
     @endif
 
-    {{-- CTA --}}
-    <section class="mx-auto max-w-[1200px] px-4 sm:px-8">
-        <x-ui.hero-panel class="flex flex-col items-start justify-between gap-6 p-8 md:flex-row md:items-center md:p-12">
-            <div>
-                <h2 class="text-2xl font-semibold tracking-[-0.02em] md:text-3xl">{{ __('Your first live class could be this week.') }}</h2>
-                <p class="mt-2 text-white/85">{{ __('Create an account, pick a track and reserve your seat in the next cohort.') }}</p>
-            </div>
-            <x-ui.button variant="gold" size="lg" press :href="route('register')" icon-end="chevron">{{ __('Get started') }}</x-ui.button>
-        </x-ui.hero-panel>
-    </section>
 </x-layouts.app>

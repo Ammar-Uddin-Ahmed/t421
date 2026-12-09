@@ -66,7 +66,7 @@ class LessonPhrasePracticeTest extends TestCase
             ->assertSee('How much is this?')
             ->assertSee('Layla K.')
             ->assertSee('No audio yet')
-            ->assertSee('Key phrases')
+            ->assertDontSee('Key phrases')
             ->assertDontSee('Hold to speak');
     }
 
@@ -79,7 +79,7 @@ class LessonPhrasePracticeTest extends TestCase
             ->assertDontSee('Practise phrases')
             ->assertDontSee('نص-مسودة')
             ->assertDontSee('نص-قيد-المراجعة')
-            ->assertSee('Key phrases');
+            ->assertDontSee('Key phrases');
     }
 
     public function test_a_draft_beside_a_published_variant_is_never_shown(): void
