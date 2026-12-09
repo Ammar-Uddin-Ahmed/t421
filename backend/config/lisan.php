@@ -102,6 +102,18 @@ return [
         ],
     ],
 
+    /*
+     * Board tooling (F-063, F-058A, F-099). Interim values until the board's charter sets them (P0-19).
+     */
+    'board' => [
+        // Verified scholars with the area's specialisation who must approve the current version before publishing.
+        'min_approvals' => (int) env('LISAN_BOARD_MIN_APPROVALS', 2),
+        // Areas that show schools of fiqh: every school shown needs an approving scholar of that school.
+        'approval_per_school' => true,
+        // Depictions of prophets or companions: never published (no consensus found; file 04). The board may change it.
+        'allow_depiction_of' => [],
+    ],
+
     'consent' => [
         'version' => env('LISAN_CONSENT_VERSION', '2026-12-draft-1'),
     ],
@@ -124,6 +136,9 @@ return [
         'parent_registration' => (bool) env('LISAN_FEATURE_PARENT_REGISTRATION', false),
         // Chat for child accounts. OFF until the moderation queue is staffed and the owner approves (F-101).
         'chat_for_minors' => (bool) env('LISAN_FEATURE_CHAT_FOR_MINORS', false),
+        // Published religious content and the scholar question queue. OFF until the board exists and approves.
+        'religious_content' => (bool) env('LISAN_FEATURE_RELIGIOUS_CONTENT', false),
+        'scholar_questions' => (bool) env('LISAN_FEATURE_SCHOLAR_QUESTIONS', false),
         'offline_packs' => (bool) env('LISAN_FEATURE_OFFLINE_PACKS', false),
         'voice_commands' => (bool) env('LISAN_FEATURE_VOICE_COMMANDS', false),
     ],
@@ -142,6 +157,8 @@ return [
         'live_sessions' => ['label' => 'Live video sessions', 'description' => 'Live classes on web and mobile. Child accounts are always refused.', 'safety_gate' => true, 'child_facing' => true],
         'parent_registration' => ['label' => 'Parent sign-up', 'description' => 'Parent accounts and child profiles on web and API.', 'safety_gate' => true, 'child_facing' => true],
         'chat_for_minors' => ['label' => 'Chat for child accounts', 'description' => 'Needs a staffed moderation queue. Adults are not affected.', 'safety_gate' => true, 'child_facing' => true],
+        'religious_content' => ['label' => 'Religious content', 'description' => 'Scholar-approved content shown to learners. Needs the board.', 'safety_gate' => true, 'child_facing' => true],
+        'scholar_questions' => ['label' => 'Ask a scholar', 'description' => 'Learners send questions to verified scholars. Needs scholars to answer.', 'safety_gate' => true, 'child_facing' => true],
         'quran_reader' => ['label' => 'Quran reader', 'description' => 'Reader for child profiles. Off in every release until the board exists.', 'safety_gate' => true, 'child_facing' => true],
         'verse_of_the_day' => ['label' => 'Verse of the day', 'description' => 'Needs a board-approved verse list.', 'safety_gate' => true, 'child_facing' => true],
         'ai_tutor' => ['label' => 'AI tutor', 'description' => 'No AI backend exists. Never for child accounts.', 'safety_gate' => true, 'child_facing' => true],

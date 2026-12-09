@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Enums\ContentStatus;
+use App\Http\Controllers\Controller;
+use App\Models\ContentApproval;
+use App\Models\ContentItem;
+use App\Models\ScholarQuestion;
+use App\Services\ContentReviewService;
+use App\Services\ScholarService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * Learner side of the board tooling: published religious content with its source, reviewers and change log; error
+ * reports (F-066); questions for a scholar (F-061). Routes sit behind the religious_content and scholar_questions
+ * flags, both off until the board exists.
+ */
+class ReligiousContentController extends Controller
+{
+    public function show(ContentItem $item): JsonResponse
+    {
+        abort_unless(self::isVisible($item), 404);
+
+        return response()->json(['data' => self::present($item)]);
+    }
+
+    public function report(Request $request, ContentItem $item, ContentReviewService $reviews): JsonResponse
+    {
+        abort_unless(self::isVisible($item), 404);
+        $data = $request->validate([
+            'category' => ['required', Rule::in(['wording', 'source', 'translation', 'grading', 'other'])],
+            'note' => ['required', 'string', 'min:10', 'max:2000'],
+        ]);
+        $reviews->report($item, $request->user(), $data['category'], $data['note']);
+
+        return response()->json(['message' => __('Thank you. Scholars will review your report.')], 201);
+    }
+
+    public function questions(Request $request): JsonResponse
+    {
+        return response()->json(['data' => ScholarQuestion::query()->where('asker_id', $request->user()->id)->latest('id')->limit(50)->get()
+            ->map(fn (ScholarQuestion $q): array => [
+                'id' => $q->id, 'question' => $q->question, 'status' => $q->status, 'answer' => $q->answer,
+                'declined_reason' => $q->declined_reason, 'asked_at' => $q->created_at?->toIso8601String(), 'answered_at' => $q->answered_at?->toIso8601String(),
+            ])]);
+    }
+
+    public function ask(Request $request, ScholarService $scholars): JsonResponse
+    {
+        $data = $request->validate(['question' => ['required', 'string', 'min:10', 'max:2000']]);
+        $scholars->ask($request->user(), $data['question'], null, $request->header('X-Lisan-App'));
+
+        return response()->json(['message' => __('Your question was sent. A scholar will answer; this can take some days.')], 201);
+    }
+
+    /** Published, and never DEMO content in production (ground rule 4). */
+    public static function isVisible(ContentItem $item): bool
+    {
+        return $item->status === ContentStatus::Published && ! ($item->is_demo && app()->isProduction());
+    }
+
+    /** @return array<string, mixed> */
+    public static function present(ContentItem $item): array
+    {
+        $item->loadMissing('source', 'versions');
+        $reviewers = ContentApproval::query()->with('scholar')->where('content_item_id', $item->id)->where('version', $item->version)->where('decision', 'approve')->get();
+
+        return [
+            'id' => $item->id,
+            'area' => $item->area->value,
+            'title' => app()->getLocale() === 'ar' && $item->title_ar ? $item->title_ar : $item->title_en,
+            'text' => ($item->body[app()->getLocale()] ?? null) ?: ($item->body['en'] ?? ''),
+            'schools' => $item->schools,
+            'hadith' => $item->hadith_grade ? ['reference' => $item->source_locator, 'grade' => $item->hadith_grade, 'grading_authority' => $item->grading_authority] : null,
+            'source' => $item->source ? ['name' => $item->source->name, 'edition' => $item->source->edition, 'attribution' => $item->source->attribution, 'reference' => $item->source_locator] : null,
+            'reviewed_by' => $reviewers->map(fn (ContentApproval $a): array => ['name' => $a->scholar?->display_name, 'school' => $a->school, 'date' => $a->created_at?->toDateString()])->values(),
+            'version' => $item->version,
+            'published_at' => $item->published_at?->toIso8601String(),
+            'changes' => $item->versions->sortByDesc('version')->map(fn ($v): array => ['version' => $v->version, 'date' => $v->created_at?->toDateString(), 'note' => $v->change_note])->values(),
+            'is_demo' => $item->is_demo,
+        ];
+    }
+}

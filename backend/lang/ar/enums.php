@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'UserRole' => ['student' => 'طالب', 'tutor' => 'معلم', 'admin' => 'مدير'],
+    'UserRole' => ['student' => 'طالب', 'parent' => 'وليّ أمر', 'tutor' => 'معلم', 'scholar' => 'عالِم', 'admin' => 'مدير'],
     'LearnerType' => ['professional' => 'مهني', 'child' => 'طفل', 'general' => 'متعلم عام'],
     'CourseLevel' => ['beginner' => 'مبتدئ', 'intermediate' => 'متوسط', 'advanced' => 'متقدم'],
     'CohortStatus' => ['draft' => 'مسودة', 'open' => 'مفتوحة', 'full' => 'مكتملة', 'running' => 'جارية', 'completed' => 'منتهية', 'cancelled' => 'ملغاة'],

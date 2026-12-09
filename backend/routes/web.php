@@ -16,6 +16,7 @@ use App\Http\Controllers\Web\ParentPortalController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PaymentWebhookController;
 use App\Http\Controllers\Web\QuizController;
+use App\Http\Controllers\Web\ReligiousContentController;
 use App\Http\Controllers\Web\SandboxPaymentController;
 use App\Http\Controllers\Web\TeachController;
 use App\Http\Controllers\Web\VerifyEmailController;
@@ -109,6 +110,16 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/teach/cohorts/{cohort}', [TeachController::class, 'cohort'])->name('teach.cohort');
 
     Route::get('/chat/{conversation?}', ChatRoom::class)->middleware('child:chat_for_minors')->name('chat');
+
+    // Religious content and questions for a scholar (board tooling). Off until the board exists and approves.
+    Route::middleware('feature:religious_content')->group(function (): void {
+        Route::get('/content/{item}', [ReligiousContentController::class, 'show'])->name('content.show');
+        Route::post('/content/{item}/report', [ReligiousContentController::class, 'report'])->middleware('throttle:10,1')->name('content.report');
+    });
+    Route::middleware(['feature:scholar_questions', 'adult'])->group(function (): void {
+        Route::get('/ask-a-scholar', [ReligiousContentController::class, 'questions'])->name('scholar-questions.index');
+        Route::post('/ask-a-scholar', [ReligiousContentController::class, 'ask'])->middleware('throttle:5,1')->name('scholar-questions.ask');
+    });
 
     Route::get('/account', [AccountController::class, 'show'])->name('account');
     Route::put('/account', [AccountController::class, 'update'])->name('account.update');

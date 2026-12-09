@@ -163,6 +163,8 @@ class UserResource extends Resource
                     ->color(fn (UserRole $state): string => match ($state) {
                         UserRole::Admin => 'danger',
                         UserRole::Tutor => 'info',
+                        UserRole::Scholar => 'success',
+                        UserRole::Parent => 'warning',
                         UserRole::Student => 'gray',
                     }),
                 TextColumn::make('country')

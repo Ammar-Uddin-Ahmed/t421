@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ContentArea;
+use App\Enums\ContentStatus;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * One piece of religious content. Change it only through App\Services\ContentReviewService: editing creates a new
+ * version and needs fresh scholar approval before it can be published again.
+ */
+class ContentItem extends Model
+{
+    /** Mirrors the column defaults so a new item is complete without a refresh. */
+    protected $attributes = ['status' => 'draft', 'version' => 1, 'audience' => 'all', 'depicts' => 'none', 'is_demo' => false];
+
+    protected $guarded = ['id', 'status', 'version', 'published_by', 'published_at', 'submitted_at', 'withdrawn_at', 'withdrawn_reason'];
+
+    protected function casts(): array
+    {
+        return [
+            'area' => ContentArea::class,
+            'status' => ContentStatus::class,
+            'body' => 'array',
+            'schools' => 'array',
+            'is_demo' => 'boolean',
+            'submitted_at' => 'datetime',
+            'published_at' => 'datetime',
+            'withdrawn_at' => 'datetime',
+        ];
+    }
+
+    public function source(): BelongsTo
+    {
+        return $this->belongsTo(ContentSource::class, 'content_source_id');
+    }
+
+    public function approvals(): HasMany
+    {
+        return $this->hasMany(ContentApproval::class);
+    }
+
+    public function versions(): HasMany
+    {
+        return $this->hasMany(ContentItemVersion::class);
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(ContentReport::class);
+    }
+
+    /** Approvals given to the current version. */
+    public function currentApprovals(): HasMany
+    {
+        return $this->approvals()->where('version', $this->version)->where('decision', 'approve');
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', ContentStatus::Published);
+    }
+}

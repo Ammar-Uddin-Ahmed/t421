@@ -10,6 +10,7 @@ enum UserRole: string implements HasLabel
     case Student = 'student';
     case Parent = 'parent';
     case Tutor = 'tutor';
+    case Scholar = 'scholar';
     case Admin = 'admin';
 
     public function label(): string

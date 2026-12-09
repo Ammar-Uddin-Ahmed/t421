@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Filament\Resources\ContentItems;
+
+use App\Enums\ContentArea;
+use App\Enums\ContentStatus;
+use App\Enums\Madhhab;
+use App\Filament\Resources\ContentItems\Pages\ListContentItems;
+use App\Filament\Support\AdminNavigationGroup;
+use App\Models\ContentItem;
+use App\Models\ContentSource;
+use App\Services\ContentReviewService;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Component;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Validation\ValidationException;
+use UnitEnum;
+
+/**
+ * Religious content (all areas of brief 5.1). Written by qualified people or loaded from approved sources, never by
+ * the software or AI. Every edit is a new version; nothing is published without the scholar approvals and the source,
+ * school and depiction rules in ContentReviewService.
+ */
+class ContentItemResource extends Resource
+{
+    protected static ?string $model = ContentItem::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
+
+    protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::Board;
+
+    protected static ?int $navigationSort = 4;
+
+    public static function getModelLabel(): string
+    {
+        return __('Religious content item');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Religious content');
+    }
+
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    /** @return array<int, Component> */
+    public static function formSchema(): array
+    {
+        return [
+            Select::make('area')->label(__('Area'))->options(ContentArea::class)->required()->live(),
+            Select::make('app')->label(__('App'))->options(['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')])->placeholder(__('Both apps')),
+            TextInput::make('title_en')->label(__('Title (English)'))->required()->maxLength(200),
+            TextInput::make('title_ar')->label(__('Title (Arabic)'))->maxLength(200)->extraInputAttributes(['dir' => 'rtl']),
+            Textarea::make('body.en')->label(__('Text (English)'))->required()->rows(6),
+            Textarea::make('body.ar')->label(__('Text (Arabic)'))->rows(6)->extraInputAttributes(['dir' => 'rtl']),
+            Select::make('content_source_id')->label(__('Approved source'))
+                ->options(fn (): array => ContentSource::query()->get()->filter->isUsable()->pluck('name', 'id')->all())
+                ->helperText(__('Only sources approved by a board resolution with a written licence are listed.')),
+            TextInput::make('source_locator')->label(__('Reference in the source'))->maxLength(200),
+            TextInput::make('hadith_grade')->label(__('Hadith grade'))->maxLength(40),
+            TextInput::make('grading_authority')->label(__('Grading authority'))->maxLength(150),
+            CheckboxList::make('schools')->label(__('Schools shown'))->options(Madhhab::class)->columns(5),
+            Select::make('audience')->label(__('Audience'))->options(['all' => __('Everyone'), 'kids' => __('Children'), 'teens' => __('Teenagers'), 'adults' => __('Adults')])->default('all')->required(),
+            Select::make('depicts')->label(__('Does it depict a person?'))->options(['none' => __('No'), 'prophet' => __('A prophet'), 'companion' => __('A companion'), 'other_person' => __('Another person')])->default('none')->required(),
+            Toggle::make('is_demo')->label(__('DEMO content (never shown in production)')),
+        ];
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->defaultSort('updated_at', 'desc')
+            ->columns([
+                TextColumn::make('area')->label(__('Area'))->badge(),
+                TextColumn::make('title_en')->label(__('Title'))->searchable()->wrap(),
+                TextColumn::make('version')->label(__('Version')),
+                TextColumn::make('status')->label(__('Status'))->badge(),
+                TextColumn::make('published_at')->label(__('Published'))->dateTime()->placeholder('—'),
+            ])
+            ->filters([
+                SelectFilter::make('status')->label(__('Status'))->options(ContentStatus::class),
+                SelectFilter::make('area')->label(__('Area'))->options(ContentArea::class),
+            ])
+            ->recordActions([
+                Action::make('edit')
+                    ->label(__('Edit (new version)'))
+                    ->fillForm(fn (ContentItem $record): array => $record->only(['area', 'app', 'title_en', 'title_ar', 'body', 'content_source_id', 'source_locator', 'hadith_grade', 'grading_authority', 'schools', 'audience', 'depicts', 'is_demo']))
+                    ->schema([...static::formSchema(), TextInput::make('change_note')->label(__('What changed'))->required()->maxLength(500)])
+                    ->action(function (ContentItem $record, array $data): void {
+                        $note = $data['change_note'];
+                        unset($data['change_note']);
+                        static::run(fn () => app(ContentReviewService::class)->update($record, $data, auth()->user(), $note));
+                    }),
+                Action::make('submit')
+                    ->label(__('Send for scholar review'))
+                    ->visible(fn (ContentItem $record): bool => in_array($record->status, [ContentStatus::Draft, ContentStatus::ChangesRequested, ContentStatus::Withdrawn], true))
+                    ->action(fn (ContentItem $record) => static::run(fn () => app(ContentReviewService::class)->submit($record, auth()->user()))),
+                Action::make('publish')
+                    ->label(__('Publish'))
+                    ->color('success')
+                    ->visible(fn (ContentItem $record): bool => $record->status === ContentStatus::Approved)
+                    ->requiresConfirmation()
+                    ->action(fn (ContentItem $record) => static::run(fn () => app(ContentReviewService::class)->publish($record, auth()->user()))),
+                Action::make('withdraw')
+                    ->label(__('Withdraw'))
+                    ->color('danger')
+                    ->visible(fn (ContentItem $record): bool => $record->status === ContentStatus::Published)
+                    ->schema([Textarea::make('reason')->label(__('Reason'))->required()])
+                    ->action(fn (ContentItem $record, array $data) => static::run(fn () => app(ContentReviewService::class)->withdraw($record, auth()->user(), $data['reason']))),
+            ]);
+    }
+
+    public static function createAction(): Action
+    {
+        return Action::make('create')
+            ->label(__('New content item'))
+            ->schema(static::formSchema())
+            ->action(fn (array $data) => static::run(fn () => app(ContentReviewService::class)->create($data, auth()->user())));
+    }
+
+    private static function run(callable $action): void
+    {
+        try {
+            $action();
+            Notification::make()->success()->title(__('Saved and recorded in the audit log.'))->send();
+        } catch (ValidationException $e) {
+            Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
+        }
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => ListContentItems::route('/')];
+    }
+}

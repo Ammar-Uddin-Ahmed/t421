@@ -1,0 +1,156 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\ContentArea;
+use App\Enums\ContentStatus;
+use App\Enums\Madhhab;
+use App\Filament\Resources\ScholarProfiles\Pages\ListScholarProfiles;
+use App\Filament\Scholar\Resources\ReviewQueue\Pages\ListReviewQueue;
+use App\Models\ContentItem;
+use App\Models\User;
+use App\Services\ContentReviewService;
+use App\Services\ScholarService;
+use Database\Factories\UserFactory;
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/** Board tooling screens: admin, scholar portal and the learner pages, all behind their switches. Test text only. */
+class BoardScreensTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->admin = User::factory()->admin()->create();
+    }
+
+    private function scholar(Madhhab $madhhab = Madhhab::Hanafi, bool $verify = true): User
+    {
+        $user = User::factory()->create(['app_authentication_secret' => UserFactory::TEST_MFA_SECRET]);
+        $profile = app(ScholarService::class)->register($user, ['display_name' => 'Test Scholar '.$user->id, 'madhhab' => $madhhab, 'specialisations' => ['aqidah', 'fiqh'], 'qualifications' => 'TEST', 'board_role' => 'member'], $this->admin);
+        if ($verify) {
+            app(ScholarService::class)->verify($profile, $this->admin, 'TEST evidence');
+        }
+
+        return $user->fresh();
+    }
+
+    private function publishedItem(bool $demo = false): ContentItem
+    {
+        $reviews = app(ContentReviewService::class);
+        $item = $reviews->create(['area' => ContentArea::Akhlaq, 'title_en' => 'TEST PUBLISHED ITEM', 'body' => ['en' => 'TEST BODY, not religious text', 'ar' => 'نص تجريبي'], 'is_demo' => $demo], $this->admin);
+        $reviews->submit($item, $this->admin);
+        $reviews->review($item, $this->scholar(), 'approve');
+        $reviews->review($item->fresh(), $this->scholar(), 'approve');
+
+        return $reviews->publish($item->fresh(), $this->admin);
+    }
+
+    public function test_admin_board_pages_load_in_english_and_arabic(): void
+    {
+        $this->actingAs($this->admin);
+        foreach (['scholar-profiles', 'board-resolutions', 'content-sources', 'content-items', 'audit-logs'] as $page) {
+            $this->get("/admin/{$page}")->assertOk();
+            $this->get("/admin/{$page}?lang=ar")->assertOk()->assertSee('dir="rtl"', false);
+        }
+    }
+
+    public function test_an_admin_registers_an_appointed_scholar_from_an_existing_account(): void
+    {
+        $account = User::factory()->create(['email' => 'appointed@example.test']);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs($this->admin);
+
+        Livewire::test(ListScholarProfiles::class)
+            ->callAction('register', [
+                'user_id' => $account->id, 'display_name' => 'Appointed Scholar', 'madhhab' => 'hanafi',
+                'specialisations' => ['fiqh'], 'qualifications' => 'TEST qualifications', 'board_role' => 'member', 'publish_profile' => true,
+            ])
+            ->assertHasNoActionErrors();
+
+        $this->assertTrue($account->fresh()->isScholar());
+        $this->assertSame('pending', $account->fresh()->scholarProfile->verification_status);
+    }
+
+    public function test_the_scholar_portal_is_for_verified_scholars_only_and_a_scholar_can_approve_there(): void
+    {
+        $this->actingAs($this->scholar(verify: false))->get('/scholar')->assertForbidden();
+        $this->actingAs(User::factory()->tutor()->create())->get('/scholar')->assertForbidden();
+
+        $item = app(ContentReviewService::class)->create(['area' => ContentArea::Akhlaq, 'title_en' => 'TEST QUEUED ITEM', 'body' => ['en' => 'TEST']], $this->admin);
+        app(ContentReviewService::class)->submit($item, $this->admin);
+
+        $scholar = $this->scholar();
+        $this->actingAs($scholar)->get('/scholar/review-queue')->assertOk()->assertSee('TEST QUEUED ITEM');
+        $this->get('/scholar/questions?lang=ar')->assertOk()->assertSee('dir="rtl"', false);
+        $this->get('/scholar/content-reports')->assertOk();
+
+        Filament::setCurrentPanel(Filament::getPanel('scholar'));
+        Livewire::test(ListReviewQueue::class)->callTableAction('approve', $item);
+        $this->assertSame(1, $item->fresh()->approvals()->count());
+    }
+
+    public function test_published_content_is_hidden_until_its_switch_is_on_then_shows_reviewers_and_can_be_reported(): void
+    {
+        $item = $this->publishedItem();
+        $learner = User::factory()->student()->create();
+
+        $this->actingAs($learner)->get("/content/{$item->id}")->assertNotFound();
+        $this->actingAs($learner, 'sanctum')->getJson("/api/v1/content/{$item->id}")->assertNotFound();
+
+        config(['lisan.features.religious_content' => true]);
+        $this->actingAs($learner)->get("/content/{$item->id}?lang=en")->assertOk()->assertSee('TEST PUBLISHED ITEM')->assertSee('Reviewed by')->assertSee('Test Scholar');
+        $this->actingAs($learner, 'sanctum')->getJson("/api/v1/content/{$item->id}")
+            ->assertOk()->assertJsonCount(2, 'data.reviewed_by')->assertJsonPath('data.version', 1);
+
+        $this->actingAs($learner)->post("/content/{$item->id}/report", ['category' => 'wording', 'note' => 'TEST: this looks wrong'])->assertRedirect();
+        $this->actingAs($learner, 'sanctum')->postJson("/api/v1/content/{$item->id}/report", ['category' => 'source', 'note' => 'TEST: the reference looks wrong'])->assertCreated();
+        $this->assertSame(2, $item->reports()->count());
+    }
+
+    public function test_unpublished_and_demo_content_never_reaches_learners_in_production(): void
+    {
+        config(['lisan.features.religious_content' => true]);
+        $draft = app(ContentReviewService::class)->create(['area' => ContentArea::Akhlaq, 'title_en' => 'TEST DRAFT', 'body' => ['en' => 'TEST']], $this->admin);
+        $learner = User::factory()->student()->create();
+        $this->actingAs($learner)->get("/content/{$draft->id}")->assertNotFound();
+
+        $demo = $this->publishedItem(demo: true);
+        $this->actingAs($learner)->get("/content/{$demo->id}?lang=en")->assertOk()->assertSee('DEMO content');
+        $this->app['env'] = 'production';
+        $this->actingAs($learner)->get("/content/{$demo->id}")->assertNotFound();
+    }
+
+    public function test_ask_a_scholar_is_off_by_default_and_closed_to_children(): void
+    {
+        $adult = User::factory()->student()->create();
+        $this->actingAs($adult)->get('/ask-a-scholar')->assertNotFound();
+
+        config(['lisan.features.scholar_questions' => true]);
+        $this->actingAs($adult)->get('/ask-a-scholar?lang=ar')->assertOk()->assertSee('dir="rtl"', false);
+        $this->actingAs($adult)->post('/ask-a-scholar', ['question' => 'TEST question for a scholar'])->assertRedirect();
+        $this->actingAs($adult, 'sanctum')->postJson('/api/v1/scholar-questions', ['question' => 'TEST second question'])->assertCreated();
+        $this->actingAs($adult, 'sanctum')->getJson('/api/v1/scholar-questions')->assertJsonCount(2, 'data');
+
+        $child = User::factory()->student()->create();
+        $child->studentProfile()->create(['age_band' => '9-12']);
+        $this->actingAs($child)->get('/ask-a-scholar')->assertForbidden();
+        $this->actingAs($child, 'sanctum')->postJson('/api/v1/scholar-questions', ['question' => 'TEST child question'])->assertForbidden();
+    }
+
+    public function test_edited_content_leaves_publication_until_approved_again(): void
+    {
+        config(['lisan.features.religious_content' => true]);
+        $item = $this->publishedItem();
+        app(ContentReviewService::class)->update($item->fresh(), ['body' => ['en' => 'TEST v2']], $this->admin, 'TEST change');
+
+        $this->assertSame(ContentStatus::Draft, $item->fresh()->status);
+        $this->actingAs(User::factory()->student()->create())->get("/content/{$item->id}")->assertNotFound();
+    }
+}

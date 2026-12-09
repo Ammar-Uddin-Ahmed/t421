@@ -108,6 +108,8 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return match ($panel->getId()) {
             'admin' => $this->isAdmin(),
             'tutor' => $this->isTutor(),
+            // F-094: scholars use their own portal, and only once an administrator has verified their identity.
+            'scholar' => $this->isScholar() && (bool) $this->scholarProfile?->isVerified(),
             default => false,
         };
     }
@@ -139,6 +141,16 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         $lastInitial = count($parts) > 1 ? ' '.Str::upper(mb_substr(end($parts), 0, 1)).'.' : '';
 
         return $parts[0].$lastInitial;
+    }
+
+    public function isScholar(): bool
+    {
+        return $this->role === UserRole::Scholar;
+    }
+
+    public function scholarProfile(): HasOne
+    {
+        return $this->hasOne(ScholarProfile::class);
     }
 
     public function isParent(): bool

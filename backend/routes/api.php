@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\ProgressController;
 use App\Http\Controllers\Api\V1\QuizController;
 use App\Http\Controllers\Api\V1\QuranController;
 use App\Http\Controllers\Api\V1\ReaderController;
+use App\Http\Controllers\Api\V1\ReligiousContentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
@@ -106,6 +107,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('me/blocks', [ChatController::class, 'blocks'])->name('blocks.index');
             Route::post('users/{user}/block', [ChatController::class, 'block'])->middleware('throttle:20,1')->name('users.block');
             Route::delete('users/{user}/block', [ChatController::class, 'unblock'])->name('users.unblock');
+        });
+
+        // Religious content and questions for a scholar (board tooling). Off until the board exists and approves.
+        Route::middleware('feature:religious_content')->group(function (): void {
+            Route::get('content/{item}', [ReligiousContentController::class, 'show'])->name('content.show');
+            Route::post('content/{item}/report', [ReligiousContentController::class, 'report'])->middleware('throttle:10,1')->name('content.report');
+        });
+        Route::middleware(['feature:scholar_questions', 'adult'])->group(function (): void {
+            Route::get('scholar-questions', [ReligiousContentController::class, 'questions'])->name('scholar-questions.index');
+            Route::post('scholar-questions', [ReligiousContentController::class, 'ask'])->middleware('throttle:5,1')->name('scholar-questions.ask');
         });
 
         // Invoices
