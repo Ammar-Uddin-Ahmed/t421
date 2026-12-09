@@ -465,3 +465,88 @@
         @apply border border-white/30 bg-white/5 text-white hover:bg-white/15;
     }
 }
+
+/*
+ * Design v5 "Riwaq" (owner request 9 Dec 2026: a real redesign, Zad Academy as mood inspiration, own layouts).
+ * Warm ivory pages, generous whitespace, a bronze-gold action colour (dark ink text, never white on gold),
+ * two-tone display headings, arch (mihrab) frames, thin gold ornament rules and a deep footer. Every colour below is
+ * an existing token or a mix of one with white or transparent; no new brand hex values.
+ * Each site keeps its own accent through [data-app] (--accent): Lisan Pro teal, Lisan Quran emerald.
+ */
+@layer components {
+    .btn-gold {
+        background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 62%, #fff), var(--gold));
+        color: var(--ink);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 10px 22px -12px color-mix(in srgb, var(--gold-d) 80%, transparent);
+    }
+    .btn-gold:hover {
+        background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 75%, #fff), var(--gold));
+    }
+    .btn-accent {
+        background: var(--accent);
+        color: #fff;
+    }
+    .btn-accent:hover {
+        background: var(--accent-d);
+    }
+    .btn-outline {
+        background: transparent;
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1.5px var(--line2);
+    }
+    .btn-outline:hover {
+        box-shadow: inset 0 0 0 1.5px var(--accent);
+        color: var(--accent-ink);
+    }
+
+    /* Two-tone display heading: the highlighted part in bronze. */
+    .riwaq-hl {
+        color: var(--gold-d);
+    }
+
+    /* Thin gold rule with a centre diamond, for eyebrows and section breaks. */
+    .ornament {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--gold-d);
+    }
+    .ornament::before,
+    .ornament::after {
+        content: '';
+        width: 28px;
+        height: 1px;
+        background: color-mix(in srgb, var(--gold) 70%, transparent);
+    }
+    .ornament-start::before {
+        display: none;
+    }
+
+    /* Arch (mihrab) frame: rounded top, square-ish base. */
+    .arch {
+        border-radius: 999px 999px 28px 28px;
+    }
+    .arch-sm {
+        border-radius: 200px 200px 20px 20px;
+    }
+
+    /* Soft accent wash for section backgrounds. */
+    .wash-accent {
+        background: color-mix(in srgb, var(--accent-t) 70%, var(--paper));
+    }
+    .wash-gold {
+        background: color-mix(in srgb, var(--gold-t) 80%, var(--paper));
+    }
+
+    /* Elevated card used by v5 sections. */
+    .card-lift {
+        background: var(--card);
+        border: 1px solid var(--line);
+        box-shadow: 0 1px 2px rgb(18 48 42 / 0.04), 0 18px 40px -24px rgb(18 48 42 / 0.25);
+    }
+
+    /* Hairline gold frame (inset) used around arch art and highlight cards. */
+    .frame-gold {
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent);
+    }
+}

@@ -37,6 +37,16 @@ return [
      * this in app.config.js (extra.appProfile). Logos and icons are not part of the profile.
      */
     'app' => env('LISAN_APP', 'combined'),
+    // Two websites, one backend: hosts (with port when not 80/443) that serve each site, comma separated.
+    'app_hosts' => [
+        'pro' => array_filter(explode(',', (string) env('LISAN_PRO_HOSTS', ''))),
+        'quran' => array_filter(explode(',', (string) env('LISAN_QURAN_HOSTS', ''))),
+    ],
+    // Public base URLs, used to link from one site to the other.
+    'app_urls' => [
+        'pro' => env('LISAN_PRO_URL'),
+        'quran' => env('LISAN_QURAN_URL'),
+    ],
     'apps' => [
         // accent_hex mirrors mobile/app.config.js; the web matches mobile (docs/brand/37 s1).
         'combined' => ['name' => 'Lisan', 'accent' => 'teal', 'accent_hex' => '#0B5D4B', 'data_app' => 'combined'],
