@@ -522,6 +522,8 @@ const en = {
     nextPage: 'Next',
     savedPosition: 'Last read saved',
     tapToSave: 'Tap a verse to save your place.',
+    quranTextLabel: 'Quran (Arabic text)',
+    verseN: 'Verse {{n}}',
     continueReading: 'Continue from surah {{surah}}, verse {{ayah}}',
     logout: 'Sign out',
     logoutConfirm: 'Sign out of Lisan?',

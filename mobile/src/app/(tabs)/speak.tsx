@@ -9,7 +9,7 @@ import { onDark } from '@/theme';
 import { Button, Card, Chip, CurvedHeader, HeroPanel, Text } from '@/ui';
 
 /**
- * Speak tab. Voice scoring is not built, so this opens the current lesson in listen-and-read mode (the existing lesson
+ * Speak tab (the raised centre button; Redesign v2 board M03 header and panel). Voice scoring is not built, so this opens the current lesson in listen-and-read mode (the existing lesson
  * screen). "Hold to speak" exists only behind features.voice_scoring (off): a disabled shell with no recording behind it.
  */
 export default function Speak() {
@@ -18,7 +18,7 @@ export default function Speak() {
   const href = current.href;
 
   return (
-    <V2Screen contentStyle={{ paddingBottom: 120 }}>
+    <V2Screen edges={[]} contentStyle={{ paddingBottom: 120 }}>
       <View style={{ marginHorizontal: -20, marginTop: -12 }}>
         <CurvedHeader title={t('tabs.speak')} />
       </View>

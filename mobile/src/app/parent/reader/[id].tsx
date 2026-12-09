@@ -8,12 +8,24 @@ import { ApiError } from '@/api/client';
 import { useQuranAyat, useQuranSurahs, useReaderPosition } from '@/api/hooks';
 import type { QuranSurah } from '@/api/types';
 import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
-import { useTheme } from '@/theme';
-import { Button, Card, Text } from '@/ui';
+import { onDark, useTheme } from '@/theme';
+import { Button, Card, StarPattern, Text } from '@/ui';
 
 const PAGE = 20;
 
 const surahTitle = (s: QuranSurah, fallback: string) => s.name_ar ?? s.name_transliteration ?? s.name_en ?? fallback;
+
+/** Distinct number marker (brand doc 37: verse numbers use a distinct marker): a 34px circle ringed in gold. Decorative to screen readers. */
+function VerseMarker({ n }: { n: number }) {
+  const c = useTheme();
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: c.gold, alignItems: 'center', justifyContent: 'center' }}>
+      <Text variant="sm" weight="semibold" tone="gold" style={{ fontVariant: ['tabular-nums'] }}>
+        {n}
+      </Text>
+    </View>
+  );
+}
 
 /**
  * Guarded reader. The route is only linked from the child screen when GET quran/surahs succeeds, and it re-probes here:
@@ -69,8 +81,8 @@ export default function Reader() {
               setPicked({ surah: s.surah, from: 1 });
               setSavedAyah(null);
             }}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 14, borderRadius: 12, backgroundColor: c.card, opacity: pressed ? 0.85 : 1 })}>
-            <Text tone="muted" style={{ minWidth: 28 }}>{s.surah}</Text>
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 14, borderRadius: 16, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, opacity: pressed ? 0.85 : 1 })}>
+            <VerseMarker n={s.surah} />
             <Text quran style={{ flex: 1 }}>{surahTitle(s, '')}</Text>
           </Pressable>
         ))}
@@ -79,8 +91,18 @@ export default function Reader() {
   }
 
   const list = ayat.data ?? [];
+  const current = surahs.data?.find((x) => x.surah === surah);
   return (
     <V2Screen edges={[]} gap={12} contentStyle={{ paddingBottom: 48 }}>
+      {/* Emerald heading panel (v2 board M09) with a gold edge. The surah name comes from GET quran/surahs. */}
+      <View style={{ backgroundColor: c.em, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 2, borderColor: c.gold, overflow: 'hidden' }}>
+        <StarPattern opacity={0.08} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="cap" color={onDark.soft}>{t('parent.reader')}</Text>
+          <Text weight="semibold" tone="onFill">{t('parent.surahN', { n: surah })}</Text>
+        </View>
+        {current ? <Text quran tone="onFill" style={{ fontSize: 28, lineHeight: 44 }}>{surahTitle(current, '')}</Text> : null}
+      </View>
       <Button label={t('parent.chooseSurah')} variant="quiet" icon="book" onPress={() => setPicked({ surah: 0, from: 1 })} />
       <Text variant="sm" tone="muted">{t('parent.tapToSave')}</Text>
       {message ? <Text tone="bad" accessibilityLiveRegion="polite">{message}</Text> : null}
@@ -89,7 +111,9 @@ export default function Reader() {
       ) : ayat.isError ? (
         <V2Error error={ayat.error} onRetry={() => ayat.refetch()} />
       ) : (
-        <Card style={{ gap: 4 }}>
+        <Card style={{ gap: 4, borderRadius: 24, paddingVertical: 18, paddingHorizontal: 16 }}>
+          {/* Brand rule: Quran text sits in its own labelled block. */}
+          <Text variant="cap" tone="muted" style={{ marginBottom: 4 }}>{t('parent.quranTextLabel')}</Text>
           {list.map((a) => (
             <View key={a.ayah}>
             {/* The Bismillah comes only from the imported Tanzil data (QuranAyah.bismillah); nothing is typed here. */}
@@ -100,19 +124,23 @@ export default function Reader() {
             ) : null}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${a.ayah}`}
+              accessibilityLabel={t('parent.verseN', { n: a.ayah })}
               onPress={() => save(a.ayah)}
-              style={{ minHeight: 44, paddingVertical: 6, borderRadius: 8, backgroundColor: savedAyah === a.ayah ? c.card : undefined }}>
-              <Text quran variant="h3" align="end" style={{ writingDirection: 'rtl' }}>
-                {a.text} {a.ayah}
-              </Text>
+              style={{ minHeight: 48, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, backgroundColor: savedAyah === a.ayah ? c.goldT : undefined }}>
+              {/* Right-to-left row: the verse text, then its gold-ringed number marker at the reading end. */}
+              <View style={{ direction: 'rtl', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Text quran variant="h3" align="end" style={{ flex: 1, writingDirection: 'rtl' }}>
+                  {a.text}
+                </Text>
+                <VerseMarker n={a.ayah} />
+              </View>
               {savedAyah === a.ayah ? <Text variant="sm" tone="ok">{t('parent.savedPosition')}</Text> : null}
             </Pressable>
             </View>
           ))}
         </Card>
       )}
-      {list.length >= PAGE ? <Button label={t('parent.nextPage')} iconEnd="chevron" full onPress={() => setPicked({ surah, from: from + PAGE })} /> : null}
+      {list.length >= PAGE ? <Button label={t('parent.nextPage')} iconEnd="chevron" variant="gold" press full onPress={() => setPicked({ surah, from: from + PAGE })} /> : null}
     </V2Screen>
   );
 }

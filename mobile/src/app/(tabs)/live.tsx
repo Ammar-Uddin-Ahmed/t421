@@ -12,10 +12,11 @@ import { useNow } from '@/hooks/useNow';
 import { countdown, dateTime } from '@/lib/format';
 import { ScrimScrollView } from '@/ui/ScrimScrollView';
 import { space, useTheme } from '@/theme';
-import { Button, Card, Chip, CurvedHeader, IconTile, SegmentedControl, Text, AmbientBackground } from '@/ui';
+import { Button, Card, Chip, CurvedHeader, IconTile, SegmentedControl, Text } from '@/ui';
 
 /**
- * Classes (V4): the next class as a hero with the skyline and its join state, a seven-day date strip (days that have a real class carry a dot; tapping a day shows only that day's classes), the schedule as icon rows.
+ * Live (Redesign v2 board M07 styling): page title, the next class as a card with its join state, a seven-day date strip (days that have a real class carry a dot; tapping a day shows only that day's classes), the schedule as icon rows.
+ * The board's expert cards, ratings, prices, booking and filters are not built (expert booking is off), so they are left out.
  * "Add to calendar" and "Remind me" from the design are not built: the app has no calendar or notification module, so they are left out.
  */
 export default function Live() {
@@ -40,13 +41,12 @@ export default function Live() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
-      <AmbientBackground />
       <ScrimScrollView
         contentContainerStyle={{ paddingBottom: 120 }}
         refreshControl={<RefreshControl refreshing={sessions.isRefetching && !sessions.isLoading} onRefresh={() => void sessions.refetch()} tintColor={c.teal} colors={[c.teal]} />}>
-        <CurvedHeader title={t('tabs.classes')} subtitle={t('live.subtitle')} overlap={48} />
+        <CurvedHeader title={t('live.title')} subtitle={t('live.subtitle')} />
 
-        <View style={{ padding: 16, gap: space.md }}>
+        <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: space.md }}>
           {sessions.isLoading ? (
             <LoadingState />
           ) : sessions.isError && !sessions.data ? (
@@ -56,7 +56,7 @@ export default function Live() {
           ) : (
             <>
               {next ? (
-                <Card padding={20} style={{ borderRadius: 24, gap: 6, marginTop: -64, boxShadow: `0px 12px 28px -12px rgba(${c.shadowRgb}, 0.35)` }}>
+                <Card padding={16} style={{ gap: 6, backgroundColor: c.tealT, borderColor: c.tealT2 }}>
                   <Text variant="cap" tone="teal">
                     {sessionPhase(next, now) === 'live' ? t('live.liveNow') : t('home.nextLive')}
                   </Text>
@@ -73,7 +73,7 @@ export default function Live() {
                     <Button
                       label={t('live.join')}
                       icon="video"
-                      variant="primary"
+                      variant="gold"
                       press
                       disabled={!joinable}
                       loading={joiningId === next.id}
@@ -115,7 +115,7 @@ export default function Live() {
                           accessibilityRole="button"
                           accessibilityState={{ selected: on }}
                           accessibilityLabel={new Intl.DateTimeFormat(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' }).format(d)}
-                          style={{ width: 46, minHeight: 64, paddingVertical: 9, alignItems: 'center', borderRadius: 16, borderWidth: on ? 1 : 0, borderColor: c.teal, backgroundColor: on ? c.card : 'transparent', boxShadow: on ? `inset 0px 1px 0px rgba(255, 255, 255, 0.9), 0px 12px 18px -8px rgba(${c.shadowRgb}, 0.35)` : undefined }}>
+                          style={{ width: 46, minHeight: 64, paddingVertical: 9, alignItems: 'center', borderRadius: 16, borderWidth: on ? 2 : 0, borderColor: c.teal, backgroundColor: on ? c.tealT : 'transparent' }}>
                           <Text weight="semibold" style={{ fontSize: 17, lineHeight: 22 }}>{d.getDate()}</Text>
                           <Text variant="sm" tone="muted" style={{ fontSize: 12, lineHeight: 16 }}>{weekday.format(d)}</Text>
                           <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 3, backgroundColor: busy.has(k) ? c.gold : 'transparent' }} />

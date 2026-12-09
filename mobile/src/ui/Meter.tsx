@@ -9,8 +9,8 @@ import { toneColors, type Tone } from './tones';
 
 export type MeterTone = Exclude<Tone, 'ok' | 'bad' | 'dim'> | 'dark';
 
-/** 8px progress bar. `dark` is for use on teal, emerald or ink panels. */
-export function Meter({ value, tone = 'teal', label }: { value: number; tone?: MeterTone; label?: string }) {
+/** 8px progress bar. `dark` is for use on teal, emerald or ink panels; `onPanel` keeps the tone's fill on a translucent track (v2 `.meter.gold.dark`). */
+export function Meter({ value, tone = 'teal', label, onPanel = false }: { value: number; tone?: MeterTone; label?: string; onPanel?: boolean }) {
   const c = useTheme();
   const pct = Math.max(0, Math.min(100, value));
   const fill = tone === 'dark' ? c.onBrand : toneColors(c, tone).fill;
@@ -20,7 +20,7 @@ export function Meter({ value, tone = 'teal', label }: { value: number; tone?: M
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }}
-      style={{ height: 8, borderRadius: 99, backgroundColor: tone === 'dark' ? onDark.track : c.track, overflow: 'hidden' }}>
+      style={{ height: 8, borderRadius: 99, backgroundColor: tone === 'dark' || onPanel ? onDark.track : c.track, overflow: 'hidden' }}>
       <View style={{ width: `${pct}%`, height: '100%', borderRadius: 99, backgroundColor: fill }} />
     </View>
   );

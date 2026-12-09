@@ -1,26 +1,24 @@
 import { router } from 'expo-router';
-import type { ComponentProps } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useLiveSessions, useProgress } from '@/api/hooks';
 import type { EnrollmentSummary, PathUnit } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { StreakCard } from '@/components/GoalStreak';
-import { MessageButton, useUnreadCount } from '@/components/MessageButton';
-import { ProgressCard } from '@/components/ProgressCard';
+import { DailyGoalCard, StreakCard } from '@/components/GoalStreak';
+import { MessageButton } from '@/components/MessageButton';
 import { canJoin, sessionPhase } from '@/components/SessionCard';
 import { SectionTitle, V2Empty, V2Error, V2Loading } from '@/components/V2Screen';
 import { useCurrentLesson } from '@/hooks/useCurrentLesson';
 import { useJoinSession } from '@/hooks/useJoinSession';
 import { useNow } from '@/hooks/useNow';
+import { useTopInset } from '@/hooks/useTopInset';
 import { countdown, dateTime } from '@/lib/format';
 import { features } from '@/lib/features';
 import { LOCKED_TRACK } from '@/lib/variant';
-import { useTopInset } from '@/hooks/useTopInset';
 import { ScrimScrollView } from '@/ui/ScrimScrollView';
 import { onDark, useTheme } from '@/theme';
-import { Avatar, Button, Card, Chip, FeatureGrid, HomeHeader, ServiceTile, Icon, IconTile, LogoMark, Meter, SettingsRow, StatChip, Text, AmbientBackground } from '@/ui';
+import { Button, Card, Chip, HeroPanel, Icon, IconTile, LogoMark, Meter, PathTimeline, SettingsRow, StatChip, Text, type PathNode } from '@/ui';
 
 /** Keeps the path short on a phone: the last finished unit, the current one and the next two. */
 function pathWindow(units: PathUnit[]): PathUnit[] {
@@ -36,8 +34,13 @@ function greetingKey(): 'home.greetMorning' | 'home.greetAfternoon' | 'home.gree
   return 'home.greetEvening';
 }
 
+/**
+ * Home (Redesign v2, boards M02 and M11 for Arabic): greeting and name with the streak and points chips, the Continue panel in the app
+ * accent with a gold Continue button, daily goal and level side by side, then the path as a vertical timeline. Every number is real
+ * (progress, path and enrollment endpoints); quiet mode hides streak, points and level. Layout uses start/end, so Arabic mirrors.
+ */
 export default function Home() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const c = useTheme();
   const topInset = useTopInset();
   const { user, refreshUser } = useAuth();
@@ -65,182 +68,132 @@ export default function Home() {
   };
 
   const goal = features.daily_goal ? progress.data?.daily_goal : undefined;
+  const p = progress.data;
   const joinable = !!nextSession && canJoin(nextSession, now);
   // The live card shows only when a class is live now or starts within the hour.
   const liveSoon = !!nextSession && (sessionPhase(nextSession, now) === 'live' || new Date(nextSession.starts_at).getTime() - now <= 60 * 60_000);
-  const lessonOrSpeak = () => (current.href ? router.push(current.href) : router.navigate('/speak'));
-  const dateLabel = new Intl.DateTimeFormat(i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(now));
-  const unread = useUnreadCount();
 
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
-      <AmbientBackground />
       <ScrimScrollView
-        contentContainerStyle={{ paddingBottom: 120 }}
+        contentContainerStyle={{ paddingTop: topInset + 12, paddingHorizontal: 20, paddingBottom: 120, gap: 16 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.teal} colors={[c.teal]} />}>
-        {/* Top bar (V4): greeting and name, streak chip, messages, avatar (opens Me) */}
-        <HomeHeader bottomPad={92}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: topInset + 12, paddingHorizontal: 20, minHeight: 64 }}>
+        {/* Top bar: greeting and name, streak and points chips (hidden in quiet mode), messages (opens Chat, with the unread badge) */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 }}>
           <View style={{ flex: 1 }}>
-            <Text variant="sm" color={onDark.soft}>
-              {`${t(greetingKey())} · ${dateLabel}`}
+            <Text variant="sm" tone="muted">
+              {t(greetingKey())}
             </Text>
-            <Text weight="semibold" tone="onFill" numberOfLines={1} style={{ fontSize: 20, lineHeight: 26 }}>
+            <Text weight="semibold" numberOfLines={1} accessibilityRole="header" style={{ fontSize: 23, lineHeight: 29, letterSpacing: -0.4 }}>
               {user?.name ?? firstName}
             </Text>
           </View>
-          {!quiet && progress.data ? <StatChip kind="streak" value={progress.data.current_streak} label={t('home.streakDays', { count: progress.data.current_streak })} /> : null}
+          {!quiet && p ? <StatChip kind="streak" value={p.current_streak} label={t('play.streak', { count: p.current_streak })} /> : null}
+          {!quiet && p ? <StatChip kind="points" value={p.points} label={t('play.points', { count: p.points })} /> : null}
           <MessageButton />
-          <Pressable onPress={() => router.navigate('/profile')} accessibilityRole="button" accessibilityLabel={t('tabs.me')} style={{ minWidth: 44, minHeight: 44, justifyContent: 'center' }}>
-            <Avatar initials={user?.initials || '·'} size="m" me label={user?.name} />
-          </Pressable>
         </View>
-        <QuickLinks />
-        </HomeHeader>
 
-        <View style={{ paddingHorizontal: 16, gap: 16 }}>
-          {/* Overlaps the header's bottom padding by 70px; zIndex keeps it above the header layer. */}
-          <View style={{ marginTop: -70, zIndex: 2, elevation: 2 }}>
-            <ContinueCard current={current} />
+        <ContinueCard current={current} />
+
+        {/* Daily goal ring and level, side by side. Quiet mode hides the level (it is points). */}
+        {goal || (p && !quiet) ? (
+          <View style={{ flexDirection: 'row', gap: 12, alignItems: 'stretch' }}>
+            {goal ? (
+              <View style={{ flex: 1 }}>
+                <DailyGoalCard goal={goal} quiet={quiet} />
+              </View>
+            ) : null}
+            {p && !quiet ? (
+              <Card
+                onPress={() => router.navigate('/ranks')}
+                accessibilityLabel={`${t('play.level', { level: p.level })}, ${t('home.toGo', { count: p.points_to_next_level })}`}
+                padding={14}
+                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <IconTile icon="trophy" tone="gold" size={44} />
+                <View style={{ flex: 1 }}>
+                  <Text weight="semibold" numberOfLines={1}>
+                    {t('play.level', { level: p.level })}
+                  </Text>
+                  <Text variant="sm" tone="muted" numberOfLines={1}>
+                    {t('home.toGo', { count: p.points_to_next_level })}
+                  </Text>
+                </View>
+              </Card>
+            ) : null}
           </View>
+        ) : null}
 
-          {/* Services: round icon tiles, 4 per row */}
-          <Card padding={14} style={{ borderRadius: 24 }}>
-            <Text variant="h3" accessibilityRole="header" style={{ marginBottom: 10 }}>
-              {t('home.learnSection')}
-            </Text>
-            <FeatureGrid>
-              {[
-                <ServiceTile key="lessons" icon="book" label={t('home.tileLessons')} onPress={() => (current.active ? router.push({ pathname: '/enrollment/[id]', params: { id: String(current.active.id) } }) : router.push('/courses'))} />,
-                LOCKED_TRACK === 'pro' ? <View key="quran" style={{ flex: 1 }} /> : <ServiceTile key="quran" icon="file" label={t('home.tileQuran')} onPress={() => router.push({ pathname: '/courses', params: { track: 'quran' } })} />,
-                <ServiceTile key="phrases" icon="message" label={t('home.tilePhrases')} onPress={lessonOrSpeak} />,
-                <ServiceTile key="speaking" icon="mic" label={t('home.tileSpeaking')} onPress={() => router.navigate('/speak')} />,
-                <ServiceTile key="classes" icon="calendar" tone="gold" label={t('tabs.classes')} onPress={() => router.navigate('/live')} />,
-                <ServiceTile key="chat" icon="chat" tone="gold" label={t('home.tileTutor')} badge={unread || undefined} onPress={() => router.push('/chat')} />,
-                <ServiceTile key="ranks" icon="trophy" tone="gold" label={t('tabs.ranks')} onPress={() => router.navigate('/ranks')} />,
-                <ServiceTile key="more" icon="grid" tone="gold" label={t('home.tileMore')} onPress={() => router.navigate('/profile')} />,
-              ]}
-            </FeatureGrid>
-          </Card>
-
-          {/* Live-class hero with the skyline: real next class and countdown */}
-          {/* Live card: only when a class is live now or starts within the hour. Otherwise nothing is shown. */}
-          {liveSoon && nextSession ? (
-            <Card padding={16} accessibilityLabel={`${t('home.nextLive')}, ${nextSession.title}`} style={{ gap: 8, borderRadius: 22, backgroundColor: c.tealT, borderColor: c.teal }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <Chip
-                  tone="gold"
-                  label={sessionPhase(nextSession, now) === 'live' ? t('live.liveNow') : t('live.startsIn', { time: countdown(nextSession.starts_at, now) })}
-                />
-                <Text variant="sm" tone="muted">
-                  {dateTime(nextSession.starts_at)}
-                </Text>
-              </View>
-              <Text weight="semibold">{nextSession.title}</Text>
-              {nextSession.cohort?.course_title ? (
-                <Text variant="sm" tone="muted" numberOfLines={1}>
-                  {nextSession.cohort.course_title}
-                </Text>
-              ) : null}
-              <Button
-                label={t('live.join')}
+        {/* Live card: only when a class is live now or starts within the hour. Join behaviour is unchanged. */}
+        {liveSoon && nextSession ? (
+          <Card padding={16} accessibilityLabel={`${t('home.nextLive')}, ${nextSession.title}`} style={{ gap: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <Chip
+                tone={sessionPhase(nextSession, now) === 'live' ? 'ok' : 'teal'}
                 icon="video"
-                variant="primary"
-                press
-                disabled={!joinable}
-                onPress={() => join(nextSession.id)}
-                accessibilityLabel={`${t('live.join')} ${nextSession.title}`}
+                label={sessionPhase(nextSession, now) === 'live' ? t('live.liveNow') : t('live.startsIn', { time: countdown(nextSession.starts_at, now) })}
               />
-            </Card>
-          ) : null}
-
-          {/* Daily goal and level side by side, each with a gold progress bar. Quiet mode hides the level (it is points). */}
-          {goal || (progress.data && !quiet) ? (
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-              {goal ? (
-                <StatCard
-                  label={t('home.dailyGoal')}
-                  value={`${goal.done}/${goal.target}`}
-                  sub={goal.target > 0 && goal.done >= goal.target && !quiet ? t('home.goalReached') : t('home.goalLeft', { count: goal.remaining })}
-                  ratio={goal.target > 0 ? (goal.done / goal.target) * 100 : 0}
-                />
-              ) : null}
-              {progress.data && !quiet ? (
-                <StatCard
-                  label={t('play.level', { level: progress.data.level })}
-                  value={String(progress.data.points)}
-                  sub={t('play.toNext', { count: progress.data.points_to_next_level, level: progress.data.level + 1 })}
-                  ratio={progress.data.level_progress_percent}
-                />
-              ) : null}
+              <Text variant="sm" tone="muted">
+                {dateTime(nextSession.starts_at)}
+              </Text>
             </View>
-          ) : null}
-
-          {/* Quiet mode: no streak card, no streak or points chips, no goal-reached wording. */}
-          {features.grace_days && !quiet && progress.data?.week ? <StreakCard week={progress.data.week} streak={progress.data.current_streak} /> : null}
-
-          <ProgressCard />
-
-      {features.voice_commands || features.ai_tutor || features.expert_booking || features.kids_mode ? <FlaggedRows /> : null}
-
-      <YourPath current={current} />
-
-      {LOCKED_TRACK ? null : <QuranShortcut />}
-
-      {/* Your courses */}
-      <View>
-        <SectionTitle title={t('home.yourCourses')} action={t('common.seeAll')} onAction={() => router.push('/courses')} />
-        {enrollments.isLoading ? (
-          <V2Loading />
-        ) : enrollments.isError && !enrollments.data ? (
-          <V2Error error={enrollments.error} onRetry={() => enrollments.refetch()} />
-        ) : enrollments.data && enrollments.data.length > 0 ? (
-          // Horizontal rail of course cards; the scrollbar is hidden and cards snap.
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            snapToInterval={252}
-            decelerationRate="fast"
-            style={{ marginHorizontal: -16 }}
-            contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 4 }}>
-            {enrollments.data.map((e) => (
-              <View key={e.id} style={{ width: 240 }}>
-                <EnrollmentRow enrollment={e} />
-              </View>
-            ))}
-          </ScrollView>
-        ) : (
-          <Card>
-            <V2Empty icon="book" title={t('home.noCourses')} action={t('home.browse')} onAction={() => router.push('/courses')} />
+            <Text weight="semibold">{nextSession.title}</Text>
+            {nextSession.cohort?.course_title ? (
+              <Text variant="sm" tone="muted" numberOfLines={1}>
+                {nextSession.cohort.course_title}
+              </Text>
+            ) : null}
+            <Button
+              label={t('live.join')}
+              icon="video"
+              variant="gold"
+              press
+              full
+              disabled={!joinable}
+              onPress={() => join(nextSession.id)}
+              accessibilityLabel={`${t('live.join')} ${nextSession.title}`}
+            />
           </Card>
-        )}
-      </View>
+        ) : null}
 
+        <YourPath current={current} />
+
+        {/* Quiet mode: no streak card. */}
+        {features.grace_days && !quiet && p?.week ? <StreakCard week={p.week} streak={p.current_streak} /> : null}
+
+        {features.voice_commands || features.ai_tutor || features.expert_booking || features.kids_mode ? <FlaggedRows /> : null}
+
+        {LOCKED_TRACK ? null : <QuranShortcut />}
+
+        {/* Your courses */}
+        <View>
+          <SectionTitle title={t('home.yourCourses')} action={t('common.seeAll')} onAction={() => router.push('/courses')} />
+          {enrollments.isLoading ? (
+            <V2Loading />
+          ) : enrollments.isError && !enrollments.data ? (
+            <V2Error error={enrollments.error} onRetry={() => enrollments.refetch()} />
+          ) : enrollments.data && enrollments.data.length > 0 ? (
+            // Horizontal rail of course cards; the scrollbar is hidden and cards snap.
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              snapToInterval={252}
+              decelerationRate="fast"
+              style={{ marginHorizontal: -20 }}
+              contentContainerStyle={{ paddingHorizontal: 20, gap: 12, paddingBottom: 4 }}>
+              {enrollments.data.map((e) => (
+                <View key={e.id} style={{ width: 240 }}>
+                  <EnrollmentRow enrollment={e} />
+                </View>
+              ))}
+            </ScrollView>
+          ) : (
+            <Card>
+              <V2Empty icon="book" title={t('home.noCourses')} action={t('home.browse')} onAction={() => router.push('/courses')} />
+            </Card>
+          )}
         </View>
       </ScrimScrollView>
     </View>
-  );
-}
-
-/** Stat card: a label, a big number, a line of detail and a 6px gold progress bar. Two sit side by side. */
-function StatCard({ label, value, sub, ratio }: { label: string; value: string; sub: string; ratio: number }) {
-  const c = useTheme();
-  const pct = Math.max(0, Math.min(100, ratio));
-  return (
-    <Card padding={14} accessibilityLabel={`${label}, ${value}, ${sub}`} style={{ flex: 1, gap: 4, borderRadius: 20 }}>
-      <Text variant="sm" tone="muted" numberOfLines={1}>
-        {label}
-      </Text>
-      <Text weight="bold" style={{ fontSize: 22, lineHeight: 26, fontVariant: ['tabular-nums'] }}>
-        {value}
-      </Text>
-      <Text variant="sm" tone="muted" numberOfLines={1}>
-        {sub}
-      </Text>
-      <View style={{ height: 6, borderRadius: 3, backgroundColor: c.tealT, overflow: 'hidden', marginTop: 6 }}>
-        <View style={{ width: `${pct}%`, height: 6, borderRadius: 3, backgroundColor: c.gold }} />
-      </View>
-    </Card>
   );
 }
 
@@ -268,43 +221,14 @@ function QuranShortcut() {
   );
 }
 
-/** Quick links row inside the emerald header (white icons, thin dividers), like the shortcut strip on the reference app. */
-function QuickLinks() {
-  const { t } = useTranslation();
-  const c = useTheme();
-  const items: { key: string; icon: ComponentProps<typeof Icon>['name']; label: string; onPress: () => void }[] = [
-    { key: 'lessons', icon: 'book', label: t('home.tileLessons'), onPress: () => router.push('/courses') },
-    LOCKED_TRACK === 'pro'
-      ? { key: 'speak', icon: 'mic', label: t('home.tileSpeaking'), onPress: () => router.navigate('/speak') }
-      : { key: 'quran', icon: 'file', label: t('home.tileQuran'), onPress: () => router.push({ pathname: '/courses', params: { track: 'quran' } }) },
-    { key: 'classes', icon: 'calendar', label: t('tabs.classes'), onPress: () => router.navigate('/live') },
-    { key: 'ranks', icon: 'trophy', label: t('tabs.ranks'), onPress: () => router.navigate('/ranks') },
-  ];
-  return (
-    <View style={{ flexDirection: 'row', marginHorizontal: 20, marginTop: 18, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.18)' }}>
-      {items.map((it, i) => (
-        <Pressable
-          key={it.key}
-          onPress={it.onPress}
-          accessibilityRole="button"
-          accessibilityLabel={it.label}
-          style={{ flex: 1, alignItems: 'center', gap: 6, minHeight: 56, borderStartWidth: i === 0 ? 0 : 1, borderStartColor: 'rgba(255,255,255,0.18)' }}>
-          <Icon name={it.icon} size={22} color={c.onBrand} />
-          <Text variant="sm" tone="onFill" align="center" numberOfLines={1}>
-            {it.label}
-          </Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
-
 type Current = ReturnType<typeof useCurrentLesson>;
 
-/** Continue card: the next lesson of the active enrollment. Real data only; no active enrollment means a Browse prompt. */
+/**
+ * Continue panel (v2 board): the accent hero with a "Unit n · title" chip, the lesson title, a gold step meter and a gold Continue
+ * button with dark ink. Real data only; no active enrollment means a Browse prompt.
+ */
 function ContinueCard({ current }: { current: Current }) {
   const { t } = useTranslation();
-  const c = useTheme();
   if (current.isLoading) return <V2Loading />;
   if (current.enrollments.isError && !current.enrollments.data) return <V2Error error={current.enrollments.error} onRetry={() => current.enrollments.refetch()} />;
 
@@ -321,37 +245,35 @@ function ContinueCard({ current }: { current: Current }) {
   const href = current.href;
   const stepLabel = t('home.stepOf', { current: unit.done, total: unit.total });
   return (
-    <Card padding={20} style={{ borderRadius: 26, gap: 10, boxShadow: `0px 14px 30px -10px rgba(${c.shadowRgb}, 0.35)` }}>
-      <Text variant="sm" weight="semibold" tone="gold">
-        {t('home.continueSection')}
-      </Text>
-      <Chip label={t('home.unitStep', { n: unit.index, title: unit.title })} />
-      <Text variant="h2" style={{ lineHeight: 30 }}>
+    <HeroPanel padding={18} style={{ borderRadius: 24, gap: 10 }}>
+      <Chip tone="dark" label={t('home.unitStep', { n: unit.index, title: unit.title })} />
+      <Text weight="semibold" tone="onFill" style={{ fontSize: 22, lineHeight: 27, letterSpacing: -0.4 }}>
         {lesson.title}
       </Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ flex: 1 }}>
-          <Meter value={unit.total ? (unit.done / unit.total) * 100 : 0} label={stepLabel} />
+          <Meter value={unit.total ? (unit.done / unit.total) * 100 : 0} tone="gold" onPanel label={stepLabel} />
         </View>
-        <Text variant="sm" tone="muted" style={{ fontVariant: ['tabular-nums'] }}>
+        <Text variant="sm" color={onDark.soft} style={{ fontVariant: ['tabular-nums'] }}>
           {stepLabel}
         </Text>
       </View>
-      <Button label={t('common.continue')} press full onPress={() => router.push(href)} />
-    </Card>
+      <View style={{ marginTop: 2 }}>
+        <Button label={t('common.continue')} variant="gold" press full onPress={() => router.push(href)} />
+      </View>
+    </HeroPanel>
   );
 }
 
-/** Your path, from GET /enrollments/{id}/path (unit states come from the server). */
+/** Your path (v2 timeline), from GET /enrollments/{id}/path (unit states come from the server). */
 function YourPath({ current }: { current: Current }) {
   const { t } = useTranslation();
-  const c = useTheme();
   const detail = current.detail.data;
   if (!current.active || current.units.length === 0) return null;
   const units = pathWindow(current.units);
   if (units.length === 0) return null;
   const href = current.href;
-  const nodes = units.map((u) => ({
+  const nodes: PathNode[] = units.map((u) => ({
     key: String(u.id),
     title: u.title,
     meta: u.state === 'complete' ? t('home.complete') : u.state === 'now' ? t('home.pathStep', { current: Math.min(u.completed_steps + 1, u.total_steps), total: u.total_steps }) : t('home.locked'),
@@ -367,35 +289,7 @@ function YourPath({ current }: { current: Current }) {
         </Text>
         {dialect ? <Chip tone="teal" label={dialect} /> : null}
       </View>
-      {/* One list card: 40px round icon, dashed dividers, the current step filled green with a gold "Now" tag, locked steps muted. */}
-      <Card padding={0} style={{ borderRadius: 22, paddingHorizontal: 14, paddingVertical: 4 }}>
-        {nodes.map((n, i) => {
-          const isNow = n.state === 'now';
-          const isDone = n.state === 'done';
-          return (
-            <Pressable
-              key={n.key}
-              onPress={n.onPress}
-              disabled={!n.onPress}
-              accessibilityRole={n.onPress ? 'button' : 'text'}
-              accessibilityLabel={`${n.title}, ${n.meta}`}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10, borderBottomWidth: i === nodes.length - 1 ? 0 : 1, borderBottomColor: c.line2, borderStyle: 'dashed' }}>
-              <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: isNow ? c.teal : isDone ? c.tealT : c.sunk }}>
-                <Icon name={isDone ? 'check' : isNow ? 'play-fill' : 'lock'} size={18} color={isNow ? c.onBrand : isDone ? c.tealX : c.ink2} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text weight="semibold" numberOfLines={2}>
-                  {n.title}
-                </Text>
-                <Text variant="sm" tone="muted">
-                  {n.meta}
-                </Text>
-              </View>
-              {isNow ? <Chip tone="gold" label={t('home.now')} /> : null}
-            </Pressable>
-          );
-        })}
-      </Card>
+      <PathTimeline nodes={nodes} nowLabel={t('home.now')} />
     </View>
   );
 }

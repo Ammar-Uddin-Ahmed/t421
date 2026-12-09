@@ -1,16 +1,25 @@
+import { Children } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { TeacherPreference } from '@/api/types';
+import { useTheme } from '@/theme';
 import { Card, IconButton, SegmentedControl, SettingsRow, Switch, Text } from '@/ui';
 
 export const GOAL_MIN = 1;
 export const GOAL_MAX = 20;
 
+/** v2 settings group: one white card, rows separated by a 1px line (flag-hidden rows leave no gap or stray line). */
 export function Group({ children }: { children: React.ReactNode }) {
+  const c = useTheme();
+  const rows = Children.toArray(children);
   return (
     <Card padding={0} style={{ paddingHorizontal: 14, paddingVertical: 2 }}>
-      {children}
+      {rows.map((row, i) => (
+        <View key={i} style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.line }}>
+          {row}
+        </View>
+      ))}
     </Card>
   );
 }

@@ -61,7 +61,7 @@ export default function ParentHome() {
         </Card>
       )}
 
-      <Button label={t('parent.addChild')} icon="plus" full size="lg" onPress={() => router.push('/parent/add')} />
+      <Button label={t('parent.addChild')} icon="plus" variant="gold" press full size="lg" onPress={() => router.push('/parent/add')} />
       <Button label={t('parent.logout')} icon="logout" variant="quiet" full onPress={doLogout} />
     </V2Screen>
   );

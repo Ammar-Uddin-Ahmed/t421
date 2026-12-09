@@ -9,9 +9,9 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { initials, relativeStamp } from '@/lib/format';
 import { ScrimScrollView } from '@/ui/ScrimScrollView';
 import { useTheme } from '@/theme';
-import { Avatar, Card, CurvedHeader, Icon, IconTile, Text, AmbientBackground } from '@/ui';
+import { Avatar, Card, CurvedHeader, Icon, IconTile, Text } from '@/ui';
 
-/** Messages (V3): curved header, then one rounded card of conversation rows; unread rows are tinted with a teal count badge. */
+/** Messages (Redesign v2 styling): page title with back, then one card of conversation rows; unread rows are tinted with a teal count badge. */
 export default function ChatList() {
   const colors = useTheme();
   const { t } = useTranslation();
@@ -28,14 +28,13 @@ export default function ChatList() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <AmbientBackground />
       <ScrimScrollView
         contentContainerStyle={{ paddingBottom: 32 }}
         refreshControl={
           <RefreshControl refreshing={conversations.isRefetching && !conversations.isLoading} onRefresh={() => void conversations.refetch()} tintColor={colors.teal} colors={[colors.teal]} />
         }>
         <CurvedHeader back title={t('chat.title')} subtitle={t('chat.subtitle')} />
-        <View style={{ padding: 16 }}>
+        <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
           {conversations.isLoading ? (
             <LoadingState />
           ) : conversations.isError && !conversations.data ? (
@@ -43,7 +42,7 @@ export default function ChatList() {
           ) : rows.length === 0 ? (
             <EmptyState icon="chat-round" title={t('chat.empty')} />
           ) : (
-            <Card padding={0} style={{ borderRadius: 24, overflow: 'hidden' }}>
+            <Card padding={0} style={{ overflow: 'hidden' }}>
               {rows.map((c, i) => (
                 <ConversationRow key={c.id} conversation={c} last={i === rows.length - 1} />
               ))}
@@ -78,7 +77,6 @@ function ConversationRow({ conversation: c, last }: { conversation: Conversation
         backgroundColor: unread ? colors.tealT : colors.card,
         borderBottomWidth: last ? 0 : 1,
         borderBottomColor: colors.line,
-        borderStyle: 'dashed',
         opacity: pressed ? 0.9 : 1,
       })}>
       {isGroup ? <IconTile icon="group" size={48} /> : <Avatar initials={initials(c.title)} size="l" label={c.title} />}

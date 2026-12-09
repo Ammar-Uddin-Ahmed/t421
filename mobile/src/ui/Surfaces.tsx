@@ -2,7 +2,7 @@ import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useId, type ReactNode } from 'react';
 
-import { onFill, radii, useTheme } from '@/theme';
+import { onFill, radii, useAppAccent, useTheme } from '@/theme';
 import { StarPattern } from '@/components/StarPattern';
 
 import { Fill } from './Fill';
@@ -65,36 +65,36 @@ export function SoftCard({ children, padding = 20, style }: { children: ReactNod
 
 export type HeroTone = 'teal' | 'em' | 'ink' | 'live';
 
-/** Hero panel, radius 28, on teal, emerald or ink, with the eight-point star lattice behind the content. */
+/**
+ * Hero panel (v2 `.panel`), radius 28, a flat fill with the eight-point star lattice behind the content. The teal tone takes the
+ * active app's accent from the app profile (Lisan Pro teal, Lisan Quran emerald, the teal token in the combined app).
+ */
 export function HeroPanel({
   tone = 'teal',
   children,
   padding = 20,
-  gradient = true,
+  gradient = false,
   skyline = false,
   style,
 }: {
   tone?: HeroTone;
   children: ReactNode;
   padding?: number;
-  /** V4: sage gradient behind the lattice. Teal tone only; on by default. */
+  /** Older V4 sage gradient behind the lattice. Teal tone only; off in the v2 boards. */
   gradient?: boolean;
-  /** V4: mosque skyline silhouette along the bottom edge. */
+  /** Older V4 mosque skyline silhouette along the bottom edge. */
   skyline?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const c = useTheme();
-  const bg = tone === 'em' ? c.em : tone === 'ink' ? c.inkSurface : tone === 'live' ? c.live : c.teal;
+  const accent = useAppAccent();
+  const bg = tone === 'em' ? c.em : tone === 'ink' ? c.inkSurface : tone === 'live' ? c.live : accent;
   const grad = gradient && tone === 'teal';
   return (
-    <View
-      style={[
-        { backgroundColor: bg, borderRadius: radii.panel, overflow: 'hidden', padding, boxShadow: `inset 0px 1px 0px rgba(255, 255, 255, 0.28), 0px 22px 34px -14px rgba(${c.shadowRgb}, 0.5)` },
-        style,
-      ]}>
+    <View style={[{ backgroundColor: bg, borderRadius: radii.panel, overflow: 'hidden', padding }, style]}>
       {grad ? <GradientFill /> : null}
       {grad ? <GlassSheen /> : null}
-      <StarPattern opacity={grad ? 0.07 : undefined} />
+      <StarPattern opacity={0.08} />
       {skyline ? <Skyline /> : null}
       {children}
     </View>
@@ -148,7 +148,7 @@ export function IconTile({ icon, tone = 'teal', size = 40, round = false }: { ic
   const c = useTheme();
   const t = toneColors(c, tone);
   return (
-    <View style={{ width: size, height: size, borderRadius: round ? size / 2 : 12, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', boxShadow: `inset 0px 1px 0px rgba(255, 255, 255, 0.7), inset 0px -2px 0px rgba(${c.shadowRgb}, 0.14), 0px 6px 10px -4px rgba(${c.shadowRgb}, 0.28)` }}>
+    <View style={{ width: size, height: size, borderRadius: round ? size / 2 : 12, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={icon} size={Math.round(size / 2)} color={t.fg} />
     </View>
   );

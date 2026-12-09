@@ -9,20 +9,20 @@ import { StarPattern } from '@/components/StarPattern';
 import { glassStyle, useReduceTransparency } from './glass';
 import { Text } from './Text';
 
-/** V3 stat chip: streak (flame) or points (gold) with a number, for headers. Pass `label` for the spoken form ("3-day streak"). */
+/** v2 stat chip (`.chip.flame` / `.chip.gold`): streak or points with a number, for the top bar. Pass `label` for the spoken form ("3-day streak"). */
 export function StatChip({ kind, value, label, solid = false }: { kind: 'streak' | 'points'; value: number | string; label: string; solid?: boolean }) {
   const c = useTheme();
   const streak = kind === 'streak';
-  const bg = solid ? c.gold : c.card;
+  const bg = solid ? c.gold : streak ? c.flameT : c.goldT;
   const fg = solid ? c.inkSurface : streak ? c.flameX : c.goldX;
   return (
     <View
       accessible
       accessibilityRole="text"
       accessibilityLabel={label}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: 999, backgroundColor: bg }}>
-      <Icon name={streak ? 'flame' : 'star'} size={18} color={fg} />
-      <Text weight="bold" color={fg} style={{ fontVariant: ['tabular-nums'] }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingHorizontal: 12, borderRadius: 999, backgroundColor: bg }}>
+      <Icon name={streak ? 'flame' : 'star'} size={16} color={fg} />
+      <Text weight="semibold" color={fg} style={{ fontVariant: ['tabular-nums'] }}>
         {String(value)}
       </Text>
     </View>

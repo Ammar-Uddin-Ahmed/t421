@@ -2,14 +2,13 @@ import { Pressable, View } from 'react-native';
 
 import { onDark, useTheme } from '@/theme';
 
-import { useReduceTransparency } from './glass';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
 export type ChipTone = 'neutral' | 'teal' | 'gold' | 'flame' | 'em' | 'ind' | 'ok' | 'bad' | 'dim' | 'on' | 'dark';
 
 /**
- * Chip. 30px tall as a label; 44px tall when it is tappable (give it `onPress`). `selected` swaps a tappable chip to the
+ * Chip. 30px tall as a label; 48px tall (brand touch target) when it is tappable (give it `onPress`). `selected` swaps a tappable chip to the
  * solid teal "on" look. Status chips (ok, bad) should carry an icon or a word, never colour alone.
  */
 export function Chip({
@@ -30,12 +29,11 @@ export function Chip({
   testID?: string;
 }) {
   const c = useTheme();
-  const reduce = useReduceTransparency();
   const tappable = !!onPress;
   const t: ChipTone = selected ? 'on' : tone;
 
   const map: Record<ChipTone, { bg: string; fg: string; border?: string }> = {
-    neutral: reduce ? { bg: c.card, fg: c.ink, border: c.line } : { bg: c.glassStrong, fg: c.ink, border: c.glassBorder },
+    neutral: { bg: c.card, fg: c.ink, border: c.line },
     teal: { bg: c.tealT, fg: c.tealX },
     gold: { bg: c.goldT, fg: c.goldX },
     flame: { bg: c.flameT, fg: c.flameX },
@@ -56,7 +54,7 @@ export function Chip({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        minHeight: tappable ? 44 : 30,
+        minHeight: tappable ? 48 : 30,
         paddingHorizontal: tappable ? 16 : 12,
         borderRadius: 999,
         backgroundColor: bg,

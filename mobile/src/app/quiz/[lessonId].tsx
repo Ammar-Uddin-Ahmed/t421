@@ -56,7 +56,7 @@ export default function QuizScreen() {
       edges={['bottom']}
       footer={
         <View style={{ paddingHorizontal: 20, paddingVertical: 12, backgroundColor: c.paper, borderTopWidth: 1, borderTopColor: c.line }}>
-          <Button label={t('play.submit')} icon="check" size="lg" press full disabled={!allAnswered} loading={submit.isPending} onPress={onSubmit} />
+          <Button label={t('play.submit')} icon="check" variant="gold" size="lg" press full disabled={!allAnswered} loading={submit.isPending} onPress={onSubmit} />
         </View>
       }>
       {submit.isError ? <V2Error error={submit.error} onRetry={onSubmit} /> : null}

@@ -2,7 +2,7 @@ import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, TextInput, View, type KeyboardTypeOptions, type TextInputProps } from 'react-native';
 
 import { useDirection } from '@/i18n';
-import { layout, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { IconButton } from './IconButton';
 import { Icon, type IconName } from './Icon';
@@ -12,7 +12,7 @@ import { IconTile } from './Surfaces';
 import type { Tone } from './tones';
 
 /**
- * Segmented control: sunk track, 44px options, the selected one is a white card. A group of buttons where one is pressed
+ * Segmented control: sunk track, 48px options, the selected one is a white card. A group of buttons where one is pressed
  * (selected state), not a radio group and not tabs. If it ever switches tab panels, use the tab role and arrow keys instead.
  */
 export function SegmentedControl<T extends string>({
@@ -42,7 +42,7 @@ export function SegmentedControl<T extends string>({
             accessibilityState={{ selected: on }}
             style={{
               flex: 1,
-              minHeight: layout.touchTarget,
+              minHeight: 48,
               borderRadius: 11,
               paddingHorizontal: 12,
               flexDirection: 'row',
@@ -79,7 +79,7 @@ export function Switch({
     <Pressable
       onPress={() => onValueChange(!value)}
       disabled={disabled}
-      hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+      hitSlop={{ top: 10, bottom: 10, left: 4, right: 4 }}
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityState={{ checked: value, disabled }}
@@ -250,10 +250,10 @@ export function TextField({
   );
 }
 
-/** Top bar: optional back button, a title and a trailing slot. Min height 44. */
+/** Top bar: optional back button, a title and a trailing slot. Min height 48. */
 export function TopBar({ title, onBack, backLabel, trailing }: { title?: string; onBack?: () => void; backLabel?: string; trailing?: ReactNode }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: layout.touchTarget }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
       {onBack ? <IconButton icon="back" label={backLabel ?? 'Back'} onPress={onBack} /> : null}
       <View style={{ flex: 1 }}>
         {title ? (

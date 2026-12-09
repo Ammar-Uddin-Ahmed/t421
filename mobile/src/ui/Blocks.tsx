@@ -2,10 +2,9 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ReactNode } from 'react';
 
-import { layout, useTheme } from '@/theme';
+import { layout, useAppAccent, useTheme } from '@/theme';
 
 import { Chip } from './Chip';
-import { useGlassStyle } from './glass';
 import { Icon, type IconName } from './Icon';
 import { Avatar, Card } from './Surfaces';
 import { Text } from './Text';
@@ -15,54 +14,52 @@ import { Text } from './Text';
 export type TabItem = { key: string; label: string; icon: IconName; badge?: number; mic?: boolean; /** V3: the raised round centre button (Home). Same look as mic but keeps its own icon and tab role. */ center?: boolean };
 
 /**
- * Tab bar (presentational). Five tabs, the centre one a raised 60px gold microphone button that turns teal when active.
- * In right-to-left layouts the row mirrors. The bar grows by the real bottom safe-area inset.
- * Wire it to the navigator with a custom `tabBar` (done in Phase 3).
+ * Tab bar (presentational, v2 `.tabbar`): a white bar docked to the bottom edge with a 1px top line, five equal tabs, 24px icons and
+ * 11px labels. A `mic` or `center` item is the raised 60px round button that sits 28px above the bar inside a 6px white ring: gold with
+ * dark ink when idle, the app accent with white when its screen is active. In right-to-left layouts the row mirrors. The bar grows by
+ * the real bottom safe-area inset.
  */
 export function TabBar({ items, activeKey, onPress }: { items: TabItem[]; activeKey: string; onPress: (key: string) => void }) {
   const c = useTheme();
+  const accent = useAppAccent();
   const insets = useSafeAreaInsets();
-  const glass = useGlassStyle({ strong: true });
-  // Glass: a floating pill over the screen (the raised centre button keeps its bump above the pill).
   return (
-    <View style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 10) }}>
     <View
       accessibilityRole="tablist"
       style={{
         flexDirection: 'row',
         alignItems: 'flex-start',
-        ...glass,
-        borderRadius: 28,
+        backgroundColor: c.card,
+        borderTopWidth: 1,
+        borderTopColor: c.line,
         paddingTop: 8,
         paddingHorizontal: 6,
-        paddingBottom: 8,
-        minHeight: 64,
+        paddingBottom: Math.max(insets.bottom, 10),
       }}>
       {items.map((t) => {
         const on = t.key === activeKey;
         const fg = on ? c.tealX : c.ink2;
+        const raised = t.mic || t.center;
         return (
           <Pressable
             key={t.key}
             onPress={() => onPress(t.key)}
-            accessibilityRole={t.mic ? 'button' : 'tab'}
+            accessibilityRole="tab"
             accessibilityLabel={t.badge ? `${t.label}, ${t.badge}` : t.label}
             accessibilityState={{ selected: on }}
-            style={{ flex: 1, minHeight: 48, alignItems: 'center', gap: 4, paddingTop: 4, marginTop: t.mic || t.center ? -28 : 0 }}>
-            {t.mic || t.center ? (
+            style={{ flex: 1, minHeight: 48, alignItems: 'center', gap: 4, paddingTop: 4, marginTop: raised ? -28 : 0 }}>
+            {raised ? (
               <View
                 style={{
                   width: layout.micButton,
                   height: layout.micButton,
                   borderRadius: layout.micButton / 2,
-                  backgroundColor: t.center || on ? c.teal : c.gold,
+                  backgroundColor: on ? accent : c.gold,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  borderWidth: 6,
-                  borderColor: c.card,
-                  boxShadow: `inset 0px 2px 0px rgba(255, 255, 255, 0.35), inset 0px -5px 0px rgba(0, 0, 0, 0.2), 0px 14px 20px -6px rgba(${c.shadowRgb}, 0.5)`,
+                  boxShadow: `0px 0px 0px 6px ${c.card}`,
                 }}>
-                <Icon name={t.center ? t.icon : 'mic'} size={28} color={t.center || on ? c.onBrand : c.inkSurface} />
+                <Icon name={t.mic ? 'mic' : t.icon} size={28} color={on ? c.onBrand : c.inkSurface} />
               </View>
             ) : (
               <View>
@@ -94,7 +91,6 @@ export function TabBar({ items, activeKey, onPress }: { items: TabItem[]; active
           </Pressable>
         );
       })}
-    </View>
     </View>
   );
 }
@@ -306,12 +302,12 @@ export function Podium({ entries, topLabel, youLabel }: { entries: PodiumEntry[]
         const e = byRank(r);
         if (!e) return <View key={r} style={{ flex: 1 }} />;
         const first = r === 1;
-        // Compact podium: gold accents, shorter blocks. 1st solid gold; 2nd and 3rd soft gold.
-        const block = first ? { h: 46, bg: c.gold, fs: 20, fg: c.inkSurface } : r === 2 ? { h: 34, bg: c.goldT, fs: 16, fg: c.goldX } : { h: 26, bg: c.goldT, fs: 16, fg: c.goldX };
+        // v2 podium: 1st on solid gold (dark ink), 2nd on the podium base, 3rd on the gold tint. Heights 60 / 44 / 32.
+        const block = first ? { h: 60, bg: c.gold, fs: 24, fg: c.inkSurface } : r === 2 ? { h: 44, bg: c.podium, fs: 20, fg: c.ink } : { h: 32, bg: c.goldT, fs: 20, fg: c.goldX };
         return (
           <View key={r} accessible accessibilityLabel={`${r}, ${e.me ? youLabel : e.name}`} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
             {first ? <Chip label={topLabel} tone="gold" /> : null}
-            <Avatar initials={e.initials} size="m" me={e.me} ring={first ? c.gold : e.me ? c.teal : undefined} label={e.name} />
+            <Avatar initials={e.initials} size={first ? 'l' : 'm'} me={e.me} ring={first ? c.gold : e.me ? c.teal : undefined} label={e.name} />
             <Text variant="sm" weight="semibold" tone={e.me ? 'teal' : 'ink'}>
               {e.me ? youLabel : e.name}
             </Text>

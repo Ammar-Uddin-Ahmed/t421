@@ -3,27 +3,25 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/auth/AuthProvider';
-import { useUnreadCount } from '@/components/MessageButton';
 import { useTheme } from '@/theme';
 import { TabBar, type TabItem } from '@/ui';
 
 /**
- * V3 tab bar: Learn, Classes, Home (raised centre), Ranks, Chat. Learn opens the Courses list and Chat the Chat list; both are root
- * stack routes (same URLs /courses and /chat), so the bar is hidden there and the back button returns. Speak and Profile stay registered
- * routes: Speak opens from the Speaking tile on Home, Profile from the avatar in the Home header.
+ * Redesign v2 tab bar: Home, Live, Speak (the raised gold centre button), Ranks, Me. All five are existing routes in this group.
+ * Courses and Chat are root stack routes: Courses opens from Home ("Your courses", the Continue card's empty state), Chat from the
+ * message button in the Home top bar (it carries the unread badge) and from Me.
  */
 export default function TabsLayout() {
   const { t } = useTranslation();
   const paper = useTheme().paper;
-  const unread = useUnreadCount();
   const { user } = useAuth();
 
   const items: TabItem[] = [
-    { key: 'learn', label: t('tabs.learn'), icon: 'book' },
-    { key: 'live', label: t('tabs.classes'), icon: 'calendar' },
-    { key: 'index', label: t('tabs.home'), icon: 'home', center: true },
+    { key: 'index', label: t('tabs.home'), icon: 'home' },
+    { key: 'live', label: t('tabs.live'), icon: 'calendar' },
+    { key: 'speak', label: t('tabs.speak'), icon: 'mic', mic: true },
     { key: 'ranks', label: t('tabs.ranks'), icon: 'trophy' },
-    { key: 'chat', label: t('tabs.chat'), icon: 'chat', badge: unread || undefined },
+    { key: 'profile', label: t('tabs.me'), icon: 'user' },
   ];
 
   // Parent accounts use the parent area, not the learner tabs.
@@ -37,11 +35,11 @@ export default function TabsLayout() {
           items={items}
           activeKey={state.routes[state.index]?.name ?? 'index'}
           onPress={(key) => {
-            if (key === 'learn') router.push('/courses');
-            else if (key === 'chat') router.push('/chat');
-            else if (key === 'index') router.navigate('/');
+            if (key === 'index') router.navigate('/');
             else if (key === 'live') router.navigate('/live');
+            else if (key === 'speak') router.navigate('/speak');
             else if (key === 'ranks') router.navigate('/ranks');
+            else if (key === 'profile') router.navigate('/profile');
           }}
         />
       )}>

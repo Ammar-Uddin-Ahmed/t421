@@ -1,11 +1,11 @@
 import { Pressable } from 'react-native';
 
-import { layout, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { useGlassStyle } from './glass';
 import { Icon, type IconName } from './Icon';
 
-/** 44x44 minimum icon-only button. `label` is required: every icon-only button has a spoken label. */
+/** 48x48 icon-only button (v2 `.ibtn`). `label` is required: every icon-only button has a spoken label. */
 export function IconButton({
   icon,
   label,
@@ -24,7 +24,7 @@ export function IconButton({
   testID?: string;
 }) {
   const c = useTheme();
-  const size = layout.touchTarget;
+  const size = 48; // brand touch target (doc 37)
   const glass = useGlassStyle({ strong: true });
   return (
     <Pressable

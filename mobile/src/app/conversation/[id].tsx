@@ -15,7 +15,7 @@ import { CHAT_POLL_MS, REALTIME } from '@/lib/config';
 import { subscribeToConversation } from '@/lib/realtime';
 import { space, useTheme } from '@/theme';
 import { Bubble, type UiMessage } from '@/components/ChatParts';
-import { Button, Chip, Icon, AmbientBackground } from '@/ui';
+import { Button, Chip, Icon } from '@/ui';
 
 
 const PAGE = 50;
@@ -172,7 +172,6 @@ export default function ConversationScreen() {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.paper }}>
-      <AmbientBackground />
       <Stack.Screen
         options={{
           title,
@@ -208,7 +207,7 @@ export default function ConversationScreen() {
           />
         )}
 
-        {/* Composer */}
+        {/* Composer (v2 board M06): 56px field at radius 18 and a gold send button with dark ink and a 3px base */}
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.xs, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: colors.paper, borderTopWidth: 1, borderTopColor: colors.line }}>
           <TextInput
             value={draft}
@@ -221,11 +220,11 @@ export default function ConversationScreen() {
             style={{
               flex: 1,
               maxHeight: 120,
-              minHeight: 48,
+              minHeight: 56,
               paddingHorizontal: 16,
-              paddingVertical: 12,
+              paddingVertical: 16,
               fontSize: 15,
-              borderRadius: 24,
+              borderRadius: 18,
               backgroundColor: colors.card,
               borderWidth: 1.5,
               borderColor: colors.line2,
@@ -239,15 +238,16 @@ export default function ConversationScreen() {
             disabled={!draft.trim()}
             onPress={() => send(draft)}
             style={({ pressed }) => ({
-              width: 48,
-              height: 48,
-              borderRadius: 24,
-              backgroundColor: draft.trim() ? colors.teal : colors.line2,
+              width: 56,
+              height: 56,
+              borderRadius: 18,
+              backgroundColor: draft.trim() ? colors.gold : colors.line2,
+              boxShadow: draft.trim() ? `0px 3px 0px ${colors.goldD}` : undefined,
               alignItems: 'center',
               justifyContent: 'center',
               opacity: pressed ? 0.85 : 1,
             })}>
-            <Icon name="send" size={20} color={colors.onBrand} />
+            <Icon name="send" size={22} color={draft.trim() ? colors.inkSurface : colors.ink2} />
           </Pressable>
         </View>
       </KeyboardAvoidingView>

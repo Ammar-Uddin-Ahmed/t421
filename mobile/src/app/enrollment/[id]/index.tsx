@@ -14,7 +14,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { useJoinSession } from '@/hooks/useJoinSession';
 import { useNow } from '@/hooks/useNow';
 import { ScrimScrollView } from '@/ui/ScrimScrollView';
-import { onDark, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 import { Avatar, Button, Card, Chip, CurvedHeader, Icon, Journey, Meter, SettingsRow, Text, type IconName, type JourneyNode, AmbientBackground } from '@/ui';
 
 export default function EnrollmentScreen() {
@@ -75,14 +75,14 @@ export default function EnrollmentScreen() {
       <CurvedHeader back title={e.course.title} subtitle={`${e.cohort.name} · ${e.cohort.schedule_label}`}>
         <View style={{ gap: 8, marginTop: 14 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-            <Text variant="sm" weight="semibold" color={colors.onBrand}>
+            <Text variant="sm" weight="semibold">
               {t('enrollment.progress', { percent: e.progress_percent })}
             </Text>
-            <Text variant="sm" color={onDark.soft}>
+            <Text variant="sm" tone="muted">
               {t('enrollment.lessonsDone', { done, total: allLessons.length })}
             </Text>
           </View>
-          <Meter value={e.progress_percent} tone="dark" label={t('enrollment.progress', { percent: e.progress_percent })} />
+          <Meter value={e.progress_percent} tone="gold" label={t('enrollment.progress', { percent: e.progress_percent })} />
         </View>
       </CurvedHeader>
 

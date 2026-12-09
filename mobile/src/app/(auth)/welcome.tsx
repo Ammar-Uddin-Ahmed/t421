@@ -163,9 +163,9 @@ export default function Welcome() {
 
       <View style={{ padding: 20, gap: 8, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.paper }}>
         {step < TOTAL - 1 ? (
-          <Button label={t('common.continue')} iconEnd="chevron" size="lg" press full disabled={(step === 1 && !track) || (step === 2 && !learner)} onPress={() => goTo(step + 1)} />
+          <Button label={t('common.continue')} iconEnd="chevron" variant="gold" size="lg" press full disabled={(step === 1 && !track) || (step === 2 && !learner)} onPress={() => goTo(step + 1)} />
         ) : (
-          <Button label={t('onboarding.getStarted')} size="lg" press full disabled={!learner} onPress={() => router.push('/register')} />
+          <Button label={t('onboarding.getStarted')} variant="gold" size="lg" press full disabled={!learner} onPress={() => router.push('/register')} />
         )}
         <Button label={t('onboarding.haveAccount')} variant="link" full onPress={() => router.push('/login')} />
       </View>

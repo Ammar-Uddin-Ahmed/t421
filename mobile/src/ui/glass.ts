@@ -24,39 +24,20 @@ export function useReduceTransparency(): boolean {
   return reduce;
 }
 
-/** Adds `delta` to the alpha of an rgba() string (native has no blur, so its glass is a little more opaque). */
-function bumpAlpha(rgba: string, delta: number): string {
-  return rgba.replace(/rgba\(([^)]+),\s*([\d.]+)\)/, (_m, rgb: string, a: string) => `rgba(${rgb}, ${Math.min(1, Number(a) + delta).toFixed(2)})`);
-}
-
 /**
- * Glass surface style: translucent fill, 1px light border, an outer hairline edge and a layered soft shadow with a lit top edge.
- * Web adds a real backdrop blur. Native has no blur library in this app, so the fill alpha is raised a little and the ambient
- * blobs behind the screen carry the effect. With `reduce` it is the opaque card.
+ * Surface style (Redesign v2 boards: flat, borders over blur). The name is kept so existing callers keep working; the look is now
+ * the v2 kit's opaque surfaces, the same with or without "reduce transparency":
+ *   default          white card, 1px line border (`.card`)
+ *   flat             recessed sunk area, no border (`.soft`, segmented track)
+ *   strong           white card with a hairline shadow (segmented thumb, icon buttons)
+ *   strong + flat    white card, 1px strong border (fields)
  */
-export function glassStyle(c: V2Tokens, reduce: boolean, opts: { strong?: boolean; flat?: boolean } = {}): ViewStyle {
+export function glassStyle(c: V2Tokens, _reduce: boolean, opts: { strong?: boolean; flat?: boolean } = {}): ViewStyle {
   const { strong = false, flat = false } = opts;
-  if (reduce) {
-    return {
-      backgroundColor: c.card,
-      borderWidth: 1,
-      borderColor: c.line,
-      boxShadow: flat ? undefined : `0px 2px 4px rgba(${c.shadowRgb}, 0.06), 0px 14px 24px -8px rgba(${c.shadowRgb}, 0.2)`,
-    };
-  }
-  const web = Platform.OS === 'web';
-  const fill = strong ? c.glassStrong : c.glass;
-  const shadow = flat
-    ? `0px 0px 0px 1px ${c.glassEdge}`
-    : `0px 0px 0px 1px ${c.glassEdge}, inset 0px 1px 0px ${c.glassBorder}, 0px 2px 4px rgba(${c.shadowRgb}, 0.06), 0px 14px 24px -8px rgba(${c.shadowRgb}, 0.2)`;
-  const style: ViewStyle = {
-    backgroundColor: web ? fill : bumpAlpha(fill, 0.08),
-    borderWidth: 1,
-    borderColor: c.glassBorder,
-    boxShadow: shadow,
-  };
-  if (web) (style as Record<string, unknown>).backdropFilter = 'blur(18px) saturate(1.4)';
-  return style;
+  if (flat && !strong) return { backgroundColor: c.sunk, borderWidth: 0 };
+  if (strong && flat) return { backgroundColor: c.card, borderWidth: 1.5, borderColor: c.line2 };
+  if (strong) return { backgroundColor: c.card, borderWidth: 1, borderColor: c.line, boxShadow: `0px 1px 2px rgba(${c.shadowRgb}, 0.12)` };
+  return { backgroundColor: c.card, borderWidth: 1, borderColor: c.line };
 }
 
 /** Hook form of glassStyle: reads the theme and the reduce-transparency setting. */

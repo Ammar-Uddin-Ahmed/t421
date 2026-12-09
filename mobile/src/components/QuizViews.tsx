@@ -47,7 +47,7 @@ export function QuizResultView({ quiz, result, onContinue, onRetry }: { quiz: Qu
   const shown = showAll ? rows : rows.slice(0, 3);
   return (
     <View style={{ gap: 14 }}>
-      <HeroPanel padding={20} style={{ alignItems: 'center', gap: 6 }}>
+      <HeroPanel padding={20} style={{ alignItems: 'center', gap: 6, paddingTop: 22 }}>
         <ProgressRing value={result.score_percent} size={100} stroke={9} tone="gold" onPanel label={t('play.score', { percent: result.score_percent })}>
           <Text weight="semibold" tone="onFill" style={{ fontSize: 28, lineHeight: 32, fontVariant: ['tabular-nums'] }}>
             {result.score_percent}%
@@ -116,7 +116,7 @@ export function QuizResultView({ quiz, result, onContinue, onRetry }: { quiz: Qu
       </Text>
 
       <View style={{ gap: 10 }}>
-        <Button label={t('common.continue')} size="lg" press full onPress={onContinue} />
+        <Button label={t('common.continue')} variant="gold" size="lg" press full onPress={onContinue} />
         {!result.passed ? <Button label={t('play.tryAgain')} icon="refresh" variant="quiet" full onPress={onRetry} /> : null}
       </View>
     </View>

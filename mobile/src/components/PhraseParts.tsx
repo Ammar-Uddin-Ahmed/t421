@@ -14,7 +14,6 @@ import {
   Meter,
   SegmentedControl,
   Text,
-  useGlassStyle,
 } from "@/ui";
 
 export type AccentOption = { code: string; label: string };
@@ -31,8 +30,8 @@ const isolate = (value: string) => `\u2068${value}\u2069`;
 const MAX_SHOWN = 3;
 
 /**
- * V4 raised round action: 56px (or 76px and accent-filled when `main`) with a lit top edge, a darker bottom edge and a soft shadow.
- * There is no audio library yet (expo-audio needs approval), so Listen and Slow are always disabled; the note under the bar says so.
+ * Round action (v2 board M03): 56px on the teal tint, or 92px gold with dark ink and a 10px gold-tint ring when `main`.
+ * There is no audio library yet (expo-audio needs approval), so Listen and Slow are always disabled; the note under the row says so.
  */
 function RoundAction({
   icon,
@@ -44,8 +43,7 @@ function RoundAction({
   main?: boolean;
 }) {
   const c = useTheme();
-  const glass = useGlassStyle({ strong: true });
-  const size = main ? 76 : 56;
+  const size = main ? 92 : 56;
   return (
     <View
       accessible
@@ -56,19 +54,14 @@ function RoundAction({
         width: size,
         height: size,
         borderRadius: size / 2,
-        ...(main
-          ? {
-              backgroundColor: c.teal,
-              borderWidth: 0,
-              boxShadow: `inset 0px 2px 0px rgba(255, 255, 255, 0.4), inset 0px -5px 0px rgba(0, 0, 0, 0.18), 0px 12px 18px -6px rgba(${c.shadowRgb}, 0.4)`,
-            }
-          : glass),
+        backgroundColor: main ? c.gold : c.tealT,
+        boxShadow: main ? `0px 0px 0px 10px ${c.goldT}` : undefined,
         alignItems: "center",
         justifyContent: "center",
         opacity: 0.6,
       }}
     >
-      <Icon name={icon} size={main ? 32 : 24} color={main ? c.onBrand : c.ink} />
+      <Icon name={icon} size={main ? 36 : 24} color={main ? c.inkSurface : c.tealX} />
     </View>
   );
 }
@@ -338,7 +331,6 @@ export function PhraseCard({
     ...(overflow ? [{ value: MORE, label: `+${rest.length}` }] : []),
   ];
   const isLast = step.current >= step.total;
-  const barGlass = useGlassStyle({ strong: true });
   const audioNote = phrase.audio_url
     ? t("speaking.audioSoon")
     : t("speaking.noAudio");
@@ -468,19 +460,20 @@ export function PhraseCard({
           flexDirection: "row",
           justifyContent: "center",
           alignItems: "center",
-          gap: 14,
-          marginTop: 6,
-          marginHorizontal: 16,
-          paddingVertical: 16,
-          paddingHorizontal: 22,
-          borderRadius: 44,
-          alignSelf: "center",
-          ...barGlass,
+          gap: 28,
+          marginTop: 12,
+          minHeight: 112,
         }}
       >
+        {showSpeak ? (
+          <>
+            <RoundAction icon="speaker" label={`${t("speaking.listen")}. ${audioNote}`} />
+            <RoundAction main icon="mic" label={`${t("play.holdToSpeak")}. ${audioNote}`} />
+          </>
+        ) : (
+          <RoundAction main icon="speaker" label={`${t("speaking.listen")}. ${audioNote}`} />
+        )}
         <RoundAction icon="gauge" label={`${t("speaking.slowDown")}. ${audioNote}`} />
-        <RoundAction main icon="speaker" label={`${t("speaking.listen")}. ${audioNote}`} />
-        {showSpeak ? <RoundAction icon="mic" label={`${t("play.holdToSpeak")}. ${audioNote}`} /> : null}
       </View>
       <Text variant="sm" tone="muted" align="center" style={{ marginTop: 2 }}>
         {showSpeak ? `${t("play.holdToSpeak")} · ${audioNote}` : audioNote}
@@ -501,6 +494,7 @@ export function PhraseCard({
       </Text>
       <Button
         label={isLast ? t("speaking.finish") : t("speaking.next")}
+        variant="gold"
         size="lg"
         press
         full

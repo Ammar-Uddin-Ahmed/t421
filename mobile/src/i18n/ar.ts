@@ -526,6 +526,8 @@ const ar: Shape<Resources> = {
     nextPage: 'التالي',
     savedPosition: 'تم حفظ موضع القراءة',
     tapToSave: 'اضغط على آية لحفظ موضعك.',
+    quranTextLabel: 'القرآن (النص العربي)',
+    verseN: 'الآية {{n}}',
     continueReading: 'المتابعة من السورة {{surah}}، الآية {{ayah}}',
     logout: 'تسجيل الخروج',
     logoutConfirm: 'تسجيل الخروج من لسان؟',

@@ -9,13 +9,13 @@ export type ButtonVariant = 'primary' | 'gold' | 'quiet' | 'clear' | 'link' | 'e
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const SIZES: Record<ButtonSize, { height: number; paddingX: number; fontSize: number; radius: number }> = {
-  sm: { height: 44, paddingX: 16, fontSize: 14, radius: 12 },
+  sm: { height: 48, paddingX: 16, fontSize: 14, radius: 12 },
   md: { height: 48, paddingX: 20, fontSize: 15, radius: 14 },
   lg: { height: 56, paddingX: 26, fontSize: 16.5, radius: 16 },
 };
 
 /**
- * v2 button. `press` adds the 3px solid base under the button; use it on learner screens only
+ * v2 button (all sizes at least 48px tall, the brand touch target). `press` adds the 3px solid base under the button; use it on learner screens only
  * (teacher and embassy portals use flat buttons). Only primary, gold, em and quiet have a base.
  */
 export function Button({
@@ -85,7 +85,6 @@ export function Button({
         borderRadius: s.radius,
         backgroundColor: baseColor,
         paddingBottom: baseColor ? layout.press : 0,
-        boxShadow: baseColor ? `0px 12px 16px -10px rgba(${c.shadowRgb}, 0.45)` : undefined,
         opacity: disabled ? 0.5 : !baseColor && pressed ? 0.85 : 1,
       })}>
       {({ pressed }) => (
@@ -101,7 +100,6 @@ export function Button({
             alignItems: 'center',
             justifyContent: 'center',
             gap: 8,
-            boxShadow: baseColor ? 'inset 0px 1px 0px rgba(255, 255, 255, 0.35)' : undefined,
             transform: [{ translateY: baseColor && pressed ? layout.press - 1 : 0 }],
           }}>
           {loading ? <ActivityIndicator color={ink} /> : icon ? <Icon name={icon} size={20} color={ink} /> : null}

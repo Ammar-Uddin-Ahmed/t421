@@ -3,20 +3,20 @@ import { Pressable, View } from 'react-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { StarPattern } from '@/components/StarPattern';
 import { useDirection } from '@/i18n';
 import { useTopInset } from '@/hooks/useTopInset';
-import { onDark, onFill, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { Icon } from './Icon';
-import { Skyline } from './Skyline';
-import { GradientFill } from './Surfaces';
+import { IconButton } from './IconButton';
 import { Text } from './Text';
 
 /**
- * V4 curved header: sage gradient with the lattice at 7%, bottom corners rounded 30. Title and subtitle on the start side, an optional
- * back button before them (shown when `back` is set) and `right` on the end side. `children` render under the title row (month chip, tabs).
- * Pads the top by the real safe-area inset, so screens that use it hide the native stack header.
+ * Page header (Redesign v2 `.top`): drawn on the paper ground, no coloured block. An optional 48px back button on the start side, the
+ * title (28px semibold, the boards' screen title) with an optional muted subtitle, and `right` on the end side. `children` render under
+ * the title row. Pads the top by the real safe-area inset, so screens that use it hide the native stack header.
+ * The name and the `radius`, `skyline` and `overlap` props are kept from the older curved header so callers keep compiling; the v2
+ * header ignores them (nothing overlaps it any more).
  */
 export function CurvedHeader({
   title,
@@ -24,9 +24,6 @@ export function CurvedHeader({
   back = false,
   right,
   children,
-  radius = 30,
-  skyline = false,
-  overlap = 0,
 }: {
   title: string;
   subtitle?: string;
@@ -34,35 +31,21 @@ export function CurvedHeader({
   right?: ReactNode;
   children?: ReactNode;
   radius?: number;
-  /** Mosque skyline silhouette along the bottom edge. */
   skyline?: boolean;
-  /** Space left at the bottom for a card that overlaps the header by this many px. Keeps the card off the subtitle. */
   overlap?: number;
 }) {
   const { t } = useTranslation();
-  const c = useTheme();
   const topInset = useTopInset();
   return (
-    <View style={{ backgroundColor: c.heroFrom, boxShadow: `0px 18px 28px -14px rgba(${c.shadowRgb}, 0.45)`, overflow: 'hidden', borderBottomLeftRadius: radius, borderBottomRightRadius: radius, paddingTop: topInset + 12, paddingBottom: 24 + overlap, paddingHorizontal: 20 }}>
-      <GradientFill id="headGrad" />
-      <StarPattern opacity={0.07} />
-      {skyline ? <Skyline height={72} /> : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
-        {back ? (
-          <Pressable
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.back')}
-            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: onDark.chip, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="back" size={22} color={onFill} />
-          </Pressable>
-        ) : null}
+    <View style={{ paddingTop: topInset + 12, paddingBottom: 4, paddingHorizontal: 20 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
+        {back ? <IconButton icon="back" label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
         <View style={{ flex: 1 }}>
-          <Text weight="bold" tone="onFill" numberOfLines={2} accessibilityRole="header" style={{ fontSize: 19, lineHeight: 25 }}>
+          <Text weight="semibold" numberOfLines={2} accessibilityRole="header" style={{ fontSize: back ? 22 : 28, lineHeight: back ? 28 : 34, letterSpacing: -0.4 }}>
             {title}
           </Text>
           {subtitle ? (
-            <Text variant="sm" color={onDark.soft} numberOfLines={2}>
+            <Text variant="sm" tone="muted" numberOfLines={2}>
               {subtitle}
             </Text>
           ) : null}
