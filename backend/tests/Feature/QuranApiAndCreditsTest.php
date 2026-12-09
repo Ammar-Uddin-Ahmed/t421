@@ -12,6 +12,12 @@ class QuranApiAndCreditsTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['lisan.features.quran_reader' => true]);
+    }
+
     private function seedAyat(int $surah, int $count): void
     {
         $rows = [];

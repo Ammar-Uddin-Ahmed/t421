@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\PhraseController;
 use App\Http\Controllers\Api\V1\ProgressController;
 use App\Http\Controllers\Api\V1\QuizController;
 use App\Http\Controllers\Api\V1\QuranController;
+use App\Http\Controllers\Api\V1\ReaderController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
@@ -63,8 +64,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('phrases/{phrase}/variants/{dialect:code}', [PhraseController::class, 'variant'])->withoutScopedBindings()->name('phrases.variant');
         Route::post('phrases/{phrase}/complete', [PhraseController::class, 'complete'])->name('phrases.complete');
         // Quran text (Tanzil Project, read-only)
-        Route::get('quran/surahs', [QuranController::class, 'surahs'])->name('quran.surahs');
-        Route::get('quran/ayat', [QuranController::class, 'ayat'])->name('quran.ayat');
+        Route::middleware('feature:quran_reader')->group(function () {
+            Route::get('quran/surahs', [QuranController::class, 'surahs'])->name('quran.surahs');
+            Route::get('quran/ayat', [QuranController::class, 'ayat'])->name('quran.ayat');
+            Route::get('children/{child}/reader/position', [ReaderController::class, 'position'])->name('children.reader.position');
+            Route::put('children/{child}/reader/position', [ReaderController::class, 'savePosition'])->name('children.reader.save');
+        });
+        Route::get('children/{child}/progress', [ReaderController::class, 'progress'])->name('children.progress');
         Route::get('me/progress', [ProgressController::class, 'show'])->name('progress.show');
         Route::get('leaderboard', [ProgressController::class, 'leaderboard'])->name('leaderboard.index');
 

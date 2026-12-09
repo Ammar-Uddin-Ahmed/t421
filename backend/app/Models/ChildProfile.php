@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ChildProfile extends Model
 {
@@ -30,6 +31,16 @@ class ChildProfile extends Model
             'age_band' => AgeBand::class,
             'show_on_leaderboard' => 'boolean',
         ];
+    }
+
+    public function readingPosition(): HasOne
+    {
+        return $this->hasOne(ChildReadingPosition::class);
+    }
+
+    public function progressEvents(): HasMany
+    {
+        return $this->hasMany(ChildProgressEvent::class);
     }
 
     public function consents(): HasMany
