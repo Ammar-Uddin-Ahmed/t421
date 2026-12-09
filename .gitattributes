@@ -1,2 +1,3 @@
 # Tanzil data must stay byte-identical (checksum verified on import)
 backend/database/data/quran/* -text
+docs/research/39-tatweel-review/*.xml -text
