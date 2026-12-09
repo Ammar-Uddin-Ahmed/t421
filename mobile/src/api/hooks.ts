@@ -3,6 +3,7 @@ import { Alert, Platform } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { currentLanguage } from '@/i18n';
+import { useFeature } from '@/lib/useFeature';
 
 import { Api } from './endpoints';
 import { ApiError } from './client';
@@ -56,7 +57,8 @@ export function useEnrollment(id: number | undefined) {
 
 export function useLiveSessions(scope: 'upcoming' | 'past') {
   const { user } = useAuth();
-  return useQuery({ queryKey: qk.live(scope), queryFn: () => Api.liveSessions(scope), enabled: !!user });
+  const liveOn = useFeature('live_sessions');
+  return useQuery({ queryKey: qk.live(scope), queryFn: () => Api.liveSessions(scope), enabled: !!user && liveOn });
 }
 
 export function useConversations(pollMs?: number) {

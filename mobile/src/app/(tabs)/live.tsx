@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useLiveSessions } from '@/api/hooks';
 import type { LiveSession } from '@/api/types';
+import { FeatureGate } from '@/components/FeatureGate';
 import { OrnamentEyebrow } from '@/components/Riwaq';
 import { canJoin, sessionPhase, SessionCard } from '@/components/SessionCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
@@ -20,7 +21,16 @@ import { Button, Card, Chip, CurvedHeader, IconTile, SegmentedControl, Text } fr
  * The board's expert cards, ratings, prices, booking and filters are not built (expert booking is off), so they are left out.
  * "Add to calendar" and "Remind me" from the design are not built: the app has no calendar or notification module, so they are left out.
  */
-export default function Live() {
+/** G-1: live classes exist only while the live_sessions server flag is on; the server refuses child accounts. */
+export default function GuardedLive() {
+  return (
+    <FeatureGate name="live_sessions" fallback="/">
+      <Live />
+    </FeatureGate>
+  );
+}
+
+function Live() {
   const { t, i18n } = useTranslation();
   const c = useTheme();
   const [scope, setScope] = useState<'upcoming' | 'past'>('upcoming');

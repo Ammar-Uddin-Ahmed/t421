@@ -9,6 +9,7 @@ import type { LearnerType, TrackCode } from '@/api/types';
 import { setLanguage, useDirection, type Language } from '@/i18n';
 import { useTopInset } from '@/hooks/useTopInset';
 import { accentPref } from '@/lib/accentPref';
+import { useFeature } from '@/lib/useFeature';
 import { prefsStorage } from '@/lib/storage';
 import { LOCKED_TRACK } from '@/lib/variant';
 import { getAppProfile, onDark, useRiwaq, useTheme } from '@/theme';
@@ -19,6 +20,7 @@ const TOTAL = 4;
 const ACCENTS_SHOWN = 5;
 
 export default function Welcome() {
+  const parentSignUp = useFeature('parent_registration');
   const c = useTheme();
   const r = useRiwaq();
   const topInset = useTopInset();
@@ -108,7 +110,7 @@ export default function Welcome() {
                   </View>
                 </ArchFrame>
                 <TwoToneHeading title={t('riwaq.quranHeroTitle')} highlight={t('riwaq.quranHeroHighlight')} lead={t('onboarding.welcomeBody')} size="h1" center />
-                <Button label={t('riwaq.forParents')} icon="group" variant="quiet" onPress={() => router.push('/register-parent')} />
+                {parentSignUp ? <Button label={t('riwaq.forParents')} icon="group" variant="quiet" onPress={() => router.push('/register-parent')} /> : null}
               </View>
             ) : (
               // Lisan Pro: the deep ink hero with a white headline and a gold second line.

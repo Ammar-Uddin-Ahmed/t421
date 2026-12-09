@@ -21,6 +21,7 @@ import { canJoin, sessionPhase } from '@/components/SessionCard';
 import { SectionTitle, V2Empty, V2Error, V2Loading } from '@/components/V2Screen';
 import { useCurrentLesson } from '@/hooks/useCurrentLesson';
 import { useJoinSession } from '@/hooks/useJoinSession';
+import { useFeature } from '@/lib/useFeature';
 import { useNow } from '@/hooks/useNow';
 import { useTopInset } from '@/hooks/useTopInset';
 import { useDirection } from '@/i18n';
@@ -53,6 +54,7 @@ function useHomeData() {
   const { user, refreshUser } = useAuth();
   const current = useCurrentLesson();
   const upcoming = useLiveSessions('upcoming');
+  const liveOn = useFeature('live_sessions');
   const now = useNow(30_000);
   const progress = useProgress();
   const quiet = user?.profile?.quiet_mode === true;
@@ -71,7 +73,7 @@ function useHomeData() {
     if (user && user.id === 0) void refreshUser().catch(() => {});
   };
   const liveSoon = !!nextSession && (sessionPhase(nextSession, now) === 'live' || new Date(nextSession.starts_at).getTime() - now <= 60 * 60_000);
-  return { user, current, upcoming, now, progress, quiet, enrollments, nextSession, refreshing, onRefresh, liveSoon, goal: features.daily_goal ? progress.data?.daily_goal : undefined };
+  return { user, current, upcoming, now, progress, quiet, enrollments, nextSession, refreshing, onRefresh, liveSoon, liveOn, goal: features.daily_goal ? progress.data?.daily_goal : undefined };
 }
 
 type HomeData = ReturnType<typeof useHomeData>;
@@ -87,7 +89,7 @@ function useStats(d: HomeData): StatItem[] {
   if (p && !d.quiet) {
     items.push({ icon: 'flame', value: String(p.current_streak), label: t('riwaq.statStreak') });
     items.push({ icon: 'star', value: String(p.points), label: t('riwaq.statPoints'), onPress: () => router.navigate('/ranks') });
-  } else {
+  } else if (d.liveOn) {
     items.push({ icon: 'video', value: String(d.upcoming.data?.length ?? 0), label: t('riwaq.statLive'), onPress: () => router.navigate('/live') });
   }
   return items;

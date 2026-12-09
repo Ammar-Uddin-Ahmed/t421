@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/auth/AuthProvider';
+import { useFeature } from '@/lib/useFeature';
 import { useTheme } from '@/theme';
 import { TabBar, type TabItem } from '@/ui';
 
@@ -16,9 +17,11 @@ export default function TabsLayout() {
   const paper = useTheme().paper;
   const { user } = useAuth();
 
+  // G-1: the Live tab exists only while the live_sessions server flag is on for this app.
+  const liveOn = useFeature('live_sessions');
   const items: TabItem[] = [
     { key: 'index', label: t('tabs.home'), icon: 'home' },
-    { key: 'live', label: t('tabs.live'), icon: 'calendar' },
+    ...(liveOn ? [{ key: 'live', label: t('tabs.live'), icon: 'calendar' } as TabItem] : []),
     { key: 'speak', label: t('tabs.speak'), icon: 'mic', mic: true },
     { key: 'ranks', label: t('tabs.ranks'), icon: 'trophy' },
     { key: 'profile', label: t('tabs.me'), icon: 'user' },

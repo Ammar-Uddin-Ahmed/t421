@@ -7,6 +7,7 @@ import { ApiError } from '@/api/client';
 import { useChild, useChildProgress, useConsent, useDeleteChild, useGiveConsent, useQuranSurahs, useResendEmail, useWithdrawConsent } from '@/api/hooks';
 import { V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { longDate } from '@/lib/format';
+import { useFeature } from '@/lib/useFeature';
 import { useRiwaq } from '@/theme';
 import { OrnamentEyebrow, PageHero } from '@/components/Riwaq';
 import { Button, Card, Chip, SettingsRow, Switch, Text } from '@/ui';
@@ -29,6 +30,7 @@ export default function ChildDetail() {
   const child = useChild(id);
   const consent = useConsent(id);
   const progress = useChildProgress(id);
+  const readerOn = useFeature('quran_reader');
   const probe = useQuranSurahs();
   const give = useGiveConsent(id);
   const withdraw = useWithdrawConsent(id);
@@ -170,7 +172,7 @@ export default function ChildDetail() {
         )}
       </Card>
 
-      {probe.isSuccess ? (
+      {readerOn && probe.isSuccess ? (
         <Button
           label={t('parent.openReader')}
           icon="book"
@@ -180,7 +182,7 @@ export default function ChildDetail() {
           onPress={() => router.push({ pathname: '/parent/reader/[id]', params: { id: String(id) } })}
         />
       ) : null}
-      {probe.isSuccess && !active ? <Text variant="sm" tone="muted">{t('parent.consentRequired')}</Text> : null}
+      {readerOn && probe.isSuccess && !active ? <Text variant="sm" tone="muted">{t('parent.consentRequired')}</Text> : null}
 
       <Button label={t('parent.deleteChild')} icon="x" variant="quiet" full loading={del.isPending} onPress={deleteChild} />
     </V2Screen>

@@ -6,9 +6,19 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/AuthProvider';
 import { AuthShell, FormError } from '@/components/AuthShell';
+import { FeatureGate } from '@/components/FeatureGate';
 import { Button, Text, TextField } from '@/ui';
 
-export default function RegisterParent() {
+/** G-2: parent sign-up opens only while the parent_registration server flag is on. */
+export default function GuardedRegisterParent() {
+  return (
+    <FeatureGate name="parent_registration" fallback="/login">
+      <RegisterParent />
+    </FeatureGate>
+  );
+}
+
+function RegisterParent() {
   const { t } = useTranslation();
   const { registerParent } = useAuth();
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);

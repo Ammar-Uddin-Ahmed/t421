@@ -6,10 +6,12 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/AuthProvider';
 import { AuthShell, FormError } from '@/components/AuthShell';
+import { useFeature } from '@/lib/useFeature';
 import { useRiwaq } from '@/theme';
 import { Button, Text, TextField } from '@/ui';
 
 export default function Login() {
+  const parentSignUp = useFeature('parent_registration');
   const { t } = useTranslation();
   const r = useRiwaq();
   const { login } = useAuth();
@@ -74,7 +76,7 @@ export default function Login() {
         />
         <Button label={t('auth.login')} variant="gold" onPress={submit} loading={busy} full size="lg" />
       </View>
-      {r.calm ? (
+      {!parentSignUp ? null : r.calm ? (
         // Lisan Quran: the parent route is prominent (families are a core audience).
         <Button label={t('parent.signUpLink')} icon="group" variant="quiet" full onPress={() => router.replace('/register-parent')} />
       ) : (

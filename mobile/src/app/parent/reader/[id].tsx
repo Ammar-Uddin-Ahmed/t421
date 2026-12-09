@@ -7,6 +7,7 @@ import { Api } from '@/api/endpoints';
 import { ApiError } from '@/api/client';
 import { useQuranAyat, useQuranSurahs, useReaderPosition } from '@/api/hooks';
 import type { QuranSurah } from '@/api/types';
+import { FeatureGate } from '@/components/FeatureGate';
 import { TwoToneHeading } from '@/components/Riwaq';
 import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { onDark, useRiwaq, useTheme } from '@/theme';
@@ -32,7 +33,16 @@ function VerseMarker({ n }: { n: number }) {
  * Guarded reader. The route is only linked from the child screen when GET quran/surahs succeeds, and it re-probes here:
  * a 404 (server flag off) shows an empty state. Every character of Quran text comes from the API response.
  */
-export default function Reader() {
+/** G-3: the reader opens only while the quran_reader server flag is on for this app (off in every release). */
+export default function GuardedReader() {
+  return (
+    <FeatureGate name="quran_reader" fallback="/parent">
+      <Reader />
+    </FeatureGate>
+  );
+}
+
+function Reader() {
   const c = useTheme();
   const rq = useRiwaq();
   const { t } = useTranslation();
