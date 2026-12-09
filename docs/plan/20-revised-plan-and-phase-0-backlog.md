@@ -262,6 +262,13 @@ The owner approved the status review as the baseline and asked for the full plan
 
 G-1, G-2 and G-3 in section 14 are closed by Wave 1. G-4 (design approval, now v5) and G-5 (lesson content) stay open.
 
+**Housekeeping, decisions and test baseline (2026-12-10, commits 087d6ae to f151925).**
+- Owner decisions built: D-2 staff MFA required (authenticator app; email only as recovery); D-3 videos load only on click, never YouTube or Vimeo for children; D-5 neutral age question, band only, parent route and 24-hour lock below the cut-off (setting, 18, pending counsel); D-6 expo-device removed (netinfo restored: pusher-js needs it on native; its check now calls our own server); D-7 AI policy values as settings (floor 13); D-8 retention settings and a daily purge job; D-9 live environments need the owner's approval reference and, for child-facing flags, counsel's. D-4 (design v5) not yet confirmed: logic first.
+- Housekeeping: one writer per branch agreed with the other sessions; development database backed up (restore checked) and migrated (date-of-birth removal not run); PostgreSQL test run added (phrase CHECK test now runs; found and fixed a webhook transaction bug); 1,630 Arabic strings in docs/i18n/arabic-review.csv. **Push to origin was blocked by the tool's permission check and needs the owner's permission.**
+- Test baseline: Playwright on both websites and both apps' web builds, with accessibility (axe, WCAG 2.2 AA) and Arabic right-to-left checks; every Wave 1 item has flows; all pass. Fixes found: app screen-reader roles were missing on web, contrast and accessible-name issues, an account switch that could opt a learner into the leaderboard. Maestro flows for native Android written; **not yet run: drive C: has about 2 GB free and the release build needs more.** CI jobs for both e2e suites added; iOS is a gap until a macOS runner exists.
+- Tests at f151925: backend SQLite 374 run, 373 passed, 1 skipped, 0 failed; PostgreSQL 374 run, 374 passed, 0 failed (at 07f83b7, backend unchanged since); Playwright 40 flows across the four web projects passed (at 21f0542; later commits change only native and CI files and the netinfo import); Maestro native Android: not run.
+- Re-marking: no Wave 1 item becomes Done yet, because native Android end-to-end has not run. Everything else in the definition of done is met for F-100, F-101, F-081, F-090, F-103 and the gates G-1 to G-3; they become Done when the Maestro run passes (local after freeing disk space, or in CI after the push).
+
 ## Change log
 - 2026-12-09: P0-02 and P0-06 moved to done as draft after file 33 (own-apps inventory). File 33 adds slice inputs: remove the typed Bismillah, load the Tanzil file, guardian link and age signal, leaderboard default off for children, token expiry and password reset (see 08 O-16 to O-21).
 - 2026-12-09: backlog approved with the live-video condition; section 11 records the owner decisions after file 33; P0-19 criteria drafted (file 35).
@@ -270,3 +277,4 @@ G-1, G-2 and G-3 in section 14 are closed by Wave 1. G-4 (design approval, now v
 - 2026-12-09: section 14 added: gaps G-1 to G-4 from the read-only Phase 1 verification (live-session gate, parent-registration switch, mobile reader flag, redesign v2 approval).
 - 2026-12-09 (Wave 0): lesson player added to Phase 2; G-5 added; G-4 now refers to design v5; section 15 records the owner's waves, ground rules, definition of done and the Wave 0 result.
 - 2026-12-10 (Wave 1): result, decisions D-1 to D-9, G-1 to G-3 closed.
+- 2026-12-10: decisions D-2 to D-9 built, housekeeping, test baseline result recorded (native Android run pending disk space or push).

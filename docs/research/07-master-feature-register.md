@@ -195,6 +195,8 @@ Shell rows count as Partial. F-042 is merged into F-096 and not counted. F-084 a
 | J Added from the brief | 13 | 0 | 6 | 7 |
 | **Total** | **96** | **0** | **40** | **56** |
 
+**Test baseline (2026-12-10, f151925):** Wave 1 rows (F-081, F-090, F-093, F-100, F-101, F-103 and the gates on F-038, F-092) meet every part of the definition of done except the native Android end-to-end run, which is written but not yet run (drive C: is nearly full; CI needs the push). They stay Partial until it passes. iOS is a recorded gap (no macOS runner).
+
 Wave 0 baseline: 96 rows, 0 done, 37 partial, 59 not started. Wave 1 moved F-090, F-093 and F-103 from Not started to Partial and advanced F-037, F-038, F-060, F-081, F-092, F-094, F-100 and F-101 within Partial.
 
 ---
@@ -213,3 +215,4 @@ Wave 0 baseline: 96 rows, 0 done, 37 partial, 59 not started. Wave 1 moved F-090
 - 2026-12-09 (owner item 6): Built cells labelled Verified (tests pass) from the backend test run recorded in file 33.
 - 2026-12-09 (Wave 0): Phase 1 and design v5 cells rewritten from the code at 5d3a22e; definition of done recorded; unused numbers explained; F-042 merged into F-096; section J (F-105 to F-117) added from a check against the brief; status summary with exact counts.
 - 2026-12-10 (Wave 1): F-037, F-038, F-060, F-081, F-090, F-092, F-093, F-094, F-100, F-101, F-103 rewritten from the code at 522c240; status summary recounted.
+- 2026-12-10: test baseline note; counts unchanged (0 done, 40 partial, 56 not started).

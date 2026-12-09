@@ -379,6 +379,11 @@ Suite at 522c240: 350 tests, 349 passed, 1 skipped (PostgreSQL-only CHECK), 0 fa
 | O-046 (AI) | `adult` middleware refuses child accounts on every AI route; `is_minor` in `/me` | `AiChildSafetyTest` (4); file 43 |
 | DOB column | Drop still not run; `lisan:verify-dob-removal` and a full runbook added | `VerifyDobRemovalTest` (2) |
 
+## 10. Test baseline (2026-12-10, f151925)
+
+End-to-end suites now exist: `e2e/` (Playwright: Lisan Pro and Lisan Quran websites, both apps' web builds; accessibility and Arabic checks) and `e2e-native/` (Maestro flows for both native Android apps). Every Wave 1 row in section 9 has flows on the websites and app web builds, all passing; the native Android run is pending (disk space). Backend: SQLite 374/373 passed, 1 skipped; PostgreSQL 374/374 passed. Owner decisions D-2, D-3, D-5 to D-9 are in the code (plan 20 s15).
+
 ## Change log
 - 2026-12-09: verification run added; every Built row labelled Verified (tests pass) or Code only (not run). Count of 176 test methods is confirmed; the runner reports 192 tests because of a data provider.
 - 2026-12-09 (Wave 0): section 8 added: what the Phase 1 slice and design v5 changed, checked at 5d3a22e.
+- 2026-12-10: section 10, test baseline.
