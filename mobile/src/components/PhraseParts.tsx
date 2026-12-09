@@ -4,7 +4,9 @@ import { useTranslation } from "react-i18next";
 
 import type { Phrase } from "@/api/types";
 import { features } from "@/lib/features";
-import { layout, useTheme } from "@/theme";
+import { layout, useRiwaq, useTheme } from "@/theme";
+
+import { OrnamentEyebrow } from "./Riwaq";
 import {
   Button,
   Card,
@@ -317,6 +319,7 @@ export function PhraseCard({
   showSpeak?: boolean;
 }) {
   const { t } = useTranslation();
+  const rq = useRiwaq();
   const [sheet, setSheet] = useState(false);
 
   const overflow = accents.length > MAX_SHOWN;
@@ -344,6 +347,7 @@ export function PhraseCard({
         <View style={{ flex: 1 }}>
           <Meter
             value={(step.current / step.total) * 100}
+            tone="gold"
             label={t("speaking.stepOf", {
               current: step.current,
               total: step.total,
@@ -353,9 +357,9 @@ export function PhraseCard({
       </View>
 
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
-        <Text variant="cap" tone="muted" style={{ paddingTop: 8 }}>
-          {t("speaking.sayIt")}
-        </Text>
+        <View style={{ paddingTop: 8 }}>
+          <OrnamentEyebrow label={t("speaking.sayIt")} center={false} />
+        </View>
         <View
           style={{
             marginStart: "auto",
@@ -388,11 +392,17 @@ export function PhraseCard({
         <Card
           padding={0}
           style={{
-            borderRadius: 24,
-            paddingVertical: 22,
+            // Design v5: arch-topped phrase card in Lisan Quran, a gold top rule in Lisan Pro.
+            borderTopLeftRadius: rq.calm ? 140 : rq.radius.card,
+            borderTopRightRadius: rq.calm ? 140 : rq.radius.card,
+            borderTopWidth: rq.calm ? 1 : 3,
+            borderTopColor: rq.calm ? rq.frame : rq.goldTo,
+            paddingTop: rq.calm ? 40 : 22,
+            paddingBottom: 22,
             paddingHorizontal: 20,
             alignItems: "center",
             gap: 6,
+            boxShadow: rq.float,
           }}
         >
           <Text

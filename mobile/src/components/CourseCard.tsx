@@ -4,13 +4,77 @@ import { useTranslation } from 'react-i18next';
 import type { Course } from '@/api/types';
 import { useDirection } from '@/i18n';
 import { money, shortDate } from '@/lib/format';
-import { useTheme } from '@/theme';
+import { useRiwaq, useTheme } from '@/theme';
 import { Card, Chip, HeroPanel, Icon, Text } from '@/ui';
 
 import { MetaLine, TrackLabel } from './CourseParts';
+import { ArchFrame } from './Riwaq';
 
-/** Course card (v2): a teal (Pro) or emerald (Quran) header with the star pattern, then level, title, meta, next cohort and price. */
+/**
+ * Course card (design v5). Lisan Pro: an ink band header with the star lattice and a hairline gold frame, then level, title, meta,
+ * next cohort and price, start-aligned. Lisan Quran: a soft round card with a small emerald arch at the top and centred text.
+ */
 export function CourseCard({ course, enrolled, onPress }: { course: Course; enrolled?: boolean; onPress: () => void }) {
+  const r = useRiwaq();
+  if (r.calm) return <CalmCourseCard course={course} enrolled={enrolled} onPress={onPress} />;
+  return <CorporateCourseCard course={course} enrolled={enrolled} onPress={onPress} />;
+}
+
+function CalmCourseCard({ course, enrolled, onPress }: { course: Course; enrolled?: boolean; onPress: () => void }) {
+  const c = useTheme();
+  const r = useRiwaq();
+  const { t } = useTranslation();
+  const { isArabic } = useDirection();
+  const cohort = course.next_cohort;
+  const secondaryTitle = isArabic ? course.title_en : course.title_ar;
+  const cohortLine = cohort
+    ? `${t('courses.startsOn', { date: shortDate(cohort.starts_on) })} · ${[cohort.weekly_day_name, cohort.weekly_time].filter(Boolean).join(' ')}`
+    : t('courses.noCohort');
+  return (
+    <Card onPress={onPress} padding={18} accessibilityLabel={course.title} style={{ alignItems: 'center', gap: 10 }}>
+      <ArchFrame width={84} height={100}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 12 }}>
+          <Icon name="book" size={30} color={c.onBrand} />
+        </View>
+      </ArchFrame>
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+        <Chip label={t(`levels.${course.level}`, { defaultValue: course.level_label })} tone="em" />
+        {enrolled ? <Chip label={t('courses.enrolled')} tone="ok" icon="check" /> : null}
+      </View>
+      <Text variant="h3" align="center">
+        {course.title}
+      </Text>
+      {secondaryTitle ? (
+        <Text arabic={!isArabic} align="center" color={r.highlight} numberOfLines={1}>
+          {secondaryTitle}
+        </Text>
+      ) : null}
+      {course.summary && course.summary !== course.title ? (
+        <Text variant="sm" tone="muted" align="center" numberOfLines={3}>
+          {course.summary}
+        </Text>
+      ) : null}
+      <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
+        {course.duration_weeks ? <MetaLine icon="calendar" label={t('common.weeks', { count: course.duration_weeks })} /> : null}
+        {course.lessons_count ? <MetaLine icon="book" label={t('common.lessons', { count: course.lessons_count })} /> : null}
+      </View>
+      <View style={{ alignSelf: 'stretch', height: 1, backgroundColor: r.rule, opacity: 0.6 }} />
+      <Text variant="sm" tone="muted" align="center" numberOfLines={2}>
+        {t('courses.nextCohort')}: {cohortLine}
+      </Text>
+      <View style={{ alignItems: 'center' }}>
+        <Text variant="h3" tone="em">
+          {money(course.price_with_vat)}
+        </Text>
+        <Text variant="sm" tone="muted" style={{ fontSize: 12, lineHeight: 16 }}>
+          {t('common.inclVat')}
+        </Text>
+      </View>
+    </Card>
+  );
+}
+
+function CorporateCourseCard({ course, enrolled, onPress }: { course: Course; enrolled?: boolean; onPress: () => void }) {
   const c = useTheme();
   const { t } = useTranslation();
   const { isArabic } = useDirection();
@@ -23,7 +87,7 @@ export function CourseCard({ course, enrolled, onPress }: { course: Course; enro
 
   return (
     <Card onPress={onPress} padding={0} accessibilityLabel={course.title} style={{ overflow: 'hidden' }}>
-      <HeroPanel tone={quran ? 'em' : 'teal'} gradient={!quran} padding={16} style={{ borderRadius: 0, minHeight: 92, justifyContent: 'flex-end' }}>
+      <HeroPanel tone={quran ? 'em' : 'teal'} padding={16} style={{ borderRadius: 0, minHeight: 92, justifyContent: 'flex-end' }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
           <TrackLabel code={course.track?.code} onPanel />
           {secondaryTitle ? (

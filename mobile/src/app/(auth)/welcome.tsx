@@ -11,14 +11,16 @@ import { useTopInset } from '@/hooks/useTopInset';
 import { accentPref } from '@/lib/accentPref';
 import { prefsStorage } from '@/lib/storage';
 import { LOCKED_TRACK } from '@/lib/variant';
-import { onDark, useTheme } from '@/theme';
-import { Button, Chip, HeroPanel, Icon, IconButton, LogoMark, Meter, RadioOption, Text, AmbientBackground } from '@/ui';
+import { getAppProfile, onDark, useRiwaq, useTheme } from '@/theme';
+import { ArchFrame, TwoToneHeading } from '@/components/Riwaq';
+import { Button, Chip, HeroPanel, Icon, IconButton, LogoMark, Meter, RadioOption, Text } from '@/ui';
 
 const TOTAL = 4;
 const ACCENTS_SHOWN = 5;
 
 export default function Welcome() {
   const c = useTheme();
+  const r = useRiwaq();
   const topInset = useTopInset();
   const { t } = useTranslation();
   const { lang } = useDirection();
@@ -76,12 +78,11 @@ export default function Welcome() {
 
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <AmbientBackground />
       <View style={{ height: topInset }} />
       <View style={{ paddingHorizontal: 20, paddingTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }}>
-        {step > 0 ? <IconButton icon="back" label={t('common.back')} onPress={() => goTo(step - 1)} /> : <LogoMark size={40} />}
+        {step > 0 ? <IconButton icon="back" label={t('common.back')} onPress={() => goTo(step - 1)} /> : <LogoMark size={40} variant={r.calm ? 'em' : 'teal'} />}
         <View style={{ flex: 1 }}>
-          <Meter value={((step + 1) / TOTAL) * 100} label={t('onboarding.step', { current: step + 1, total: TOTAL })} />
+          <Meter value={((step + 1) / TOTAL) * 100} tone="gold" label={t('onboarding.step', { current: step + 1, total: TOTAL })} />
         </View>
         <Text variant="sm" tone="muted" style={{ fontVariant: ['tabular-nums'] }}>
           {t('onboarding.step', { current: step + 1, total: TOTAL })}
@@ -91,12 +92,34 @@ export default function Welcome() {
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 24 }}>
         {step === 0 ? (
           <>
-            <HeroPanel padding={22} style={{ gap: 8 }}>
-              <Text variant="h1" tone="onFill">
-                {t('common.tagline')}
-              </Text>
-              <Text color={onDark.soft}>{t('onboarding.welcomeBody')}</Text>
-            </HeroPanel>
+            {r.calm ? (
+              // Lisan Quran: calm, centred arch with the app name, a two-tone heading and the parent route up front.
+              <View style={{ alignItems: 'center', gap: 16 }}>
+                <ArchFrame width={180} height={216}>
+                  <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingTop: 28, paddingHorizontal: 18 }}>
+                    <LogoMark size={48} variant="light" />
+                    <Text weight="semibold" align="center" color={c.onBrand} style={{ fontSize: 19, lineHeight: 26 }}>
+                      {t('tracks.quran')}
+                    </Text>
+                    <View style={{ width: 40, height: 1, backgroundColor: r.goldTo }} />
+                    <Text variant="sm" align="center" color={onDark.soft}>
+                      {t('riwaq.quranArchLine')}
+                    </Text>
+                  </View>
+                </ArchFrame>
+                <TwoToneHeading title={t('riwaq.quranHeroTitle')} highlight={t('riwaq.quranHeroHighlight')} lead={t('onboarding.welcomeBody')} size="h1" center />
+                <Button label={t('riwaq.forParents')} icon="group" variant="quiet" onPress={() => router.push('/register-parent')} />
+              </View>
+            ) : (
+              // Lisan Pro: the deep ink hero with a white headline and a gold second line.
+              <HeroPanel padding={22} style={{ gap: 12 }}>
+                <TwoToneHeading eyebrow={getAppProfile().name} title={t('riwaq.proHeroTitle')} highlight={t('riwaq.proHeroHighlight')} lead={t('onboarding.welcomeBody')} size="h1" onDark stacked />
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  <Chip tone="dark" icon="briefcase" label={t('riwaq.builtForOffice')} />
+                  <Chip tone="dark" icon="video" label={t('riwaq.weeklyLive')} />
+                </View>
+              </HeroPanel>
+            )}
             <StepTitle title={t('onboarding.chooseLanguage')} hint={t('onboarding.languageHint')} />
             <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
               {(['en', 'ar'] as Language[]).map((code) => (
@@ -161,7 +184,7 @@ export default function Welcome() {
         ) : null}
       </ScrollView>
 
-      <View style={{ padding: 20, gap: 8, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.paper }}>
+      <View style={{ padding: 20, gap: 8, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.card, boxShadow: r.lift }}>
         {step < TOTAL - 1 ? (
           <Button label={t('common.continue')} iconEnd="chevron" variant="gold" size="lg" press full disabled={(step === 1 && !track) || (step === 2 && !learner)} onPress={() => goTo(step + 1)} />
         ) : (
@@ -174,16 +197,8 @@ export default function Welcome() {
 }
 
 function StepTitle({ title, hint }: { title: string; hint: string }) {
-  return (
-    <View style={{ gap: 8 }}>
-      <Text variant="h1" accessibilityRole="header" style={{ fontSize: 27, lineHeight: 32 }}>
-        {title}
-      </Text>
-      <Text tone="muted" style={{ fontSize: 15, lineHeight: 22 }}>
-        {hint}
-      </Text>
-    </View>
-  );
+  const { t } = useTranslation();
+  return <TwoToneHeading eyebrow={t('riwaq.setupEyebrow')} title={title} lead={hint} size="h1" />;
 }
 
 function TrackCard({ code, selected, onPress }: { code: TrackCode; selected: boolean; onPress: () => void }) {

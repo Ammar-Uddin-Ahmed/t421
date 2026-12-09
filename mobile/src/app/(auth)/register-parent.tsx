@@ -93,7 +93,7 @@ export default function RegisterParent() {
           returnKeyType="go"
           onSubmitEditing={submit}
         />
-        <Button label={t('parent.create')} onPress={submit} loading={busy} full size="lg" press />
+        <Button label={t('parent.create')} variant="gold" onPress={submit} loading={busy} full size="lg" />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
         <Text tone="muted">{t('auth.haveAccount')}</Text>

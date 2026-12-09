@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useCompleteLesson, useEnrollment } from '@/api/hooks';
 import { MetaLine, TrackLabel } from '@/components/CourseParts';
+import { TwoToneHeading } from '@/components/Riwaq';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { onDark, useTheme } from '@/theme';
@@ -63,7 +64,7 @@ export default function LessonView() {
     <Screen
       edges={['bottom']}
       footer={
-        <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 20, paddingVertical: 12, backgroundColor: c.paper, borderTopWidth: 1, borderTopColor: c.line }}>
+        <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 20, paddingVertical: 12, backgroundColor: c.card, borderTopWidth: 1, borderTopColor: c.line }}>
           <View style={{ flex: 1 }}>
             {lesson.completed ? (
               <Button label={t('enrollment.completed')} icon="check" variant="quiet" disabled full />
@@ -71,9 +72,8 @@ export default function LessonView() {
               <Button
                 label={t('enrollment.markComplete')}
                 icon="check"
-                press
                 full
-                variant={quran ? 'em' : 'primary'}
+                variant="gold"
                 loading={complete.isPending}
                 onPress={() => complete.mutate(lesson.id)}
               />
@@ -89,12 +89,7 @@ export default function LessonView() {
       <Stack.Screen options={{ title: t('enrollment.lesson') }} />
       <View style={{ gap: 8 }}>
         <TrackLabel code={e.course.track?.code} />
-        <Text variant="cap" tone="muted">
-          {lesson.moduleTitle}
-        </Text>
-        <Text variant="h1" accessibilityRole="header">
-          {lesson.title}
-        </Text>
+        <TwoToneHeading eyebrow={lesson.moduleTitle} title={lesson.title} size="h1" center={false} />
         <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           {lesson.duration_minutes ? <MetaLine icon="gauge" label={t('common.minutes', { count: lesson.duration_minutes })} /> : null}
           {lesson.completed ? <Chip label={t('enrollment.completed')} tone="ok" icon="check" /> : null}

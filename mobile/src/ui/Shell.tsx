@@ -5,27 +5,33 @@ import { useTranslation } from 'react-i18next';
 
 import { useDirection } from '@/i18n';
 import { useTopInset } from '@/hooks/useTopInset';
-import { useTheme } from '@/theme';
+import { getAppProfile, onDark, useRiwaq, useTheme } from '@/theme';
+import { StarPattern } from '@/components/StarPattern';
 
 import { Icon } from './Icon';
 import { IconButton } from './IconButton';
+import { LightStatusBar } from './LightStatusBar';
 import { Text } from './Text';
 
 /**
- * Page header (Redesign v2 `.top`): drawn on the paper ground, no coloured block. An optional 48px back button on the start side, the
- * title (28px semibold, the boards' screen title) with an optional muted subtitle, and `right` on the end side. `children` render under
- * the title row. Pads the top by the real safe-area inset, so screens that use it hide the native stack header.
- * The name and the `radius`, `skyline` and `overlap` props are kept from the older curved header so callers keep compiling; the v2
- * header ignores them (nothing overlaps it any more).
+ * Page header (design v5). Pads the top by the real safe-area inset, so screens that use it hide the native stack header.
+ *   Lisan Pro (corporate): a full-bleed deep ink band with the star lattice, a gold ornament eyebrow, a white title (an optional
+ *     `highlight` second part in gold) and the subtitle; `children` float in a white card that overlaps the band's lower edge.
+ *   Lisan Quran (calm): ivory ground, a centred ornament eyebrow, a centred two-tone title and subtitle; `children` follow below.
+ * The `radius`, `skyline` and `overlap` props are kept from older headers so callers keep compiling; they are ignored.
  */
 export function CurvedHeader({
   title,
+  highlight,
+  eyebrow,
   subtitle,
   back = false,
   right,
   children,
 }: {
   title: string;
+  highlight?: string;
+  eyebrow?: string;
   subtitle?: string;
   back?: boolean;
   right?: ReactNode;
@@ -35,24 +41,95 @@ export function CurvedHeader({
   overlap?: number;
 }) {
   const { t } = useTranslation();
+  const c = useTheme();
+  const r = useRiwaq();
   const topInset = useTopInset();
-  return (
-    <View style={{ paddingTop: topInset + 12, paddingBottom: 4, paddingHorizontal: 20 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
-        {back ? <IconButton icon="back" label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
-        <View style={{ flex: 1 }}>
-          <Text weight="semibold" numberOfLines={2} accessibilityRole="header" style={{ fontSize: back ? 22 : 28, lineHeight: back ? 28 : 34, letterSpacing: -0.4 }}>
+  const brow = eyebrow ?? getAppProfile().name;
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const size = back ? { fontSize: 23, lineHeight: 29 } : { fontSize: 28, lineHeight: 34 };
+
+  if (r.calm) {
+    return (
+      <View style={{ paddingTop: topInset + 8, paddingBottom: 8, paddingHorizontal: 20, gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48 }}>
+          <View style={{ width: 48 }}>{back ? <IconButton icon="back" round label={t('common.back')} onPress={goBack} /> : null}</View>
+          <View style={{ flex: 1, alignItems: 'center' }}>
+            <Ornament label={brow} color={c.goldX} rule={r.rule} centred />
+          </View>
+          <View style={{ minWidth: 48, alignItems: 'flex-end' }}>{right}</View>
+        </View>
+        <View style={{ alignItems: 'center', gap: 4 }}>
+          <Text weight="semibold" align="center" numberOfLines={3} accessibilityRole="header" style={{ ...size, letterSpacing: -0.4 }}>
             {title}
+            {highlight ? ' ' : ''}
+            {highlight ? (
+              <Text weight="semibold" color={r.highlight} style={{ ...size, letterSpacing: -0.4 }}>
+                {highlight}
+              </Text>
+            ) : null}
           </Text>
           {subtitle ? (
-            <Text variant="sm" tone="muted" numberOfLines={2}>
+            <Text variant="sm" tone="muted" align="center" numberOfLines={3} style={{ maxWidth: 320 }}>
               {subtitle}
             </Text>
           ) : null}
         </View>
-        {right}
+        {children}
       </View>
-      {children}
+    );
+  }
+
+  return (
+    <View style={{ paddingBottom: children ? 0 : 12 }}>
+      <View style={{ backgroundColor: r.band, paddingTop: topInset + 8, paddingHorizontal: 20, paddingBottom: children ? 52 : 24, overflow: 'hidden' }}>
+        <LightStatusBar />
+        <StarPattern opacity={0.1} tile={52} />
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: 48 }}>
+          {back ? <IconButton icon="back" label={t('common.back')} onPress={goBack} /> : null}
+          <View style={{ flex: 1, gap: 6, paddingTop: back ? 2 : 4 }}>
+            <Ornament label={brow} color={r.highlightOnDark} rule={r.rule} />
+            <Text weight="semibold" numberOfLines={3} accessibilityRole="header" color={c.onBrand} style={{ ...size, letterSpacing: -0.4 }}>
+              {title}
+              {highlight ? ' ' : ''}
+              {highlight ? (
+                <Text weight="semibold" color={r.highlightOnDark} style={{ ...size, letterSpacing: -0.4 }}>
+                  {highlight}
+                </Text>
+              ) : null}
+            </Text>
+            {subtitle ? (
+              <Text variant="sm" color={onDark.soft} numberOfLines={3}>
+                {subtitle}
+              </Text>
+            ) : null}
+          </View>
+          {right}
+        </View>
+      </View>
+      {children ? (
+        <View style={{ marginTop: -36, marginHorizontal: 20, padding: 16, backgroundColor: c.card, borderRadius: r.radius.card, borderWidth: 1, borderColor: c.line, boxShadow: r.float }}>
+          {children}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** Eyebrow with a thin gold rule and diamond (`.ornament`); centred form has a rule on both sides. */
+function Ornament({ label, color, rule, centred = false }: { label: string; color: string; rule: string; centred?: boolean }) {
+  const line = (flip: boolean) => (
+    <View style={{ flexDirection: flip ? 'row-reverse' : 'row', alignItems: 'center', gap: 4 }}>
+      <View style={{ width: 20, height: 1, backgroundColor: rule }} />
+      <View style={{ width: 5, height: 5, transform: [{ rotate: '45deg' }], backgroundColor: rule }} />
+    </View>
+  );
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: centred ? 'center' : 'flex-start' }}>
+      {centred ? line(false) : null}
+      <Text variant="cap" color={color} numberOfLines={1} style={{ letterSpacing: 1.4 }}>
+        {label}
+      </Text>
+      {line(true)}
     </View>
   );
 }

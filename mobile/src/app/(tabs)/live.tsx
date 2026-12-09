@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useLiveSessions } from '@/api/hooks';
 import type { LiveSession } from '@/api/types';
+import { OrnamentEyebrow } from '@/components/Riwaq';
 import { canJoin, sessionPhase, SessionCard } from '@/components/SessionCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { useJoinSession } from '@/hooks/useJoinSession';
@@ -56,10 +57,8 @@ export default function Live() {
           ) : (
             <>
               {next ? (
-                <Card padding={16} style={{ gap: 6, backgroundColor: c.tealT, borderColor: c.tealT2 }}>
-                  <Text variant="cap" tone="teal">
-                    {sessionPhase(next, now) === 'live' ? t('live.liveNow') : t('home.nextLive')}
-                  </Text>
+                <Card padding={16} style={{ gap: 6, backgroundColor: c.card, borderTopWidth: 3, borderTopColor: c.gold }}>
+                  <OrnamentEyebrow label={sessionPhase(next, now) === 'live' ? t('live.liveNow') : t('home.nextLive')} />
                   <Text weight="semibold" style={{ fontSize: 20, lineHeight: 26 }}>
                     {next.title}
                   </Text>
@@ -74,7 +73,6 @@ export default function Live() {
                       label={t('live.join')}
                       icon="video"
                       variant="gold"
-                      press
                       disabled={!joinable}
                       loading={joiningId === next.id}
                       onPress={() => join(next.id)}

@@ -9,13 +9,14 @@ import { Api } from '@/api/endpoints';
 import { useCompleteLesson, useEnrollment, useEnrollmentPath } from '@/api/hooks';
 import type { EnrollmentDetail, EnrollmentLesson } from '@/api/types';
 import { SectionTitle } from '@/components/CourseParts';
+import { TwoToneHeading } from '@/components/Riwaq';
 import { SessionCard, sessionPhase } from '@/components/SessionCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { useJoinSession } from '@/hooks/useJoinSession';
 import { useNow } from '@/hooks/useNow';
 import { ScrimScrollView } from '@/ui/ScrimScrollView';
 import { useTheme } from '@/theme';
-import { Avatar, Button, Card, Chip, CurvedHeader, Icon, Journey, Meter, SettingsRow, Text, type IconName, type JourneyNode, AmbientBackground } from '@/ui';
+import { Avatar, Button, Card, Chip, CurvedHeader, Icon, Journey, Meter, SettingsRow, Text, type IconName, type JourneyNode } from '@/ui';
 
 export default function EnrollmentScreen() {
   const colors = useTheme();
@@ -68,7 +69,6 @@ export default function EnrollmentScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <AmbientBackground />
       <ScrimScrollView
         contentContainerStyle={{ paddingBottom: 40 }}
         refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); void path.refetch(); }} tintColor={colors.teal} colors={[colors.teal]} />}>
@@ -88,9 +88,9 @@ export default function EnrollmentScreen() {
 
       {journeyUnit ? (
         <View accessibilityLabel={t('enrollment.journey')}>
-          <Text variant="h3" accessibilityRole="header" style={{ paddingHorizontal: 20, paddingTop: 20 }}>
-            {journeyUnit.title}
-          </Text>
+          <View style={{ paddingHorizontal: 20, paddingTop: 22 }}>
+            <TwoToneHeading eyebrow={t('enrollment.journey')} title={journeyUnit.title} size="h2" />
+          </View>
           <Journey nodes={journeyNodes} startLabel={t('enrollment.start')} />
         </View>
       ) : null}

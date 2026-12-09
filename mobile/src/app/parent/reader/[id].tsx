@@ -7,8 +7,9 @@ import { Api } from '@/api/endpoints';
 import { ApiError } from '@/api/client';
 import { useQuranAyat, useQuranSurahs, useReaderPosition } from '@/api/hooks';
 import type { QuranSurah } from '@/api/types';
+import { TwoToneHeading } from '@/components/Riwaq';
 import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
-import { onDark, useTheme } from '@/theme';
+import { onDark, useRiwaq, useTheme } from '@/theme';
 import { Button, Card, StarPattern, Text } from '@/ui';
 
 const PAGE = 20;
@@ -33,6 +34,7 @@ function VerseMarker({ n }: { n: number }) {
  */
 export default function Reader() {
   const c = useTheme();
+  const rq = useRiwaq();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ id: string }>();
   const childId = Number(params.id) || 0;
@@ -71,7 +73,7 @@ export default function Reader() {
   if (surah === 0) {
     return (
       <V2Screen edges={[]} gap={10} contentStyle={{ paddingBottom: 48 }}>
-        <Text variant="h3" accessibilityRole="header">{t('parent.chooseSurah')}</Text>
+        <TwoToneHeading eyebrow={t('parent.reader')} title={t('parent.chooseSurah')} size="h2" />
         {(surahs.data ?? []).map((s) => (
           <Pressable
             key={s.surah}
@@ -81,7 +83,7 @@ export default function Reader() {
               setPicked({ surah: s.surah, from: 1 });
               setSavedAyah(null);
             }}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 14, borderRadius: 16, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, opacity: pressed ? 0.85 : 1 })}>
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 14, borderRadius: rq.radius.card, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, boxShadow: rq.lift, opacity: pressed ? 0.85 : 1 })}>
             <VerseMarker n={s.surah} />
             <Text quran style={{ flex: 1 }}>{surahTitle(s, '')}</Text>
           </Pressable>
@@ -95,7 +97,8 @@ export default function Reader() {
   return (
     <V2Screen edges={[]} gap={12} contentStyle={{ paddingBottom: 48 }}>
       {/* Emerald heading panel (v2 board M09) with a gold edge. The surah name comes from GET quran/surahs. */}
-      <View style={{ backgroundColor: c.em, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 2, borderColor: c.gold, overflow: 'hidden' }}>
+      {/* Design v5: arch-topped (mihrab) heading panel in the app accent with a hairline gold frame. */}
+      <View style={{ backgroundColor: rq.calm ? rq.accent : c.em, borderTopLeftRadius: 120, borderTopRightRadius: 120, borderBottomLeftRadius: rq.radius.card, borderBottomRightRadius: rq.radius.card, paddingTop: 36, paddingBottom: 16, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderColor: rq.frame, overflow: 'hidden', boxShadow: rq.float }}>
         <StarPattern opacity={0.08} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="cap" color={onDark.soft}>{t('parent.reader')}</Text>
@@ -111,7 +114,7 @@ export default function Reader() {
       ) : ayat.isError ? (
         <V2Error error={ayat.error} onRetry={() => ayat.refetch()} />
       ) : (
-        <Card style={{ gap: 4, borderRadius: 24, paddingVertical: 18, paddingHorizontal: 16 }}>
+        <Card style={{ gap: 4, paddingVertical: 18, paddingHorizontal: 16, backgroundColor: c.quranGround }}>
           {/* Brand rule: Quran text sits in its own labelled block. */}
           <Text variant="cap" tone="muted" style={{ marginBottom: 4 }}>{t('parent.quranTextLabel')}</Text>
           {list.map((a) => (

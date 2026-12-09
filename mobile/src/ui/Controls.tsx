@@ -2,7 +2,7 @@ import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, TextInput, View, type KeyboardTypeOptions, type TextInputProps } from 'react-native';
 
 import { useDirection } from '@/i18n';
-import { useTheme } from '@/theme';
+import { useRiwaq, useTheme } from '@/theme';
 
 import { IconButton } from './IconButton';
 import { Icon, type IconName } from './Icon';
@@ -27,10 +27,11 @@ export function SegmentedControl<T extends string>({
   label?: string;
 }) {
   const c = useTheme();
+  const r = useRiwaq();
   const track = useGlassStyle({ flat: true });
   const thumb = useGlassStyle({ strong: true });
   return (
-    <View accessibilityLabel={label} style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 14, ...track }}>
+    <View accessibilityLabel={label} style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: r.calm ? 999 : 12, ...track }}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -43,7 +44,7 @@ export function SegmentedControl<T extends string>({
             style={{
               flex: 1,
               minHeight: 48,
-              borderRadius: 11,
+              borderRadius: r.calm ? 999 : 9,
               paddingHorizontal: 12,
               flexDirection: 'row',
               alignItems: 'center',
@@ -124,6 +125,7 @@ export function RadioOption({
   testID?: string;
 }) {
   const c = useTheme();
+  const r = useRiwaq();
   const bg = state === 'good' ? c.okT : state === 'bad' ? c.badT : selected ? c.tealT : c.card;
   const line = state === 'good' ? c.okLine : state === 'bad' ? c.badLine : selected ? c.teal : c.line;
   const mark = state === 'good' ? c.ok : state === 'bad' ? c.bad : null;
@@ -138,8 +140,9 @@ export function RadioOption({
         minHeight: 60,
         paddingVertical: 10,
         paddingHorizontal: 14,
-        borderRadius: 16,
+        borderRadius: r.radius.card,
         backgroundColor: bg,
+        boxShadow: selected || state ? undefined : r.lift,
         borderWidth: selected && !state ? 2 : 1.5,
         borderColor: line,
         flexDirection: 'row',
@@ -209,6 +212,7 @@ export function TextField({
   const c = useTheme();
   const { isRTL } = useDirection();
   const [focused, setFocused] = useState(false);
+  const r = useRiwaq();
   const glass = useGlassStyle({ strong: true, flat: true });
   return (
     <View style={{ gap: 6 }}>
@@ -226,7 +230,7 @@ export function TextField({
           minHeight: 52,
           paddingHorizontal: 16,
           ...glass,
-          borderRadius: 16,
+          borderRadius: r.radius.field,
           borderWidth: focused || error ? 2 : 1.5,
           borderColor: error ? c.bad : focused ? c.teal : c.line2,
           color: c.ink,

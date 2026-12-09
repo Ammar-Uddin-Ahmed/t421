@@ -106,3 +106,4 @@ export default theme;
 
 export { AppThemeProvider, useTheme, useTrackPalette, useShadow, useAppAccent } from './ThemeProvider';
 export { getAppProfile, type AppProfile, type AppVariant } from './appProfile';
+export { alpha, mix, riwaq, useRiwaq, type Riwaq, type RiwaqStyle } from './riwaq';

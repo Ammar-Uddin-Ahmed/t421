@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -18,8 +18,9 @@ import { longDate, money2 } from '@/lib/format';
 import { openInvoicePdf } from '@/lib/invoices';
 import { prefsStorage } from '@/lib/storage';
 import { LOCKED_TRACK } from '@/lib/variant';
-import { useTheme } from '@/theme';
-import { Avatar, Button, Card, Chip, IconTile, SegmentedControl, SettingsRow, Switch, Text, TextField, type ChipTone } from '@/ui';
+import { onDark, useRiwaq, useTheme } from '@/theme';
+import { ArchFrame, OrnamentEyebrow } from '@/components/Riwaq';
+import { Avatar, Button, Card, Chip, HeroPanel, IconTile, SegmentedControl, SettingsRow, Switch, Text, TextField, type ChipTone } from '@/ui';
 
 const LEARNER_TYPES: LearnerType[] = ['professional', 'child', 'general'];
 
@@ -33,16 +34,65 @@ function confirm(title: string, message: string, cancel: string): Promise<boolea
   );
 }
 
+/** Group label (design v5): the gold ornament eyebrow, start-aligned in Lisan Pro and centred in Lisan Quran. */
 function Cap({ children }: { children: string }) {
   return (
-    <Text variant="cap" tone="muted" accessibilityRole="header" style={{ marginTop: 4 }}>
-      {children}
-    </Text>
+    <View accessibilityRole="header" style={{ marginTop: 8 }}>
+      <OrnamentEyebrow label={children} />
+    </View>
+  );
+}
+
+/**
+ * Account header. Lisan Pro: a deep ink panel with the gold "me" avatar, name, email and chips, start-aligned (a business card).
+ * Lisan Quran: a centred emerald arch holding the avatar, with the name, email and chips centred under it.
+ */
+function AccountHeader({ chips }: { chips: ReactNode }) {
+  const { user } = useAuth();
+  const { t } = useTranslation();
+  const c = useTheme();
+  const r = useRiwaq();
+  if (r.calm) {
+    return (
+      <View style={{ alignItems: 'center', gap: 10, paddingTop: 4 }}>
+        <OrnamentEyebrow label={t('riwaq.accountEyebrow')} />
+        <ArchFrame width={104} height={124}>
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 18 }}>
+            <Avatar initials={user?.initials || '·'} size="l" me label={user?.name} />
+          </View>
+        </ArchFrame>
+        <Text weight="semibold" align="center" numberOfLines={2} accessibilityRole="header" style={{ fontSize: 22, lineHeight: 28 }}>
+          {user?.name}
+        </Text>
+        <Text variant="sm" tone="muted" align="center" numberOfLines={1}>
+          {user?.email}
+        </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>{chips}</View>
+      </View>
+    );
+  }
+  return (
+    <HeroPanel padding={18} style={{ gap: 12 }}>
+      <OrnamentEyebrow label={t('riwaq.accountEyebrow')} onDark />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Avatar initials={user?.initials || '·'} size="l" me label={user?.name} ring={r.goldTo} />
+        <View style={{ flex: 1 }}>
+          <Text weight="semibold" color={c.onBrand} numberOfLines={1} accessibilityRole="header" style={{ fontSize: 21, lineHeight: 26, letterSpacing: -0.2 }}>
+            {user?.name}
+          </Text>
+          <Text variant="sm" color={onDark.soft} numberOfLines={1}>
+            {user?.email}
+          </Text>
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{chips}</View>
+    </HeroPanel>
   );
 }
 
 export default function Profile() {
   const c = useTheme();
+  const r = useRiwaq();
   const { t } = useTranslation();
   const { lang } = useDirection();
   const { user, updateProfile, logout, refreshUser } = useAuth();
@@ -130,23 +180,16 @@ export default function Profile() {
 
   return (
     <V2Screen refreshing={refreshing} onRefresh={onRefresh} gap={12} contentStyle={{ paddingBottom: 120 }}>
-      {/* Header (Redesign v2 board M10): large gold "me" avatar, name, email and the level and points chips, on the paper ground */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 4 }}>
-        <Avatar initials={user?.initials || '·'} size="l" me label={user?.name} />
-        <View style={{ flex: 1 }}>
-          <Text weight="semibold" numberOfLines={1} accessibilityRole="header" style={{ fontSize: 21, lineHeight: 26, letterSpacing: -0.2 }}>
-            {user?.name}
-          </Text>
-          <Text variant="sm" tone="muted" numberOfLines={1}>
-            {user?.email}
-          </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+      {/* Header (design v5): account card per app, with the level and points chips (hidden in quiet mode) */}
+      <AccountHeader
+        chips={
+          <>
             {progress.data ? <Chip tone="ok" label={t('play.level', { level: progress.data.level })} /> : null}
             {progress.data ? <Chip tone="gold" icon="star-fill" label={String(progress.data.points)} accessibilityLabel={t('play.points', { count: progress.data.points })} /> : null}
-            {learnerType ? <Chip tone="dim" label={t(`learnerTypes.${learnerType}`)} /> : null}
-          </View>
-        </View>
-      </View>
+            {learnerType ? <Chip tone={r.calm ? 'dim' : 'gold'} label={t(`learnerTypes.${learnerType}`)} /> : null}
+          </>
+        }
+      />
 
       {/* Quick rows */}
       <Group>
@@ -212,7 +255,7 @@ export default function Profile() {
                 <Button label={t('common.cancel')} variant="quiet" full onPress={() => setEditing(false)} />
               </View>
               <View style={{ flex: 1 }}>
-                <Button label={t('common.save')} full loading={saving} onPress={saveDetails} />
+                <Button label={t('common.save')} variant="gold" full loading={saving} onPress={saveDetails} />
               </View>
             </View>
           </>

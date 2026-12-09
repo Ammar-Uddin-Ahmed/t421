@@ -6,31 +6,67 @@ import { useTranslation } from 'react-i18next';
 
 import { useKeyboardInset } from '@/hooks/useKeyboardInset';
 import { useTopInset } from '@/hooks/useTopInset';
-import { useTheme } from '@/theme';
-import { Icon, IconButton, LogoMark, Text, AmbientBackground } from '@/ui';
+import { getAppProfile, useRiwaq, useTheme } from '@/theme';
+import { Icon, IconButton, LightStatusBar, LogoMark, StarPattern, Text } from '@/ui';
 
-export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+import { ArchFrame, TwoToneHeading } from './Riwaq';
+
+/**
+ * Auth page shell (design v5). Lisan Pro: a deep ink band with the light logo, a gold ornament eyebrow and a white title, and the form
+ * in a white card floating over the band's lower edge. Lisan Quran: ivory ground, a small emerald arch with the logo, a centred
+ * two-tone title and the form in a soft round card. Behaviour (back, keyboard handling) is unchanged.
+ */
+export function AuthShell({ title, highlight, subtitle, children }: { title: string; highlight?: string; subtitle: string; children: ReactNode }) {
   const c = useTheme();
+  const r = useRiwaq();
   const { t } = useTranslation();
   const keyboardInset = useKeyboardInset();
   const topInset = useTopInset();
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/welcome'));
+  const appName = getAppProfile().name;
+
+  const card = (
+    <View style={{ backgroundColor: c.card, borderRadius: r.radius.hero, borderWidth: 1, borderColor: c.line, padding: 20, gap: 22, boxShadow: r.float }}>{children}</View>
+  );
+
+  if (r.calm) {
+    return (
+      <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
+        <View style={{ height: topInset }} />
+        <KeyboardAvoidingView style={{ flex: 1, paddingBottom: keyboardInset }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ScrollView contentContainerStyle={{ padding: 20, gap: 22, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <IconButton icon="back" round label={t('common.back')} onPress={goBack} />
+            </View>
+            <View style={{ alignItems: 'center', gap: 16 }}>
+              <ArchFrame width={96} height={116}>
+                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 14 }}>
+                  <LogoMark size={40} variant="light" />
+                </View>
+              </ArchFrame>
+              <TwoToneHeading eyebrow={appName} title={title} highlight={highlight} lead={subtitle} size="h1" center />
+            </View>
+            {card}
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <AmbientBackground />
-      <View style={{ height: topInset }} />
+      <LightStatusBar />
       <KeyboardAvoidingView style={{ flex: 1, paddingBottom: keyboardInset }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 24, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <IconButton icon="back" label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))} />
-            <LogoMark size={40} />
+        <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+          <View style={{ backgroundColor: r.band, paddingTop: topInset + 12, paddingHorizontal: 20, paddingBottom: 64, gap: 20, overflow: 'hidden' }}>
+            <StarPattern opacity={0.1} tile={52} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <IconButton icon="back" label={t('common.back')} onPress={goBack} />
+              <LogoMark size={40} variant="light" />
+            </View>
+            <TwoToneHeading eyebrow={appName} title={title} highlight={highlight} lead={subtitle} size="h1" onDark />
           </View>
-          <View style={{ gap: 8 }}>
-            <Text variant="h1" accessibilityRole="header" style={{ fontSize: 27, lineHeight: 32 }}>
-              {title}
-            </Text>
-            <Text tone="muted">{subtitle}</Text>
-          </View>
-          {children}
+          <View style={{ marginTop: -40, paddingHorizontal: 20 }}>{card}</View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

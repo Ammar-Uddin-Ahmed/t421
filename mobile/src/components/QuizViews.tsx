@@ -6,6 +6,8 @@ import type { Quiz, QuizResult } from '@/api/types';
 import { onDark } from '@/theme';
 import { Button, Card, Chip, HeroPanel, IconTile, Meter, ProgressRing, RadioOption, Text } from '@/ui';
 
+import { OrnamentEyebrow, TwoToneHeading } from './Riwaq';
+
 /** Presentational quiz questions (plain props; the screen owns the hooks). */
 export function QuizQuestionsView({ quiz, answers, onAnswer }: { quiz: Quiz; answers: Record<number, number>; onAnswer: (questionId: number, index: number) => void }) {
   const { t } = useTranslation();
@@ -13,20 +15,16 @@ export function QuizQuestionsView({ quiz, answers, onAnswer }: { quiz: Quiz; ans
   return (
     <View style={{ gap: 16 }}>
       <View style={{ gap: 8 }}>
-        <Text variant="h2" accessibilityRole="header">
-          {quiz.title}
-        </Text>
+        <TwoToneHeading eyebrow={t('play.quizTitle')} title={quiz.title} size="h2" />
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           <Chip label={t('play.passMark', { percent: quiz.pass_percent })} />
           {!quiz.passed && quiz.points_reward > 0 ? <Chip tone="gold" icon="star-fill" label={t('play.reward', { count: quiz.points_reward })} /> : null}
         </View>
-        <Meter value={(answered / quiz.questions.length) * 100} label={t('play.question', { current: answered, total: quiz.questions.length })} />
+        <Meter value={(answered / quiz.questions.length) * 100} tone="gold" label={t('play.question', { current: answered, total: quiz.questions.length })} />
       </View>
       {quiz.questions.map((question, i) => (
         <View key={question.id} accessibilityRole="radiogroup" style={{ gap: 8 }}>
-          <Text variant="cap" tone="muted">
-            {t('play.question', { current: i + 1, total: quiz.questions.length })}
-          </Text>
+          <OrnamentEyebrow label={t('play.question', { current: i + 1, total: quiz.questions.length })} />
           <Text variant="h3">{question.prompt}</Text>
           {question.options.map((option) => (
             <RadioOption key={option.index} label={option.text} selected={answers[question.id] === option.index} onPress={() => onAnswer(question.id, option.index)} />

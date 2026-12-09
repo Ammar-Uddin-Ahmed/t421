@@ -2,7 +2,9 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ReactNode } from 'react';
 
-import { layout, useAppAccent, useTheme } from '@/theme';
+import { layout, useAppAccent, useRiwaq, useTheme } from '@/theme';
+
+import { GoldGradient } from './Button';
 
 import { Chip } from './Chip';
 import { Icon, type IconName } from './Icon';
@@ -14,15 +16,108 @@ import { Text } from './Text';
 export type TabItem = { key: string; label: string; icon: IconName; badge?: number; mic?: boolean; /** V3: the raised round centre button (Home). Same look as mic but keeps its own icon and tab role. */ center?: boolean };
 
 /**
- * Tab bar (presentational, v2 `.tabbar`): a white bar docked to the bottom edge with a 1px top line, five equal tabs, 24px icons and
- * 11px labels. A `mic` or `center` item is the raised 60px round button that sits 28px above the bar inside a 6px white ring: gold with
- * dark ink when idle, the app accent with white when its screen is active. In right-to-left layouts the row mirrors. The bar grows by
- * the real bottom safe-area inset.
+ * Tab bar (presentational, design v5). Five equal tabs with 24px line icons and 11px labels; a `mic` or `center` item is the raised
+ * gold action (bronze-to-gold gradient with dark ink; the app accent with white while its screen is active). Rows mirror in RTL.
+ *   Lisan Pro: a white bar docked to the bottom edge, a hairline top border and a short accent indicator above the active tab; the
+ *     raised action is a rounded square.
+ *   Lisan Quran: a floating white pill with a soft shadow; the active tab sits in an accent-tint capsule; the raised action is round.
  */
 export function TabBar({ items, activeKey, onPress }: { items: TabItem[]; activeKey: string; onPress: (key: string) => void }) {
   const c = useTheme();
+  const r = useRiwaq();
   const accent = useAppAccent();
   const insets = useSafeAreaInsets();
+  const calm = r.calm;
+  const tabs = items.map((t) => {
+    const on = t.key === activeKey;
+    const fg = on ? r.accentInk : c.ink2;
+    const raised = t.mic || t.center;
+    return (
+      <Pressable
+        key={t.key}
+        onPress={() => onPress(t.key)}
+        accessibilityRole="tab"
+        accessibilityLabel={t.badge ? `${t.label}, ${t.badge}` : t.label}
+        accessibilityState={{ selected: on }}
+        style={{ flex: 1, minHeight: 48, alignItems: 'center', gap: 4, paddingTop: calm ? 6 : 4, marginTop: raised ? (calm ? -30 : -24) : 0 }}>
+        {!calm && on && !raised ? <View style={{ position: 'absolute', top: -9, width: 28, height: 3, borderRadius: 2, backgroundColor: accent }} /> : null}
+        {raised ? (
+          <View
+            style={{
+              width: layout.micButton,
+              height: layout.micButton,
+              borderRadius: calm ? layout.micButton / 2 : 18,
+              backgroundColor: on ? accent : undefined,
+              overflow: 'hidden',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: `0px 0px 0px 5px ${c.card}, 0px 12px 22px -10px ${r.goldEdge}`,
+            }}>
+            {on ? null : <GoldGradient radius={calm ? layout.micButton / 2 : 18} />}
+            <Icon name={t.mic ? 'mic' : t.icon} size={28} color={on ? c.onBrand : r.goldInk} />
+          </View>
+        ) : (
+          <View
+            style={{
+              minWidth: calm ? 52 : 24,
+              height: calm ? 30 : 24,
+              borderRadius: 15,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: calm && on ? r.accentTint : 'transparent',
+            }}>
+            <Icon name={t.icon} size={24} color={fg} strokeWidth={on ? 2.1 : 1.75} />
+            {t.badge ? (
+              <View
+                style={{
+                  position: 'absolute',
+                  top: -4,
+                  end: calm ? 4 : -8,
+                  minWidth: 16,
+                  height: 16,
+                  borderRadius: 8,
+                  paddingHorizontal: 4,
+                  backgroundColor: c.bad,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <Text weight="semibold" tone="onFill" style={{ fontSize: 11, lineHeight: 14 }}>
+                  {t.badge > 99 ? '99+' : t.badge}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        )}
+        <Text variant="tab" weight={on ? 'semibold' : 'medium'} color={fg}>
+          {t.label}
+        </Text>
+      </Pressable>
+    );
+  });
+
+  if (calm) {
+    return (
+      <View style={{ backgroundColor: c.paper, paddingHorizontal: 12, paddingBottom: Math.max(insets.bottom, 10), paddingTop: 4 }}>
+        <View
+          accessibilityRole="tablist"
+          style={{
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            backgroundColor: c.card,
+            borderRadius: 30,
+            borderWidth: 1,
+            borderColor: c.line,
+            paddingTop: 6,
+            paddingBottom: 8,
+            paddingHorizontal: 4,
+            boxShadow: r.float,
+          }}>
+          {tabs}
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View
       accessibilityRole="tablist"
@@ -36,61 +131,7 @@ export function TabBar({ items, activeKey, onPress }: { items: TabItem[]; active
         paddingHorizontal: 6,
         paddingBottom: Math.max(insets.bottom, 10),
       }}>
-      {items.map((t) => {
-        const on = t.key === activeKey;
-        const fg = on ? c.tealX : c.ink2;
-        const raised = t.mic || t.center;
-        return (
-          <Pressable
-            key={t.key}
-            onPress={() => onPress(t.key)}
-            accessibilityRole="tab"
-            accessibilityLabel={t.badge ? `${t.label}, ${t.badge}` : t.label}
-            accessibilityState={{ selected: on }}
-            style={{ flex: 1, minHeight: 48, alignItems: 'center', gap: 4, paddingTop: 4, marginTop: raised ? -28 : 0 }}>
-            {raised ? (
-              <View
-                style={{
-                  width: layout.micButton,
-                  height: layout.micButton,
-                  borderRadius: layout.micButton / 2,
-                  backgroundColor: on ? accent : c.gold,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: `0px 0px 0px 6px ${c.card}`,
-                }}>
-                <Icon name={t.mic ? 'mic' : t.icon} size={28} color={on ? c.onBrand : c.inkSurface} />
-              </View>
-            ) : (
-              <View>
-                <Icon name={t.icon} size={24} color={fg} strokeWidth={on ? 2.1 : 1.75} />
-                {t.badge ? (
-                  <View
-                    style={{
-                      position: 'absolute',
-                      top: -4,
-                      end: -8,
-                      minWidth: 16,
-                      height: 16,
-                      borderRadius: 8,
-                      paddingHorizontal: 4,
-                      backgroundColor: c.bad,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                    <Text weight="semibold" tone="onFill" style={{ fontSize: 11, lineHeight: 14 }}>
-                      {t.badge > 99 ? '99+' : t.badge}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-            )}
-            <Text variant="tab" weight={on ? 'semibold' : 'medium'} color={fg}>
-              {t.label}
-            </Text>
-          </Pressable>
-        );
-      })}
+      {tabs}
     </View>
   );
 }

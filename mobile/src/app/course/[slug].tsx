@@ -11,11 +11,12 @@ import { ErrorState, LoadingState } from '@/components/States';
 import { useDirection } from '@/i18n';
 import { longDate, money } from '@/lib/format';
 import { ScrimScrollView } from '@/ui/ScrimScrollView';
-import { space, useTheme } from '@/theme';
-import { Avatar, Button, Card, Chip, CurvedHeader, Icon, RadioOption, SoftCard, Text, AmbientBackground } from '@/ui';
+import { space, useRiwaq, useTheme } from '@/theme';
+import { Avatar, Button, Card, Chip, CurvedHeader, Icon, RadioOption, SoftCard, Text } from '@/ui';
 
 export default function CourseDetail() {
   const c = useTheme();
+  const r = useRiwaq();
   const { t } = useTranslation();
   const { isArabic } = useDirection();
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -40,18 +41,17 @@ export default function CourseDetail() {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <AmbientBackground />
       <ScrimScrollView contentContainerStyle={{ paddingBottom: space.xl }}>
-        <CurvedHeader back title={data.title} subtitle={subtitle} />
+        <CurvedHeader back eyebrow={t('riwaq.coursesEyebrow')} title={data.title} subtitle={subtitle} />
         <View style={{ padding: 20, gap: 24 }}>
         {secondaryTitle || (data.summary && data.summary !== data.title) ? (
           <View style={{ gap: 6 }}>
             {secondaryTitle ? (
-              <Text arabic={!isArabic} variant="lead">
+              <Text arabic={!isArabic} variant="lead" color={r.highlight} align={r.calm ? 'center' : undefined}>
                 {secondaryTitle}
               </Text>
             ) : null}
-            {data.summary && data.summary !== data.title ? <Text tone="muted">{data.summary}</Text> : null}
+            {data.summary && data.summary !== data.title ? <Text tone="muted" align={r.calm ? 'center' : undefined}>{data.summary}</Text> : null}
           </View>
         ) : null}
 
@@ -136,7 +136,7 @@ export default function CourseDetail() {
       </ScrimScrollView>
 
       {/* Enroll bar: total (incl. VAT) and the action */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, paddingVertical: 12, backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1, borderTopColor: c.line }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, paddingVertical: 12, backgroundColor: c.card, borderTopLeftRadius: r.radius.hero, borderTopRightRadius: r.radius.hero, borderTopWidth: 1, borderTopColor: c.line, boxShadow: r.float }}>
         <View style={{ flex: 1 }}>
           <Text variant="cap" tone="muted">
             {t('course.total')}
@@ -152,8 +152,7 @@ export default function CourseDetail() {
           <Button
             label={t('course.goToCourse')}
             size="lg"
-            press
-            variant={quran ? 'em' : 'primary'}
+            variant="gold"
             iconEnd="chevron"
             onPress={() => router.push({ pathname: '/enrollment/[id]', params: { id: String(enrollment.id) } })}
           />
@@ -161,7 +160,6 @@ export default function CourseDetail() {
           <Button
             label={t('course.enroll')}
             size="lg"
-            press
             variant="gold"
             disabled={!canEnroll}
             onPress={() => selected && router.push({ pathname: '/checkout', params: { cohortId: String(selected.id), slug: data.slug } })}

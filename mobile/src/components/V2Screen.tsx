@@ -8,6 +8,8 @@ import { Button, Card, IconTile, Text, type IconName, AmbientBackground } from '
 import { useTopInset } from '@/hooks/useTopInset';
 import { useTheme } from '@/theme';
 
+import { SectionHeading } from './Riwaq';
+
 /** v2 page shell: paper background, real safe-area insets, 20px side padding, optional pull to refresh. */
 export function V2Screen({
   children,
@@ -111,14 +113,7 @@ export function V2Error({ error, onRetry }: { error?: unknown; onRetry?: () => v
   );
 }
 
-/** Section title row: h3 on the start side, an optional link-style action on the end side. */
-export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-      <Text variant="h3" accessibilityRole="header">
-        {title}
-      </Text>
-      {action ? <Button label={action} variant="link" size="sm" onPress={onAction} /> : null}
-    </View>
-  );
+/** Section title (design v5): optional gold ornament eyebrow and a two-tone title, with an optional link-style action. Centred in Lisan Quran. */
+export function SectionTitle({ title, highlight, eyebrow, action, onAction }: { title: string; highlight?: string; eyebrow?: string; action?: string; onAction?: () => void }) {
+  return <SectionHeading title={title} highlight={highlight} eyebrow={eyebrow} action={action} onAction={onAction} />;
 }

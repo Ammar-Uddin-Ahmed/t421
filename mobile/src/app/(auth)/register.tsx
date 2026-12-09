@@ -131,7 +131,7 @@ export default function Register() {
           returnKeyType="go"
           onSubmitEditing={submit}
         />
-        <Button label={t('auth.register')} onPress={submit} loading={busy} full size="lg" press />
+        <Button label={t('auth.register')} variant="gold" onPress={submit} loading={busy} full size="lg" />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
         <Text tone="muted">{t('auth.haveAccount')}</Text>

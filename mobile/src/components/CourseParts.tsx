@@ -1,8 +1,10 @@
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { useTheme } from '@/theme';
+import { useRiwaq, useTheme } from '@/theme';
 import { Chip, Icon, Text, type IconName } from '@/ui';
+
+import { TwoToneHeading } from './Riwaq';
 
 /**
  * Track name chip. Lisan Pro is teal with a small gold PRO chip next to it; Lisan Quran is emerald (the Quran track only).
@@ -32,15 +34,14 @@ export function MetaLine({ icon, label, color }: { icon: IconName; label: string
   );
 }
 
-/** Section title used on the detail screens (h3). */
-export function SectionTitle({ title, hint }: { title: string; hint?: string }) {
+/** Section title used on the detail screens (design v5): two-tone heading with the gold ornament, centred in Lisan Quran. */
+export function SectionTitle({ title, highlight, eyebrow, hint }: { title: string; highlight?: string; eyebrow?: string; hint?: string }) {
+  const r = useRiwaq();
   return (
-    <View style={{ gap: 2, marginBottom: 12 }}>
-      <Text variant="h3" accessibilityRole="header">
-        {title}
-      </Text>
+    <View style={{ gap: 4, marginBottom: 12 }}>
+      <TwoToneHeading title={title} highlight={highlight} eyebrow={eyebrow} size="h3" />
       {hint ? (
-        <Text variant="sm" tone="muted">
+        <Text variant="sm" tone="muted" align={r.calm ? 'center' : undefined}>
           {hint}
         </Text>
       ) : null}

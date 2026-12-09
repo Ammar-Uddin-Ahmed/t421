@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { initLanguage, useDirection } from '@/i18n';
-import { AppThemeProvider, fontFamily, setFontsAvailable, useTheme } from '@/theme';
+import { AppThemeProvider, fontFamily, riwaq, setFontsAvailable, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // Web: completes the hosted-checkout popup when it lands back on /payment-result.
@@ -52,10 +52,12 @@ function RootNavigator() {
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
-        headerShadowVisible: false,
         headerTintColor: colors.ink,
         headerTitleStyle: { fontFamily: fontFamily('semibold', isArabic), color: colors.ink },
         headerBackButtonDisplayMode: 'minimal',
+        // Design v5: Lisan Quran centres its titles (calm); Lisan Pro keeps them start-aligned over a hairline (corporate).
+        headerTitleAlign: riwaq.calm ? 'center' : 'left',
+        headerShadowVisible: !riwaq.calm,
         contentStyle: { backgroundColor: colors.bg },
       }}>
       <Stack.Protected guard={signedIn}>

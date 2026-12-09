@@ -1,6 +1,6 @@
 import { Pressable } from 'react-native';
 
-import { useTheme } from '@/theme';
+import { useRiwaq, useTheme } from '@/theme';
 
 import { useGlassStyle } from './glass';
 import { Icon, type IconName } from './Icon';
@@ -24,6 +24,7 @@ export function IconButton({
   testID?: string;
 }) {
   const c = useTheme();
+  const r = useRiwaq();
   const size = 48; // brand touch target (doc 37)
   const glass = useGlassStyle({ strong: true });
   return (
@@ -36,7 +37,7 @@ export function IconButton({
       style={({ pressed }) => ({
         width: size,
         height: size,
-        borderRadius: round ? size / 2 : 14,
+        borderRadius: round || r.calm ? size / 2 : r.radius.button,
         alignItems: 'center',
         justifyContent: 'center',
         ...glass,

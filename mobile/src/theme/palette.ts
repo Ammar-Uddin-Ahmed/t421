@@ -2,6 +2,7 @@
  * Colour sets and track palettes. Kept in their own file (not index.ts) so ThemeProvider can import them without a
  * circular import: index.ts re-exports ThemeProvider, and ThemeProvider needs these values at module load.
  */
+import { getAppProfile } from './appProfile';
 import { lightTokens, onFill, type V2Tokens } from './tokens';
 
 type LegacyColors = {
@@ -88,7 +89,23 @@ function buildColors(t: V2Tokens): ColorSet {
   };
 }
 
-export const lightColors: ColorSet = buildColors(lightTokens);
+/**
+ * Design v5: each single-track app carries its own accent through every "teal" use (primary buttons, selected states, links), the way
+ * the web sites do with --accent. Only existing values are used: Lisan Pro takes its app accent (app.config.js), Lisan Quran the
+ * emerald family. The combined app keeps the plain tokens.
+ */
+function variantTokens(t: V2Tokens): V2Tokens {
+  const { variant, accent } = getAppProfile();
+  if (variant === 'quran') {
+    return { ...t, teal: accent, tealD: t.liveD, tealT: t.emT, tealX: t.emX, tealInk: accent, heroFrom: accent, heroTo: t.liveD, inkSurface: t.inkSurface };
+  }
+  if (variant === 'pro') {
+    return { ...t, teal: accent, tealInk: accent, heroFrom: accent, heroTo: t.inkSurface };
+  }
+  return t;
+}
+
+export const lightColors: ColorSet = buildColors(variantTokens(lightTokens));
 
 /** Default (light) set for non-React callers. Components should use `useTheme()`. */
 export const colors = lightColors;

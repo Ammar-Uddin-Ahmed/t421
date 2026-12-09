@@ -7,6 +7,7 @@ import { paymentBrands, useTheme } from '@/theme';
 import { Card, SoftCard, Text } from '@/ui';
 
 import { TrackLabel } from './CourseParts';
+import { TwoToneHeading } from './Riwaq';
 
 export type MethodOption = { value: PaymentMethod; badge: string; brand: string };
 
@@ -23,10 +24,8 @@ export function OrderSummary({ order, title, trackCode, cohort }: { order: Order
   const { t } = useTranslation();
   return (
     <View style={{ gap: 12 }}>
-      <Text variant="h2" accessibilityRole="header">
-        {t('checkout.summary')}
-      </Text>
-      <Card style={{ gap: 14 }}>
+      <TwoToneHeading eyebrow={t('checkout.title')} title={t('checkout.summary')} size="h2" />
+      <Card style={{ gap: 14, borderTopWidth: 3, borderTopColor: c.gold }}>
         <View style={{ gap: 8 }}>
           <TrackLabel code={trackCode} />
           <Text variant="h3">{title}</Text>

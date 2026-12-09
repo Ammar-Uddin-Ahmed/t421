@@ -6,10 +6,12 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/AuthProvider';
 import { AuthShell, FormError } from '@/components/AuthShell';
+import { useRiwaq } from '@/theme';
 import { Button, Text, TextField } from '@/ui';
 
 export default function Login() {
   const { t } = useTranslation();
+  const r = useRiwaq();
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -70,15 +72,20 @@ export default function Login() {
           onSubmitEditing={submit}
           error={error?.field('password')}
         />
-        <Button label={t('auth.login')} onPress={submit} loading={busy} full size="lg" press />
+        <Button label={t('auth.login')} variant="gold" onPress={submit} loading={busy} full size="lg" />
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-        <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => router.replace('/register-parent')}>
-          <Text weight="semibold" tone="teal">
-            {t('parent.signUpLink')}
-          </Text>
-        </Pressable>
-      </View>
+      {r.calm ? (
+        // Lisan Quran: the parent route is prominent (families are a core audience).
+        <Button label={t('parent.signUpLink')} icon="group" variant="quiet" full onPress={() => router.replace('/register-parent')} />
+      ) : (
+        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => router.replace('/register-parent')}>
+            <Text weight="semibold" tone="teal">
+              {t('parent.signUpLink')}
+            </Text>
+          </Pressable>
+        </View>
+      )}
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
         <Text tone="muted">{t('auth.noAccount')}</Text>
         <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: "center" }} onPress={() => router.replace('/register')}>

@@ -2,7 +2,7 @@ import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useId, type ReactNode } from 'react';
 
-import { onFill, radii, useAppAccent, useTheme } from '@/theme';
+import { onFill, useAppAccent, useRiwaq, useTheme } from '@/theme';
 import { StarPattern } from '@/components/StarPattern';
 
 import { Fill } from './Fill';
@@ -34,9 +34,9 @@ export function Card({
   testID?: string;
 }) {
   const c = useTheme();
-  const reduce = useReduceTransparency();
-  // Glassmorphism: translucent fill, light border, hairline edge, lit top and soft shadow (opaque when the system reduces transparency).
-  const base: ViewStyle = { ...glassStyle(c, reduce), borderRadius: radii.card, padding };
+  const r = useRiwaq();
+  // v5 `.card-lift`: white, 1px line border and a soft long shadow. Corner radius follows the app (Pro squarer, Quran rounder).
+  const base: ViewStyle = { backgroundColor: c.card, borderWidth: 1, borderColor: c.line, boxShadow: r.lift, borderRadius: r.radius.card, padding };
   if (!onPress) {
     return (
       <View testID={testID} style={[base, style]}>
@@ -59,8 +59,9 @@ export function Card({
 /** Recessed area (sunk): no border, radius 20, padding 20. */
 export function SoftCard({ children, padding = 20, style }: { children: ReactNode; padding?: number; style?: StyleProp<ViewStyle> }) {
   const c = useTheme();
+  const r = useRiwaq();
   const reduce = useReduceTransparency();
-  return <View style={[{ ...glassStyle(c, reduce, { flat: true }), borderRadius: radii.card, padding }, style]}>{children}</View>;
+  return <View style={[{ ...glassStyle(c, reduce, { flat: true }), backgroundColor: r.washAccent, borderRadius: r.radius.card, padding }, style]}>{children}</View>;
 }
 
 export type HeroTone = 'teal' | 'em' | 'ink' | 'live';
@@ -87,15 +88,18 @@ export function HeroPanel({
   style?: StyleProp<ViewStyle>;
 }) {
   const c = useTheme();
+  const r = useRiwaq();
   const accent = useAppAccent();
-  const bg = tone === 'em' ? c.em : tone === 'ink' ? c.inkSurface : tone === 'live' ? c.live : accent;
+  // v5: Lisan Pro heroes sit on the deep ink band; Lisan Quran heroes on the emerald accent. Both carry a hairline gold inset frame.
+  const bg = tone === 'em' ? c.em : tone === 'ink' ? c.inkSurface : tone === 'live' ? c.live : r.calm ? accent : r.band;
   const grad = gradient && tone === 'teal';
   return (
-    <View style={[{ backgroundColor: bg, borderRadius: radii.panel, overflow: 'hidden', padding }, style]}>
+    <View style={[{ backgroundColor: bg, borderRadius: r.radius.hero, overflow: 'hidden', padding }, style]}>
       {grad ? <GradientFill /> : null}
       {grad ? <GlassSheen /> : null}
-      <StarPattern opacity={0.08} />
+      <StarPattern opacity={r.calm ? 0.1 : 0.08} />
       {skyline ? <Skyline /> : null}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 6, start: 6, end: 6, bottom: 6, borderRadius: Math.max(0, r.radius.hero - 6), borderWidth: 1, borderColor: r.frame }} />
       {children}
     </View>
   );
@@ -146,9 +150,10 @@ export function GlassSheen({ strength = 0.2 }: { strength?: number }) {
 /** 40px rounded tile holding an icon, in a tone's tint. */
 export function IconTile({ icon, tone = 'teal', size = 40, round = false }: { icon: IconName; tone?: Tone; size?: number; round?: boolean }) {
   const c = useTheme();
+  const r = useRiwaq();
   const t = toneColors(c, tone);
   return (
-    <View style={{ width: size, height: size, borderRadius: round ? size / 2 : 12, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderRadius: round || r.calm ? size / 2 : r.radius.tile, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={icon} size={Math.round(size / 2)} color={t.fg} />
     </View>
   );

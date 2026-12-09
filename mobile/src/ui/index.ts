@@ -14,6 +14,8 @@ export { FeatureGrid, FeatureTile, HomeHeader, LearnCard, ServiceTile, StatChip 
 export { Skyline } from './Skyline';
 export { ChatBubble, KpiCard, PathTimeline, Podium, StreakWeek, TabBar, type PathNode, type PodiumEntry, type StreakDay, type TabItem } from './Blocks';
 export { AmbientBackground } from './AmbientBackground';
+export { GoldGradient } from './Button';
+export { LightStatusBar } from './LightStatusBar';
 export { glassStyle, useGlassStyle, useReduceTransparency } from './glass';
 export { Text, type TextTone, type UiTextProps } from './Text';
 export { toneColors, type Tone } from './tones';

@@ -14,11 +14,12 @@ import { MethodList, METHODS, OrderSummary } from '@/components/CheckoutParts';
 import { EmptyState, LoadingState } from '@/components/States';
 import { money2 } from '@/lib/format';
 import { runHostedCheckout } from '@/lib/payments';
-import { space, useTheme } from '@/theme';
+import { space, useRiwaq, useTheme } from '@/theme';
 import { Button, Icon, Text } from '@/ui';
 
 export default function Checkout() {
   const c0 = useTheme();
+  const r = useRiwaq();
   const { t } = useTranslation();
   const { cohortId, slug } = useLocalSearchParams<{ cohortId: string; slug?: string }>();
   const course = useCourse(slug);
@@ -40,7 +41,6 @@ export default function Checkout() {
   const c = o?.course ?? course.data;
   const cohort = o?.cohort ?? course.data?.cohorts?.find((x) => String(x.id) === cohortId);
   const trackCode = course.data?.track?.code ?? c?.track?.code;
-  const quran = trackCode === 'quran';
 
   const pay = async () => {
     if (!o) return;
@@ -103,14 +103,13 @@ export default function Checkout() {
         <FormError message={payError} />
       </ScrollView>
 
-      <View style={{ paddingHorizontal: 20, paddingVertical: 12, backgroundColor: c0.paper, borderTopWidth: 1, borderTopColor: c0.line }}>
+      <View style={{ paddingHorizontal: 20, paddingVertical: 12, backgroundColor: c0.card, borderTopWidth: 1, borderTopColor: c0.line, boxShadow: r.lift }}>
         <Button
           label={paying ? t('checkout.opening') : t('checkout.pay', { amount: money2(o.total) })}
           icon="lock"
           size="lg"
-          press
           full
-          variant={quran ? 'em' : 'primary'}
+          variant="gold"
           loading={paying}
           onPress={pay}
         />

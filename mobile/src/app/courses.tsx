@@ -7,19 +7,21 @@ import { useCourses, useEnrollments, useTracks } from '@/api/hooks';
 import type { TrackCode } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { CourseCard } from '@/components/CourseCard';
+import { OrnamentEyebrow } from '@/components/Riwaq';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { useDirection } from '@/i18n';
 import { prefsStorage } from '@/lib/storage';
 import { LOCKED_TRACK } from '@/lib/variant';
 import { ScrimScrollView } from '@/ui/ScrimScrollView';
-import { space, useTheme } from '@/theme';
-import { Chip, CurvedHeader, Icon, SegmentedControl, Text, AmbientBackground } from '@/ui';
+import { space, useRiwaq, useTheme } from '@/theme';
+import { Chip, CurvedHeader, Icon, SegmentedControl, AmbientBackground } from '@/ui';
 
 const LEVELS = ['', 'beginner', 'intermediate', 'advanced'] as const;
 
 /** Courses: reachable from Home (not a tab any more). Search, track and level filters, then the course cards. */
 export default function Courses() {
   const c = useTheme();
+  const r = useRiwaq();
   const { t } = useTranslation();
   const { isRTL } = useDirection();
   const { user } = useAuth();
@@ -66,7 +68,7 @@ export default function Courses() {
         contentContainerStyle={{ paddingBottom: 32 }}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={courses.isRefetching && !courses.isLoading} onRefresh={() => void courses.refetch()} tintColor={c.teal} colors={[c.teal]} />}>
-      <CurvedHeader back title={t(quran ? 'tracks.quran' : 'tracks.pro')} subtitle={meta?.tagline ?? t(`tracks.${track}Tagline`)} />
+      <CurvedHeader back eyebrow={t('riwaq.coursesEyebrow')} title={t(quran ? 'tracks.quran' : 'tracks.pro')} subtitle={meta?.tagline ?? t(`tracks.${track}Tagline`)} />
       <View style={{ padding: 20, gap: space.md + 2 }}>
       {LOCKED_TRACK ? null : (
       <SegmentedControl
@@ -90,9 +92,10 @@ export default function Courses() {
             backgroundColor: c.card,
             borderWidth: focused ? 2 : 1.5,
             borderColor: focused ? c.teal : c.line2,
-            borderRadius: 16,
+            borderRadius: r.radius.field,
             paddingHorizontal: 16,
             minHeight: 52,
+            boxShadow: r.lift,
           }}>
           <Icon name="search" size={20} color={c.ink2} />
           <TextInput
@@ -107,7 +110,7 @@ export default function Courses() {
             style={{ flex: 1, minHeight: 48, fontSize: 15, color: c.ink, textAlign: isRTL ? 'right' : 'left' }}
           />
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} accessibilityLabel={t('courses.level')}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexGrow: 1, justifyContent: r.calm ? 'center' : 'flex-start' }} accessibilityLabel={t('courses.level')}>
           {LEVELS.map((lv) => (
             <Chip key={lv || 'all'} label={t(lv ? `levels.${lv}` : 'levels.all')} selected={level === lv} onPress={() => setLevel(lv)} />
           ))}
@@ -115,16 +118,27 @@ export default function Courses() {
       </View>
 
       {courses.data ? (
-        <Text variant="h3" accessibilityRole="header">
-          {t('courses.count', { count: courses.data.length })}
-        </Text>
+        <OrnamentEyebrow label={t('courses.count', { count: courses.data.length })} />
       ) : null}
 
       {courses.isLoading ? (
         <LoadingState />
       ) : courses.isError && !courses.data ? (
         <ErrorState error={courses.error} onRetry={() => courses.refetch()} />
+      ) : courses.data && courses.data.length > 0 && r.calm ? (
+        // Lisan Quran: a calm vertical list of round, centred course cards.
+        <View style={{ gap: 16 }}>
+          {courses.data.map((course) => (
+            <CourseCard
+              key={course.id}
+              course={course}
+              enrolled={enrolledCourseIds.has(course.id)}
+              onPress={() => router.push({ pathname: '/course/[slug]', params: { slug: course.slug } })}
+            />
+          ))}
+        </View>
       ) : courses.data && courses.data.length > 0 ? (
+        // Lisan Pro: a horizontal rail of course cards that snap.
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}

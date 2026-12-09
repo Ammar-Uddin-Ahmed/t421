@@ -54,7 +54,7 @@ export default function AddChild() {
         </View>
         {error?.field('age_band') ? <Text variant="sm" tone="bad">{error.field('age_band')}</Text> : null}
       </View>
-      <Button label={t('parent.save')} full size="lg" loading={add.isPending} onPress={submit} />
+      <Button label={t('parent.save')} variant="gold" full size="lg" loading={add.isPending} onPress={submit} />
     </V2Screen>
   );
 }

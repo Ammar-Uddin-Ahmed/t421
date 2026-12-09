@@ -7,6 +7,8 @@ import { ApiError } from '@/api/client';
 import { useChild, useChildProgress, useConsent, useDeleteChild, useGiveConsent, useQuranSurahs, useResendEmail, useWithdrawConsent } from '@/api/hooks';
 import { V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { longDate } from '@/lib/format';
+import { useRiwaq } from '@/theme';
+import { OrnamentEyebrow, PageHero } from '@/components/Riwaq';
 import { Button, Card, Chip, SettingsRow, Switch, Text } from '@/ui';
 
 function confirm(title: string, message: string, cancel: string): Promise<boolean> {
@@ -21,6 +23,7 @@ function confirm(title: string, message: string, cancel: string): Promise<boolea
 
 export default function ChildDetail() {
   const { t } = useTranslation();
+  const r = useRiwaq();
   const params = useLocalSearchParams<{ id: string }>();
   const id = Number(params.id) || 0;
   const child = useChild(id);
@@ -97,10 +100,9 @@ export default function ChildDetail() {
 
   return (
     <V2Screen edges={[]} gap={14} contentStyle={{ paddingBottom: 48 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <Text variant="h2" accessibilityRole="header" style={{ flexShrink: 1 }}>{child.data.nickname}</Text>
-        <Chip tone="dim" label={t('parent.bandYears', { band: child.data.age_band })} />
-      </View>
+      <PageHero icon="user" eyebrow={t('parent.childTitle')} title={child.data.nickname}>
+        <Chip tone={r.calm ? 'em' : 'dark'} label={t('parent.bandYears', { band: child.data.age_band })} />
+      </PageHero>
 
       {message ? <Text tone="bad" accessibilityLiveRegion="polite">{message}</Text> : null}
 
@@ -113,7 +115,7 @@ export default function ChildDetail() {
         </Card>
       ) : null}
 
-      <Text variant="cap" tone="muted" accessibilityRole="header">{t('parent.consent')}</Text>
+      <OrnamentEyebrow label={t('parent.consent')} />
       <Card style={{ gap: 12 }}>
         {consent.isLoading ? (
           <V2Loading padded={false} />
@@ -132,14 +134,14 @@ export default function ChildDetail() {
               <>
                 <SettingsRow label={t('parent.guardianDeclaration')} trailing={<Switch value={guardian} onValueChange={setGuardian} label={t('parent.guardianDeclaration')} />} />
                 <SettingsRow label={t('parent.specialCategory')} trailing={<Switch value={special} onValueChange={setSpecial} label={t('parent.specialCategory')} />} />
-                <Button label={t('parent.giveConsent')} full disabled={!guardian || !special} loading={give.isPending} onPress={giveConsent} />
+                <Button label={t('parent.giveConsent')} variant="gold" full disabled={!guardian || !special} loading={give.isPending} onPress={giveConsent} />
               </>
             )}
           </>
         )}
       </Card>
 
-      <Text variant="cap" tone="muted" accessibilityRole="header">{t('parent.progress')}</Text>
+      <OrnamentEyebrow label={t('parent.progress')} />
       <Card style={{ gap: 8 }}>
         {progress.isLoading ? (
           <V2Loading padded={false} />
@@ -149,7 +151,7 @@ export default function ChildDetail() {
           <>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
               <Text tone="muted">{t('parent.ayatRead')}</Text>
-              <Text weight="semibold">{progress.data.ayat_read}</Text>
+              <Text variant="kpi" color={r.highlight}>{progress.data.ayat_read}</Text>
             </View>
             <Text variant="sm" tone="muted">
               {progress.data.last_read_at ? t('parent.lastRead', { date: longDate(progress.data.last_read_at) }) : t('parent.neverRead')}
@@ -172,6 +174,7 @@ export default function ChildDetail() {
         <Button
           label={t('parent.openReader')}
           icon="book"
+          variant="gold"
           full
           disabled={!active}
           onPress={() => router.push({ pathname: '/parent/reader/[id]', params: { id: String(id) } })}
