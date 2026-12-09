@@ -2,6 +2,7 @@
 
 namespace App\Filament\Support;
 
+use App\Http\Middleware\EnforceStaffSessionLimits;
 use App\Http\Middleware\SetLocale;
 use Filament\Actions\Action;
 use Filament\FontProviders\GoogleFontProvider;
@@ -85,7 +86,8 @@ class LisanPanel
             ->persistentMiddleware([SetLocale::class])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+                EnforceStaffSessionLimits::class,
+            ], isPersistent: true);
     }
 
     public static function languageUrl(string $locale): string

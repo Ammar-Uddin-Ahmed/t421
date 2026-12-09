@@ -44,6 +44,12 @@ return [
         'quran' => ['name' => 'Lisan Quran', 'accent' => 'emerald', 'accent_hex' => '#187A56', 'data_app' => 'quran'],
     ],
 
+    // Admin and tutor panels: shorter than the 30-day parent and learner tokens (config/sanctum.php). No "remember me".
+    'staff_session' => [
+        'idle_minutes' => (int) env('LISAN_STAFF_IDLE_MINUTES', 30),
+        'absolute_hours' => (int) env('LISAN_STAFF_ABSOLUTE_HOURS', 8),
+    ],
+
     /*
      * Parent consent. The version is bumped whenever the consent text changes; consent given for an older version
      * stops counting and the parent is asked again. The text is a DRAFT for counsel (docs/research/31).
