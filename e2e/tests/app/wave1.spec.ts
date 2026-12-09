@@ -6,7 +6,7 @@ import { adultLearner, childLearner, mailLink, setFlag, tinker, uniqueEmail } fr
  * same journeys with Maestro (../e2e-native). Each test makes its own accounts.
  */
 
-const appTrack = () => ((test.info().project.use.baseURL ?? '').includes(':8442') ? 'quran' : 'pro');
+const appTrack = () => ((test.info().project.use.baseURL ?? '').includes(`:${Number(process.env.E2E_PORT_BASE ?? 8431) + 11}`) ? 'quran' : 'pro');
 
 async function appLogin(page: Page, email: string, password: string): Promise<void> {
   await page.goto('/login');

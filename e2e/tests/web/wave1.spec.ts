@@ -6,7 +6,7 @@ import { adultLearner, api, childLearner, mailLink, setFlag, tinker, totp, uniqu
  * and every child rule is checked with a child account. Each test makes its own accounts.
  */
 
-const siteTrack = (page: Page) => (page.url().includes(':8432') || (test.info().project.use.baseURL ?? '').includes(':8432') ? 'quran' : 'pro');
+const siteTrack = (page: Page) => (page.url().includes(`:${Number(process.env.E2E_PORT_BASE ?? 8431) + 1}`) || (test.info().project.use.baseURL ?? '').includes(`:${Number(process.env.E2E_PORT_BASE ?? 8431) + 1}`) ? 'quran' : 'pro');
 
 /** A learner enrolled in a course of this site's track, with one live session; returns ids. */
 function enrolledLearner(track: string): { email: string; enrollment: number; session: number } {

@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// E2E_PORT_BASE moves all ports (see scripts/env.mjs); default 8431.
+const base = Number(process.env.E2E_PORT_BASE ?? 8431);
+const url = (offset: number) => `http://127.0.0.1:${base + offset}`;
+
 /**
  * End-to-end tests for the four Lisan surfaces (owner decision D-1):
  *   web-pro    Lisan Pro website        http://127.0.0.1:8431
@@ -21,14 +25,14 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
   use: { trace: 'retain-on-failure', screenshot: 'only-on-failure', locale: 'en-GB' },
   webServer: [
-    { command: 'node scripts/serve-backend.mjs', url: 'http://127.0.0.1:8431/up', reuseExistingServer: !process.env.CI, timeout: 60_000 },
-    { command: 'node scripts/static-server.mjs .apps/pro 8441', url: 'http://127.0.0.1:8441', reuseExistingServer: !process.env.CI },
-    { command: 'node scripts/static-server.mjs .apps/quran 8442', url: 'http://127.0.0.1:8442', reuseExistingServer: !process.env.CI },
+    { command: 'node scripts/serve-backend.mjs', url: `${url(0)}/up`, reuseExistingServer: !process.env.CI, timeout: 60_000 },
+    { command: `node scripts/static-server.mjs .apps/pro ${base + 10}`, url: url(10), reuseExistingServer: !process.env.CI },
+    { command: `node scripts/static-server.mjs .apps/quran ${base + 11}`, url: url(11), reuseExistingServer: !process.env.CI },
   ],
   projects: [
-    { name: 'web-pro', testMatch: /web\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:8431' } },
-    { name: 'web-quran', testMatch: /web\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:8432' } },
-    { name: 'app-pro', testMatch: /app\/.*\.spec\.ts/, use: { ...devices['Pixel 7'], baseURL: 'http://127.0.0.1:8441' } },
-    { name: 'app-quran', testMatch: /app\/.*\.spec\.ts/, use: { ...devices['Pixel 7'], baseURL: 'http://127.0.0.1:8442' } },
+    { name: 'web-pro', testMatch: /web\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'], baseURL: url(0) } },
+    { name: 'web-quran', testMatch: /web\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'], baseURL: url(1) } },
+    { name: 'app-pro', testMatch: /app\/.*\.spec\.ts/, use: { ...devices['Pixel 7'], baseURL: url(10) } },
+    { name: 'app-quran', testMatch: /app\/.*\.spec\.ts/, use: { ...devices['Pixel 7'], baseURL: url(11) } },
   ],
 });

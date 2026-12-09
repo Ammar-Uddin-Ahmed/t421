@@ -10,7 +10,9 @@ export const BACKEND = path.join(ROOT, 'backend');
 export const MOBILE = path.join(ROOT, 'mobile');
 export const E2E = path.join(ROOT, 'e2e');
 
-export const PORTS = { pro: 8431, quran: 8432, appPro: 8441, appQuran: 8442 };
+// E2E_PORT_BASE moves all four ports (default 8431: sites 8431/8432, apps 8441/8442), so two checkouts can run side by side.
+const BASE = Number(process.env.E2E_PORT_BASE ?? 8431);
+export const PORTS = { pro: BASE, quran: BASE + 1, appPro: BASE + 10, appQuran: BASE + 11 };
 export const SITE = { pro: `http://127.0.0.1:${PORTS.pro}`, quran: `http://127.0.0.1:${PORTS.quran}` };
 export const DB_FILE = path.join(BACKEND, 'database', 'e2e.sqlite');
 export const MAIL_LOG = path.join(BACKEND, 'storage', 'logs', 'e2e-mail.log');

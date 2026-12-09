@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -15,6 +16,8 @@ use Tests\TestCase;
  */
 class ThirdPartyInventoryTest extends TestCase
 {
+    use RefreshDatabase;
+
     private const TRACKER_PACKAGES = [
         'firebase', '@react-native-firebase', 'analytics', 'amplitude', 'mixpanel', 'segment', 'sentry', 'bugsnag',
         'datadog', 'appsflyer', 'adjust', 'branch', 'onesignal', 'facebook', 'fbsdk', 'admob', 'google-mobile-ads',
