@@ -58,6 +58,8 @@ return [
     'staff_session' => [
         'idle_minutes' => (int) env('LISAN_STAFF_IDLE_MINUTES', 30),
         'absolute_hours' => (int) env('LISAN_STAFF_ABSOLUTE_HOURS', 8),
+        // Require multi-factor sign-in on the admin and tutor panels. Owner decision; recommended true before go-live.
+        'mfa_required' => (bool) env('LISAN_STAFF_MFA_REQUIRED', false),
     ],
 
     /*

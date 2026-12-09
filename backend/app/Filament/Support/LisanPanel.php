@@ -5,6 +5,8 @@ namespace App\Filament\Support;
 use App\Http\Middleware\EnforceStaffSessionLimits;
 use App\Http\Middleware\SetLocale;
 use Filament\Actions\Action;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\FontProviders\GoogleFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -34,6 +36,13 @@ class LisanPanel
 
         return $panel
             ->login()
+            // F-100: staff can protect sign-in with an authenticator app (with recovery codes) or an emailed code, set up
+            // on their profile page. Whether it is required is the owner's decision (LISAN_STAFF_MFA_REQUIRED).
+            ->profile(isSimple: false)
+            ->multiFactorAuthentication(
+                [AppAuthentication::make()->recoverable(), EmailAuthentication::make()],
+                isRequired: fn (): bool => (bool) config('lisan.staff_session.mfa_required'),
+            )
             ->brandName('Lisan')
             ->darkMode(false)
             ->colors([
