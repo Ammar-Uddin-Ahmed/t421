@@ -58,6 +58,13 @@ return [
             'ignore_exceptions' => false,
         ],
 
+        // Outgoing emails when MAIL_MAILER=log and MAIL_LOG_CHANNEL=mail_log (used by the end-to-end tests).
+        'mail_log' => [
+            'driver' => 'single',
+            'path' => env('LOG_MAIL_PATH', storage_path('logs/mail.log')),
+            'level' => 'debug',
+        ],
+
         'single' => [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),

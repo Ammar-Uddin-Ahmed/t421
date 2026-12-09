@@ -29,3 +29,5 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /public/demo-media
+/.env.e2e
+/database/e2e.sqlite

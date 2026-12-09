@@ -1,0 +1,14 @@
+{
+  "name": "lisan-e2e",
+  "private": true,
+  "description": "End-to-end tests for the four Lisan surfaces: Lisan Pro and Lisan Quran websites, and the Lisan Pro and Lisan Quran apps (web builds here; native Android in ../e2e-native with Maestro).",
+  "scripts": {
+    "prepare-backend": "node scripts/prepare-backend.mjs",
+    "build-apps": "node scripts/build-apps.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  },
+  "type": "module"
+}

@@ -68,7 +68,7 @@
                     <div>
                         <input type="hidden" name="show_on_leaderboard" value="0">
                         <x-ui.settings-row :label="__('Show me on the leaderboard')" :sublabel="__('Others only see your first name and last initial.')" icon="trophy" tone="gold">
-                            <x-slot:trailing><x-ui.switch name="show_on_leaderboard" value="1" :label="__('Show me on the leaderboard')" :checked="$user->studentProfile?->show_on_leaderboard ?? true" /></x-slot:trailing>
+                            <x-slot:trailing><x-ui.switch name="show_on_leaderboard" value="1" :label="__('Show me on the leaderboard')" :checked="$user->studentProfile?->show_on_leaderboard ?? false" /></x-slot:trailing>
                         </x-ui.settings-row>
                     </div>
                     <div>
