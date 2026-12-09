@@ -209,8 +209,8 @@ class DemoSeeder extends Seeder
                         $module->lessons()->create([
                             'title_en' => "{$modEn} · Lesson {$n}",
                             'title_ar' => "{$modAr} · الدرس {$n}",
-                            'content_en' => "Lesson {$n} of “{$modEn}”. Watch the short video, review the vocabulary list and complete the practice before your weekly live class.",
-                            'content_ar' => "الدرس {$n} من «{$modAr}». شاهد الفيديو القصير وراجع قائمة المفردات وأكمل التمارين قبل الحصة المباشرة الأسبوعية.",
+                            'content_en' => "Lesson {$n} of “{$modEn}”. Lesson notes will appear here. Demo content: php artisan lisan:seed-lesson-demo.",
+                            'content_ar' => "الدرس {$n} من «{$modAr}». ستظهر ملاحظات الدرس هنا.",
                             'duration_minutes' => 10 + ($n * 5),
                             'is_preview' => $i === 0 && $n === 1,
                             'sort' => $n,
