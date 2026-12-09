@@ -111,6 +111,16 @@
             </div>
         </form>
 
+        {{-- F-100: sign out on every device --}}
+        <form method="POST" action="{{ route('account.sign-out-everywhere') }}" class="card-lift flex flex-wrap items-center justify-between gap-3 rounded-[28px] p-6 sm:p-8 lg:col-span-7" onsubmit="return confirm(@js(__('Sign out on every device, including this one?')))">
+            @csrf
+            <div class="min-w-0">
+                <h2 class="{{ $sectionTitle }}"><span class="{{ $sectionIcon }}"><x-ui.icon name="logout" class="h-5 w-5" /></span>{{ __('Signed-in devices') }}</h2>
+                <p class="mt-2 text-[14.5px] text-ink2">{{ __('Lost a phone or used a shared computer? Sign out everywhere, then log in again here.') }}</p>
+            </div>
+            <button type="submit" class="btn-outline inline-flex min-h-[44px] items-center rounded-full bg-card px-5 text-[14px] font-semibold">{{ __('Sign out on every device') }}</button>
+        </form>
+
         <section class="min-w-0 lg:col-span-5" aria-labelledby="orders-heading">
             <div class="lg:sticky lg:top-28">
                 <h2 id="orders-heading" class="text-[24px] font-semibold tracking-[-0.02em]">{{ __('Orders & invoices') }}</h2>

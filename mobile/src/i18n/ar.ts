@@ -339,6 +339,8 @@ const ar: Shape<Resources> = {
     upNext: 'التالي',
   },
   profile: {
+    logoutEverywhere: 'تسجيل الخروج من جميع الأجهزة',
+    logoutEverywhereConfirm: 'هل تريد تسجيل الخروج من كل هاتف ومتصفح، بما فيها هذا الجهاز؟',
     title: 'حسابي',
     details: 'بياناتك',
     name: 'الاسم',

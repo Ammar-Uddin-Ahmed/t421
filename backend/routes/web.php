@@ -105,5 +105,6 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/account', [AccountController::class, 'show'])->name('account');
     Route::put('/account', [AccountController::class, 'update'])->name('account.update');
+    Route::post('/account/sign-out-everywhere', [AccountController::class, 'signOutEverywhere'])->middleware('throttle:5,1')->name('account.sign-out-everywhere');
     Route::get('/invoices/{invoice:number}', [AccountController::class, 'invoice'])->name('invoices.download');
 });

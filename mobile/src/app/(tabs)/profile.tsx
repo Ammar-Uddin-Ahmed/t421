@@ -4,6 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { Api } from '@/api/endpoints';
+
 import { ApiError } from '@/api/client';
 import { useDialects, useInvoices, useOrders, useProgress, useTracks, useUpdateSettings } from '@/api/hooks';
 import type { Invoice, LearnerType, Order } from '@/api/types';
@@ -168,6 +170,15 @@ export default function Profile() {
 
   const doLogout = async () => {
     if (await confirm(t('profile.logout'), t('profile.logoutConfirm'), t('common.cancel'))) await logout();
+  };
+  // F-100: end every session of this account (all phones and browsers), then sign out here.
+  const doLogoutEverywhere = async () => {
+    if (!(await confirm(t('profile.logoutEverywhere'), t('profile.logoutEverywhereConfirm'), t('common.cancel')))) return;
+    try {
+      await Api.logoutEverywhere();
+    } finally {
+      await logout();
+    }
   };
 
   const refreshing = orders.isRefetching || invoices.isRefetching;
@@ -358,6 +369,7 @@ export default function Profile() {
       )}
 
       <Button label={t('profile.logout')} icon="logout" variant="quiet" full onPress={doLogout} />
+      <Button label={t('profile.logoutEverywhere')} variant="quiet" full onPress={doLogoutEverywhere} />
       {__DEV__ ? <Button label="UI kit (dev only)" icon="grid" variant="quiet" full onPress={() => router.push('/ui-kit')} /> : null}
 
       <View style={{ alignItems: 'center', gap: 2 }}>

@@ -624,5 +624,11 @@
     "Source of the Quran text. Only a link on the credits page; the text itself is stored on our servers.": "مصدر نص القرآن الكريم. مجرد رابط في صفحة الشكر؛ أما النص نفسه فمحفوظ على خوادمنا.",
     "Only if a visitor follows the link.": "فقط إذا فتح الزائر الرابط.",
     "Fonts are served from our own servers. The mobile apps talk only to our servers, apart from the services above.": "تُقدَّم الخطوط من خوادمنا. لا تتصل تطبيقات الجوال إلا بخوادمنا، باستثناء الخدمات المذكورة أعلاه.",
-    "This feature is not available for child accounts.": "هذه الميزة غير متاحة لحسابات الأطفال."
+    "This feature is not available for child accounts.": "هذه الميزة غير متاحة لحسابات الأطفال.",
+    "That device has been signed out.": "تم تسجيل خروج ذلك الجهاز.",
+    "You have been signed out on every device.": "تم تسجيل خروجك من جميع الأجهزة.",
+    "Sign out on every device, including this one?": "هل تريد تسجيل الخروج من جميع الأجهزة، بما فيها هذا الجهاز؟",
+    "Signed-in devices": "الأجهزة المسجّل دخولها",
+    "Lost a phone or used a shared computer? Sign out everywhere, then log in again here.": "فقدت هاتفًا أو استخدمت حاسوبًا مشتركًا؟ سجّل الخروج من كل مكان، ثم سجّل الدخول من جديد هنا.",
+    "Sign out on every device": "تسجيل الخروج من جميع الأجهزة"
 }

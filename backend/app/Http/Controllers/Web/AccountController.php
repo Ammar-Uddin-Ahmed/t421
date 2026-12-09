@@ -11,7 +11,10 @@ use App\Services\InvoiceService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -79,5 +82,20 @@ class AccountController extends Controller
         return Storage::disk('local')->download($invoices->pdfPath($invoice), $invoice->number.'.pdf', [
             'Content-Type' => 'application/pdf',
         ]);
+    }
+
+    /** F-100: end every web session and delete every app token for this account, then return to the login page. */
+    public function signOutEverywhere(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $user->tokens()->delete();
+        $user->forceFill(['remember_token' => Str::random(60)])->save();
+        DB::table('sessions')->where('user_id', $user->id)->delete();
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('status', __('You have been signed out on every device.'));
     }
 }

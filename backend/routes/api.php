@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\CheckoutController;
 use App\Http\Controllers\Api\V1\ChildController;
 use App\Http\Controllers\Api\V1\ConsentController;
+use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DialectController;
 use App\Http\Controllers\Api\V1\FeatureController;
 use App\Http\Controllers\Api\V1\InvoiceController;
@@ -38,6 +39,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+        // F-100: signed-in devices
+        Route::get('me/devices', [DeviceController::class, 'index'])->name('devices.index');
+        Route::delete('me/devices/{device}', [DeviceController::class, 'destroy'])->whereNumber('device')->name('devices.destroy');
+        Route::post('auth/logout-everywhere', [DeviceController::class, 'destroyAll'])->name('auth.logout-everywhere');
         Route::get('me', [AuthController::class, 'me'])->name('me');
         Route::patch('me', [AuthController::class, 'update'])->name('me.update');
         Route::patch('me/settings', [AuthController::class, 'settings'])->name('me.settings');

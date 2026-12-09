@@ -335,6 +335,8 @@ const en = {
     upNext: 'Up next',
   },
   profile: {
+    logoutEverywhere: 'Sign out on every device',
+    logoutEverywhereConfirm: 'Sign out on every phone and browser, including this one?',
     title: 'Profile',
     details: 'Your details',
     name: 'Name',
