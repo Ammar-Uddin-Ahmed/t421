@@ -40,7 +40,7 @@
                     @php($r = collect($result['results'])->firstWhere('question_id', $question->id))
                     @continue(! $r)
                     <div class="card-lift flex gap-5 rounded-[24px] p-6">
-                        <span class="text-[30px] font-semibold leading-none text-[color-mix(in_srgb,var(--gold)_75%,transparent)] tabular-nums">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="text-[30px] font-semibold leading-none text-gold-d tabular-nums">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
                         <div class="min-w-0 flex-1">
                             <x-ui.chip :tone="$r['is_correct'] ? 'ok' : 'bad'" :icon="$r['is_correct'] ? 'check' : 'x'">{{ $r['is_correct'] ? __('Correct') : __('Not correct') }} · {{ $i + 1 }}</x-ui.chip>
                             <p class="mt-3 font-semibold">{{ $question->tr('prompt') }}</p>
@@ -65,7 +65,7 @@
                     <fieldset class="card-lift rounded-[24px] p-6 sm:p-7">
                         <legend class="sr-only">{{ $question->tr('prompt') }}</legend>
                         <div class="flex items-start gap-5">
-                            <span class="text-[34px] font-semibold leading-none text-[color-mix(in_srgb,var(--gold)_75%,transparent)] tabular-nums" aria-hidden="true">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="text-[34px] font-semibold leading-none text-gold-d tabular-nums" aria-hidden="true">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
                             <div class="min-w-0 flex-1">
                                 <p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-gold-d">{{ __('Question :current of :total', ['current' => $i + 1, 'total' => $quiz->questions->count()]) }}</p>
                                 <p class="mt-1 text-[18px] font-semibold leading-snug">{{ $question->tr('prompt') }}</p>

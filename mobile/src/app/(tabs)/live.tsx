@@ -121,7 +121,7 @@ function Live() {
                           key={k}
                           onPress={() => setPicked(on ? null : k)}
                           role="button"
-                          aria-selected={on}
+                          aria-pressed={on}
                           accessibilityLabel={new Intl.DateTimeFormat(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' }).format(d)}
                           style={{ width: 46, minHeight: 64, paddingVertical: 9, alignItems: 'center', borderRadius: 16, borderWidth: on ? 2 : 0, borderColor: c.teal, backgroundColor: on ? c.tealT : 'transparent' }}>
                           <Text weight="semibold" style={{ fontSize: 17, lineHeight: 22 }}>{d.getDate()}</Text>

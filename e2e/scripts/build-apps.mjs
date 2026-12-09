@@ -6,7 +6,9 @@ import { E2E, MOBILE, SITE } from './env.mjs';
 for (const variant of ['pro', 'quran']) {
   execFileSync('node', ['scripts/variant.cjs', variant, 'export', '--platform', 'web', '--output-dir', path.join(E2E, '.apps', variant), '--clear'], {
     cwd: MOBILE,
-    env: { ...process.env, EXPO_PUBLIC_API_URL: SITE.pro },
+    // Test builds only: the AI tutor and reader screens are switched on at build time, so the end-to-end tests check
+    // the server flags and the child rule that guard them (the release builds keep both off).
+    env: { ...process.env, EXPO_PUBLIC_API_URL: SITE.pro, EXPO_PUBLIC_FEATURE_AI_TUTOR: '1', EXPO_PUBLIC_FEATURE_QURAN_READER: '1' },
     stdio: 'inherit',
   });
 }

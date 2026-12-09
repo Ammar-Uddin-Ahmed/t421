@@ -274,11 +274,11 @@ export function StatStrip({ items, floating = true }: { items: StatItem[]; float
           </View>
         );
         return s.onPress ? (
-          <Pressable key={i} onPress={s.onPress} role="button" accessibilityLabel={`${s.value}, ${s.label}`} style={{ flex: 1 }}>
+          <Pressable key={i} onPress={s.onPress} role="button" style={{ flex: 1 }}>
             {body}
           </Pressable>
         ) : (
-          <View key={i} accessible accessibilityLabel={`${s.value}, ${s.label}`} style={{ flex: 1 }}>
+          <View key={i} accessible style={{ flex: 1 }}>
             {body}
           </View>
         );

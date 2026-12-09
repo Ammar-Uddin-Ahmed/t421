@@ -65,7 +65,7 @@
                     @php($moduleDone = $module->lessons->whereIn('id', $completedIds)->count())
                     <li class="card-lift overflow-hidden rounded-[28px]">
                         <div class="flex items-center gap-4 border-b border-line px-6 py-5">
-                            <span class="text-[34px] font-semibold leading-none text-[color-mix(in_srgb,var(--gold)_75%,transparent)] tabular-nums">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="text-[34px] font-semibold leading-none text-gold-d tabular-nums">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
                             <div class="min-w-0 flex-1">
                                 <p class="text-[12.5px] font-semibold uppercase tracking-[0.1em] text-gold-d">{{ __('Module :n', ['n' => $i + 1]) }}</p>
                                 <h3 class="text-[18px] font-semibold leading-snug">{{ $module->tr('title') }}</h3>

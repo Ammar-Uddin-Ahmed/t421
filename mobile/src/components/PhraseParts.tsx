@@ -255,7 +255,7 @@ function MoreAccentsSheet({
                 <Pressable
                   key={o.code}
                   role="button"
-                  aria-selected={on}
+                  aria-pressed={on}
                   accessibilityLabel={o.label}
                   onPress={() => onPick(o.code)}
                   style={{

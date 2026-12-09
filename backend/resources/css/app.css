@@ -40,7 +40,10 @@
     --teal-ink: #0b5d4b; /* teal as text or an icon on paper or card (links) */
 
     --gold: #c9a24b;
-    --gold-d: #8a6a1f;
+    /* WCAG AA (axe, e2e): gold text needs 4.5:1. gold-l is for text on the deep emerald panels (4.97:1);
+       gold-d was #8a6a1f (4.38:1 on the light emerald wash). The action gold above is unchanged. */
+    --gold-l: #d4b05c;
+    --gold-d: #82631b;
     --gold-t: #fbf4df;
     --gold-x: #6b4e10;
 
@@ -156,6 +159,7 @@
     --color-accent-x: var(--accent-x);
 
     --color-gold: var(--gold);
+    --color-gold-l: var(--gold-l);
     --color-gold-d: var(--gold-d);
     --color-gold-t: var(--gold-t);
     --color-gold-x: var(--gold-x);

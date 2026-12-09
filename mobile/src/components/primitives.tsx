@@ -263,7 +263,7 @@ export function Chip({ label, selected, onPress, color }: { label: string; selec
   return (
     <Pressable
       role="button"
-      aria-selected={!!selected}
+      aria-pressed={!!selected}
       onPress={onPress}
       style={{
         paddingHorizontal: space.sm + 2,

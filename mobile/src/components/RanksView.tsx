@@ -61,6 +61,13 @@ export function RanksView({ back = false }: { back?: boolean }) {
               { value: 'week', label: t('play.leaderboardWeek') },
             ]}
           />
+          {board.data?.available !== false && board.data?.opted_in === false ? (
+            // F-081: listing is opt-in; tell an unlisted adult where to change it.
+            <Card style={{ gap: 8 }}>
+              <Text>{t('ranks.notListed')}</Text>
+              <Button label={t('ranks.changeInProfile')} variant="quiet" size="sm" onPress={() => router.navigate('/profile')} />
+            </Card>
+          ) : null}
           {board.isLoading ? (
             <V2Loading />
           ) : board.isError && !board.data ? (

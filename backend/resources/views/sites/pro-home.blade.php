@@ -70,7 +70,7 @@
                     ['star', __('Check your progress'), __('Quizzes after lessons, points and a streak that forgives a missed day.')],
                 ] as $i => [$icon, $title, $text])
                     <li class="card-lift flex gap-5 rounded-[24px] p-6">
-                        <span class="text-[40px] font-semibold leading-none text-[color-mix(in_srgb,var(--gold)_75%,transparent)] tabular-nums">0{{ $i + 1 }}</span>
+                        <span class="text-[40px] font-semibold leading-none text-gold-d tabular-nums">0{{ $i + 1 }}</span>
                         <div class="flex-1">
                             <div class="flex items-center gap-3"><x-ui.icon :name="$icon" class="h-5 w-5 text-[var(--accent-ink)]" /><h3 class="text-[19px] font-semibold">{{ $title }}</h3></div>
                             <p class="mt-2 text-[15px] leading-relaxed text-ink2">{{ $text }}</p>

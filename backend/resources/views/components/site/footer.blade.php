@@ -20,7 +20,7 @@
                 </ul>
             </div>
             <div class="md:col-span-3">
-                <p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-gold">{{ __('Explore') }}</p>
+                <p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-gold-l">{{ __('Explore') }}</p>
                 <ul class="mt-3 text-[14.5px]">
                     @if ($site !== 'quran')<li><a href="{{ route('tracks.show', 'professionals') }}" class="inline-flex min-h-[44px] items-center text-white/80 no-underline hover:text-white">{{ $site === 'pro' ? __('Courses') : __('Lisan Pro') }}</a></li>@endif
                     @if ($site !== 'pro')<li><a href="{{ route('tracks.show', 'quran') }}" class="inline-flex min-h-[44px] items-center text-white/80 no-underline hover:text-white">{{ $site === 'quran' ? __('Courses') : __('Lisan Quran') }}</a></li>@endif
@@ -32,10 +32,10 @@
             <div class="md:col-span-4">
                 @if ($sister)
                     <div class="rounded-[24px] border border-white/15 bg-white/5 p-6">
-                        <p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-gold">{{ __('Our sister app') }}</p>
+                        <p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-gold-l">{{ __('Our sister app') }}</p>
                         <p class="mt-2 text-[18px] font-semibold">{{ $sister['label'] }}</p>
                         <p class="mt-1 text-[14px] text-white/75">{{ $sister['line'] }}</p>
-                        @if ($sister['url'])<a href="{{ $sister['url'] }}" class="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-[14.5px] font-semibold text-gold no-underline hover:underline">{{ __('Visit :name', ['name' => $sister['label']]) }}<x-ui.icon name="chevron" class="h-4 w-4 rtl:rotate-180" /></a>@endif
+                        @if ($sister['url'])<a href="{{ $sister['url'] }}" class="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-[14.5px] font-semibold text-gold-l no-underline hover:underline">{{ __('Visit :name', ['name' => $sister['label']]) }}<x-ui.icon name="chevron" class="h-4 w-4 rtl:rotate-180" /></a>@endif
                     </div>
                 @endif
             </div>

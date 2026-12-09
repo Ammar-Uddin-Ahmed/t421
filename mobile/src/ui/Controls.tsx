@@ -40,7 +40,7 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(o.value)}
             role="button"
             accessibilityLabel={o.label}
-            aria-selected={on}
+            aria-pressed={on}
             style={{
               flex: 1,
               minHeight: 48,

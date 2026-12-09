@@ -64,14 +64,19 @@
             @auth
                 @if (! $user->isAdmin() && ! $user->isTutor() && ! $user->isParent())
                     @php($headerStats = app(\App\Services\GamificationService::class)->summary($user))
-                    <a href="{{ route('leaderboard') }}" class="hidden items-center gap-2 rounded-full no-underline sm:flex {{ $focus }}" aria-label="{{ __(':count-day streak', ['count' => $headerStats['current_streak']]) }}, {{ __(':count points', ['count' => number_format($headerStats['points'])]) }}">
-                        <x-ui.stat-chip kind="streak" :value="$headerStats['current_streak']" />
-                        <x-ui.stat-chip kind="points" :value="number_format($headerStats['points'])" />
+                    {{-- a11y: the chips are visual; screen readers get the full sentence (accessible name matches what it says). --}}
+                    <a href="{{ route('leaderboard') }}" class="hidden items-center gap-2 rounded-full no-underline sm:flex {{ $focus }}">
+                        <span class="sr-only">{{ __(':count-day streak', ['count' => $headerStats['current_streak']]) }}, {{ __(':count points', ['count' => number_format($headerStats['points'])]) }}</span>
+                        <span aria-hidden="true" class="flex items-center gap-2">
+                            <x-ui.stat-chip kind="streak" :value="$headerStats['current_streak']" />
+                            <x-ui.stat-chip kind="points" :value="number_format($headerStats['points'])" />
+                        </span>
                     </a>
                 @endif
                 <div class="relative" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape.window="menu = false">
-                    <button type="button" @click="menu = !menu" x-bind:aria-expanded="menu" aria-haspopup="true" aria-label="{{ $user->name }}" class="inline-flex h-12 w-12 items-center justify-center rounded-full {{ $focus }}">
-                        <x-ui.avatar :initials="$user->initials()" />
+                    <button type="button" @click="menu = !menu" x-bind:aria-expanded="menu" aria-haspopup="true" class="inline-flex h-12 w-12 items-center justify-center rounded-full {{ $focus }}">
+                        <span class="sr-only">{{ $user->name }}</span>
+                        <span aria-hidden="true"><x-ui.avatar :initials="$user->initials()" /></span>
                     </button>
                     <div x-cloak x-show="menu" x-transition class="absolute end-0 mt-2 w-64 rounded-[20px] border border-line bg-card p-1.5 text-ink shadow-xl">
                         <div class="px-3 py-2">

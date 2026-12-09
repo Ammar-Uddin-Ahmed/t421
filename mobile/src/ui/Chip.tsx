@@ -75,7 +75,7 @@ export function Chip({
       onPress={onPress}
       role="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      aria-selected={!!selected}
+      aria-pressed={!!selected}
       style={({ pressed }) => ({ alignSelf: 'flex-start', opacity: pressed ? 0.85 : 1 })}>
       {body}
     </Pressable>
