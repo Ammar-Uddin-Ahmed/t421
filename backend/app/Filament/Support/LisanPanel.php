@@ -59,9 +59,17 @@ class LisanPanel
                     "<style>:root{--font-family:'Inter','IBM Plex Sans Arabic'}html[lang=ar]{--font-family:'IBM Plex Sans Arabic','Inter'}</style>"
                 ),
             )
+            // One shared design v5 "Riwaq" theme for both panels (resources/css/filament/lisan/theme.css).
+            ->viteTheme('resources/css/filament/lisan/theme.css')
+            ->brandLogo(fn (): HtmlString => new HtmlString(view('filament.components.brand')->render()))
+            ->brandLogoHeight('2.25rem')
             ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
                 fn (): string => view('filament.components.language-switcher')->render(),
+            )
+            ->renderHook(
+                PanelsRenderHook::SIMPLE_LAYOUT_START,
+                fn (): string => view('filament.components.auth-aside')->render(),
             )
             ->userMenuItems([
                 Action::make('switchLanguage')

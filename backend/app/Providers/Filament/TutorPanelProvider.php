@@ -3,7 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Support\LisanPanel;
-use Filament\Pages\Dashboard;
+use App\Filament\Tutor\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 

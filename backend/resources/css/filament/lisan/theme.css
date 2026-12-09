@@ -1,0 +1,612 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/*
+ * Lisan panel theme (admin + tutor), design v5 "Riwaq": ivory pages, white elevated cards, a deep teal sidebar with a
+ * gold active marker, and gold action buttons with dark ink text (never white text on gold).
+ *
+ * The --lisan-* values below are copied from resources/css/app.css (v2 tokens and the v5 block); the teal scale comes
+ * from LisanPanel::colors() through Filament's --primary-* variables. No new brand colours.
+ *
+ * The rules are deliberately unlayered so they win over Filament's layered component styles. Light mode only.
+ */
+:root {
+    --lisan-ink: #12302a;
+    --lisan-ink2: #4f6660;
+    --lisan-paper: #f6f3eb;
+    --lisan-card: #ffffff;
+    --lisan-sunk: #efebdf;
+    --lisan-line: #e6e1d3;
+    --lisan-line2: #d9d3c2;
+    --lisan-gold: #c9a24b;
+    --lisan-gold-d: #8a6a1f;
+    --lisan-gold-t: #fbf4df;
+    --lisan-gold-x: #6b4e10;
+    --lisan-live: #187a56;
+    --lisan-pro: #3a5a50;
+
+    --lisan-radius: 1rem;
+    --lisan-shadow: 0 0 0 1px var(--lisan-line), 0 1px 2px rgb(18 48 42 / 0.04), 0 18px 40px -24px rgb(18 48 42 / 0.25);
+    --lisan-sidebar-bg: linear-gradient(180deg, var(--primary-900) 0%, var(--primary-950) 100%);
+}
+
+/* ---------- Page ---------- */
+
+.fi-body {
+    background-color: var(--lisan-paper);
+    color: var(--lisan-ink);
+}
+
+.fi-header-heading {
+    color: var(--lisan-ink);
+    letter-spacing: -0.015em;
+}
+
+.fi-header-subheading {
+    color: var(--lisan-ink2);
+    font-size: 1rem;
+}
+
+/* ---------- Brand mark ---------- */
+
+.lisan-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 100%;
+}
+
+.lisan-brand-mark {
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+}
+
+.lisan-brand-name {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--primary-900);
+    white-space: nowrap;
+}
+
+/* ---------- Topbar ---------- */
+
+.fi-topbar {
+    background: rgb(255 255 255 / 0.92);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 1px 0 var(--lisan-line);
+}
+
+/* ---------- Sidebar: deep teal, light text, gold active marker ---------- */
+
+.fi-sidebar,
+.fi-sidebar.fi-sidebar-open {
+    background: var(--lisan-sidebar-bg);
+}
+
+.fi-sidebar-nav {
+    scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+}
+
+.fi-sidebar .fi-sidebar-group-label {
+    color: color-mix(in srgb, var(--lisan-gold) 80%, #fff);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.fi-sidebar .fi-sidebar-group-btn .fi-icon,
+.fi-sidebar .fi-sidebar-group-collapse-btn .fi-icon {
+    color: rgb(255 255 255 / 0.5);
+}
+
+.fi-sidebar .fi-sidebar-item-btn {
+    border-radius: 0.625rem;
+}
+
+.fi-sidebar .fi-sidebar-item-btn > .fi-icon,
+.fi-sidebar .fi-sidebar-group-dropdown-trigger-btn .fi-icon,
+.fi-sidebar .fi-sidebar-database-notifications-btn > .fi-icon {
+    color: rgb(255 255 255 / 0.6);
+}
+
+.fi-sidebar .fi-sidebar-item-label,
+.fi-sidebar .fi-sidebar-database-notifications-btn-label {
+    color: rgb(255 255 255 / 0.82);
+}
+
+.fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
+.fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:focus-visible,
+.fi-sidebar .fi-sidebar-group-dropdown-trigger-btn:hover,
+.fi-sidebar .fi-sidebar-database-notifications-btn:hover {
+    background: rgb(255 255 255 / 0.07);
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: rgb(255 255 255 / 0.11);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.45rem;
+    inset-inline-start: -0.5rem;
+    width: 3px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--lisan-gold) 62%, #fff), var(--lisan-gold));
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+.fi-sidebar .fi-sidebar-group.fi-active .fi-sidebar-group-dropdown-trigger-btn .fi-icon {
+    color: var(--lisan-gold);
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: #fff;
+    font-weight: 600;
+}
+
+.fi-sidebar .fi-sidebar-item-grouped-border-part,
+.fi-sidebar .fi-sidebar-item-grouped-border-part-not-first,
+.fi-sidebar .fi-sidebar-item-grouped-border-part-not-last {
+    background: rgb(255 255 255 / 0.25);
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-grouped-border-part {
+    background: var(--lisan-gold);
+}
+
+.fi-sidebar .fi-sidebar-footer,
+.fi-sidebar .fi-sidebar-header-controls::after {
+    border-color: rgb(255 255 255 / 0.1);
+}
+
+.fi-sidebar .fi-icon-btn {
+    color: rgb(255 255 255 / 0.7);
+}
+
+/* The mobile drawer header stays light so the brand mark reads. */
+.fi-body-has-topbar .fi-sidebar-header {
+    box-shadow: 0 1px 0 var(--lisan-line);
+}
+
+/* ---------- Cards: sections, widgets, tables ---------- */
+
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-section.fi-aside > .fi-section-content-ctn,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-in-entry-wrp-card {
+    background: var(--lisan-card);
+    border-radius: var(--lisan-radius);
+    box-shadow: var(--lisan-shadow);
+}
+
+.fi-section:not(.fi-section-not-contained) > .fi-section-header {
+    padding-block: 1.1rem;
+}
+
+.fi-section.fi-section-has-header:not(.fi-collapsed) > .fi-section-content-ctn,
+.fi-section > .fi-section-content-ctn > .fi-section-footer {
+    border-color: var(--lisan-line);
+}
+
+.fi-section-header-heading {
+    color: var(--lisan-ink);
+    font-weight: 600;
+}
+
+.fi-section-header-description {
+    color: var(--lisan-ink2);
+}
+
+.fi-section-header .fi-icon {
+    color: var(--primary-600);
+}
+
+/* ---------- Stats overview (KPI cards) ---------- */
+
+.fi-wi-stats-overview-stat {
+    padding: 1.35rem 1.5rem;
+    transition: box-shadow 150ms ease, transform 150ms ease;
+}
+
+.fi-wi-stats-overview-stat:has(.fi-wi-stats-overview-stat-chart) {
+    padding-bottom: 2.75rem;
+}
+
+a.fi-wi-stats-overview-stat:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1px var(--lisan-line2), 0 2px 4px rgb(18 48 42 / 0.06), 0 22px 44px -22px rgb(18 48 42 / 0.32);
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-label-ctn {
+    column-gap: 0.65rem;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-label-ctn > .fi-icon {
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0.45rem;
+    border-radius: 0.7rem;
+    background: var(--primary-50);
+    color: var(--primary-700);
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-label {
+    color: var(--lisan-ink2);
+    font-weight: 500;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-value {
+    color: var(--lisan-ink);
+    font-size: 1.75rem;
+    line-height: 2.1rem;
+    font-weight: 700;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-description {
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart {
+    border-end-start-radius: var(--lisan-radius);
+    border-end-end-radius: var(--lisan-radius);
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart > canvas {
+    height: 2rem;
+}
+
+/* ---------- Chart widgets ---------- */
+
+.fi-wi-chart .fi-wi-chart-grid-color {
+    color: var(--lisan-line);
+}
+
+.fi-wi-chart .fi-wi-chart-text-color {
+    color: var(--lisan-ink2);
+}
+
+.fi-wi-chart .fi-wi-chart-tooltip-bg-color {
+    color: var(--lisan-ink);
+}
+
+/* ---------- Tables ---------- */
+
+.fi-ta-content-ctn {
+    max-height: min(72vh, 52rem);
+    overflow: auto;
+    border-color: var(--lisan-line);
+}
+
+.fi-ta-ctn > div,
+.fi-ta-header-ctn,
+.fi-ta-content-ctn,
+.fi-ta-table,
+.fi-ta-table > *,
+.fi-ta-table > * > tr {
+    border-color: var(--lisan-line);
+}
+
+.fi-ta-table > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: color-mix(in srgb, var(--lisan-paper) 55%, #fff);
+    box-shadow: inset 0 -1px 0 var(--lisan-line);
+}
+
+.fi-ta-header-cell,
+.fi-ta-header-cell .fi-ta-header-cell-sort-btn {
+    color: var(--lisan-ink2);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+html[lang='ar'] .fi-ta-header-cell,
+html[lang='ar'] .fi-ta-header-cell .fi-ta-header-cell-sort-btn {
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+}
+
+.fi-ta-table > tbody > tr {
+    border-color: color-mix(in srgb, var(--lisan-line) 75%, transparent);
+}
+
+.fi-ta-row.fi-clickable:hover,
+.fi-ta-row:hover {
+    background: color-mix(in srgb, var(--lisan-paper) 45%, #fff);
+}
+
+.fi-ta-header-heading {
+    color: var(--lisan-ink);
+    font-weight: 600;
+}
+
+.fi-ta-header-description {
+    color: var(--lisan-ink2);
+}
+
+/* ---------- Form inputs ---------- */
+
+.fi-input-wrp {
+    border-radius: 0.625rem;
+    box-shadow: 0 0 0 1px var(--lisan-line2), 0 1px 2px rgb(18 48 42 / 0.04);
+}
+
+.fi-input-wrp:not(.fi-disabled):not(:has(.fi-input-wrp-actions :focus)):focus-within {
+    box-shadow: 0 0 0 1.5px var(--primary-600), 0 0 0 4px color-mix(in srgb, var(--primary-600) 14%, transparent);
+}
+
+.fi-input-wrp.fi-invalid,
+.fi-input-wrp.fi-invalid:not(.fi-disabled):focus-within {
+    box-shadow: 0 0 0 1.5px var(--danger-600);
+}
+
+.fi-input-wrp.fi-disabled {
+    background: var(--lisan-sunk);
+}
+
+.fi-fo-field-label-content {
+    color: var(--lisan-ink);
+}
+
+/* ---------- Buttons: gold action colour with dark ink text ---------- */
+
+.fi-btn {
+    border-radius: 0.625rem;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]) {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--lisan-gold) 62%, #fff), var(--lisan-gold));
+    color: var(--lisan-ink);
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--lisan-gold-d) 30%, transparent),
+        inset 0 1px 0 rgb(255 255 255 / 0.55),
+        0 10px 22px -12px color-mix(in srgb, var(--lisan-gold-d) 80%, transparent);
+    font-weight: 600;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]):not(.fi-disabled):not([disabled]):hover {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--lisan-gold) 75%, #fff), var(--lisan-gold));
+    color: var(--lisan-ink);
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]):focus-visible {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--lisan-gold-d);
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]) > .fi-icon,
+.fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]) .fi-loading-indicator {
+    color: var(--lisan-ink);
+}
+
+/* ---------- Tutor cohort progress widget ---------- */
+
+.lisan-progress-list {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.lisan-progress-item {
+    display: grid;
+    gap: 0.45rem;
+    margin-inline: -0.75rem;
+    padding: 0.7rem 0.75rem;
+    border-radius: 0.75rem;
+    transition: background 120ms ease;
+}
+
+.lisan-progress-item:hover {
+    background: color-mix(in srgb, var(--lisan-paper) 60%, #fff);
+}
+
+.lisan-progress-head,
+.lisan-progress-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.lisan-progress-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--lisan-ink);
+}
+
+.lisan-progress-value {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--primary-700);
+    font-variant-numeric: tabular-nums;
+}
+
+.lisan-progress-bar {
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--lisan-sunk);
+}
+
+.lisan-progress-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--primary-600), var(--primary-400));
+}
+
+html[dir='rtl'] .lisan-progress-bar > span {
+    background: linear-gradient(270deg, var(--primary-600), var(--primary-400));
+}
+
+.lisan-progress-meta {
+    font-size: 0.75rem;
+    color: var(--lisan-ink2);
+}
+
+.lisan-empty {
+    font-size: 0.875rem;
+    color: var(--lisan-ink2);
+}
+
+/* ---------- Sign-in: teal brand panel with a mihrab arch, white card on ivory ---------- */
+
+.fi-simple-layout {
+    background:
+        radial-gradient(60rem 30rem at 100% 0%, color-mix(in srgb, var(--lisan-gold-t) 70%, transparent), transparent 70%),
+        var(--lisan-paper);
+}
+
+.fi-simple-main {
+    border-radius: 1.25rem;
+    box-shadow: var(--lisan-shadow);
+    border-top: 3px solid var(--lisan-gold);
+}
+
+.fi-simple-header-heading {
+    color: var(--lisan-ink);
+}
+
+.lisan-auth-aside {
+    position: relative;
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 1.5rem;
+    overflow: hidden;
+    padding: 1.25rem 1.5rem;
+    color: #fff;
+    background:
+        radial-gradient(70% 55% at 15% 0%, color-mix(in srgb, var(--primary-600) 55%, transparent), transparent 70%),
+        var(--lisan-sidebar-bg);
+}
+
+.lisan-auth-aside-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.lisan-auth-aside-mark {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+.lisan-auth-arch,
+.lisan-auth-arches {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .fi-simple-layout:has(> .lisan-auth-aside) {
+        padding-inline-start: 42%;
+    }
+
+    .lisan-auth-aside {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: 42%;
+        justify-content: flex-start;
+        padding: 2.5rem 3rem;
+    }
+
+    .lisan-auth-arch {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        align-self: center;
+        margin-block: auto;
+        width: min(100%, 22rem);
+        aspect-ratio: 3 / 4;
+        padding: 5.5rem 2.25rem 2.5rem;
+        text-align: center;
+        /* Mihrab arch: round top, square-ish base (same shape as the site's .arch). */
+        border-radius: 999px 999px 28px 28px;
+        background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lisan-gold) 60%, transparent);
+    }
+
+    .lisan-auth-arch::before {
+        content: '';
+        position: absolute;
+        inset: 12px;
+        border-radius: 999px 999px 20px 20px;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lisan-gold) 28%, transparent);
+        pointer-events: none;
+    }
+
+    .lisan-auth-ornament {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--lisan-gold);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    html[lang='ar'] .lisan-auth-ornament {
+        font-size: 0.875rem;
+        letter-spacing: 0;
+    }
+
+    .lisan-auth-ornament::before,
+    .lisan-auth-ornament::after {
+        content: '';
+        width: 24px;
+        height: 1px;
+        background: color-mix(in srgb, var(--lisan-gold) 70%, transparent);
+    }
+
+    .lisan-auth-arch-title {
+        font-size: 1.75rem;
+        line-height: 1.2;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+    }
+
+    .lisan-auth-arch-text {
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: rgb(255 255 255 / 0.75);
+    }
+
+    .lisan-auth-arches {
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        display: block;
+        width: 100%;
+        height: auto;
+        stroke: color-mix(in srgb, var(--lisan-gold) 22%, transparent);
+        stroke-width: 1.2;
+        pointer-events: none;
+    }
+}
+
+/* Chart widgets with a max height get a fixed frame height so Chart.js has room to draw (maintainAspectRatio: false). */
+.fi-wi-chart .fi-wi-chart-frame.fi-wi-chart-frame-no-aspect-ratio {
+    height: 18rem;
+}
