@@ -1,0 +1,73 @@
+# Lisan CI: runs on every push to phase-1/slice and on pull requests into it (owner decision D-1, housekeeping item 4).
+# Covers both apps (Lisan Pro, Lisan Quran) on all four surfaces: two websites, two mobile apps.
+name: ci
+
+on:
+  push:
+    branches: [phase-1/slice]
+  pull_request:
+    branches: [phase-1/slice]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-sqlite:
+    name: Backend tests (SQLite)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'pdo_sqlite, pdo_pgsql, intl, bcmath, gd', coverage: none }
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: backend/package-lock.json }
+      - run: npm ci && npm run build
+      - run: php artisan test --compact
+
+  backend-postgres:
+    name: Backend tests (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: t421_test }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'pdo_pgsql, intl, bcmath, gd', coverage: none }
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: backend/package-lock.json }
+      - run: npm ci && npm run build
+      # Same suite on the database production uses; database CHECK rules (phrase publishing) run here, not skipped.
+      - run: vendor/bin/phpunit -c phpunit.pgsql.xml
+
+  mobile-checks:
+    name: Mobile type check, lint and builds (Lisan Pro, Lisan Quran)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx expo lint
+      - run: |
+          for v in pro quran; do
+            for p in android web; do
+              node scripts/variant.cjs $v export --platform $p --output-dir "dist-ci/$v-$p"
+            done
+          done

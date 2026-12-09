@@ -33,7 +33,7 @@ class ChatRoom extends Component
             abort_unless($conversation->hasParticipant($user) || $user->isAdmin(), 403);
             $this->conversationId = $conversation->id;
         } else {
-            $this->conversationId = $user->conversations()->orderByDesc('last_message_at')->value('conversations.id');
+            $this->conversationId = $user->conversations()->orderByDesc('last_message_at')->orderByDesc('conversations.id')->value('conversations.id');
         }
 
         $this->markRead();

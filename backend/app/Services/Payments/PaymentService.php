@@ -122,13 +122,15 @@ class PaymentService
         $notification = $this->gateways->driver($gatewayName)->parseWebhook($request);
 
         try {
-            $event = PaymentWebhookEvent::create([
+            // Its own transaction (a savepoint when nested): on PostgreSQL a failed insert would otherwise abort any
+            // surrounding transaction, and the lookup below would fail too.
+            $event = DB::transaction(fn (): PaymentWebhookEvent => PaymentWebhookEvent::create([
                 'gateway' => $gatewayName,
                 'event_id' => $notification->eventId,
                 'event_type' => $notification->eventType,
                 'signature_valid' => $notification->signatureValid,
                 'payload' => $notification->raw,
-            ]);
+            ]));
         } catch (UniqueConstraintViolationException) {
             return PaymentWebhookEvent::where('gateway', $gatewayName)->where('event_id', $notification->eventId)->firstOrFail();
         }
