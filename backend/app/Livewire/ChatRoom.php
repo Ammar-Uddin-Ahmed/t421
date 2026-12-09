@@ -107,8 +107,13 @@ class ChatRoom extends Component
         }
     }
 
-    /** @return Collection<int, Message> */
-    private function messages(?Conversation $conversation): Collection
+    /**
+     * The open conversation's latest messages. Never name this messages(): Livewire validation calls a component's
+     * messages() for custom validation messages, so a private one broke every update of the #[Validate] body.
+     *
+     * @return Collection<int, Message>
+     */
+    private function conversationMessages(?Conversation $conversation): Collection
     {
         if (! $conversation) {
             return collect();
@@ -128,7 +133,7 @@ class ChatRoom extends Component
         return view('livewire.chat-room', [
             'conversations' => $user->conversations()->with(['latestMessage.user', 'participants', 'cohort.course.track'])->orderByDesc('last_message_at')->get(),
             'active' => $active,
-            'messages' => $this->messages($active),
+            'messages' => $this->conversationMessages($active),
             'user' => $user,
             'blockedIds' => app(ChatService::class)->blockedIds($user),
         ])->title(__('Messages'));

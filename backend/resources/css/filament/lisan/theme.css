@@ -74,10 +74,26 @@
 
 /* ---------- Topbar ---------- */
 
+/*
+ * The frosted blur lives on a pseudo-element, never on .fi-topbar itself: backdrop-filter makes an element the
+ * containing block for position:fixed descendants, and Filament's floating dropdowns (the user menu, global search)
+ * are fixed to the viewport. With the blur on the bar, the avatar menu opened off-screen and was clipped.
+ */
 .fi-topbar {
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    box-shadow: 0 1px 0 var(--lisan-line);
+}
+
+.fi-topbar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: rgb(255 255 255 / 0.92);
     backdrop-filter: blur(8px);
-    box-shadow: 0 1px 0 var(--lisan-line);
+    pointer-events: none;
 }
 
 /* ---------- Sidebar: deep teal, light text, gold active marker ---------- */

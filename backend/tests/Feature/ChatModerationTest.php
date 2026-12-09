@@ -142,6 +142,20 @@ class ChatModerationTest extends TestCase
         $this->actingAs($child, 'sanctum')->getJson('/api/v1/conversations')->assertOk();
     }
 
+    public function test_a_learner_can_type_and_send_a_message_on_web_chat(): void
+    {
+        [$learner, , $conversation] = $this->classChat();
+
+        Livewire::actingAs($learner)->test(ChatRoom::class, ['conversation' => $conversation])
+            ->set('body', 'salam, teacher')
+            ->call('send')
+            ->assertHasNoErrors()
+            ->assertSet('body', '')
+            ->assertSee('salam, teacher');
+
+        $this->assertDatabaseHas('messages', ['conversation_id' => $conversation->id, 'user_id' => $learner->id, 'body' => 'salam, teacher']);
+    }
+
     public function test_web_chat_can_report_and_block(): void
     {
         [$learner, $classmate, $conversation, $message] = $this->classChat();

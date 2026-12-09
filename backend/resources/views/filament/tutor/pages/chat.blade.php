@@ -3,7 +3,7 @@
         $me = auth()->user();
         $tz = $me->timezone ?: config('app.timezone');
         $selected = $this->selectedConversation;
-        $messages = $this->messages;
+        $messages = $this->threadMessages;
     @endphp
 
     <style>
