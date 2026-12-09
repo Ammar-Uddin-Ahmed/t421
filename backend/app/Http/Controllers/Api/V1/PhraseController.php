@@ -7,6 +7,7 @@ use App\Http\Resources\PhraseResource;
 use App\Models\Dialect;
 use App\Models\Lesson;
 use App\Models\LessonPhrase;
+use App\Services\Features;
 use App\Services\GamificationService;
 use App\Services\PhraseService;
 use Illuminate\Http\JsonResponse;
@@ -44,7 +45,7 @@ class PhraseController extends Controller
     /** The learner listened to (read) a phrase today: idempotent per day, counts for the streak and the daily goal. */
     public function complete(Request $request, LessonPhrase $phrase, PhraseService $phrases, GamificationService $gamification): JsonResponse
     {
-        $modes = config('lisan.features.voice_scoring') ? ['listen', 'speak'] : ['listen'];
+        $modes = app(Features::class)->enabled('voice_scoring') ? ['listen', 'speak'] : ['listen'];
         $data = $request->validate(['mode' => ['sometimes', Rule::in($modes)]]);
 
         $user = $request->user();

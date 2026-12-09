@@ -2,6 +2,7 @@ import { del, get, patch, post, put } from './client';
 import type {
   AgeBand,
   AppProfile,
+  ServerFlags,
   AuthResponse,
   Child,
   ChildInput,
@@ -125,6 +126,7 @@ export const Api = {
   registerParent: (input: RegisterParentInput) => post<AuthResponse>('auth/register-parent', { ...input, device_name: 'lisan-mobile' }),
   resendEmail: () => post<{ message?: string }>('auth/email/resend'),
   appProfile: () => unwrap(get<Envelope<AppProfile>>('app-profile')),
+  serverFlags: () => unwrap(get<Envelope<ServerFlags>>('features')),
   children: () => unwrap(get<Envelope<Child[]>>('children')),
   child: (id: number) => unwrap(get<Envelope<Child>>(`children/${id}`)),
   addChild: (input: ChildInput) => unwrap(post<Envelope<Child>>('children', input)),

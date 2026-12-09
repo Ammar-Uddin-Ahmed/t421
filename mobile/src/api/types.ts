@@ -300,6 +300,8 @@ export type ChildProgress = {
   last_read_at: string | null;
   recent: { type: string; surah: number; ayah_from: number; ayah_to: number; occurred_at: string }[];
 };
+/** GET features: effective server flags for this app (backend App\Services\Features). */
+export type ServerFlags = { app: string; flags: Record<string, boolean> };
 export type AppProfile = { variant: string; name: string; accent: string; data_app: boolean | string | null };
 export type RegisterParentInput = { name: string; email: string; password: string; password_confirmation: string };
 /** Reader payloads: all text comes from the server; fields beyond the numbers are read defensively. */

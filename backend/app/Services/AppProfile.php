@@ -22,6 +22,15 @@ class AppProfile
             }
         }
 
+        // The mobile apps share one API host and say which app they are. This hint only narrows what is shown:
+        // server flags can be switched OFF per app but never ON (see App\Services\Features).
+        if ($host !== null && request()->is('api/*')) {
+            $hinted = strtolower((string) request()->header('X-Lisan-App'));
+            if (in_array($hinted, ['pro', 'quran'], true)) {
+                return $hinted;
+            }
+        }
+
         $key = (string) config('lisan.app');
 
         return array_key_exists($key, config('lisan.apps')) ? $key : 'combined';

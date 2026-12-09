@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ChildProfile;
 use App\Models\ChildProgressEvent;
 use App\Services\ConsentService;
+use App\Services\Features;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,7 +51,7 @@ class ParentPortalController extends Controller
             'position' => $child->readingPosition,
             'ayatRead' => (int) $child->progressEvents()->where('type', ChildProgressEvent::TYPE_QURAN_READ)->sum(DB::raw('ayah_to - ayah_from + 1')),
             'events' => $child->progressEvents()->latest('occurred_at')->limit(10)->get(),
-            'readerEnabled' => (bool) config('lisan.features.quran_reader'),
+            'readerEnabled' => app(Features::class)->enabled('quran_reader'),
         ]);
     }
 

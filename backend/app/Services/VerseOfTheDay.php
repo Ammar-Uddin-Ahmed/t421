@@ -17,7 +17,7 @@ class VerseOfTheDay
     public function today(): ?array
     {
         // Off until the scholarly board approves a verse list (owner, 9 Dec 2026): a random pick can land on any verse.
-        if (! config('lisan.features.verse_of_the_day') || ! Schema::hasTable('quran_ayat')) {
+        if (! app(Features::class)->enabled('verse_of_the_day') || ! Schema::hasTable('quran_ayat')) {
             return null;
         }
 

@@ -10,6 +10,7 @@ enum AdminNavigationGroup implements HasLabel
     case Delivery;
     case Finance;
     case People;
+    case Safety;
 
     public function getLabel(): string
     {

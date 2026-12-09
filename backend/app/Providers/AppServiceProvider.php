@@ -4,9 +4,11 @@ namespace App\Providers;
 
 use App\Http\Responses\PanelLoginResponse;
 use App\Services\AppProfile;
+use App\Services\Features;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -18,6 +20,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(LoginResponse::class, PanelLoginResponse::class);
+        // One instance per request (and per queued job), so stored flag rows are read once.
+        $this->app->scoped(Features::class);
     }
 
     /**
@@ -27,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Views only name Alinma Pay while the live gateway is active; the sandbox is a local simulator.
         View::share('usesAlinmaGateway', config('lisan.payments.gateway') === 'alinma');
+
+        // @feature('live_sessions') ... @endfeature: show a link only when its server flag is on for this site.
+        Blade::if('feature', fn (string $key): bool => app(Features::class)->enabled($key));
 
         VerifyEmail::toMailUsing(fn (object $notifiable, string $url): MailMessage => $this->verificationMail($notifiable, $url));
     }

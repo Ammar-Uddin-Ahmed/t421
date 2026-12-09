@@ -96,6 +96,7 @@ class AdminPanelTest extends TestCase
             'invoices' => '/admin/invoices',
             'refunds' => '/admin/refunds',
             'webhook events' => '/admin/payment-webhook-events',
+            'feature flags' => '/admin/feature-flag-audits',
         ])->map(fn (string $url): array => [$url])->all();
     }
 
@@ -133,6 +134,16 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('dir="rtl"', false)
             ->assertSee('lang="ar"', false);
+    }
+
+    public function test_feature_flag_screen_renders_in_arabic_rtl(): void
+    {
+        $this->actingAs($this->admin())
+            ->get('/admin/feature-flag-audits?lang=ar')
+            ->assertOk()
+            ->assertSee('dir="rtl"', false)
+            ->assertSee('مفاتيح الميزات')
+            ->assertSee('تغيير مفتاح');
     }
 
     public function test_login_page_loads_with_language_switcher(): void

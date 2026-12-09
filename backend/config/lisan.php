@@ -78,6 +78,31 @@ return [
         // Verse of the day on the home page and dashboard. OFF until the scholarly board approves a verse list.
         'verse_of_the_day' => (bool) env('LISAN_FEATURE_VERSE_OF_THE_DAY', false),
         'kids_mode' => (bool) env('LISAN_FEATURE_KIDS_MODE', false),
+        // Live video sessions on every surface. OFF until a provider is chosen and counsel has reviewed its data
+        // agreement (plan 20 s12 item 3, gap G-1). Child accounts can never join, whatever this flag says.
+        'live_sessions' => (bool) env('LISAN_FEATURE_LIVE_SESSIONS', false),
+        // Parent sign-up and child-profile creation. OFF until counsel chooses the parent-verification method per
+        // market (plan 20 s13 item 2, gap G-2).
+        'parent_registration' => (bool) env('LISAN_FEATURE_PARENT_REGISTRATION', false),
+        'offline_packs' => (bool) env('LISAN_FEATURE_OFFLINE_PACKS', false),
+        'voice_commands' => (bool) env('LISAN_FEATURE_VOICE_COMMANDS', false),
+    ],
+
+    /*
+     * Every server flag, for the admin screen, the audit log and GET /api/v1/features (F-103). safety_gate = a release
+     * gate from plan 20; turning one on in a live environment needs the owner's written approval.
+     */
+    'flag_info' => [
+        'live_sessions' => ['label' => 'Live video sessions', 'description' => 'Live classes on web and mobile. Child accounts are always refused.', 'safety_gate' => true],
+        'parent_registration' => ['label' => 'Parent sign-up', 'description' => 'Parent accounts and child profiles on web and API.', 'safety_gate' => true],
+        'quran_reader' => ['label' => 'Quran reader', 'description' => 'Reader for child profiles. Off in every release until the board exists.', 'safety_gate' => true],
+        'verse_of_the_day' => ['label' => 'Verse of the day', 'description' => 'Needs a board-approved verse list.', 'safety_gate' => true],
+        'ai_tutor' => ['label' => 'AI tutor', 'description' => 'No AI backend exists. Never for child accounts.', 'safety_gate' => true],
+        'voice_scoring' => ['label' => 'Voice scoring', 'description' => 'Speech practice. Needs the voice data rules (F-091).', 'safety_gate' => true],
+        'kids_mode' => ['label' => 'Kids mode', 'description' => 'Child screens. Shell only.', 'safety_gate' => true],
+        'expert_booking' => ['label' => 'Expert booking', 'description' => 'Shell only, no backend.', 'safety_gate' => false],
+        'offline_packs' => ['label' => 'Offline packs', 'description' => 'Shell only, no backend.', 'safety_gate' => false],
+        'voice_commands' => ['label' => 'Voice commands', 'description' => 'Shell only, no backend.', 'safety_gate' => false],
     ],
 
     'currency' => 'SAR',
