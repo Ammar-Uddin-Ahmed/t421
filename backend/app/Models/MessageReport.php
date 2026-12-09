@@ -19,7 +19,7 @@ class MessageReport extends Model
 
     protected function casts(): array
     {
-        return ['reason' => ReportReason::class, 'reviewed_at' => 'datetime'];
+        return ['reason' => ReportReason::class, 'reviewed_at' => 'datetime', 'message_purged_at' => 'datetime'];
     }
 
     /** The reported message, including one already hidden (soft-deleted). */
