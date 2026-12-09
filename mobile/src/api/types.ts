@@ -303,6 +303,6 @@ export type ChildProgress = {
 export type AppProfile = { variant: string; name: string; accent: string; data_app: boolean | string | null };
 export type RegisterParentInput = { name: string; email: string; password: string; password_confirmation: string };
 /** Reader payloads: all text comes from the server; fields beyond the numbers are read defensively. */
-export type QuranSurah = { number: number; name?: string | null; name_ar?: string | null; name_en?: string | null; ayat_count?: number | null };
-export type QuranAyah = { surah?: number; ayah: number; text: string };
+export type QuranSurah = { surah: number; ayah_count: number; name_ar?: string; name_transliteration?: string; name_en?: string };
+export type QuranAyah = { surah: number; ayah: number; text: string; bismillah: string | null };
 export type ReaderPosition = { surah: number; ayah: number; ayah_from?: number | null } | null;

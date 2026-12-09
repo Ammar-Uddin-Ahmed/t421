@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Api } from '@/api/endpoints';
@@ -13,7 +13,7 @@ import { Button, Card, Text } from '@/ui';
 
 const PAGE = 20;
 
-const surahTitle = (s: QuranSurah, fallback: string) => s.name_ar ?? s.name ?? s.name_en ?? fallback;
+const surahTitle = (s: QuranSurah, fallback: string) => s.name_ar ?? s.name_transliteration ?? s.name_en ?? fallback;
 
 /**
  * Guarded reader. The route is only linked from the child screen when GET quran/surahs succeeds, and it re-probes here:
@@ -62,15 +62,15 @@ export default function Reader() {
         <Text variant="h3" accessibilityRole="header">{t('parent.chooseSurah')}</Text>
         {(surahs.data ?? []).map((s) => (
           <Pressable
-            key={s.number}
+            key={s.surah}
             accessibilityRole="button"
-            accessibilityLabel={surahTitle(s, t('parent.surahN', { n: s.number }))}
+            accessibilityLabel={surahTitle(s, t('parent.surahN', { n: s.surah }))}
             onPress={() => {
-              setPicked({ surah: s.number, from: 1 });
+              setPicked({ surah: s.surah, from: 1 });
               setSavedAyah(null);
             }}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 14, borderRadius: 12, backgroundColor: c.card, opacity: pressed ? 0.85 : 1 })}>
-            <Text tone="muted" style={{ minWidth: 28 }}>{s.number}</Text>
+            <Text tone="muted" style={{ minWidth: 28 }}>{s.surah}</Text>
             <Text quran style={{ flex: 1 }}>{surahTitle(s, '')}</Text>
           </Pressable>
         ))}
@@ -91,8 +91,14 @@ export default function Reader() {
       ) : (
         <Card style={{ gap: 4 }}>
           {list.map((a) => (
+            <View key={a.ayah}>
+            {/* The Bismillah comes only from the imported Tanzil data (QuranAyah.bismillah); nothing is typed here. */}
+            {a.bismillah ? (
+              <Text quran variant="h3" align="center" style={{ writingDirection: 'rtl', paddingVertical: 8 }}>
+                {a.bismillah}
+              </Text>
+            ) : null}
             <Pressable
-              key={a.ayah}
               accessibilityRole="button"
               accessibilityLabel={`${a.ayah}`}
               onPress={() => save(a.ayah)}
@@ -102,6 +108,7 @@ export default function Reader() {
               </Text>
               {savedAyah === a.ayah ? <Text variant="sm" tone="ok">{t('parent.savedPosition')}</Text> : null}
             </Pressable>
+            </View>
           ))}
         </Card>
       )}
