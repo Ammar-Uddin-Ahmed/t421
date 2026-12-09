@@ -9,6 +9,7 @@ use App\Filament\Resources\Lessons\RelationManagers\PhrasesRelationManager;
 use App\Filament\Support\AdminNavigationGroup;
 use App\Models\CourseModule;
 use App\Models\Lesson;
+use App\Support\VideoEmbed;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -89,9 +90,7 @@ class LessonResource extends Resource
                             ->label(__('Content (Arabic)'))
                             ->rows(6)
                             ->extraInputAttributes(['dir' => 'rtl']),
-                        TextInput::make('video_url')
-                            ->label(__('Video URL'))
-                            ->url(),
+                        LessonResource::videoUrlField(),
                         TextInput::make('duration_minutes')
                             ->label(__('Duration (minutes)'))
                             ->required()
@@ -158,5 +157,20 @@ class LessonResource extends Resource
             'create' => CreateLesson::route('/create'),
             'edit' => EditLesson::route('/{record}/edit'),
         ];
+    }
+
+    /** The lesson video link: YouTube, Vimeo or a direct .mp4/.webm file. Normal page links are converted for playback. */
+    public static function videoUrlField(): TextInput
+    {
+        return TextInput::make('video_url')
+            ->label(__('Video URL'))
+            ->maxLength(255)
+            ->placeholder('https://www.youtube.com/watch?v=…')
+            ->helperText(__('Paste a YouTube or Vimeo link, or a direct .mp4 file. Normal page links work.'))
+            ->rule(fn (): \Closure => function (string $attribute, mixed $value, \Closure $fail): void {
+                if (filled($value) && ! VideoEmbed::isValid((string) $value)) {
+                    $fail(__('Use a YouTube or Vimeo link, or a direct .mp4 or .webm file.'));
+                }
+            });
     }
 }

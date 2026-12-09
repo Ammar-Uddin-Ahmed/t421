@@ -12,6 +12,7 @@ use App\Models\LessonPhrase;
 use App\Services\Features;
 use App\Services\GamificationService;
 use App\Services\LearningPathService;
+use App\Support\VideoEmbed;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -61,7 +62,7 @@ class LearningController extends Controller
                     'id' => $l->id,
                     'title' => $l->tr('title'),
                     'content' => $l->tr('content'),
-                    'video_url' => $l->video_url,
+                    'video_url' => VideoEmbed::publicUrl($l->video_url),
                     'duration_minutes' => $l->duration_minutes,
                     'completed' => in_array($l->id, $done, true),
                     'has_quiz' => (bool) $l->quiz?->is_published,
