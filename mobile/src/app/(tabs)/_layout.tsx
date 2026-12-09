@@ -1,7 +1,8 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useTranslation } from 'react-i18next';
 
+import { useAuth } from '@/auth/AuthProvider';
 import { useUnreadCount } from '@/components/MessageButton';
 import { useTheme } from '@/theme';
 import { TabBar, type TabItem } from '@/ui';
@@ -15,6 +16,7 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const paper = useTheme().paper;
   const unread = useUnreadCount();
+  const { user } = useAuth();
 
   const items: TabItem[] = [
     { key: 'learn', label: t('tabs.learn'), icon: 'book' },
@@ -23,6 +25,9 @@ export default function TabsLayout() {
     { key: 'ranks', label: t('tabs.ranks'), icon: 'trophy' },
     { key: 'chat', label: t('tabs.chat'), icon: 'chat', badge: unread || undefined },
   ];
+
+  // Parent accounts use the parent area, not the learner tabs.
+  if (user?.role === 'parent') return <Redirect href="/parent" />;
 
   return (
     <Tabs

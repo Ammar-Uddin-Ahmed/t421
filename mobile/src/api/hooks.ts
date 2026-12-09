@@ -214,3 +214,47 @@ export function usePhraseVariant(phraseId: number | undefined, dialectCode: stri
     staleTime: 60_000,
   });
 }
+
+// Parent area
+export const useChildren = () => {
+  const { user } = useAuth();
+  return useQuery({ queryKey: ['children'], queryFn: Api.children, enabled: !!user });
+};
+export const useChild = (id: number) => useQuery({ queryKey: ['child', id], queryFn: () => Api.child(id), enabled: id > 0 });
+export const useConsent = (id: number) => useQuery({ queryKey: ['consent', id], queryFn: () => Api.consent(id), enabled: id > 0 });
+export const useChildProgress = (id: number) => useQuery({ queryKey: ['child-progress', id], queryFn: () => Api.childProgress(id), enabled: id > 0 });
+
+export function useAddChild() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: Api.addChild, onSuccess: () => qc.invalidateQueries({ queryKey: ['children'] }) });
+}
+
+export function useDeleteChild() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: Api.deleteChild, onSuccess: () => qc.invalidateQueries({ queryKey: ['children'] }) });
+}
+
+export function useGiveConsent(id: number) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (version: string) => Api.giveConsent(id, version), onSuccess: () => qc.invalidateQueries({ queryKey: ['consent', id] }) });
+}
+
+export function useWithdrawConsent(id: number) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: () => Api.withdrawConsent(id), onSuccess: () => qc.invalidateQueries({ queryKey: ['consent', id] }) });
+}
+
+export const useResendEmail = () => useMutation({ mutationFn: Api.resendEmail });
+
+/** Probe of GET quran/surahs: the reader entry point shows only when this succeeds (a 404 means the server flag is off). */
+export function useQuranSurahs() {
+  return useQuery({
+    queryKey: ['quran-surahs'],
+    queryFn: Api.quranSurahs,
+    staleTime: 10 * 60_000,
+    retry: (count, error) => !(error instanceof ApiError) && count < 1,
+  });
+}
+export const useReaderPosition = (id: number) => useQuery({ queryKey: ['reader-position', id], queryFn: () => Api.readerPosition(id), enabled: id > 0, retry: false });
+export const useQuranAyat = (surah: number, from: number, to: number) =>
+  useQuery({ queryKey: ['quran-ayat', surah, from, to], queryFn: () => Api.quranAyat(surah, from, to), enabled: surah > 0, staleTime: 10 * 60_000 });

@@ -73,6 +73,13 @@ export default function Login() {
         <Button label={t('auth.login')} onPress={submit} loading={busy} full size="lg" press />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => router.replace('/register-parent')}>
+          <Text weight="semibold" tone="teal">
+            {t('parent.signUpLink')}
+          </Text>
+        </Pressable>
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
         <Text tone="muted">{t('auth.noAccount')}</Text>
         <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: "center" }} onPress={() => router.replace('/register')}>
           <Text weight="semibold" tone="teal">

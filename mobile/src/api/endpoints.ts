@@ -1,6 +1,16 @@
-import { get, patch, post } from './client';
+import { del, get, patch, post, put } from './client';
 import type {
+  AgeBand,
+  AppProfile,
   AuthResponse,
+  Child,
+  ChildInput,
+  ChildProgress,
+  ConsentStatus,
+  QuranAyah,
+  QuranSurah,
+  ReaderPosition,
+  RegisterParentInput,
   Conversation,
   Course,
   Dialect,
@@ -110,6 +120,27 @@ export const Api = {
   sendMessage: (conversationId: number, body: string) =>
     unwrap(post<Envelope<Message>>(`conversations/${conversationId}/messages`, { body })),
   markRead: (conversationId: number) => post<{ ok: boolean }>(`conversations/${conversationId}/read`),
+
+  // Parent area
+  registerParent: (input: RegisterParentInput) => post<AuthResponse>('auth/register-parent', { ...input, device_name: 'lisan-mobile' }),
+  resendEmail: () => post<{ message?: string }>('auth/email/resend'),
+  appProfile: () => unwrap(get<Envelope<AppProfile>>('app-profile')),
+  children: () => unwrap(get<Envelope<Child[]>>('children')),
+  child: (id: number) => unwrap(get<Envelope<Child>>(`children/${id}`)),
+  addChild: (input: ChildInput) => unwrap(post<Envelope<Child>>('children', input)),
+  updateChild: (id: number, input: Partial<{ nickname: string; age_band: AgeBand }>) => unwrap(put<Envelope<Child>>(`children/${id}`, input)),
+  deleteChild: (id: number) => del<unknown>(`children/${id}`),
+  consent: (id: number) => unwrap(get<Envelope<ConsentStatus>>(`children/${id}/consent`)),
+  giveConsent: (id: number, policyVersion: string) =>
+    post<unknown>(`children/${id}/consent`, { policy_version: policyVersion, guardian_declaration: true, special_category_notice: true }),
+  withdrawConsent: (id: number) => del<unknown>(`children/${id}/consent`),
+  childProgress: (id: number) => unwrap(get<Envelope<ChildProgress>>(`children/${id}/progress`)),
+
+  // Quran reader (hidden: 404 while the server flag is off)
+  quranSurahs: () => unwrap(get<Envelope<QuranSurah[]>>('quran/surahs')),
+  quranAyat: (surah: number, from: number, to: number) => unwrap(get<Envelope<QuranAyah[]>>('quran/ayat', { surah, from, to })),
+  readerPosition: (id: number) => unwrap(get<Envelope<ReaderPosition>>(`children/${id}/reader/position`)),
+  saveReaderPosition: (id: number, input: { surah: number; ayah: number; ayah_from?: number }) => put<unknown>(`children/${id}/reader/position`, input),
 
   // Invoices
   invoices: () => unwrap(get<Envelope<Invoice[]>>('invoices')),

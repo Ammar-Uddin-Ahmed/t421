@@ -1,0 +1,185 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Alert, Platform, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import { ApiError } from '@/api/client';
+import { useChild, useChildProgress, useConsent, useDeleteChild, useGiveConsent, useQuranSurahs, useResendEmail, useWithdrawConsent } from '@/api/hooks';
+import { V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
+import { longDate } from '@/lib/format';
+import { Button, Card, Chip, SettingsRow, Switch, Text } from '@/ui';
+
+function confirm(title: string, message: string, cancel: string): Promise<boolean> {
+  if (Platform.OS === 'web') return Promise.resolve(window.confirm(message));
+  return new Promise((resolve) =>
+    Alert.alert(title, message, [
+      { text: cancel, style: 'cancel', onPress: () => resolve(false) },
+      { text: title, style: 'destructive', onPress: () => resolve(true) },
+    ]),
+  );
+}
+
+export default function ChildDetail() {
+  const { t } = useTranslation();
+  const params = useLocalSearchParams<{ id: string }>();
+  const id = Number(params.id) || 0;
+  const child = useChild(id);
+  const consent = useConsent(id);
+  const progress = useChildProgress(id);
+  const probe = useQuranSurahs();
+  const give = useGiveConsent(id);
+  const withdraw = useWithdrawConsent(id);
+  const del = useDeleteChild();
+  const resend = useResendEmail();
+
+  const [guardian, setGuardian] = useState(false);
+  const [special, setSpecial] = useState(false);
+  const [needsEmail, setNeedsEmail] = useState(false);
+  const [resent, setResent] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const fail = (e: unknown) => {
+    if (e instanceof ApiError && e.status === 403 && (e.body as { code?: string } | undefined)?.code === 'email_unverified') {
+      setNeedsEmail(true);
+      return;
+    }
+    setMessage(e instanceof ApiError && !e.isNetwork ? e.message : t('common.errorBody'));
+  };
+
+  const giveConsent = async () => {
+    setMessage(null);
+    setNeedsEmail(false);
+    if (!consent.data) return;
+    try {
+      await give.mutateAsync(consent.data.current_version);
+      setGuardian(false);
+      setSpecial(false);
+    } catch (e) {
+      fail(e);
+    }
+  };
+
+  const withdrawConsent = async () => {
+    if (!(await confirm(t('parent.withdrawConsent'), t('parent.withdrawConfirm'), t('common.cancel')))) return;
+    setMessage(null);
+    try {
+      await withdraw.mutateAsync();
+    } catch (e) {
+      fail(e);
+    }
+  };
+
+  const resendEmail = async () => {
+    try {
+      await resend.mutateAsync();
+      setResent(true);
+    } catch (e) {
+      fail(e);
+    }
+  };
+
+  const deleteChild = async () => {
+    if (!(await confirm(t('parent.delete'), t('parent.deleteConfirm'), t('common.cancel')))) return;
+    try {
+      await del.mutateAsync(id);
+      router.back();
+    } catch (e) {
+      fail(e);
+    }
+  };
+
+  if (child.isLoading) return <V2Screen edges={[]}><V2Loading /></V2Screen>;
+  if (child.isError || !child.data) return <V2Screen edges={[]}><V2Error error={child.error} onRetry={() => child.refetch()} /></V2Screen>;
+
+  const c = consent.data;
+  const active = !!c?.has_consent && !c.needs_new_version;
+  const statusLabel = active ? t('parent.consentGiven') : c?.withdrawn_at ? t('parent.consentWithdrawn') : t('parent.consentNone');
+
+  return (
+    <V2Screen edges={[]} gap={14} contentStyle={{ paddingBottom: 48 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <Text variant="h2" accessibilityRole="header" style={{ flexShrink: 1 }}>{child.data.nickname}</Text>
+        <Chip tone="dim" label={t('parent.bandYears', { band: child.data.age_band })} />
+      </View>
+
+      {message ? <Text tone="bad" accessibilityLiveRegion="polite">{message}</Text> : null}
+
+      {needsEmail ? (
+        <Card style={{ gap: 10 }}>
+          <Text weight="semibold">{t('parent.emailUnverified')}</Text>
+          <Text variant="sm" tone="muted">{t('parent.emailUnverifiedBody')}</Text>
+          {resent ? <Text variant="sm" tone="ok" accessibilityLiveRegion="polite">{t('parent.resent')}</Text> : null}
+          <Button label={t('parent.resend')} variant="quiet" full loading={resend.isPending} onPress={resendEmail} />
+        </Card>
+      ) : null}
+
+      <Text variant="cap" tone="muted" accessibilityRole="header">{t('parent.consent')}</Text>
+      <Card style={{ gap: 12 }}>
+        {consent.isLoading ? (
+          <V2Loading padded={false} />
+        ) : consent.isError || !c ? (
+          <V2Error error={consent.error} onRetry={() => consent.refetch()} />
+        ) : (
+          <>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <Chip tone={active ? 'ok' : 'gold'} label={statusLabel} />
+              <Text variant="sm" tone="muted">{t('parent.consentVersion', { version: c.current_version })}</Text>
+            </View>
+            {c.needs_new_version ? <Text variant="sm" tone="muted">{t('parent.consentNeedsNew')}</Text> : null}
+            {active ? (
+              <Button label={t('parent.withdrawConsent')} variant="quiet" full loading={withdraw.isPending} onPress={withdrawConsent} />
+            ) : (
+              <>
+                <SettingsRow label={t('parent.guardianDeclaration')} trailing={<Switch value={guardian} onValueChange={setGuardian} label={t('parent.guardianDeclaration')} />} />
+                <SettingsRow label={t('parent.specialCategory')} trailing={<Switch value={special} onValueChange={setSpecial} label={t('parent.specialCategory')} />} />
+                <Button label={t('parent.giveConsent')} full disabled={!guardian || !special} loading={give.isPending} onPress={giveConsent} />
+              </>
+            )}
+          </>
+        )}
+      </Card>
+
+      <Text variant="cap" tone="muted" accessibilityRole="header">{t('parent.progress')}</Text>
+      <Card style={{ gap: 8 }}>
+        {progress.isLoading ? (
+          <V2Loading padded={false} />
+        ) : progress.isError || !progress.data ? (
+          <V2Error error={progress.error} onRetry={() => progress.refetch()} />
+        ) : (
+          <>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+              <Text tone="muted">{t('parent.ayatRead')}</Text>
+              <Text weight="semibold">{progress.data.ayat_read}</Text>
+            </View>
+            <Text variant="sm" tone="muted">
+              {progress.data.last_read_at ? t('parent.lastRead', { date: longDate(progress.data.last_read_at) }) : t('parent.neverRead')}
+            </Text>
+            {progress.data.recent.length > 0 ? (
+              <View style={{ gap: 4, marginTop: 4 }}>
+                <Text variant="cap" tone="muted">{t('parent.recent')}</Text>
+                {progress.data.recent.map((r, i) => (
+                  <Text key={`${r.occurred_at}-${i}`} variant="sm">
+                    {t('parent.recentItem', { surah: r.surah, from: r.ayah_from, to: r.ayah_to })} · {longDate(r.occurred_at)}
+                  </Text>
+                ))}
+              </View>
+            ) : null}
+          </>
+        )}
+      </Card>
+
+      {probe.isSuccess ? (
+        <Button
+          label={t('parent.openReader')}
+          icon="book"
+          full
+          disabled={!active}
+          onPress={() => router.push({ pathname: '/parent/reader/[id]', params: { id: String(id) } })}
+        />
+      ) : null}
+      {probe.isSuccess && !active ? <Text variant="sm" tone="muted">{t('parent.consentRequired')}</Text> : null}
+
+      <Button label={t('parent.deleteChild')} icon="x" variant="quiet" full loading={del.isPending} onPress={deleteChild} />
+    </V2Screen>
+  );
+}

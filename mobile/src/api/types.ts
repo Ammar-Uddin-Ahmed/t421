@@ -281,3 +281,28 @@ export type Phrase = {
   words: PhraseWord[];
 };
 export type LessonPhrases = { lesson_id: number; dialect: string; available_dialects: string[]; phrases: Phrase[] };
+
+// Parent area, child profiles, consent and the (flag-hidden) Quran reader.
+export type AgeBand = '3-5' | '6-8' | '9-12' | '13-15' | '16-17';
+export const AGE_BANDS: AgeBand[] = ['3-5', '6-8', '9-12', '13-15', '16-17'];
+export type Child = { id: number; nickname: string; age_band: AgeBand; locale: string | null; show_on_leaderboard: boolean };
+export type ChildInput = { nickname: string; age_band: AgeBand };
+export type ConsentStatus = {
+  current_version: string;
+  has_consent: boolean;
+  method: string | null;
+  consented_at: string | null;
+  withdrawn_at: string | null;
+  needs_new_version: boolean;
+};
+export type ChildProgress = {
+  ayat_read: number;
+  last_read_at: string | null;
+  recent: { type: string; surah: number; ayah_from: number; ayah_to: number; occurred_at: string }[];
+};
+export type AppProfile = { variant: string; name: string; accent: string; data_app: boolean | string | null };
+export type RegisterParentInput = { name: string; email: string; password: string; password_confirmation: string };
+/** Reader payloads: all text comes from the server; fields beyond the numbers are read defensively. */
+export type QuranSurah = { number: number; name?: string | null; name_ar?: string | null; name_en?: string | null; ayat_count?: number | null };
+export type QuranAyah = { surah?: number; ayah: number; text: string };
+export type ReaderPosition = { surah: number; ayah: number; ayah_from?: number | null } | null;
