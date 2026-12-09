@@ -63,9 +63,11 @@ class ScholarProfileResource extends Resource
     {
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with('user'))
+            // Newest first, so newly appointed scholars waiting for their check are at the top.
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('display_name')->label(__('Name'))->searchable(),
-                TextColumn::make('user.email')->label(__('Email')),
+                TextColumn::make('user.email')->label(__('Email'))->searchable(),
                 TextColumn::make('madhhab')->label(__('School'))->badge()->placeholder('—'),
                 TextColumn::make('specialisations')->label(__('Specialisations'))->badge(),
                 TextColumn::make('board_role')->label(__('Board'))->placeholder('—'),

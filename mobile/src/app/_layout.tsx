@@ -74,6 +74,8 @@ function RootNavigator() {
         <Stack.Screen name="quiz/[lessonId]" options={{ title: t('play.quizTitle') }} />
         <Stack.Screen name="leaderboard" options={{ headerShown: false }} />
         <Stack.Screen name="parent/index" options={{ headerShown: false }} />
+        <Stack.Screen name="content/[id]" options={{ title: t('content.title') }} />
+        <Stack.Screen name="ask-a-scholar" options={{ title: t('scholar.title') }} />
         <Stack.Screen name="parent/add" options={{ title: t('parent.addChild') }} />
         <Stack.Screen name="parent/[id]" options={{ title: t('parent.childTitle') }} />
         <Stack.Screen name="parent/reader/[id]" options={{ title: t('parent.reader') }} />

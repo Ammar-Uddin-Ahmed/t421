@@ -834,5 +834,6 @@
     "Approved": "معتمد",
     "Published": "منشور",
     "Withdrawn": "مسحوب",
-    "Reviewed by": "راجعه"
+    "Reviewed by": "راجعه",
+    "You have already reviewed this version.": "لقد راجعت هذا الإصدار من قبل."
 }

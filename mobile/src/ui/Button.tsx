@@ -103,6 +103,7 @@ export function Button({
     <Pressable
       testID={testID}
       onPress={off ? undefined : onPress}
+      disabled={off}
       role="button"
       accessibilityLabel={accessibilityLabel ?? label}
       aria-disabled={off} aria-busy={loading}

@@ -1,0 +1,20 @@
+# F-039 / F-066: published content shows its reviewers and can be reported (runner publishes a TEST item first).
+appId: ${APP_ID}
+---
+- runFlow: _login.yaml
+- openLink: ${SCHEME}://content/${CONTENT_ID}
+- extendedWaitUntil:
+    visible: "Reviewed by"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Send the report"
+- tapOn: "Source or reference"
+- tapOn:
+    text: "What is wrong\?"
+    index: 1
+- inputText: "NATIVE TEST: the reference looks wrong"
+- hideKeyboard
+- tapOn: "Send the report"
+- extendedWaitUntil:
+    visible: "Thank you. Scholars will review your report."
+    timeout: 15000

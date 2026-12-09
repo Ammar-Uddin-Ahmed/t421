@@ -4,6 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { useFeature } from '@/lib/useFeature';
+
 import { Api } from '@/api/endpoints';
 
 import { ApiError } from '@/api/client';
@@ -117,6 +119,8 @@ export default function Profile() {
   const learnerType = user?.profile?.learner_type ?? null;
   const preferredTrackId = user?.profile?.preferred_track_id ?? null;
   const dialectId = user?.profile?.dialect_id ?? null;
+  // F-061: Ask a scholar, for adults only, while its server flag is on.
+  const askScholar = useFeature('scholar_questions') && !user?.is_minor;
   const showOnLeaderboard = user?.profile?.show_on_leaderboard ?? false; // F-081: opt-in
   const quietMode = user?.profile?.quiet_mode ?? false;
   const graceEnabled = user?.profile?.grace_days_enabled ?? true;
@@ -371,6 +375,7 @@ export default function Profile() {
         </Card>
       )}
 
+      {askScholar ? <SettingsRow label={t('scholar.title')} onPress={() => router.push('/ask-a-scholar')} /> : null}
       <Button label={t('profile.logout')} icon="logout" variant="quiet" full onPress={doLogout} />
       <Button label={t('profile.logoutEverywhere')} variant="quiet" full onPress={doLogoutEverywhere} />
       {__DEV__ ? <Button label="UI kit (dev only)" icon="grid" variant="quiet" full onPress={() => router.push('/ui-kit')} /> : null}

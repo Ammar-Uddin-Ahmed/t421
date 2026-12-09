@@ -1,0 +1,96 @@
+import { useQuery } from '@tanstack/react-query';
+import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import { ApiError } from '@/api/client';
+import { Api } from '@/api/endpoints';
+import { FeatureGate } from '@/components/FeatureGate';
+import { V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
+import { Button, Card, Chip, Text, TextField } from '@/ui';
+
+const CATEGORIES = ['wording', 'source', 'translation', 'grading', 'other'] as const;
+
+/**
+ * Published religious content (board tooling, both apps): the text as the scholars approved it, its source and
+ * attribution, who reviewed this version and when, the change log, and a way to report an error. Opens only while the
+ * religious_content server flag is on; the server also refuses anything not published.
+ */
+export default function GuardedContent() {
+  return (
+    <FeatureGate name="religious_content" fallback="/">
+      <ContentScreen />
+    </FeatureGate>
+  );
+}
+
+function ContentScreen() {
+  const { t } = useTranslation();
+  const params = useLocalSearchParams<{ id: string }>();
+  const id = Number(params.id) || 0;
+  const item = useQuery({ queryKey: ['content', id], queryFn: () => Api.content(id), enabled: id > 0, retry: false });
+  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('wording');
+  const [note, setNote] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (item.isLoading) return <V2Screen edges={[]}><V2Loading /></V2Screen>;
+  if (item.isError || !item.data) return <V2Screen edges={[]}><V2Error error={item.error} onRetry={() => item.refetch()} /></V2Screen>;
+  const c = item.data;
+
+  const report = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = await Api.reportContent(id, category, note.trim());
+      setMessage(res.message);
+      setNote('');
+    } catch (e) {
+      setMessage(e instanceof ApiError && !e.isNetwork ? (e.field('note') ?? e.message) : t('common.errorBody'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <V2Screen edges={[]} gap={14} contentStyle={{ paddingBottom: 48 }}>
+      {c.is_demo ? <Chip tone="gold" label={t('content.demo')} /> : null}
+      <Text role="heading" variant="h2">{c.title}</Text>
+      <Card>
+        <Text style={{ lineHeight: 28 }}>{c.text}</Text>
+      </Card>
+      {c.source ? (
+        <Card style={{ gap: 4 }}>
+          <Text weight="semibold">{t('content.source')}</Text>
+          <Text>{[c.source.name, c.source.edition, c.source.reference].filter(Boolean).join(' · ')}</Text>
+          <Text variant="sm" tone="muted">{c.source.attribution}</Text>
+          {c.hadith ? <Text>{t('content.grade', { grade: c.hadith.grade, authority: c.hadith.grading_authority })}</Text> : null}
+        </Card>
+      ) : null}
+      <Card style={{ gap: 4 }}>
+        <Text weight="semibold">{t('content.reviewedBy')}</Text>
+        {c.reviewed_by.map((r, i) => (
+          <Text key={i}>{[r.name, r.date].filter(Boolean).join(' · ')}</Text>
+        ))}
+      </Card>
+      <Card style={{ gap: 4 }}>
+        <Text weight="semibold">{t('content.changes')}</Text>
+        {c.changes.map((ch) => (
+          <Text key={ch.version} variant="sm" tone="muted">{t('content.version', { n: ch.version })} · {ch.date} · {ch.note}</Text>
+        ))}
+      </Card>
+      <Card style={{ gap: 10 }}>
+        <Text weight="semibold">{t('content.report')}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {CATEGORIES.map((k) => (
+            <Chip key={k} label={t(`content.category.${k}`)} selected={category === k} onPress={() => setCategory(k)} />
+          ))}
+        </View>
+        <TextField label={t('content.whatIsWrong')} value={note} onChangeText={setNote} />
+        <Button label={t('content.sendReport')} variant="quiet" onPress={report} loading={busy} disabled={note.trim().length < 10} />
+        {message ? <Text role="alert" weight="semibold">{message}</Text> : null}
+      </Card>
+    </V2Screen>
+  );
+}

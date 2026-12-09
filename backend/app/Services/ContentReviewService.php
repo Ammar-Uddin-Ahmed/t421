@@ -99,6 +99,9 @@ class ContentReviewService
         if ($decision !== 'approve' && blank($note)) {
             throw ValidationException::withMessages(['note' => __('Explain what needs to change.')]);
         }
+        if (ContentApproval::query()->where('content_item_id', $item->id)->where('version', $item->version)->where('scholar_profile_id', $scholar->id)->exists()) {
+            throw ValidationException::withMessages(['scholar' => __('You have already reviewed this version.')]);
+        }
         if ($school !== null && $scholar->madhhab !== $school) {
             throw ValidationException::withMessages(['school' => __('A scholar can only speak for their own school.')]);
         }

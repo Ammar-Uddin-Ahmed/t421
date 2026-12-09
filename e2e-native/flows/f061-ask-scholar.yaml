@@ -1,0 +1,17 @@
+# F-061: an adult asks a scholar from Me (runner switches scholar_questions on first).
+appId: ${APP_ID}
+---
+- runFlow: _login.yaml
+- tapOn: "Me"
+- scrollUntilVisible:
+    element: "Ask a scholar"
+- tapOn: "Ask a scholar"
+- tapOn:
+    text: "Your question"
+    index: 1
+- inputText: "NATIVE TEST question for a scholar"
+- hideKeyboard
+- tapOn: "Send the question"
+- extendedWaitUntil:
+    visible: "Waiting for a scholar"
+    timeout: 15000

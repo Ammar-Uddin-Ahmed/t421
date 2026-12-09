@@ -152,6 +152,15 @@ class BoardWorkflowTest extends TestCase
         $this->reviews()->review($own, $author, 'approve');
     }
 
+    public function test_a_scholar_reviews_each_version_only_once(): void
+    {
+        $item = $this->item();
+        $this->reviews()->submit($item, $this->admin);
+        $scholar = $this->scholar();
+        $this->reviews()->review($item, $scholar, 'approve');
+        $this->expectValidation(fn () => $this->reviews()->review($item->fresh(), $scholar, 'approve'));
+    }
+
     public function test_a_change_request_sends_the_item_back_and_needs_a_note(): void
     {
         $item = $this->item();

@@ -303,6 +303,22 @@ export type ChildProgress = {
   recent: { type: string; surah: number; ayah_from: number; ayah_to: number; occurred_at: string }[];
 };
 /** GET features: effective server flags for this app (backend App\Services\Features). */
+/** Published religious content (board tooling): approved text with its source, reviewers and change log. */
+export type ReligiousContent = {
+  id: number;
+  area: string;
+  title: string;
+  text: string;
+  schools: string[] | null;
+  hadith: { reference: string | null; grade: string; grading_authority: string | null } | null;
+  source: { name: string; edition: string | null; attribution: string; reference: string | null } | null;
+  reviewed_by: { name: string | null; school: string | null; date: string | null }[];
+  version: number;
+  published_at: string | null;
+  changes: { version: number; date: string | null; note: string | null }[];
+  is_demo: boolean;
+};
+export type ScholarQuestion = { id: number; question: string; status: string; answer: string | null; declined_reason: string | null; asked_at: string | null; answered_at: string | null };
 export type ServerFlags = { app: string; flags: Record<string, boolean> };
 export type AppProfile = { variant: string; name: string; accent: string; data_app: boolean | string | null };
 export type RegisterParentInput = { name: string; email: string; password: string; password_confirmation: string };

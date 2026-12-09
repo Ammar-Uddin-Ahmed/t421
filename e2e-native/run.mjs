@@ -54,6 +54,16 @@ const cases = [
   },
   { flow: 'f093-ai-child.yaml', setup: () => { flag('ai_tutor', true); return { EMAIL: learner('9-12') }; }, after: () => flag('ai_tutor', false) },
   { flow: 'd5-age.yaml', setup: () => ({ EMAIL: email('native-young') }) },
+  { flow: 'f061-ask-scholar.yaml', setup: () => { flag('scholar_questions', true); return { EMAIL: learner() }; }, after: () => flag('scholar_questions', false) },
+  {
+    flow: 'f066-content-report.yaml',
+    setup: () => {
+      flag('religious_content', true);
+      const id = tinker(`$admin=App\Models\User::where('email','admin@lisan.test')->first();$svc=app(App\Services\ScholarService::class);$r=app(App\Services\ContentReviewService::class);$i=$r->create(['area'=>'akhlaq','title_en'=>'NATIVE TEST ITEM','body'=>['en'=>'TEST BODY, not religious text'],'is_demo'=>true],$admin);$r->submit($i,$admin);foreach([1,2] as $n){$u=App\Models\User::create(['name'=>'Native Test Scholar','email'=>'native-scholar-'.uniqid().'@e2e.test','password'=>'x']);$p=$svc->register($u,['display_name'=>'Native Test Scholar '.$n,'specialisations'=>['aqidah'],'qualifications'=>'TEST'],$admin);$svc->verify($p,$admin,'TEST evidence');$r->review($i->fresh(),$u->fresh(),'approve');}$r->publish($i->fresh(),$admin);echo $i->id;`);
+      return { EMAIL: learner(), CONTENT_ID: id };
+    },
+    after: () => flag('religious_content', false),
+  },
 ];
 
 const only = process.argv.slice(2);
