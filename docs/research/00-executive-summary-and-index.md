@@ -72,12 +72,12 @@ The phased plan, vertical slice and Phase 0 backlog are in `docs/plan/20-revised
 
 **Still open:**
 1. **Scholarly board membership** and the independent chair (blocks all religious content). Selection criteria drafted for review (file 35).
-1a. **Live-video fix design** (file 34): hosting option A or B, and agreement before Phase 1. Also: whether real children use live sessions today (file 34 s9 has the quickest safe step).
+1a. **Live-video fix design** (file 34): join-flow design confirmed by the owner 2026-12-09; provider not confirmed (leading candidate 8x8 JaaS, fallback Whereby, pending written answers). Release gate: no live-session feature ships until a provider is chosen and counsel has reviewed its DPA. Phase 1 is unblocked (no video in the slice). Whether real children use live sessions today is unknown; the owner treats it as yes (file 34 s9).
 2. **Prophet and Companion depiction policy** for kids' stories (board).
 3. **First markets, pilot schools, team size, target date** (decision 9; does not block Phase 0).
 4. **Approval of each licence request message** in file 27 before anything is sent (the owner is reviewing them; none sent).
 5. **Budget inputs** to replace the scenario assumptions in file 15 (decision 9 undecided; every number stays labelled an assumption).
-6. **Counsel review** of files 13, 30 and 31 and of prizes and gifts per market.
+6. **Counsel review** of files 13, 30 and 31, of prizes and gifts per market, and of the chosen live-video provider's data-processing agreement, sub-processor list and terms (child end users, data location, our markets; see file 34 s2).
 
 ## 7. Top risks
 
@@ -97,3 +97,4 @@ It does not show that any app lacks a feature, only that we did not find it. It 
 ## Change log
 - 2026-12-09: added finding 11 from file 33 (our own build); file 07 'Our build' column rebuilt; file 33 added to the index.
 - 2026-12-09: owner decisions after file 33 recorded; files 34 and 35 added to the index; verification result added.
+- 2026-12-09: file 34 join-flow design confirmed; provider status and live-session release gate recorded; counsel list now includes the video provider's DPA.
