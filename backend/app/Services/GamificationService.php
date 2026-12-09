@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Enums\AgeBand;
+use App\Enums\EnrollmentStatus;
+use App\Enums\LearnerType;
 use App\Enums\UserRole;
 use App\Models\Lesson;
 use App\Models\LessonPhrase;
@@ -322,8 +324,13 @@ class GamificationService
      *
      * @return array<int, array{rank: int, name: string, points: int, level: int, is_me: bool}>
      */
-    public function leaderboard(User $me, bool $weekly = false): array
+    public function leaderboard(User $me, bool $weekly = false, ?string $trackCode = null): array
     {
+        // F-081: a child account gets no leaderboard at all (age banding: only adults are ranked, among adults).
+        if ($me->isMinor()) {
+            return [];
+        }
+
         $size = (int) config('lisan.gamification.leaderboard_size');
 
         $points = $weekly
@@ -336,8 +343,17 @@ class GamificationService
             ->where('student_profiles.show_on_leaderboard', true)
             ->where('users.is_active', true)
             ->where('users.role', UserRole::Student->value)
-            // Safety: learners in a child age band are never listed, whatever their setting says.
+            // Safety: learners in a child age band, or who said they are a child, are never listed, whatever their setting says.
             ->where(fn ($q) => $q->whereNull('student_profiles.age_band')->orWhereNotIn('student_profiles.age_band', AgeBand::childValues()))
+            ->where(fn ($q) => $q->whereNull('student_profiles.learner_type')->orWhere('student_profiles.learner_type', '!=', LearnerType::Child->value))
+            // Leaderboards are kept per app (plan 20 s2): on a single-app site only learners of that app's track are ranked.
+            ->when($trackCode, fn ($q) => $q->whereExists(fn ($e) => $e->selectRaw('1')
+                ->from('enrollments')
+                ->join('courses', 'courses.id', '=', 'enrollments.course_id')
+                ->join('tracks', 'tracks.id', '=', 'courses.track_id')
+                ->whereColumn('enrollments.user_id', 'users.id')
+                ->where('enrollments.status', EnrollmentStatus::Active->value)
+                ->where('tracks.code', $trackCode)))
             ->orderByDesc('scores.points')
             ->orderBy('users.id')
             ->limit($size)

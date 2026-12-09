@@ -160,6 +160,9 @@ class WebGamificationTest extends TestCase
         $this->profileOf($hidden)->update(['show_on_leaderboard' => false]);
         $this->actingAs($other)->post(route('learn.complete', [$otherEnrollment, $lesson]));
         $this->actingAs($me)->post(route('learn.complete', [$myEnrollment, $lesson]));
+        // Listing is opt-in (F-081).
+        $this->profileOf($other)->update(['show_on_leaderboard' => true]);
+        $this->profileOf($me)->update(['show_on_leaderboard' => true]);
 
         // Other learners appear as "First L." only; opted-out learners do not appear at all.
         $this->get(route('leaderboard'))

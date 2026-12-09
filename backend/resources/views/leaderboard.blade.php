@@ -21,6 +21,12 @@
         <div class="relative mx-auto max-w-[1040px] px-4 pt-12 text-center sm:px-8 lg:pt-16">
             <p class="ornament mx-auto text-[13px] font-semibold uppercase tracking-[0.12em] !text-gold">{{ __('Level :level', ['level' => $progress['level']]) }}</p>
             <h1 class="mt-4 text-[40px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[54px]">{{ __('Leaderboard') }}</h1>
+            {{-- F-081: listing is opt-in, and child accounts have no leaderboard --}}
+            @if (! ($available ?? true))
+                <p class="mx-auto mt-4 max-w-[560px] text-[15px] text-white/85" role="status">{{ __('The leaderboard is for adult learners. Keep learning: your points and level still grow.') }}</p>
+            @elseif (! ($optedIn ?? false))
+                <p class="mx-auto mt-4 max-w-[560px] text-[15px] text-white/85">{{ __('You are not listed. Only learners who choose to appear are shown.') }} <a href="{{ route('account') }}" class="font-semibold text-gold underline-offset-4 hover:underline">{{ __('Change this in your account') }}</a></p>
+            @endif
 
             <nav class="mx-auto mt-6 inline-flex rounded-full bg-white/10 p-1.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.15)]" aria-label="{{ __('Leaderboard') }}">
                 @foreach ([['all', __('All time')], ['week', __('This week')]] as [$value, $label])

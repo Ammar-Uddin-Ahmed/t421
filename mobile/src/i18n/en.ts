@@ -135,6 +135,8 @@ const en = {
     emptyBody: 'Enrol in a course and your next lesson will appear here.',
   },
   ranks: {
+    adultsOnlyTitle: 'For adult learners',
+    adultsOnlyBody: 'The leaderboard is for adult learners. Keep learning: your points and level still grow.',
     subtitle: 'Weekly and all-time ranks',
     emptyTitle: 'Be the first on the board',
     emptyBody: 'Complete a lesson to earn points.',

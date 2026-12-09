@@ -114,7 +114,7 @@ export default function Profile() {
   const learnerType = user?.profile?.learner_type ?? null;
   const preferredTrackId = user?.profile?.preferred_track_id ?? null;
   const dialectId = user?.profile?.dialect_id ?? null;
-  const showOnLeaderboard = user?.profile?.show_on_leaderboard ?? true;
+  const showOnLeaderboard = user?.profile?.show_on_leaderboard ?? false; // F-081: opt-in
   const quietMode = user?.profile?.quiet_mode ?? false;
   const graceEnabled = user?.profile?.grace_days_enabled ?? true;
   const teacherPref = user?.profile?.teacher_gender_preference ?? 'any';

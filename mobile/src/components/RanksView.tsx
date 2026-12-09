@@ -65,6 +65,11 @@ export function RanksView({ back = false }: { back?: boolean }) {
             <V2Loading />
           ) : board.isError && !board.data ? (
             <V2Error error={board.error} onRetry={() => board.refetch()} />
+          ) : board.data?.available === false ? (
+            // F-081: child accounts have no leaderboard.
+            <Card style={{ alignItems: 'center', gap: 4, paddingVertical: 28 }}>
+              <V2Empty icon="trophy" title={t('ranks.adultsOnlyTitle')} body={t('ranks.adultsOnlyBody')} />
+            </Card>
           ) : entries.length === 0 ? (
             <Card style={{ alignItems: 'center', gap: 4, paddingVertical: 28 }}>
               <V2Empty

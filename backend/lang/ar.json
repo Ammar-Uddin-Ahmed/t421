@@ -605,5 +605,8 @@
     "You cannot send messages in this conversation.": "لا يمكنك إرسال رسائل في هذه المحادثة.",
     "You cannot block yourself.": "لا يمكنك حظر نفسك.",
     "You cannot report your own message.": "لا يمكنك الإبلاغ عن رسالتك.",
-    "This feature is not available for child accounts yet.": "هذه الميزة غير متاحة لحسابات الأطفال بعد."
+    "This feature is not available for child accounts yet.": "هذه الميزة غير متاحة لحسابات الأطفال بعد.",
+    "The leaderboard is for adult learners. Keep learning: your points and level still grow.": "لوحة المتصدرين للمتعلمين البالغين. واصل التعلّم: نقاطك ومستواك يستمران في النمو.",
+    "You are not listed. Only learners who choose to appear are shown.": "أنت غير مُدرَج. لا يظهر إلا المتعلمون الذين يختارون الظهور.",
+    "Change this in your account": "غيّر ذلك من حسابك"
 }

@@ -212,9 +212,10 @@ class GamificationApiTest extends TestCase
         [$me, $enrollment] = $this->enrolledLearner(User::factory()->student()->create(['name' => 'Amina Yusuf Khan']));
         [$hidden] = $this->enrolledLearner(User::factory()->student()->create(['name' => 'Hidden Child']), $enrollment);
         [$top] = $this->enrolledLearner(User::factory()->student()->create(['name' => 'Omar']), $enrollment);
-        $me->studentProfile()->create(['total_points' => 50]);
+        // Listing is opt-in (F-081): the two listed learners chose to appear.
+        $me->studentProfile()->create(['total_points' => 50, 'show_on_leaderboard' => true]);
         $hidden->studentProfile()->create(['total_points' => 500, 'show_on_leaderboard' => false]);
-        $top->studentProfile()->create(['total_points' => 120]);
+        $top->studentProfile()->create(['total_points' => 120, 'show_on_leaderboard' => true]);
 
         $response = $this->actingAs($me, 'sanctum')->getJson('/api/v1/leaderboard')->assertOk();
 
@@ -234,6 +235,7 @@ class GamificationApiTest extends TestCase
 
         Carbon::setTestNow('2026-11-01 10:00:00');
         $this->completeLesson($user, $enrollment, $lesson)->assertOk();
+        $user->studentProfile()->update(['show_on_leaderboard' => true]);
 
         Carbon::setTestNow('2026-12-01 10:00:00');
         $this->actingAs($user, 'sanctum')->getJson('/api/v1/leaderboard?period=week')

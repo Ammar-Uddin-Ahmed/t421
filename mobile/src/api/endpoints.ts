@@ -107,7 +107,7 @@ export const Api = {
     post<QuizResult>(`lessons/${lessonId}/quiz/attempts`, { answers }),
   progress: () => unwrap(get<Envelope<ProgressSummary>>('me/progress')),
   leaderboard: (period: LeaderboardPeriod) =>
-    get<Envelope<{ period: LeaderboardPeriod; entries: LeaderboardEntry[] }>>('leaderboard', { period }).then((r) => r.data),
+    get<Envelope<{ period: LeaderboardPeriod; entries: LeaderboardEntry[]; available?: boolean; opted_in?: boolean }>>('leaderboard', { period }).then((r) => r.data),
 
   // Live
   liveSessions: (scope: 'upcoming' | 'past') => unwrap(get<Envelope<LiveSession[]>>('live-sessions', { scope })),
