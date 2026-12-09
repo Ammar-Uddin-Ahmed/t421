@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\CheckoutController;
 use App\Http\Controllers\Api\V1\ChildController;
+use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\DialectController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\LearningController;
@@ -35,6 +36,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         // Guardian-child profiles (parents only; authorised by ChildProfilePolicy)
         Route::apiResource('children', ChildController::class)->parameters(['children' => 'child']);
+
+        Route::get('children/{child}/consent', [ConsentController::class, 'show'])->name('children.consent.show');
+        Route::post('children/{child}/consent', [ConsentController::class, 'store'])->name('children.consent.store');
+        Route::delete('children/{child}/consent', [ConsentController::class, 'destroy'])->name('children.consent.destroy');
+        Route::post('auth/email/resend', [AuthController::class, 'resendVerification'])->middleware('throttle:3,1')->name('auth.email.resend');
 
         // Orders & payments (Alinma Pay hosted checkout)
         Route::get('orders', [CheckoutController::class, 'index'])->name('orders.index');

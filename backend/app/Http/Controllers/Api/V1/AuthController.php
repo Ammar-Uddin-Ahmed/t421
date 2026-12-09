@@ -68,7 +68,18 @@ class AuthController extends Controller
             'locale' => $data['locale'] ?? app()->getLocale(),
         ]);
 
+        $user->sendEmailVerificationNotification();
+
         return $this->tokenResponse($user, $data['device_name'] ?? 'mobile', 201);
+    }
+
+    public function resendVerification(Request $request): JsonResponse
+    {
+        if (! $request->user()->hasVerifiedEmail()) {
+            $request->user()->sendEmailVerificationNotification();
+        }
+
+        return response()->json(['message' => 'ok']);
     }
 
     public function login(Request $request): JsonResponse

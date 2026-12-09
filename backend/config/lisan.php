@@ -31,6 +31,14 @@ return [
         'sequential_unlock' => (bool) env('LISAN_SEQUENTIAL_UNLOCK', true),
     ],
 
+    /*
+     * Parent consent. The version is bumped whenever the consent text changes; consent given for an older version
+     * stops counting and the parent is asked again. The text is a DRAFT for counsel (docs/research/31).
+     */
+    'consent' => [
+        'version' => env('LISAN_CONSENT_VERSION', '2026-12-draft-1'),
+    ],
+
     // Features the brief calls "Later": all off until built.
     'features' => [
         'voice_scoring' => (bool) env('LISAN_FEATURE_VOICE_SCORING', false),

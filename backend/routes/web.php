@@ -15,6 +15,7 @@ use App\Http\Controllers\Web\PaymentWebhookController;
 use App\Http\Controllers\Web\QuizController;
 use App\Http\Controllers\Web\SandboxPaymentController;
 use App\Http\Controllers\Web\TeachController;
+use App\Http\Controllers\Web\VerifyEmailController;
 use App\Livewire\ChatRoom;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +40,7 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 });
+Route::get('/email/verify/{id}/{hash}', VerifyEmailController::class)->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Payment provider callbacks (no session / CSRF)

@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Enums\AgeBand;
+use App\Services\ConsentService;
 use Database\Factories\ChildProfileFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ChildProfile extends Model
 {
@@ -28,6 +30,17 @@ class ChildProfile extends Model
             'age_band' => AgeBand::class,
             'show_on_leaderboard' => 'boolean',
         ];
+    }
+
+    public function consents(): HasMany
+    {
+        return $this->hasMany(GuardianConsent::class);
+    }
+
+    /** Active consent for the current policy version, not withdrawn. Anything that touches a child's data needs it. */
+    public function hasActiveConsent(): bool
+    {
+        return app(ConsentService::class)->activeFor($this) !== null;
     }
 
     public function guardian(): BelongsTo
