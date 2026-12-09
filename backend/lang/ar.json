@@ -573,5 +573,21 @@
     "All rights reserved.": "جميع الحقوق محفوظة.",
     "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "إذا واجهت مشكلة في الضغط على زر \":actionText\"، فانسخ الرابط أدناه والصقه في متصفحك:",
     "Adding children is paused while we finish parent verification.": "إضافة الأطفال متوقفة مؤقتًا حتى نُكمل التحقق من أولياء الأمور.",
-    "Live classes are not available for child accounts.": "الحصص المباشرة غير متاحة لحسابات الأطفال."
+    "Live classes are not available for child accounts.": "الحصص المباشرة غير متاحة لحسابات الأطفال.",
+    "Forgot your password?": "نسيت كلمة المرور؟",
+    "Enter your email and we will send you a link to choose a new password. The link works once and expires in 60 minutes.": "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة. يعمل الرابط مرة واحدة وتنتهي صلاحيته خلال 60 دقيقة.",
+    "Send the reset link": "أرسل رابط إعادة التعيين",
+    "Back to log in": "العودة إلى تسجيل الدخول",
+    "Choose a new password": "اختر كلمة مرور جديدة",
+    "At least 8 characters. After saving, you will be signed out on every device.": "8 أحرف على الأقل. بعد الحفظ سيتم تسجيل خروجك من جميع الأجهزة.",
+    "New password": "كلمة المرور الجديدة",
+    "Confirm the new password": "أكّد كلمة المرور الجديدة",
+    "Save the new password": "احفظ كلمة المرور الجديدة",
+    "If that email has an account, we have sent a link to reset the password.": "إذا كان لهذا البريد حساب، فقد أرسلنا رابطًا لإعادة تعيين كلمة المرور.",
+    "Your password has been changed. Please log in again on every device.": "تم تغيير كلمة المرور. يرجى تسجيل الدخول من جديد على كل جهاز.",
+    "This reset link is invalid or has expired. Please ask for a new one.": "رابط إعادة التعيين غير صالح أو انتهت صلاحيته. يرجى طلب رابط جديد.",
+    "Reset your :site password": "أعد تعيين كلمة مرور :site",
+    "We received a request to reset the password for your :site account.": "تلقّينا طلبًا لإعادة تعيين كلمة مرور حسابك في :site.",
+    "This link works once and expires in :minutes minutes.": "يعمل هذا الرابط مرة واحدة وتنتهي صلاحيته خلال :minutes دقيقة.",
+    "If you did not ask for this, you can ignore this email. Your password stays the same.": "إذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة. تبقى كلمة مرورك كما هي."
 }

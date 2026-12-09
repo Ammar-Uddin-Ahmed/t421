@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\FeatureController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\LearningController;
 use App\Http\Controllers\Api\V1\LiveSessionController;
+use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PhraseController;
 use App\Http\Controllers\Api\V1\ProgressController;
 use App\Http\Controllers\Api\V1\QuizController;
@@ -26,6 +27,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::get('features', FeatureController::class)->middleware('throttle:60,1')->name('features');
     Route::post('auth/register-parent', [AuthController::class, 'registerParent'])->middleware(['feature:parent_registration', 'throttle:10,1'])->name('auth.register-parent');
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('auth.login');
+    Route::post('auth/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:5,1')->name('auth.password.forgot');
+    Route::post('auth/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1')->name('auth.password.reset');
 
     // Public catalog
     Route::get('tracks', [CatalogController::class, 'tracks'])->name('tracks.index');

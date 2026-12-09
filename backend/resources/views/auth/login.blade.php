@@ -7,10 +7,15 @@
                 <h1 class="mt-3 text-[34px] font-semibold leading-[1.1] tracking-[-0.025em]">{{ __('Welcome back') }}</h1>
                 <p class="mt-2 text-[15.5px] text-ink2">{{ __('Log in to continue learning.') }}</p>
 
+                @if (session('status'))
+                    <p class="mt-6 flex items-start gap-2 rounded-2xl bg-ok-t px-4 py-3 text-[14.5px] font-medium text-ok" role="status"><x-ui.icon name="check" class="mt-0.5 h-4 w-4 flex-none" />{{ session('status') }}</p>
+                @endif
+
                 <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
                     @csrf
                     <x-ui.text-field name="email" type="email" :label="__('Email')" :value="old('email')" :error="$errors->first('email')" required autofocus autocomplete="email" />
                     <x-ui.text-field name="password" type="password" :label="__('Password')" required autocomplete="current-password" />
+                    <p class="-mt-2 text-end"><a href="{{ route('password.request') }}" class="inline-flex min-h-[44px] items-center text-[14.5px] font-semibold text-[var(--accent-ink)] underline-offset-4 hover:underline">{{ __('Forgot your password?') }}</a></p>
                     <label class="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[15px]"><input type="checkbox" name="remember" class="h-5 w-5 rounded accent-[var(--accent)]"> {{ __('Remember me') }}</label>
                     <button type="submit" class="btn-gold flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full px-6 text-[16px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2">{{ __('Log in') }}<x-ui.icon name="chevron" class="h-5 w-5 rtl:rotate-180" /></button>
                 </form>

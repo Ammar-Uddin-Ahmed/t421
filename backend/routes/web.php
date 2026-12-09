@@ -12,6 +12,7 @@ use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\LeaderboardController;
 use App\Http\Controllers\Web\LearnController;
 use App\Http\Controllers\Web\ParentPortalController;
+use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PaymentWebhookController;
 use App\Http\Controllers\Web\QuizController;
 use App\Http\Controllers\Web\SandboxPaymentController;
@@ -43,6 +44,11 @@ Route::middleware('guest')->group(function (): void {
         Route::get('/register/parent', [AuthController::class, 'showRegisterParent'])->name('register.parent');
         Route::post('/register/parent', [AuthController::class, 'registerParent'])->middleware('throttle:10,1');
     });
+    // Password reset (learners and parents). Same answer for every email; links are single use and expire.
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgot'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 });

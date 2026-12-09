@@ -74,6 +74,11 @@ export default function Login() {
           onSubmitEditing={submit}
           error={error?.field('password')}
         />
+        <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-end' }} onPress={() => router.push('/forgot-password')}>
+          <Text weight="semibold" tone="teal">
+            {t('auth.forgotLink')}
+          </Text>
+        </Pressable>
         <Button label={t('auth.login')} variant="gold" onPress={submit} loading={busy} full size="lg" />
       </View>
       {!parentSignUp ? null : r.calm ? (

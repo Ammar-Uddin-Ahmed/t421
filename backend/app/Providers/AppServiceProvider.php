@@ -6,6 +6,7 @@ use App\Http\Responses\PanelLoginResponse;
 use App\Services\AppProfile;
 use App\Services\Features;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Blade;
@@ -35,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
         // @feature('live_sessions') ... @endfeature: show a link only when its server flag is on for this site.
         Blade::if('feature', fn (string $key): bool => app(Features::class)->enabled($key));
 
+        ResetPassword::toMailUsing(fn (object $notifiable, string $token): MailMessage => $this->resetMail($notifiable, $token));
+
         VerifyEmail::toMailUsing(fn (object $notifiable, string $url): MailMessage => $this->verificationMail($notifiable, $url));
     }
 
@@ -54,6 +57,23 @@ class AppServiceProvider extends ServiceProvider
             ->action(__('Confirm my email'), $url)
             ->line(__('This link expires in :minutes minutes.', ['minutes' => $minutes]))
             ->line(__('If you did not create an account, you can ignore this email.'))
+            ->salutation(__('The :site team', ['site' => $site]));
+    }
+
+    /** The reset email: branded for the site, in the user's language, single-use link that expires. */
+    private function resetMail(object $notifiable, string $token): MailMessage
+    {
+        $site = (string) (app(AppProfile::class)->toArray()['name'] ?? config('app.name'));
+        $minutes = (int) config('auth.passwords.users.expire', 60);
+        $url = route('password.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()]);
+
+        return (new MailMessage)
+            ->subject(__('Reset your :site password', ['site' => $site]))
+            ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
+            ->line(__('We received a request to reset the password for your :site account.', ['site' => $site]))
+            ->action(__('Choose a new password'), $url)
+            ->line(__('This link works once and expires in :minutes minutes.', ['minutes' => $minutes]))
+            ->line(__('If you did not ask for this, you can ignore this email. Your password stays the same.'))
             ->salutation(__('The :site team', ['site' => $site]));
     }
 }
