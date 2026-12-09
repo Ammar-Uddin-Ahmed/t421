@@ -5,10 +5,14 @@ namespace App\Console\Commands;
 use App\Models\Course;
 use App\Models\Dialect;
 use App\Models\Lesson;
+use App\Models\Module;
 use App\Models\PhraseVariant;
+use App\Support\DemoLessonVideoRenderer;
+use App\Support\DemoLessonVideoScript;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use RuntimeException;
 use Symfony\Component\Process\Process;
 
 /**
@@ -17,7 +21,9 @@ use Symfony\Component\Process\Process;
  * - Lisan Pro lessons: lesson notes plus everyday/business phrases from database/seeders/data/lesson-demo-pro.php.
  *   Phrases are saved as DRAFTS: learners only see them after a qualified reviewer publishes them.
  * - Lisan Quran lessons: structure-only notes. No Quran, hadith or other religious text is written.
- * - Every lesson gets a locally generated DEMO title-card video (needs ffmpeg; skipped if it is missing).
+ * - Lisan Pro lessons get a narrated DEMO slide video: each phrase in Arabic, slowly, word by word, read by the
+ *   Windows voices (DemoLessonVideoScript and DemoLessonVideoRenderer; needs ffmpeg and Windows).
+ * - Lisan Quran lessons get a plain DEMO title-card video only: no religious teaching is generated.
  *
  * Every text starts with "DEMO CONTENT". Only placeholder text and empty or demo video links are replaced, so
  * anything an admin has written is kept. Refuses to run in production. Use --dry-run to see the plan first.
@@ -42,9 +48,13 @@ class SeedLessonDemo extends Command
         return storage_path('app/'.self::VIDEO_DIR.($file === '' ? '' : '/'.basename($file)));
     }
 
+    /** The Windows voices that read the narrated lesson videos (English, and Saudi Arabic). */
+    public const VOICES = ['en' => 'Zira', 'ar' => 'Naayf'];
+
     protected $signature = 'lisan:seed-lesson-demo
         {--dry-run : Show what would change without writing anything}
-        {--ffmpeg=ffmpeg : Path to the ffmpeg executable used for the demo videos}';
+        {--ffmpeg=ffmpeg : Path to the ffmpeg executable used for the demo videos}
+        {--fresh-videos : Make the narrated lesson videos again, even if they exist}';
 
     protected $description = 'Fill demo lessons with DEMO notes, draft phrases (Lisan Pro only) and demo videos. Not for production.';
 
@@ -68,14 +78,19 @@ class SeedLessonDemo extends Command
         foreach ($courses as $course) {
             $isQuran = $course->track?->isQuran() ?? false;
             $courseData = $isQuran ? null : ($proData[$course->slug] ?? null);
-            $video = '/'.self::VIDEO_DIR.'/'.$course->slug.'.mp4';
+            $card = self::cardLink($course);
             $counts = ['lessons' => 0, 'notes' => 0, 'kept' => 0, 'videos' => 0, 'phrases' => 0, 'variants' => 0];
 
             foreach ($course->modules->values() as $m => $module) {
                 foreach ($module->lessons->values() as $l => $lesson) {
                     $counts['lessons']++;
                     $lessonData = $courseData[$m][$l] ?? null;
-                    $change = ['lesson' => $lesson, 'video' => null, 'content' => null, 'phrases' => []];
+                    $change = ['lesson' => $lesson, 'video' => null, 'content' => null, 'phrases' => [], 'narrated' => null];
+                    $video = $card;
+                    if ($lessonData !== null) {
+                        $video = self::narratedLink($lesson);
+                        $change['narrated'] = ['data' => $lessonData, 'course' => $course, 'module' => $module, 'number' => $l + 1, 'total' => $module->lessons->count()];
+                    }
 
                     if ($this->isPlaceholder($lesson)) {
                         $change['content'] = $isQuran || $lessonData === null
@@ -157,7 +172,7 @@ class SeedLessonDemo extends Command
             }
         });
 
-        $this->makeVideos($courses);
+        $this->makeVideos($courses, $plan);
         $this->info('Done. Demo lesson content written.');
 
         return self::SUCCESS;
@@ -206,12 +221,27 @@ class SeedLessonDemo extends Command
             && ((int) $m[1] * 3600 + (int) $m[2] * 60 + (int) $m[3]) === $seconds;
     }
 
+    /** The plain title-card video of a course (Lisan Quran lessons, and Pro lessons without demo data). */
+    public static function cardLink(Course $course): string
+    {
+        return '/'.self::VIDEO_DIR.'/'.$course->slug.'.mp4';
+    }
+
+    /** The narrated demo video of one Lisan Pro lesson. */
+    public static function narratedLink(Lesson $lesson): string
+    {
+        return '/'.self::VIDEO_DIR.'/lesson-'.$lesson->id.'.mp4';
+    }
+
     /**
-     * One plain title-card video per course, generated locally (no third-party footage). Not committed to git.
+     * Makes the video files (generated locally, no third-party footage, not committed to git):
+     * a narrated slide video for each Lisan Pro lesson with demo data, and a title card for every course.
+     * If a narrated video cannot be made (no Windows voices, say), that lesson falls back to its course's title card.
      *
      * @param  iterable<Course>  $courses
+     * @param  list<array{lesson: Lesson, video: ?string, narrated: ?array{data: array, course: Course, module: Module, number: int, total: int}}>  $plan
      */
-    private function makeVideos(iterable $courses): void
+    private function makeVideos(iterable $courses, array $plan): void
     {
         $ffmpeg = (string) $this->option('ffmpeg');
         $check = new Process([$ffmpeg, '-version']);
@@ -223,6 +253,63 @@ class SeedLessonDemo extends Command
             return;
         }
 
+        $this->makeCards($ffmpeg, $courses);
+
+        $narrated = array_values(array_filter($plan, fn ($change) => $change['narrated'] !== null && $change['video'] !== null));
+        if ($narrated === []) {
+            return;
+        }
+
+        if (! DemoLessonVideoRenderer::canSpeak()) {
+            $this->warn('The narrated lesson videos need the Windows voices; these lessons use their course title card instead.');
+            $this->fallBackToCards($narrated);
+
+            return;
+        }
+
+        $this->line('Making '.count($narrated).' narrated lesson videos (Windows voices: '.self::VOICES['en'].' and '.self::VOICES['ar'].')…');
+        $renderer = new DemoLessonVideoRenderer($ffmpeg, self::VOICES);
+        $failed = [];
+
+        $this->withProgressBar($narrated, function (array $change) use ($renderer, &$failed): void {
+            $target = self::videoPath(basename(self::narratedLink($change['lesson'])));
+            if (is_file($target) && ! $this->option('fresh-videos')) {
+                return;
+            }
+
+            $n = $change['narrated'];
+            try {
+                $slides = DemoLessonVideoScript::slides($n['data'], $n['course']->title_en, $n['module']->title_en, $n['number'], $n['total']);
+                $renderer->render($slides, $n['course']->title_en, $target);
+            } catch (RuntimeException $e) {
+                $failed[] = [$change, $e->getMessage()];
+            }
+        });
+        $this->newLine();
+
+        foreach ($failed as [$change, $message]) {
+            $this->warn("Lesson {$change['lesson']->id}: {$message}");
+        }
+        $this->fallBackToCards(array_column($failed, 0));
+    }
+
+    /**
+     * @param  list<array{lesson: Lesson, narrated: array{course: Course}}>  $changes
+     */
+    private function fallBackToCards(array $changes): void
+    {
+        foreach ($changes as $change) {
+            $change['lesson']->forceFill(['video_url' => self::cardLink($change['narrated']['course'])])->save();
+        }
+    }
+
+    /**
+     * One plain title-card video per course, with a running clock.
+     *
+     * @param  iterable<Course>  $courses
+     */
+    private function makeCards(string $ffmpeg, iterable $courses): void
+    {
         $dir = self::videoPath();
         File::ensureDirectoryExists($dir);
         $font = collect(['C:/Windows/Fonts/arial.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/System/Library/Fonts/Supplemental/Arial.ttf'])->first(fn ($f) => is_file($f));

@@ -51,6 +51,18 @@ class SeedLessonDemoTest extends TestCase
         $this->assertSame(0, Lesson::where('video_url', 'not like', '/demo-media/%.mp4')->count());
     }
 
+    public function test_pro_lessons_link_their_own_narrated_video_and_quran_lessons_a_plain_title_card(): void
+    {
+        $this->seedDemo();
+
+        $pro = Course::where('slug', 'business-arabic-foundations')->firstOrFail()->lessons()->get();
+        $this->assertNotEmpty($pro);
+        $pro->each(fn (Lesson $lesson) => $this->assertSame("/demo-media/lesson-{$lesson->id}.mp4", $lesson->video_url));
+
+        $quran = Lesson::whereHas('module.course.track', fn ($q) => $q->where('code', 'quran'))->with('module.course')->get();
+        $quran->each(fn (Lesson $lesson) => $this->assertSame("/demo-media/{$lesson->module->course->slug}.mp4", $lesson->video_url));
+    }
+
     public function test_quran_lessons_are_structure_only_and_pro_phrases_are_drafts(): void
     {
         $this->seedDemo();
