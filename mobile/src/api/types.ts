@@ -326,3 +326,20 @@ export type RegisterParentInput = { name: string; email: string; password: strin
 export type QuranSurah = { surah: number; ayah_count: number; name_ar?: string; name_transliteration?: string; name_en?: string };
 export type QuranAyah = { surah: number; ayah: number; text: string; bismillah: string | null };
 export type ReaderPosition = { surah: number; ayah: number; ayah_from?: number | null } | null;
+
+/** Lesson player (F-105). Captions and the transcript stay DRAFT until a person checks them. */
+export type CaptionCue = { start: number; end: number; text: string };
+export type LessonPlayer = {
+  id: number;
+  title: string;
+  is_demo: boolean;
+  video: { type: 'file' | 'iframe'; third_party: boolean; url: string | null } | null;
+  chapters: { starts_at: number; clock: string; title: string }[];
+  captions: { locale: string; label: string; is_draft: boolean; cues?: CaptionCue[] }[];
+  transcript: { locale: string; is_draft: boolean; cues: CaptionCue[] } | null;
+  vocabulary: { term_ar: string; transliteration: string | null; meaning: string }[];
+  materials: { id: number; title: string; type: string; url: string | null }[];
+  exercises: { quiz: boolean; phrases: boolean };
+  review: { reviewed: boolean; reviewer: string | null; reviewed_at: string | null };
+  resume_at: number;
+};

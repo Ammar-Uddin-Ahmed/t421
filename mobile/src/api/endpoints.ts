@@ -4,6 +4,7 @@ import type {
   AppProfile,
   ServerFlags,
   ReligiousContent,
+  LessonPlayer,
   ScholarQuestion,
   AuthResponse,
   Child,
@@ -97,6 +98,10 @@ export const Api = {
     post<{ progress_percent: number; points_awarded: number; gamification: GamificationSummary }>(
       `enrollments/${enrollmentId}/lessons/${lessonId}/complete`,
     ),
+  lessonPlayer: (enrollmentId: number, lessonId: number) =>
+    unwrap(get<Envelope<LessonPlayer>>(`enrollments/${enrollmentId}/lessons/${lessonId}/player`)),
+  saveLessonPosition: (enrollmentId: number, lessonId: number, seconds: number, duration?: number) =>
+    put<{ resume_at: number }>(`enrollments/${enrollmentId}/lessons/${lessonId}/position`, { seconds, duration }),
 
   // Speaking phrases (published and reviewed only)
   lessonPhrases: (lessonId: number, dialect?: string) =>

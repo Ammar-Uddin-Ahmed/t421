@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useCompleteLesson, useEnrollment } from '@/api/hooks';
 import { MetaLine, TrackLabel } from '@/components/CourseParts';
+import { LessonPlayerPanel } from '@/components/LessonPlayerParts';
 import { TwoToneHeading } from '@/components/Riwaq';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
@@ -109,6 +110,8 @@ export default function LessonView() {
           </HeroPanel>
         </Pressable>
       ) : null}
+
+      <LessonPlayerPanel enrollmentId={e.id} lessonId={lesson.id} />
 
       {lesson.content ? (
         <Card>
