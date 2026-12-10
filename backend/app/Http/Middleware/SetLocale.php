@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Locales;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -13,7 +14,8 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $supported = config('lisan.locales');
+        // F-043: only the languages offered right now (Urdu only while its flag is on).
+        $supported = Locales::offered();
         $locale = null;
 
         if (in_array($request->query('lang'), $supported, true)) {

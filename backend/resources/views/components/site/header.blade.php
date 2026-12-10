@@ -34,9 +34,12 @@
     <div class="mx-auto flex min-h-[40px] max-w-[1240px] items-center gap-4 px-4 text-[13px] sm:px-8">
         <span class="hidden truncate opacity-90 sm:inline">{{ $siteLine }}</span>
         <div class="ms-auto flex items-center gap-1">
-            <a href="{{ route('locale', $isRtl ? 'en' : 'ar') }}" hreflang="{{ $isRtl ? 'en' : 'ar' }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 font-medium text-white no-underline hover:bg-white/10 {{ $focus }}">
-                <x-ui.icon name="language" class="h-4 w-4" /><span lang="{{ $isRtl ? 'en' : 'ar' }}">{{ $isRtl ? 'English' : 'العربية' }}</span>
-            </a>
+            {{-- One link per other language on offer (F-043: Urdu appears only while its flag is on). --}}
+            @foreach (array_diff(\App\Support\Locales::offered(), [app()->getLocale()]) as $other)
+                <a href="{{ route('locale', $other) }}" hreflang="{{ $other }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 font-medium text-white no-underline hover:bg-white/10 {{ $focus }}">
+                    @if ($loop->first)<x-ui.icon name="language" class="h-4 w-4" />@endif<span lang="{{ $other }}">{{ \App\Support\Locales::nativeName($other) }}</span>
+                </a>
+            @endforeach
             @guest
                 <a href="{{ route('login') }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 font-medium text-white no-underline hover:bg-white/10 {{ $focus }}"><x-ui.icon name="user" class="h-4 w-4" />{{ __('Log in') }}</a>
             @endguest

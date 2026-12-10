@@ -33,6 +33,13 @@
         </div>
     @endif
 
+    @if (\App\Support\Locales::isDraft(app()->getLocale()))
+        {{-- F-043: machine-drafted strings nobody has checked yet. --}}
+        <p class="bg-gold/15 px-4 py-2 text-center text-[14px] text-ink" role="note" data-draft-language>
+            <span class="me-1 rounded bg-gold px-1.5 py-0.5 text-[12px] font-bold text-ink" lang="en" dir="ltr">DRAFT</span>
+            {{ __('This translation is a machine draft that has not been checked yet. Some text is still in English.') }}
+        </p>
+    @endif
     <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
         {{ $slot }}
     </main>

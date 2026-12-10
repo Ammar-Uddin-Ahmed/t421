@@ -13,9 +13,13 @@ return [
         'support_email' => env('LISAN_SUPPORT_EMAIL', 'support@lisan.academy'),
     ],
 
-    'locales' => ['en', 'ar'],
+    // Every interface language the code knows. App\Support\Locales::offered() is what a visitor can choose.
+    'locales' => ['en', 'ar', 'ur'],
 
-    // Locales laid out right-to-left. Urdu is listed so a future lang/ur.json mirrors correctly; it is not offered yet.
+    // F-043: languages whose strings are machine drafts. Each is offered only while its flag is on, and shows DRAFT.
+    'draft_locales' => ['ur' => 'urdu'],
+
+    // Locales laid out right-to-left.
     'rtl_locales' => ['ar', 'ur'],
 
     'gamification' => [
@@ -146,6 +150,8 @@ return [
         'scholar_questions' => (bool) env('LISAN_FEATURE_SCHOLAR_QUESTIONS', false),
         'offline_packs' => (bool) env('LISAN_FEATURE_OFFLINE_PACKS', false),
         'voice_commands' => (bool) env('LISAN_FEATURE_VOICE_COMMANDS', false),
+        // Urdu interface (F-043). OFF until a person has checked the machine-drafted strings.
+        'urdu' => (bool) env('LISAN_FEATURE_URDU', false),
     ],
 
     /*
@@ -172,6 +178,7 @@ return [
         'expert_booking' => ['label' => 'Expert booking', 'description' => 'Shell only, no backend.', 'safety_gate' => false, 'child_facing' => false],
         'offline_packs' => ['label' => 'Offline packs', 'description' => 'Shell only, no backend.', 'safety_gate' => false, 'child_facing' => false],
         'voice_commands' => ['label' => 'Voice commands', 'description' => 'Shell only, no backend.', 'safety_gate' => false, 'child_facing' => false],
+        'urdu' => ['label' => 'Urdu interface', 'description' => 'Machine-drafted Urdu strings, marked DRAFT. Needs a person to check them first.', 'safety_gate' => true, 'child_facing' => false],
     ],
 
     'currency' => 'SAR',

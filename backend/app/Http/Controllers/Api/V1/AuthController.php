@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use App\Support\Locales;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -30,7 +31,7 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],
             // D-5: neutral question, no hint of the cut-off; only the derived band is stored.
             'age' => ['required', 'integer', 'between:3,120'],
-            'locale' => ['nullable', Rule::in(config('lisan.locales'))],
+            'locale' => ['nullable', Rule::in(Locales::offered())],
             'learner_type' => ['nullable', Rule::in(LearnerType::selfSelectableValues())],
             'preferred_track_id' => ['nullable', 'exists:tracks,id'],
             'device_name' => ['nullable', 'string', 'max:100'],
@@ -69,7 +70,7 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
-            'locale' => ['nullable', Rule::in(config('lisan.locales'))],
+            'locale' => ['nullable', Rule::in(Locales::offered())],
             'device_name' => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -134,7 +135,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:120'],
             'phone' => ['sometimes', 'nullable', 'string', 'max:30'],
-            'locale' => ['sometimes', Rule::in(config('lisan.locales'))],
+            'locale' => ['sometimes', Rule::in(Locales::offered())],
             'timezone' => ['sometimes', 'timezone'],
             'country' => ['sometimes', 'nullable', 'string', 'size:2'],
             'learner_type' => ['sometimes', Rule::in(LearnerType::selfSelectableValues())],

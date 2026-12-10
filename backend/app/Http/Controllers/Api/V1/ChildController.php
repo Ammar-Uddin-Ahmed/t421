@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
+use App\Support\Locales;
 use Illuminate\Validation\Rule;
 
 /** A parent's child profiles. Every action is authorised by ChildProfilePolicy (guardian only). */
@@ -29,7 +30,7 @@ class ChildController extends Controller
         $data = $request->validate([
             'nickname' => ['required', 'string', 'max:30'],
             'age_band' => ['required', Rule::in(AgeBand::childValues())],
-            'locale' => ['nullable', Rule::in(config('lisan.locales'))],
+            'locale' => ['nullable', Rule::in(Locales::offered())],
         ]);
 
         $child = $request->user()->children()->create($data);
@@ -51,7 +52,7 @@ class ChildController extends Controller
         $data = $request->validate([
             'nickname' => ['sometimes', 'string', 'max:30'],
             'age_band' => ['sometimes', Rule::in(AgeBand::childValues())],
-            'locale' => ['sometimes', Rule::in(config('lisan.locales'))],
+            'locale' => ['sometimes', Rule::in(Locales::offered())],
         ]);
         $child->update($data);
 

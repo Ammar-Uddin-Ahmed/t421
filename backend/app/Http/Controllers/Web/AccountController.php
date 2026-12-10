@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Support\Locales;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -22,10 +23,25 @@ class AccountController extends Controller
 {
     public function locale(Request $request, string $locale): RedirectResponse
     {
+        abort_unless(Locales::isOffered($locale), 404);
         $request->session()->put('locale', $locale);
         $request->user()?->update(['locale' => $locale]);
 
-        return redirect()->back(fallback: route('home'));
+        return redirect()->to($this->previousWithoutLang($request));
+    }
+
+    /** The page the visitor came from on this site, without a ?lang= that would override the language just chosen. */
+    private function previousWithoutLang(Request $request): string
+    {
+        $previous = url()->previous(route('home'));
+        $parts = parse_url($previous);
+        if (! is_array($parts) || ($parts['host'] ?? null) !== $request->getHost()) {
+            return route('home');
+        }
+        parse_str($parts['query'] ?? '', $query);
+        unset($query['lang']);
+
+        return strtok($previous, '?').($query ? '?'.http_build_query($query) : '');
     }
 
     public function show(Request $request): View
@@ -47,7 +63,7 @@ class AccountController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:30'],
-            'locale' => ['required', Rule::in(config('lisan.locales'))],
+            'locale' => ['required', Rule::in(Locales::offered())],
             'timezone' => ['required', 'timezone'],
             'learner_type' => [$user->studentProfile?->learner_type === LearnerType::Child ? 'nullable' : 'required', Rule::in(LearnerType::selfSelectableValues())],
             'preferred_track_id' => ['nullable', 'exists:tracks,id'],
