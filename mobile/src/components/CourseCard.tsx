@@ -31,7 +31,7 @@ function CalmCourseCard({ course, enrolled, onPress }: { course: Course; enrolle
     ? `${t('courses.startsOn', { date: shortDate(cohort.starts_on) })} · ${[cohort.weekly_day_name, cohort.weekly_time].filter(Boolean).join(' ')}`
     : t('courses.noCohort');
   return (
-    <Card onPress={onPress} padding={18} accessibilityLabel={course.title} style={{ alignItems: 'center', gap: 10 }}>
+    <Card onPress={onPress} padding={18} style={{ alignItems: 'center', gap: 10 }}>
       <ArchFrame width={84} height={100}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 12 }}>
           <Icon name="book" size={30} color={c.onBrand} />
@@ -86,7 +86,7 @@ function CorporateCourseCard({ course, enrolled, onPress }: { course: Course; en
     : t('courses.noCohort');
 
   return (
-    <Card onPress={onPress} padding={0} accessibilityLabel={course.title} style={{ overflow: 'hidden' }}>
+    <Card onPress={onPress} padding={0} style={{ overflow: 'hidden' }}>
       <HeroPanel tone={quran ? 'em' : 'teal'} padding={16} style={{ borderRadius: 0, minHeight: 92, justifyContent: 'flex-end' }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
           <TrackLabel code={course.track?.code} onPanel />

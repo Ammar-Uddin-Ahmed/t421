@@ -179,7 +179,6 @@ function ModuleAccordion({ module, index, quran, initiallyOpen, last }: { module
     <View style={{ borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }}>
       <Pressable
         role="button"
-        accessibilityLabel={module.title}
         aria-expanded={open}
         onPress={() => setOpen((v) => !v)}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, minHeight: 64, opacity: pressed ? 0.85 : 1 })}>
