@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\ReligiousContentController as Api;
 use App\Http\Controllers\Controller;
 use App\Models\ContentItem;
 use App\Models\ScholarQuestion;
+use App\Services\AppProfile;
 use App\Services\ContentReviewService;
 use App\Services\ScholarService;
 use Illuminate\Contracts\View\View;
@@ -16,6 +17,25 @@ use Illuminate\Validation\Rule;
 /** Website pages for published religious content, error reports and questions for a scholar (both sites). */
 class ReligiousContentController extends Controller
 {
+    /** Published items for this site: its own app's items and items for both apps. Demo items never in production. */
+    public function index(AppProfile $profile): View
+    {
+        $items = ContentItem::query()
+            ->published()
+            ->where(fn ($query) => $query->whereNull('app')->orWhere('app', $profile->key()))
+            ->when(app()->isProduction(), fn ($query) => $query->where('is_demo', false))
+            ->orderByDesc('published_at')
+            ->get()
+            ->map(fn (ContentItem $item): array => [
+                'id' => $item->id,
+                'area' => $item->area->getLabel(),
+                'title' => app()->getLocale() === 'ar' && $item->title_ar ? $item->title_ar : $item->title_en,
+                'is_demo' => $item->is_demo,
+            ]);
+
+        return view('content.index', ['items' => $items]);
+    }
+
     public function show(ContentItem $item): View
     {
         abort_unless(Api::isVisible($item), 404);

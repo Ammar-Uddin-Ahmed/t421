@@ -5,6 +5,7 @@ namespace App\Filament\Scholar\Resources\ReviewQueue;
 use App\Enums\ContentStatus;
 use App\Enums\Madhhab;
 use App\Filament\Scholar\Resources\ReviewQueue\Pages\ListReviewQueue;
+use App\Models\ContentApproval;
 use App\Models\ContentItem;
 use App\Services\ContentReviewService;
 use BackedEnum;
@@ -48,7 +49,7 @@ class ReviewQueueResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->whereIn('status', [ContentStatus::InReview, ContentStatus::Approved])->with('source');
+        return parent::getEloquentQuery()->whereIn('status', [ContentStatus::InReview, ContentStatus::Approved])->with(['source', 'approvals']);
     }
 
     public static function table(Table $table): Table
@@ -62,6 +63,9 @@ class ReviewQueueResource extends Resource
                 TextColumn::make('version')->label(__('Version')),
                 TextColumn::make('source.name')->label(__('Source'))->placeholder('—'),
                 TextColumn::make('status')->label(__('Status'))->badge(),
+                TextColumn::make('approvals_progress')
+                    ->label(__('Approvals'))
+                    ->state(fn (ContentItem $record): string => static::approvalCount($record).' / '.(int) config('lisan.board.min_approvals')),
             ])
             ->recordActions([
                 Action::make('read')
@@ -75,9 +79,19 @@ class ReviewQueueResource extends Resource
                         TextEntry::make('g')->label(__('Grade'))->state($record->hadith_grade ? "{$record->hadith_grade} ({$record->grading_authority})" : '—'),
                         TextEntry::make('m')->label(__('Schools shown'))->state(implode(', ', (array) $record->schools) ?: '—'),
                     ]),
+                Action::make('reviewed')
+                    ->label(fn (ContentItem $record): string => match (static::myDecision($record)?->decision) {
+                        'approve' => __('You approved'),
+                        'changes' => __('You asked for changes'),
+                        default => __('You rejected'),
+                    })
+                    ->color('gray')
+                    ->disabled()
+                    ->visible(fn (ContentItem $record): bool => static::myDecision($record) !== null),
                 Action::make('approve')
                     ->label(__('Approve'))
                     ->color('success')
+                    ->visible(fn (ContentItem $record): bool => static::myDecision($record) === null)
                     ->schema(fn (ContentItem $record): array => $record->area->showsSchools()
                         ? [Select::make('school')->label(__('I approve for the school'))->options(Madhhab::class)->required()]
                         : [])
@@ -85,14 +99,36 @@ class ReviewQueueResource extends Resource
                 Action::make('changes')
                     ->label(__('Ask for changes'))
                     ->color('warning')
+                    ->visible(fn (ContentItem $record): bool => static::myDecision($record) === null)
                     ->schema([Textarea::make('note')->label(__('What needs to change'))->required()->maxLength(2000)])
                     ->action(fn (ContentItem $record, array $data) => static::decide($record, 'changes', $data['note'])),
                 Action::make('reject')
                     ->label(__('Reject'))
                     ->color('danger')
+                    ->visible(fn (ContentItem $record): bool => static::myDecision($record) === null)
                     ->schema([Textarea::make('note')->label(__('Reason'))->required()->maxLength(2000)])
                     ->action(fn (ContentItem $record, array $data) => static::decide($record, 'reject', $data['note'])),
             ]);
+    }
+
+    /** Distinct scholars who approved the current version. */
+    public static function approvalCount(ContentItem $item): int
+    {
+        return $item->approvals
+            ->where('version', $item->version)
+            ->where('decision', 'approve')
+            ->unique('scholar_profile_id')
+            ->count();
+    }
+
+    /** The signed-in scholar's decision on the current version, if they have already reviewed it. */
+    public static function myDecision(ContentItem $item): ?ContentApproval
+    {
+        $scholarId = auth()->user()?->scholarProfile?->id;
+
+        return $scholarId === null ? null : $item->approvals
+            ->where('version', $item->version)
+            ->firstWhere('scholar_profile_id', $scholarId);
     }
 
     private static function decide(ContentItem $item, string $decision, ?string $note, mixed $school = null): void

@@ -17,6 +17,7 @@
                 <div class="mt-2 flex flex-wrap gap-3">
                     <a href="{{ route('tracks.show', $user->studentProfile?->preferredTrack ?? 'professionals') }}" class="inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[15px] font-semibold text-white no-underline shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.35)] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">{{ __('Browse courses') }}<x-ui.icon name="chevron" class="h-4 w-4 rtl:rotate-180" /></a>
                     <a href="{{ route('leaderboard') }}" class="inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white/85 no-underline hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"><x-ui.icon name="trophy" class="h-5 w-5 text-gold" />{{ __('Leaderboard') }}</a>
+                    @feature('religious_content')<a href="{{ route('content.index') }}" class="inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white/85 no-underline hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold" data-testid="religious-content-link"><x-ui.icon name="book" class="h-5 w-5 text-gold" />{{ __('Religious content') }}</a>@endfeature
                 </div>
             </div>
             <div class="lg:col-span-5">

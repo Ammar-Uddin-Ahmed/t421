@@ -835,5 +835,12 @@
     "Published": "منشور",
     "Withdrawn": "مسحوب",
     "Reviewed by": "راجعه",
-    "You have already reviewed this version.": "لقد راجعت هذا الإصدار من قبل."
+    "You have already reviewed this version.": "لقد راجعت هذا الإصدار من قبل.",
+    "You approved": "لقد اعتمدت",
+    "You asked for changes": "لقد طلبت تعديلات",
+    "You rejected": "لقد رفضت",
+    "Every item here was approved by verified scholars before it was published.": "اعتمد علماء موثَّقون كل عنصر هنا قبل نشره.",
+    "Nothing has been published yet.": "لم يُنشر شيء بعد.",
+    "Approvals": "الموافقات",
+    "DEMO": "تجريبي"
 }

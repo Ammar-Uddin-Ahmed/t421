@@ -92,8 +92,49 @@ class BoardScreensTest extends TestCase
         $this->get('/scholar/content-reports')->assertOk();
 
         Filament::setCurrentPanel(Filament::getPanel('scholar'));
-        Livewire::test(ListReviewQueue::class)->callTableAction('approve', $item);
+        Livewire::test(ListReviewQueue::class)
+            ->assertSee('0 / 2')
+            ->assertTableActionVisible('approve', $item)
+            ->assertTableActionHidden('reviewed', $item)
+            ->callTableAction('approve', $item);
         $this->assertSame(1, $item->fresh()->approvals()->count());
+        $this->assertSame(ContentStatus::InReview, $item->fresh()->status);
+
+        Livewire::test(ListReviewQueue::class)
+            ->assertSee('1 / 2')
+            ->assertSee(__('You approved'))
+            ->assertTableActionHidden('approve', $item->fresh())
+            ->assertTableActionHidden('changes', $item->fresh())
+            ->assertTableActionHidden('reject', $item->fresh());
+
+        $this->actingAs($this->scholar());
+        Livewire::test(ListReviewQueue::class)
+            ->assertTableActionVisible('approve', $item->fresh())
+            ->callTableAction('approve', $item->fresh());
+        $this->assertSame(ContentStatus::Approved, $item->fresh()->status);
+    }
+
+    public function test_learners_find_published_content_from_a_dashboard_button_and_each_site_lists_its_own_items(): void
+    {
+        config(['lisan.app_hosts' => ['pro' => ['pro.test'], 'quran' => ['quran.test']]]);
+        $quranItem = $this->publishedItem();
+        $quranItem->forceFill(['app' => 'quran'])->save();
+        $bothItem = $this->publishedItem();
+        $bothItem->forceFill(['title_en' => 'TEST ITEM FOR BOTH APPS'])->save();
+        $draft = app(ContentReviewService::class)->create(['area' => ContentArea::Akhlaq, 'title_en' => 'TEST DRAFT ITEM', 'body' => ['en' => 'TEST']], $this->admin);
+        $learner = User::factory()->student()->create();
+        $this->actingAs($learner);
+
+        $this->get('http://quran.test/dashboard?lang=en')->assertOk()->assertDontSee('religious-content-link', false);
+        $this->get('http://quran.test/content')->assertNotFound();
+
+        config(['lisan.features.religious_content' => true]);
+        $this->get('http://quran.test/dashboard?lang=en')->assertOk()->assertSee(route('content.index'), false);
+        $this->get('http://quran.test/content?lang=en')->assertOk()
+            ->assertSee('TEST PUBLISHED ITEM')->assertSee('TEST ITEM FOR BOTH APPS')->assertDontSee($draft->title_en)
+            ->assertSee(route('content.show', $quranItem), false);
+        $this->get('http://pro.test/content?lang=en')->assertOk()
+            ->assertSee('TEST ITEM FOR BOTH APPS')->assertDontSee('TEST PUBLISHED ITEM');
     }
 
     public function test_published_content_is_hidden_until_its_switch_is_on_then_shows_reviewers_and_can_be_reported(): void
