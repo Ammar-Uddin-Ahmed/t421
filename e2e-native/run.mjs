@@ -72,6 +72,15 @@ const cases = [
       return { EMAIL: e, ENROLLMENT_ID: id };
     },
   },
+  {
+    flow: 'f098-scholarship.yaml',
+    setup: (variant) => {
+      flag('scholarships', true);
+      const slug = artisan('tinker', '--execute', `echo App\\Models\\Course::where('is_published',true)->where('price','>',0)->whereHas('track',fn($t)=>$t->where('code','${variant}'))->value('slug');`).trim().split(/\s+/).pop();
+      return { EMAIL: learner(), COURSE_SLUG: slug };
+    },
+    after: () => flag('scholarships', false),
+  },
   { flow: 'f043-urdu.yaml', setup: () => { flag('urdu', true); return { EMAIL: learner() }; }, after: () => flag('urdu', false) },
   {
     flow: 'f105-lesson-player.yaml',

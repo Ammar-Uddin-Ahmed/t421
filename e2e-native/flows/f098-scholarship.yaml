@@ -1,0 +1,12 @@
+# F-098: with the scholarships flag on, an adult asks for a scholarship from a paid course and sees it waiting.
+appId: ${APP_ID}
+---
+- runFlow: _login.yaml
+- openLink: ${SCHEME}://scholarship/${COURSE_SLUG}
+- extendedWaitUntil:
+    visible: "Ask for a scholarship"
+    timeout: 20000
+- tapOn: "Send the request"
+- extendedWaitUntil:
+    visible: "Waiting for a decision"
+    timeout: 20000
