@@ -300,8 +300,6 @@ const ar: Shape<Resources> = {
     demo: 'درس تجريبي للاختبار بأصوات حاسوبية. ليس محتوى تعليميًا مُراجَعًا.',
     chapters: 'الفصول',
     transcript: 'النص المكتوب',
-    showTranscript: 'إظهار النص المكتوب',
-    hideTranscript: 'إخفاء النص المكتوب',
     draft: 'مسودة',
     captionsDraft: 'لم يراجع أحدٌ الترجمة النصية بعد.',
     vocabulary: 'المفردات',

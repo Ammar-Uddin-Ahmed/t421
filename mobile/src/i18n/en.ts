@@ -297,8 +297,6 @@ const en = {
     demo: 'DEMO lesson made for testing, with computer voices. Not checked teaching content.',
     chapters: 'Chapters',
     transcript: 'Transcript',
-    showTranscript: 'Show transcript',
-    hideTranscript: 'Hide transcript',
     draft: 'DRAFT',
     captionsDraft: 'Captions are not yet checked by a person.',
     vocabulary: 'Vocabulary',

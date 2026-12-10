@@ -84,7 +84,6 @@ function PlayerDetails({ player, onSeek }: { player: LessonPlayer; onSeek?: (sec
           <Pressable
             role="button"
             aria-expanded={showTranscript}
-            accessibilityLabel={showTranscript ? t('player.hideTranscript') : t('player.showTranscript')}
             onPress={() => setShowTranscript((v) => !v)}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
             <Text variant="h3" role="heading" style={{ flex: 1 }}>
