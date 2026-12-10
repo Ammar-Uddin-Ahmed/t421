@@ -54,7 +54,7 @@ NOTES = {
     'F-097': 'Two websites by host name; parity with mobile not reached',
     'F-100': 'Reset, verification, token expiry, devices list, staff MFA',
     'F-104': 'App profile per app, two sites, two distinct mobile builds; no per-app content scope',
-    'F-062': 'Tutor profiles and a reviewer flag; no credential check',
+    'F-062': 'Credential checks with expiry, verified-only teaching and review, adult star ratings',
     'F-093': 'AI refused for children by a code rule; moderation designed, not built',
     'F-090': 'No tracking SDK; Google Fonts removed; list published; video embeds open',
     'F-101': 'Report, block, moderation queue; chat closed to children',

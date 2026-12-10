@@ -392,6 +392,7 @@ End-to-end suites now exist: `e2e/` (Playwright: Lisan Pro and Lisan Quran websi
 | Reports and questions (F-066, F-061) | Error reports on published content (accept withdraws the item); questions to a scholar for adults only; both behind flags that are off | Same; native flows f061, f066 written |
 | Audit log | Append-only log of board actions | BoardWorkflowTest |
 | Lesson player (F-105) | Chapters, English and Arabic caption tracks (DRAFT until checked), transcript, vocabulary, lesson materials, exercises, reviewer and date, resume; DEMO lessons labelled and refused in production; admin editors; demo data for Lisan Pro from the narrated demo videos | LessonPlayerTest (12); Playwright player flows on both sites and both app builds; native flow f105 written |
+| Expert registry (F-062) | Teacher credentials checked by an admin (document location only), expiry and daily lapse job, verification gate on groups and content review, school as specialisation, adult star ratings, 'Verified teacher' on both websites and both apps | TeacherRegistryTest (10); Playwright teacher flows on both sites and both app builds; native flow f062 written |
 
 Religious content: none written or imported. Tests use TEST text only.
 

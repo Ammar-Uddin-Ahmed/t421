@@ -277,6 +277,7 @@ Work is on separate branches (owner, 2026-12-10): this branch holds board toolin
 - **Lesson player** (F-105), one build for both apps: video under the D-3 rules, chapters, caption tracks in English and Arabic (WebVTT, DRAFT until a person checks them), transcript made from the captions, vocabulary, lesson materials, exercises (quiz, phrase practice), reviewer and date (F-039 for lessons, cleared on edit), resume position. Admin editors for chapters, captions and vocabulary. DEMO lessons are labelled and refused in production. Demo chapters, captions and vocabulary for Lisan Pro come from the narrated demo videos; Lisan Quran lessons get the structure only.
 - Tests at 7db9193: backend SQLite 416 run, 415 passed, 1 skipped; PostgreSQL 416 run, 416 passed; Playwright 82 flows across the four web projects (both websites, both app web builds): 81 passed in the full run, the one failure (staff sign-in timing on a slow test server) passed on re-run and its wait was lengthened; Maestro native Android flows written (f061, f066, f105), not yet run; iOS gap.
 - Status: 0 done, 46 partial, 50 not started (F-058A, F-061, F-063, F-066, F-099, F-109 moved to Partial). Nothing becomes Done before the native Android run.
+- **Expert registry** (F-062, 165accf to 1a740a1): credentials checked one by one (where the document is kept, never a copy), expiry dates and a daily lapse job, verification only with a valid checked credential, only verified teachers given groups or content review, school as a specialisation, adult star ratings (average from 3), 'Verified teacher' on all four surfaces. Tests at 1a740a1: backend SQLite 426 run, 425 passed, 1 skipped; PostgreSQL 426/426; Playwright F-062 flows 10/10 on the four web projects; native flow f062 written, not run.
 
 ### Decisions needed (Wave 2)
 
@@ -285,6 +286,8 @@ Work is on separate branches (owner, 2026-12-10): this branch holds board toolin
 | D-10 | New mobile dependencies `expo-video` and `react-native-webview` (an in-app lesson video player, `LessonVideo.tsx` and `EmbedPlayer`) appeared uncommitted in the main working folder; neither this session nor the LMS session wrote them | owner | Find who added them; if kept, approve both (in-app playback lets chapters seek and the position save from the app) | Before the lesson player is merged |
 | D-11 | Arabic caption tracks for lessons: who translates and checks them (no machine translation is shown as final) | owner, board for Quran-track lessons | A qualified Arabic reviewer per lesson; machine drafts stay marked DRAFT | Before real lesson content |
 | D-12 | Merge order of `wave2/board-and-lessons` and `wave2/lms` into `phase-1/slice` | owner | Board and lessons first, then LMS (the lesson screen changes on both) | End of Wave 2 |
+| D-13 | Two versions of F-062 (teacher credentials) were built, one on each branch | owner | **Decided 2026-12-10: keep the `wave2/board-and-lessons` version and add credential expiry (done, 1a740a1).** The `wave2/lms` version (`TutorCredential`, `CredentialService`, its `tutor_credentials` migration and credential screens) must be dropped or reworked onto this one before that branch merges; its payouts stay on `wave2/lms` | Before `wave2/lms` merges |
+| D-14 | The uncommitted `wave2/lms` work also covers the Arabic structure group (F-033 alphabet, F-034 placement, F-035 CEFR levels, F-044 and F-045 reading aids) | owner | Leave that group to `wave2/lms`; this branch does not build it (avoids a third duplicate) | Now |
 
 ## Change log
 - 2026-12-09: P0-02 and P0-06 moved to done as draft after file 33 (own-apps inventory). File 33 adds slice inputs: remove the typed Bismillah, load the Tanzil file, guardian link and age signal, leaderboard default off for children, token expiry and password reset (see 08 O-16 to O-21).
@@ -296,3 +299,4 @@ Work is on separate branches (owner, 2026-12-10): this branch holds board toolin
 - 2026-12-10 (Wave 1): result, decisions D-1 to D-9, G-1 to G-3 closed.
 - 2026-12-10: decisions D-2 to D-9 built, housekeeping, test baseline result recorded (native Android run pending disk space or push).
 - 2026-12-10 (Wave 2): board tooling and lesson player progress at 7db9193; decisions D-10 to D-12 added.
+- 2026-12-10 (Wave 2): F-062 built; decisions D-13 (owner chose this F-062 with expiry) and D-14 (Arabic structure left to wave2/lms) recorded.
