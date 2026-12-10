@@ -55,6 +55,7 @@ NOTES = {
     'F-100': 'Reset, verification, token expiry, devices list, staff MFA',
     'F-104': 'App profile per app, two sites, two distinct mobile builds; no per-app content scope',
     'F-062': 'Credential checks with expiry, verified-only teaching and review, adult star ratings',
+    'F-043': 'Urdu on all four surfaces behind an off flag; 188 machine-drafted strings marked DRAFT; review and font decisions open',
     'F-095': 'Automated WCAG 2.2 AA audit clean on both websites and both app web builds, both languages; statement published; screen-reader testing by people and app text size open',
     'F-093': 'AI refused for children by a code rule; moderation designed, not built',
     'F-090': 'No tracking SDK; Google Fonts removed; list published; video embeds open',
