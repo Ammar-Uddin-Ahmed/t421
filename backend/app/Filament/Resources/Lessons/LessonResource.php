@@ -5,7 +5,10 @@ namespace App\Filament\Resources\Lessons;
 use App\Filament\Resources\Lessons\Pages\CreateLesson;
 use App\Filament\Resources\Lessons\Pages\EditLesson;
 use App\Filament\Resources\Lessons\Pages\ListLessons;
+use App\Filament\Resources\Lessons\RelationManagers\CaptionsRelationManager;
+use App\Filament\Resources\Lessons\RelationManagers\ChaptersRelationManager;
 use App\Filament\Resources\Lessons\RelationManagers\PhrasesRelationManager;
+use App\Filament\Resources\Lessons\RelationManagers\VocabularyRelationManager;
 use App\Filament\Support\AdminNavigationGroup;
 use App\Models\CourseModule;
 use App\Models\Lesson;
@@ -102,6 +105,8 @@ class LessonResource extends Resource
                             ->default(0),
                         Toggle::make('is_preview')
                             ->label(__('Free preview')),
+                        Toggle::make('is_demo')
+                            ->label(__('DEMO lesson (sample content, never shown in production)')),
                     ]),
             ]);
     }
@@ -127,6 +132,14 @@ class LessonResource extends Resource
                 IconColumn::make('is_preview')
                     ->label(__('Preview'))
                     ->boolean(),
+                IconColumn::make('is_demo')
+                    ->label(__('DEMO'))
+                    ->boolean(),
+                TextColumn::make('reviewed_at')
+                    ->label(__('Reviewed'))
+                    ->date()
+                    ->placeholder(__('Not yet'))
+                    ->toggleable(),
                 TextColumn::make('sort')
                     ->label(__('Sort'))
                     ->sortable(),
@@ -147,6 +160,9 @@ class LessonResource extends Resource
     {
         return [
             PhrasesRelationManager::class,
+            ChaptersRelationManager::class,
+            CaptionsRelationManager::class,
+            VocabularyRelationManager::class,
         ];
     }
 

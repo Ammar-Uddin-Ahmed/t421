@@ -11,6 +11,7 @@ use App\Models\LessonPhrase;
 use App\Models\LiveSession;
 use App\Services\ChatService;
 use App\Services\GamificationService;
+use App\Services\LessonPlayer;
 use App\Services\LiveSessionService;
 use App\Services\PhraseService;
 use Illuminate\Contracts\View\View;
@@ -36,7 +37,7 @@ class LearnController extends Controller
     public function lesson(Request $request, Enrollment $enrollment, Lesson $lesson, PhraseService $phrases): View
     {
         $this->authorizeEnrollment($request, $enrollment);
-        abort_unless($lesson->module->course_id === $enrollment->course_id, 404);
+        abort_unless($lesson->module->course_id === $enrollment->course_id && LessonPlayer::isServable($lesson), 404);
 
         $enrollment->load('course.track', 'course.modules.lessons');
         $lessons = $enrollment->course->modules->flatMap->lessons->values();
@@ -51,6 +52,7 @@ class LearnController extends Controller
             'isCompleted' => $enrollment->completedLessons()->whereKey($lesson->id)->exists(),
             'hasQuiz' => $lesson->quiz()->where('is_published', true)->exists(),
             'practice' => $this->phrasePractice($enrollment, $lesson, $request, $phrases),
+            'player' => app(LessonPlayer::class)->payload($lesson, $request->user(), fn ($caption) => route('learn.captions', [$enrollment, $lesson, $caption->locale])),
         ]);
     }
 

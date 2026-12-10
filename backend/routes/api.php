@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\DialectController;
 use App\Http\Controllers\Api\V1\FeatureController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\LearningController;
+use App\Http\Controllers\Api\V1\LessonPlayerController;
 use App\Http\Controllers\Api\V1\LiveSessionController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PhraseController;
@@ -70,6 +71,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('enrollments/{enrollment}', [LearningController::class, 'show'])->name('enrollments.show');
         Route::get('enrollments/{enrollment}/path', [LearningController::class, 'path'])->name('enrollments.path');
         Route::post('enrollments/{enrollment}/lessons/{lesson}/complete', [LearningController::class, 'completeLesson'])->name('lessons.complete');
+        // Lesson player (F-105)
+        Route::get('enrollments/{enrollment}/lessons/{lesson}/player', [LessonPlayerController::class, 'show'])->name('lessons.player');
+        Route::put('enrollments/{enrollment}/lessons/{lesson}/position', [LessonPlayerController::class, 'position'])->middleware('throttle:60,1')->name('lessons.position');
 
         // Quizzes, points and leaderboard
         Route::get('lessons/{lesson}/quiz', [QuizController::class, 'show'])->name('quizzes.show');

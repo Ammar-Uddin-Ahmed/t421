@@ -12,6 +12,7 @@ use Symfony\Component\Process\Process;
  * resources/scripts/windows-tts.ps1. Nothing is sent to an online service.
  *
  * @phpstan-import-type Slide from DemoLessonVideoScript
+ * @phpstan-import-type Line from DemoLessonVideoScript
  */
 class DemoLessonVideoRenderer
 {
@@ -77,9 +78,62 @@ class DemoLessonVideoRenderer
             File::put($list, collect($segments)->map(fn ($s) => "file '".str_replace('\\', '/', $s)."'")->implode("\n"));
             File::ensureDirectoryExists(dirname($target));
             $this->ffmpeg(['-f', 'concat', '-safe', '0', '-i', $list, '-c', 'copy', '-movflags', '+faststart', $target]);
+            File::put(self::cuesPath($target), json_encode($this->cues($slides, $work), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
         } finally {
             File::deleteDirectory($work);
         }
+    }
+
+    /** The timing file written next to a video: where each slide and each spoken line starts and ends (for chapters and captions). */
+    public static function cuesPath(string $target): string
+    {
+        return preg_replace('/\.mp4$/', '', $target).'.cues.json';
+    }
+
+    /**
+     * When each slide and each spoken line starts and ends, in seconds, worked out the same way slideSegment()
+     * builds the audio: a 400 ms lead-in, then each line followed by its pause.
+     *
+     * @param  list<Slide>  $slides
+     * @return array{slides: list<array{start: float, end: float, lines: list<Line>, speech: list<array{voice: string, text: string, start: float, end: float}>}>}
+     */
+    private function cues(array $slides, string $work): array
+    {
+        $clock = 0.0;
+        $out = [];
+        foreach ($slides as $s => $slide) {
+            $start = $clock;
+            $clock += 0.4;
+            $speech = [];
+            foreach ($slide['speech'] as $l => $line) {
+                $length = self::wavSeconds("{$work}/s{$s}-l{$l}.wav");
+                $speech[] = ['voice' => $line['voice'], 'text' => $line['text'], 'start' => round($clock, 2), 'end' => round($clock + $length, 2)];
+                $clock += $length + $line['pause'];
+            }
+            $out[] = ['start' => round($start, 2), 'end' => round($clock, 2), 'lines' => $slide['lines'], 'speech' => $speech];
+        }
+
+        return ['slides' => $out];
+    }
+
+    /** Length of a PCM WAV file in seconds, read from its header. */
+    public static function wavSeconds(string $file): float
+    {
+        $data = (string) file_get_contents($file);
+        $byteRate = 0;
+        $offset = 12;
+        while ($offset + 8 <= strlen($data)) {
+            $id = substr($data, $offset, 4);
+            $size = unpack('V', substr($data, $offset + 4, 4))[1];
+            if ($id === 'fmt ') {
+                $byteRate = unpack('V', substr($data, $offset + 12, 4))[1];
+            } elseif ($id === 'data' && $byteRate > 0) {
+                return min($size, strlen($data) - $offset - 8) / $byteRate;
+            }
+            $offset += 8 + $size + ($size % 2);
+        }
+
+        throw new RuntimeException("Could not read the length of {$file}.");
     }
 
     /**

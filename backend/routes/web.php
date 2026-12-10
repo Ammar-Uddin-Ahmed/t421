@@ -12,6 +12,7 @@ use App\Http\Controllers\Web\CreditsController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\LeaderboardController;
 use App\Http\Controllers\Web\LearnController;
+use App\Http\Controllers\Web\LessonPlayerController;
 use App\Http\Controllers\Web\ParentPortalController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PaymentWebhookController;
@@ -99,6 +100,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/learn/{enrollment}', [LearnController::class, 'show'])->name('learn.show');
     Route::get('/learn/{enrollment}/lessons/{lesson}', [LearnController::class, 'lesson'])->name('learn.lesson');
     Route::post('/learn/{enrollment}/lessons/{lesson}/complete', [LearnController::class, 'complete'])->name('learn.complete');
+    Route::get('/learn/{enrollment}/lessons/{lesson}/captions/{locale}.vtt', [LessonPlayerController::class, 'caption'])->whereIn('locale', ['en', 'ar'])->name('learn.captions');
+    Route::put('/learn/{enrollment}/lessons/{lesson}/position', [LessonPlayerController::class, 'position'])->middleware('throttle:60,1')->name('learn.position');
     Route::post('/learn/{enrollment}/lessons/{lesson}/phrases/{phrase}/complete', [LearnController::class, 'completePhrase'])->middleware('throttle:120,1')->name('learn.phrase.complete');
     Route::get('/learn/{enrollment}/lessons/{lesson}/quiz', [QuizController::class, 'show'])->name('learn.quiz');
     Route::post('/learn/{enrollment}/lessons/{lesson}/quiz', [QuizController::class, 'attempt'])->middleware('throttle:30,1')->name('learn.quiz.attempt');

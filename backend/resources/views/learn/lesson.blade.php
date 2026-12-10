@@ -29,24 +29,8 @@
         </header>
 
         <div class="mt-4 space-y-8">
-            {{-- D-3: nothing loads before a click. A YouTube or Vimeo player is created only when the learner presses
-                 play, and child accounts never get one (VideoEmbed::forViewer). Self-hosted files use preload="none". --}}
-            @php($video = \App\Support\VideoEmbed::forViewer($lesson->video_url, auth()->user()))
-            @if ($video?->type === 'iframe')
-                <div class="frame-gold aspect-video overflow-hidden rounded-[28px] bg-ink-surface p-1.5" data-lesson-video="iframe">
-                    <button type="button" data-video-src="{{ $video->src }}" data-video-title="{{ __('Lesson video') }}"
-                        onclick="const f=document.createElement('iframe');f.src=this.dataset.videoSrc+(this.dataset.videoSrc.includes('?')?'&amp;':'?')+'autoplay=1';f.title=this.dataset.videoTitle;f.className='h-full w-full rounded-[22px]';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.referrerPolicy='strict-origin-when-cross-origin';f.allowFullscreen=true;this.replaceWith(f);"
-                        class="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[22px] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
-                        <span class="grid h-16 w-16 place-items-center rounded-full bg-gold text-ink"><x-ui.icon name="play" class="h-7 w-7 rtl-flip" /></span>
-                        <span class="text-[16px] font-semibold">{{ __('Play the lesson video') }}</span>
-                        <span class="max-w-[46ch] px-6 text-center text-[13.5px] text-white/75">{{ __('The video is hosted by :host. It loads only when you press play.', ['host' => str_contains($video->src, 'vimeo') ? 'Vimeo' : 'YouTube']) }}</span>
-                    </button>
-                </div>
-            @elseif ($video?->type === 'file')
-                <div class="frame-gold aspect-video overflow-hidden rounded-[28px] bg-ink-surface p-1.5" data-lesson-video="file">
-                    <video src="{{ $video->src }}" controls preload="none" playsinline class="h-full w-full rounded-[22px] bg-ink-surface" aria-label="{{ __('Lesson video') }}"></video>
-                </div>
-            @endif
+            {{-- Lesson player (F-105): video (D-3 rules), chapters, captions, transcript, vocabulary, materials, review, resume. --}}
+            <x-learn.player :player="$player" :position-url="route('learn.position', [$enrollment, $lesson])" />
 
             @if ($lesson->tr('content'))
                 <div class="card-lift rounded-[28px] px-6 py-8 sm:px-10">
