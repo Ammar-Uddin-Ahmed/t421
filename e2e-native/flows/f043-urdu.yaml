@@ -1,0 +1,12 @@
+# F-043: with the urdu flag on, the learner picks Urdu (marked DRAFT) on the Me tab; the app restarts right to left.
+appId: ${APP_ID}
+---
+- runFlow: _login.yaml
+- tapOn: "Me"
+- scrollUntilVisible:
+    element: "اردو · DRAFT"
+- tapOn: "اردو · DRAFT"
+- extendedWaitUntil:
+    visible: "میں"
+    timeout: 30000
+- assertVisible: "اردو ایک مشینی مسودہ ہے جسے ابھی جانچا نہیں گیا۔ کچھ متن ابھی انگریزی میں ہے۔"

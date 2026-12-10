@@ -98,6 +98,7 @@ test('F-063 and F-039: scholars approve in the portal, the admin publishes, lear
 });
 
 test('F-066: a learner reports an error; a scholar accepts it and the item is withdrawn', async ({ page }) => {
+  test.setTimeout(120_000); // several people sign in one after another on a one-request-at-a-time test server
   const title = `TEST REPORTED ${Date.now()}`;
   const id = itemInReview(title);
   const a = scholar();

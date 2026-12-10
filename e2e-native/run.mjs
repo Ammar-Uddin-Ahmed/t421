@@ -72,6 +72,7 @@ const cases = [
       return { EMAIL: e, ENROLLMENT_ID: id };
     },
   },
+  { flow: 'f043-urdu.yaml', setup: () => { flag('urdu', true); return { EMAIL: learner() }; }, after: () => flag('urdu', false) },
   {
     flow: 'f105-lesson-player.yaml',
     setup: (variant) => {
