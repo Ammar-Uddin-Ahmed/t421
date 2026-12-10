@@ -269,6 +269,23 @@ G-1, G-2 and G-3 in section 14 are closed by Wave 1. G-4 (design approval, now v
 - Tests at f151925: backend SQLite 374 run, 373 passed, 1 skipped, 0 failed; PostgreSQL 374 run, 374 passed, 0 failed (at 07f83b7, backend unchanged since); Playwright 40 flows across the four web projects passed (at 21f0542; later commits change only native and CI files and the netinfo import); Maestro native Android: not run.
 - Re-marking: no Wave 1 item becomes Done yet, because native Android end-to-end has not run. Everything else in the definition of done is met for F-100, F-101, F-081, F-090, F-103 and the gates G-1 to G-3; they become Done when the Maestro run passes (local after freeing disk space, or in CI after the push).
 
+### Wave 2 progress: board tooling and lesson player (2026-12-10, branch wave2/board-and-lessons, 7db9193)
+
+Work is on separate branches (owner, 2026-12-10): this branch holds board tooling and the lesson player; the LMS work of the other session is on `wave2/lms`. Nothing is merged into `phase-1/slice` or main without the owner.
+
+- **Board tooling** (F-094 scholar role, F-063, F-039, F-058A, F-099, F-066, F-061, F-109): scholar accounts verified by an admin; scholar portal with MFA; review workflow for every content type with versioned approvals (two by default), per-school approval for fiqh and worship, depiction block, hadith reference and grade required, source-only areas need an approved licensed source; error reports; scholar questions for adults only; append-only audit log. Flags `religious_content` and `scholar_questions` exist, default off. **No religious content was written or imported**: the tools are empty until the board approves sources and content (ground rule 3).
+- **Lesson player** (F-105), one build for both apps: video under the D-3 rules, chapters, caption tracks in English and Arabic (WebVTT, DRAFT until a person checks them), transcript made from the captions, vocabulary, lesson materials, exercises (quiz, phrase practice), reviewer and date (F-039 for lessons, cleared on edit), resume position. Admin editors for chapters, captions and vocabulary. DEMO lessons are labelled and refused in production. Demo chapters, captions and vocabulary for Lisan Pro come from the narrated demo videos; Lisan Quran lessons get the structure only.
+- Tests at 7db9193: backend SQLite 416 run, 415 passed, 1 skipped; PostgreSQL 416 run, 416 passed; Playwright 82 flows across the four web projects (both websites, both app web builds): 81 passed in the full run, the one failure (staff sign-in timing on a slow test server) passed on re-run and its wait was lengthened; Maestro native Android flows written (f061, f066, f105), not yet run; iOS gap.
+- Status: 0 done, 46 partial, 50 not started (F-058A, F-061, F-063, F-066, F-099, F-109 moved to Partial). Nothing becomes Done before the native Android run.
+
+### Decisions needed (Wave 2)
+
+| # | Decision | Owner | Recommended | Needed by |
+|---|---|---|---|---|
+| D-10 | New mobile dependencies `expo-video` and `react-native-webview` (an in-app lesson video player, `LessonVideo.tsx` and `EmbedPlayer`) appeared uncommitted in the main working folder; neither this session nor the LMS session wrote them | owner | Find who added them; if kept, approve both (in-app playback lets chapters seek and the position save from the app) | Before the lesson player is merged |
+| D-11 | Arabic caption tracks for lessons: who translates and checks them (no machine translation is shown as final) | owner, board for Quran-track lessons | A qualified Arabic reviewer per lesson; machine drafts stay marked DRAFT | Before real lesson content |
+| D-12 | Merge order of `wave2/board-and-lessons` and `wave2/lms` into `phase-1/slice` | owner | Board and lessons first, then LMS (the lesson screen changes on both) | End of Wave 2 |
+
 ## Change log
 - 2026-12-09: P0-02 and P0-06 moved to done as draft after file 33 (own-apps inventory). File 33 adds slice inputs: remove the typed Bismillah, load the Tanzil file, guardian link and age signal, leaderboard default off for children, token expiry and password reset (see 08 O-16 to O-21).
 - 2026-12-09: backlog approved with the live-video condition; section 11 records the owner decisions after file 33; P0-19 criteria drafted (file 35).
@@ -278,3 +295,4 @@ G-1, G-2 and G-3 in section 14 are closed by Wave 1. G-4 (design approval, now v
 - 2026-12-09 (Wave 0): lesson player added to Phase 2; G-5 added; G-4 now refers to design v5; section 15 records the owner's waves, ground rules, definition of done and the Wave 0 result.
 - 2026-12-10 (Wave 1): result, decisions D-1 to D-9, G-1 to G-3 closed.
 - 2026-12-10: decisions D-2 to D-9 built, housekeeping, test baseline result recorded (native Android run pending disk space or push).
+- 2026-12-10 (Wave 2): board tooling and lesson player progress at 7db9193; decisions D-10 to D-12 added.

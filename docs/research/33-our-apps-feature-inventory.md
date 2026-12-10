@@ -383,7 +383,20 @@ Suite at 522c240: 350 tests, 349 passed, 1 skipped (PostgreSQL-only CHECK), 0 fa
 
 End-to-end suites now exist: `e2e/` (Playwright: Lisan Pro and Lisan Quran websites, both apps' web builds; accessibility and Arabic checks) and `e2e-native/` (Maestro flows for both native Android apps). Every Wave 1 row in section 9 has flows on the websites and app web builds, all passing; the native Android run is pending (disk space). Backend: SQLite 374/373 passed, 1 skipped; PostgreSQL 374/374 passed. Owner decisions D-2, D-3, D-5 to D-9 are in the code (plan 20 s15).
 
+## 11. Wave 2 changes: board tooling and lesson player (branch wave2/board-and-lessons, 7db9193)
+
+| Area | What exists now | Tests |
+|---|---|---|
+| Scholar role and portal (F-094, F-109) | Scholar accounts registered and verified by an admin (evidence location kept), suspend and reject; `/scholar` panel for verified scholars with MFA: review queue, questions, content reports | BoardWorkflowTest, BoardScreensTest; Playwright board flows on both sites and both app builds |
+| Content review (F-063, F-039, F-058A, F-099) | Content items for every area with versions, per-version approvals by scholars, two approvals by default, per-school approval for fiqh and worship, depiction block, hadith reference and grade, source-only areas tied to an approved licensed source; admin publishes; learners see who reviewed and when | Same |
+| Reports and questions (F-066, F-061) | Error reports on published content (accept withdraws the item); questions to a scholar for adults only; both behind flags that are off | Same; native flows f061, f066 written |
+| Audit log | Append-only log of board actions | BoardWorkflowTest |
+| Lesson player (F-105) | Chapters, English and Arabic caption tracks (DRAFT until checked), transcript, vocabulary, lesson materials, exercises, reviewer and date, resume; DEMO lessons labelled and refused in production; admin editors; demo data for Lisan Pro from the narrated demo videos | LessonPlayerTest (12); Playwright player flows on both sites and both app builds; native flow f105 written |
+
+Religious content: none written or imported. Tests use TEST text only.
+
 ## Change log
 - 2026-12-09: verification run added; every Built row labelled Verified (tests pass) or Code only (not run). Count of 176 test methods is confirmed; the runner reports 192 tests because of a data provider.
 - 2026-12-09 (Wave 0): section 8 added: what the Phase 1 slice and design v5 changed, checked at 5d3a22e.
 - 2026-12-10: section 10, test baseline.
+- 2026-12-10 (Wave 2): section 11, board tooling and lesson player.

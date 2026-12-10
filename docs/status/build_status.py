@@ -49,7 +49,7 @@ NOTES = {
     'F-113': 'Course outcomes and read-side lesson unlock only',
     'F-115': 'Progress summary and tutor roster only',
     'F-117': 'Kids screen behind an off flag',
-    'F-105': 'Lesson videos play; DEMO content command; no chapters, transcript or captions',
+    'F-105': 'Player with chapters, DRAFT captions, transcript, vocabulary, materials, reviewer and resume; DEMO for Lisan Pro only',
     'F-071': 'Parent portal with progress and consent; verification method waits for counsel',
     'F-097': 'Two websites by host name; parity with mobile not reached',
     'F-100': 'Reset, verification, token expiry, devices list, staff MFA',
@@ -62,7 +62,14 @@ NOTES = {
     'F-038': 'Off by default; children can never join; provider not chosen',
     'F-081': 'Opt-in, children never listed, one board per app',
     'F-092': 'Age bands, versioned consent, parent sign-up gated off',
-    'F-094': '4 roles, token expiry, staff MFA; no scholar role',
+    'F-094': '5 roles incl. verified scholars, staff MFA, audit log',
+    'F-039': 'Named reviewer and date on phrases, board content and lessons',
+    'F-058A': 'Per-school approval rules enforced; policy is the board\'s',
+    'F-061': 'Adults ask a verified scholar; children refused; flag off',
+    'F-063': 'Review and versioned approval workflow for all content types',
+    'F-066': 'Report an error; scholars accept (withdraw) or dismiss; flag off',
+    'F-099': 'Depictions blocked by a server rule; guideline is the board\'s',
+    'F-109': 'Scholar portal: review queue, questions, reports',
 }
 for k, v in NOTES.items():
     if k in rows and rows[k]['st'] == 'part':
