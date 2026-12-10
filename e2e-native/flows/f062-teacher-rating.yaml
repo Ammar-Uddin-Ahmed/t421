@@ -1,0 +1,11 @@
+# F-062: the group page shows a verified teacher; an adult rates with stars.
+appId: ${APP_ID}
+---
+- runFlow: _login.yaml
+- openLink: ${SCHEME}://enrollment/${ENROLLMENT_ID}
+- extendedWaitUntil:
+    visible: "Verified teacher"
+    timeout: 20000
+- tapOn: "5 stars"
+- tapOn: "Save rating"
+- assertVisible: "Thank you. Your rating is saved."

@@ -65,6 +65,14 @@ const cases = [
     after: () => flag('religious_content', false),
   },
   {
+    flow: 'f062-teacher-rating.yaml',
+    setup: (variant) => {
+      const e = learner();
+      const id = tinker(`$u=App\\Models\\User::where('email','${e}')->first();$c=App\\Models\\Cohort::whereHas('course.track',fn($q)=>$q->where('code','${variant}'))->whereNotNull('tutor_id')->first();echo App\\Models\\Enrollment::create(['user_id'=>$u->id,'course_id'=>$c->course_id,'cohort_id'=>$c->id,'status'=>'active','enrolled_at'=>now()])->id;`);
+      return { EMAIL: e, ENROLLMENT_ID: id };
+    },
+  },
+  {
     flow: 'f105-lesson-player.yaml',
     setup: (variant) => {
       const e = learner();
