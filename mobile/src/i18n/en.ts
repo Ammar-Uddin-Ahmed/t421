@@ -278,6 +278,21 @@ const en = {
     phrasesTitle: 'Phrases to practise',
     phrasesEmpty: 'Practice phrases are not available for this lesson yet.',
   },
+  teacher: {
+    verified: 'Verified teacher',
+    unverified: 'Credentials not yet checked',
+    rating: '{{average}} out of 5 from {{count}} learners',
+    rate: 'Rate your teacher',
+    // Arabic has six plural forms; English uses only one and other.
+    stars_zero: '{{count}} stars',
+    stars_one: '{{count}} star',
+    stars_two: '{{count}} stars',
+    stars_few: '{{count}} stars',
+    stars_many: '{{count}} stars',
+    stars_other: '{{count}} stars',
+    save: 'Save rating',
+    saved: 'Thank you. Your rating is saved.',
+  },
   player: {
     demo: 'DEMO lesson made for testing, with computer voices. Not checked teaching content.',
     chapters: 'Chapters',

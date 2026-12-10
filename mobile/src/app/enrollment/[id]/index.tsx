@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, Pressable, RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { TeacherTrust } from '@/components/TeacherTrust';
 
 import { ApiError } from '@/api/client';
 import { Api } from '@/api/endpoints';
@@ -106,6 +107,7 @@ export default function EnrollmentScreen() {
                 {t('common.tutor')}
               </Text>
               <Text weight="semibold">{e.cohort.tutor.name}</Text>
+              <TeacherTrust tutor={e.cohort.tutor} />
             </View>
           </View>
         ) : null}

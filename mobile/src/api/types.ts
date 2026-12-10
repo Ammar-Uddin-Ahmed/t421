@@ -102,7 +102,16 @@ export type Track = {
   courses_count?: number;
 };
 
-export type CohortTutor = { id: number; name: string; initials: string; headline?: string | null };
+export type CohortTutor = {
+  id: number;
+  name: string;
+  initials: string;
+  headline?: string | null;
+  /** F-062: credentials checked by an administrator. */
+  verified?: boolean;
+  /** Shown only once enough learners have rated. */
+  rating?: { average: number; count: number } | null;
+};
 
 export type Cohort = {
   id: number;

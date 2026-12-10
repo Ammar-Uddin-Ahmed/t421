@@ -98,6 +98,7 @@ export const Api = {
     post<{ progress_percent: number; points_awarded: number; gamification: GamificationSummary }>(
       `enrollments/${enrollmentId}/lessons/${lessonId}/complete`,
     ),
+  rateTutor: (tutorId: number, stars: number) => post<{ data: { stars: number } }>(`tutors/${tutorId}/rating`, { stars }),
   lessonPlayer: (enrollmentId: number, lessonId: number) =>
     unwrap(get<Envelope<LessonPlayer>>(`enrollments/${enrollmentId}/lessons/${lessonId}/player`)),
   saveLessonPosition: (enrollmentId: number, lessonId: number, seconds: number, duration?: number) =>
