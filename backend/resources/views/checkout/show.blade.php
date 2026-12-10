@@ -85,6 +85,10 @@
                         @endif
 
                         <dl class="mt-6 space-y-2.5 border-t border-dashed border-line2 pt-5 text-[15px]">
+                            @if (bccomp((string) $order->discount_amount, '0', 2) > 0)
+                                <div class="flex justify-between gap-4"><dt class="text-ink2">{{ __('Course fee') }}</dt><dd class="tabular-nums"><x-money :amount="$order->list_price" /></dd></div>
+                                <div class="flex justify-between gap-4" data-scholarship-discount><dt class="text-ok">{{ __('Scholarship (:percent%)', ['percent' => $order->scholarship?->percent]) }}</dt><dd class="tabular-nums text-ok">−<x-money :amount="$order->discount_amount" /></dd></div>
+                            @endif
                             <div class="flex justify-between gap-4"><dt class="text-ink2">{{ __('Subtotal') }}</dt><dd class="tabular-nums"><x-money :amount="$order->subtotal" /></dd></div>
                             <div class="flex justify-between gap-4"><dt class="text-ink2">{{ __('VAT (:rate%)', ['rate' => rtrim(rtrim((string) $order->vat_rate, '0'), '.')]) }}</dt><dd class="tabular-nums"><x-money :amount="$order->vat_amount" /></dd></div>
                             <div class="flex items-baseline justify-between gap-4 border-t border-line pt-3"><dt class="text-[16px] font-semibold">{{ __('Total') }}</dt><dd class="text-[26px] font-semibold tabular-nums"><x-money :amount="$order->total" /></dd></div>

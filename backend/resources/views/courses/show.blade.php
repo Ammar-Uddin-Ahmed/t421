@@ -159,8 +159,13 @@
             <div class="card-lift relative z-10 overflow-hidden rounded-[28px] lg:sticky lg:top-28">
                 <div class="wash-gold border-b border-line px-6 pb-5 pt-6">
                     <p class="text-[13.5px] font-medium text-ink2">{{ __('Course fee') }}</p>
-                    <p class="mt-1 text-[34px] font-semibold leading-[1.1] tabular-nums"><x-money :amount="$course->price" /></p>
-                    <p class="mt-1 text-[13px] text-ink2">{{ __('+ 15% VAT · total :total', ['total' => number_format((float) $course->priceWithVat(), 2).' SAR']) }}</p>
+                    @if (bccomp((string) $course->price, '0', 2) === 0)
+                        <p class="mt-1 text-[34px] font-semibold leading-[1.1]">{{ __('Free') }}</p>
+                    @else
+                        <p class="mt-1 text-[34px] font-semibold leading-[1.1] tabular-nums"><x-money :amount="$course->price" /></p>
+                        <p class="mt-1 text-[13px] text-ink2">{{ __('+ 15% VAT · total :total', ['total' => number_format((float) $course->priceWithVat(), 2).' SAR']) }}</p>
+                    @endif
+                    <x-learn.scholarship-link :course="$course" />
                 </div>
                 <div class="p-6">
                     @if ($course->openCohorts->isEmpty())

@@ -18,6 +18,7 @@ use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PaymentWebhookController;
 use App\Http\Controllers\Web\QuizController;
 use App\Http\Controllers\Web\ReligiousContentController;
+use App\Http\Controllers\Web\ScholarshipController;
 use App\Http\Controllers\Web\SandboxPaymentController;
 use App\Http\Controllers\Web\TeachController;
 use App\Http\Controllers\Web\TeacherRatingController;
@@ -125,6 +126,13 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware(['feature:scholar_questions', 'adult'])->group(function (): void {
         Route::get('/ask-a-scholar', [ReligiousContentController::class, 'questions'])->name('scholar-questions.index');
         Route::post('/ask-a-scholar', [ReligiousContentController::class, 'ask'])->middleware('throttle:5,1')->name('scholar-questions.ask');
+    });
+
+    // F-098 scholarships: adults only, off until the owner approves the criteria.
+    Route::middleware(['feature:scholarships', 'adult'])->group(function (): void {
+        Route::get('/courses/{course:slug}/scholarship', [ScholarshipController::class, 'show'])->name('scholarships.show');
+        Route::post('/courses/{course:slug}/scholarship', [ScholarshipController::class, 'store'])->middleware('throttle:5,1')->name('scholarships.store');
+        Route::post('/scholarships/{scholarship}/withdraw', [ScholarshipController::class, 'withdraw'])->name('scholarships.withdraw');
     });
 
     Route::get('/account', [AccountController::class, 'show'])->name('account');

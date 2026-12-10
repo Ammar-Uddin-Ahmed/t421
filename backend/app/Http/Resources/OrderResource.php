@@ -16,6 +16,10 @@ class OrderResource extends JsonResource
             'number' => $this->number,
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
+            // F-098: the course fee before any scholarship, and the discount taken off before VAT.
+            'list_price' => $this->list_price !== null ? (string) $this->list_price : null,
+            'discount_amount' => (string) $this->discount_amount,
+            'scholarship_percent' => $this->scholarship_id ? $this->scholarship?->percent : null,
             'subtotal' => (string) $this->subtotal,
             'vat_rate' => (string) $this->vat_rate,
             'vat_amount' => (string) $this->vat_amount,

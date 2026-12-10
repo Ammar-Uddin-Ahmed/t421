@@ -12,6 +12,7 @@ use App\Models\PaymentWebhookEvent;
 use App\Models\User;
 use App\Services\EnrollmentService;
 use App\Services\InvoiceService;
+use App\Services\ScholarshipService;
 use App\Services\Payments\Data\GatewayNotification;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -55,19 +56,29 @@ class PaymentService
             ->latest()
             ->first();
 
-        if ($existing) {
+        // F-098: an award made after this order was started replaces the order, so the discount applies.
+        $award = app(ScholarshipService::class)->awardFor($user, $cohort->course);
+
+        if ($existing && ($award === null || $existing->scholarship_id === $award->id)) {
             return $existing;
         }
+        $existing?->update(['status' => OrderStatus::Cancelled]);
 
-        $subtotal = (string) $cohort->course->price;
+        // F-098: VAT is charged on the price after the scholarship discount.
+        $listPrice = (string) $cohort->course->price;
+        $discount = $award ? ScholarshipService::discount($listPrice, (int) $award->percent) : '0.00';
+        $subtotal = bcsub($listPrice, $discount, 2);
         $vatRate = (string) config('lisan.vat_rate');
         $vat = bcmul($subtotal, bcdiv($vatRate, '100', 4), 2);
 
-        return Order::create([
+        $order = Order::create([
             'number' => 'ORD-'.now()->format('Ymd').'-'.strtoupper(Str::random(6)),
             'user_id' => $user->id,
             'course_id' => $cohort->course_id,
             'cohort_id' => $cohort->id,
+            'list_price' => $listPrice,
+            'discount_amount' => $discount,
+            'scholarship_id' => $award?->id,
             'subtotal' => $subtotal,
             'vat_rate' => $vatRate,
             'vat_amount' => $vat,
@@ -75,6 +86,15 @@ class PaymentService
             'currency' => config('lisan.currency'),
             'status' => OrderStatus::Pending,
         ]);
+
+        // F-098 free core: nothing to pay (a free course, or a full scholarship) completes without the payment gateway.
+        if (bccomp((string) $order->total, '0', 2) === 0) {
+            DB::transaction(fn () => $this->markOrderPaid($order->fresh()));
+
+            return $order->fresh();
+        }
+
+        return $order;
     }
 
     /**
@@ -222,7 +242,11 @@ class PaymentService
         $order->update(['status' => OrderStatus::Paid, 'paid_at' => now()]);
 
         $this->enrollments->activateFromOrder($order);
-        $this->invoices->issueForOrder($order);
+        app(ScholarshipService::class)->markUsed($order);
+        // D-19: whether an order with nothing to pay needs a tax invoice is for the accountant; until then none is issued.
+        if (bccomp((string) $order->total, '0', 2) > 0) {
+            $this->invoices->issueForOrder($order);
+        }
     }
 
     private function locatePayment(string $gatewayName, GatewayNotification $notification): ?Payment

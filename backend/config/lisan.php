@@ -152,6 +152,8 @@ return [
         'voice_commands' => (bool) env('LISAN_FEATURE_VOICE_COMMANDS', false),
         // Urdu interface (F-043). OFF until a person has checked the machine-drafted strings.
         'urdu' => (bool) env('LISAN_FEATURE_URDU', false),
+        // Scholarship requests (F-098). OFF until the owner approves the criteria and counsel the data kept.
+        'scholarships' => (bool) env('LISAN_FEATURE_SCHOLARSHIPS', false),
     ],
 
     /*
@@ -179,6 +181,7 @@ return [
         'offline_packs' => ['label' => 'Offline packs', 'description' => 'Shell only, no backend.', 'safety_gate' => false, 'child_facing' => false],
         'voice_commands' => ['label' => 'Voice commands', 'description' => 'Shell only, no backend.', 'safety_gate' => false, 'child_facing' => false],
         'urdu' => ['label' => 'Urdu interface', 'description' => 'Machine-drafted Urdu strings, marked DRAFT. Needs a person to check them first.', 'safety_gate' => true, 'child_facing' => false],
+        'scholarships' => ['label' => 'Scholarships', 'description' => 'Adults ask for help with a course fee; an administrator awards a percentage. Needs approved criteria.', 'safety_gate' => true, 'child_facing' => false],
     ],
 
     'currency' => 'SAR',
