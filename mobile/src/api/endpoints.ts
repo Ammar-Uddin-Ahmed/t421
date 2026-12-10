@@ -57,7 +57,7 @@ export const Api = {
     password_confirmation: string;
     /** D-5: neutral age question; the server stores only an age band. */
     age: number;
-    locale?: 'en' | 'ar';
+    locale?: 'en' | 'ar' | 'ur';
     learner_type?: LearnerType;
     preferred_track_id?: number | null;
   }) => post<AuthResponse>('auth/register', { ...input, device_name: 'lisan-mobile' }),
@@ -66,7 +66,7 @@ export const Api = {
   updateMe: (input: Partial<{
     name: string;
     phone: string | null;
-    locale: 'en' | 'ar';
+    locale: 'en' | 'ar' | 'ur';
     learner_type: LearnerType;
     preferred_track_id: number | null;
     dialect_id: number | null;

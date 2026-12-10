@@ -24,9 +24,9 @@ export function Text({
   ...rest
 }: AppTextProps) {
   const colors = useTheme();
-  const { isArabic } = useDirection();
+  const { arabicScript } = useDirection();
   const base: TextStyle = {
-    ...textStyle(variant, weight, arabic ?? isArabic),
+    ...textStyle(variant, weight, arabic ?? arabicScript),
     color: color ?? (muted ? colors.muted : colors.text),
     textAlign: align === 'center' ? 'center' : undefined,
     writingDirection: arabic ? 'rtl' : undefined,

@@ -9,6 +9,7 @@ import { prefsStorage } from '@/lib/storage';
 
 import ar from './ar';
 import en from './en';
+import ur from './ur';
 import { isRtlLanguage, type Language } from './locales';
 
 export { enabledLanguages, isRtlLanguage, LOCALES, type Language } from './locales';
@@ -22,7 +23,7 @@ function deviceLanguage(): Language {
 }
 
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, ar: { translation: ar } },
+  resources: { en: { translation: en }, ar: { translation: ar }, ur: { translation: ur } },
   lng: deviceLanguage(),
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
@@ -49,8 +50,12 @@ export async function initLanguage(): Promise<Language> {
   return lang;
 }
 
+function asLanguage(code: string | undefined): Language {
+  return code === 'ar' || code === 'ur' ? code : 'en';
+}
+
 export function currentLanguage(): Language {
-  return i18n.language === 'ar' ? 'ar' : 'en';
+  return asLanguage(i18n.language);
 }
 
 /**
@@ -94,11 +99,13 @@ export function useDirection() {
   const override = useContext(DirectionOverrideContext);
   if (override) {
     // UI-kit preview: pretend the whole subtree is in this direction (the View also needs style `direction`).
-    return { lang: override === 'rtl' ? ('ar' as Language) : ('en' as Language), isRTL: override === 'rtl', isArabic: override === 'rtl' };
+    const rtl = override === 'rtl';
+    return { lang: rtl ? ('ar' as Language) : ('en' as Language), isRTL: rtl, isArabic: rtl, arabicScript: rtl };
   }
-  const lang: Language = inst.language === 'ar' ? 'ar' : 'en';
+  const lang = asLanguage(inst.language);
   const isRTL = Platform.OS === 'web' ? isRtlLanguage(lang) : I18nManager.isRTL;
-  return { lang, isRTL, isArabic: lang === 'ar' };
+  // isArabic: the interface is Arabic (pick Arabic content). arabicScript: text is in Arabic script (Arabic or Urdu: pick the font).
+  return { lang, isRTL, isArabic: lang === 'ar', arabicScript: lang === 'ar' || lang === 'ur' };
 }
 
 /** Forces the direction `useDirection` reports for a subtree. Only the UI-kit screen uses it; pair it with a View style `direction`. */

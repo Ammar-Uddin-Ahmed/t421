@@ -16,6 +16,7 @@ import { useUnreadCount } from '@/components/MessageButton';
 import { GoalRow, GraceRow, Group, QuietRow, TeacherPrefRow } from '@/components/SettingsRows';
 import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { setLanguage, useDirection, type Language } from '@/i18n';
+import { useLanguageChoices } from '@/lib/useLanguageChoices';
 import { API_ORIGIN } from '@/lib/config';
 import { features } from '@/lib/features';
 import { longDate, money2 } from '@/lib/format';
@@ -100,6 +101,7 @@ export default function Profile() {
   const r = useRiwaq();
   const { t } = useTranslation();
   const { lang } = useDirection();
+  const languages = useLanguageChoices();
   const { user, updateProfile, logout, refreshUser } = useAuth();
   const tracks = useTracks();
   const dialects = useDialects();
@@ -289,11 +291,13 @@ export default function Profile() {
         label={t('profile.language')}
         value={lang}
         onChange={changeLanguage}
-        options={[
-          { value: 'en', label: 'English' },
-          { value: 'ar', label: 'العربية' },
-        ]}
+        options={languages.map(({ code, label, draft }) => ({ value: code, label: draft ? `${label} · ${t('language.draft')}` : label }))}
       />
+      {lang === 'ur' ? (
+        <Text variant="sm" tone="muted" testID="language-draft-note">
+          {t('language.draftNote')}
+        </Text>
+      ) : null}
 
       <Cap>{t('profile.learnerType')}</Cap>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

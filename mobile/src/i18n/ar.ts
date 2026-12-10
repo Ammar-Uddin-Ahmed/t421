@@ -558,6 +558,9 @@ const ar: Shape<Resources> = {
   language: {
     en: 'English',
     ar: 'العربية',
+    ur: 'اردو',
+    draft: 'مسودة',
+    draftNote: 'الأردية مسودة آلية لم يراجعها أحد بعد. بعض النصوص ما زالت بالإنجليزية.',
   },
   parent: {
     signUpLink: 'ولي أمر؟ أنشئ حساب ولي أمر',

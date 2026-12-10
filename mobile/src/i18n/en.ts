@@ -555,6 +555,9 @@ const en = {
   language: {
     en: 'English',
     ar: 'العربية',
+    ur: 'اردو',
+    draft: 'DRAFT',
+    draftNote: 'Urdu is a machine draft that has not been checked yet. Some text is still in English.',
   },
   parent: {
     signUpLink: 'Parent? Create a parent account',

@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { initLanguage, useDirection } from '@/i18n';
+import { useDraftLanguageGuard } from '@/lib/useLanguageChoices';
 import { AppThemeProvider, fontFamily, riwaq, setFontsAvailable, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -39,7 +40,8 @@ function RootNavigator() {
   const colors = useTheme();
   const { status } = useAuth();
   const { t } = useTranslation();
-  const { isArabic } = useDirection();
+  const { arabicScript } = useDirection();
+  useDraftLanguageGuard();
   const signedIn = status === 'signedIn';
 
   useEffect(() => {
@@ -53,7 +55,7 @@ function RootNavigator() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
         headerTintColor: colors.ink,
-        headerTitleStyle: { fontFamily: fontFamily('semibold', isArabic), color: colors.ink },
+        headerTitleStyle: { fontFamily: fontFamily('semibold', arabicScript), color: colors.ink },
         headerBackButtonDisplayMode: 'minimal',
         // Design v5: Lisan Quran centres its titles (calm); Lisan Pro keeps them start-aligned over a hairline (corporate).
         headerTitleAlign: riwaq.calm ? 'center' : 'left',

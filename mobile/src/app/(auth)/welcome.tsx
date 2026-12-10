@@ -10,6 +10,7 @@ import { setLanguage, useDirection, type Language } from '@/i18n';
 import { useTopInset } from '@/hooks/useTopInset';
 import { accentPref } from '@/lib/accentPref';
 import { useFeature } from '@/lib/useFeature';
+import { useLanguageChoices } from '@/lib/useLanguageChoices';
 import { prefsStorage } from '@/lib/storage';
 import { LOCKED_TRACK } from '@/lib/variant';
 import { getAppProfile, onDark, useRiwaq, useTheme } from '@/theme';
@@ -21,6 +22,7 @@ const ACCENTS_SHOWN = 5;
 
 export default function Welcome() {
   const parentSignUp = useFeature('parent_registration');
+  const languages = useLanguageChoices();
   const c = useTheme();
   const r = useRiwaq();
   const topInset = useTopInset();
@@ -124,16 +126,21 @@ export default function Welcome() {
             )}
             <StepTitle title={t('onboarding.chooseLanguage')} hint={t('onboarding.languageHint')} />
             <View role="radiogroup" style={{ gap: 8 }}>
-              {(['en', 'ar'] as Language[]).map((code) => (
+              {languages.map(({ code, label, draft }) => (
                 <RadioOption
                   key={code}
                   selected={lang === code}
-                  label={code === 'en' ? 'English' : 'العربية'}
-                  sublabel={switching === code ? t('common.loading') : code === 'en' ? 'Left-to-right' : 'من اليمين إلى اليسار'}
+                  label={draft ? `${label} · ${t('language.draft')}` : label}
+                  sublabel={switching === code ? t('common.loading') : { en: 'Left-to-right', ar: 'من اليمين إلى اليسار', ur: 'دائیں سے بائیں' }[code]}
                   onPress={() => chooseLanguage(code)}
                 />
               ))}
             </View>
+            {lang === 'ur' ? (
+              <Text variant="sm" tone="muted" testID="language-draft-note">
+                {t('language.draftNote')}
+              </Text>
+            ) : null}
           </>
         ) : null}
 
