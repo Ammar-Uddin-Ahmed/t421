@@ -124,14 +124,15 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->role === UserRole::Tutor;
     }
 
-    /** Admins, and tutors flagged as content reviewers, may publish phrase content. */
+    /** Admins, and verified tutors flagged as content reviewers, may publish phrase content. */
     public function canReviewContent(): bool
     {
         if (! $this->is_active) {
             return false;
         }
 
-        return $this->isAdmin() || ($this->isTutor() && (bool) $this->tutorProfile?->is_content_reviewer);
+        // F-062: a tutor reviews content only while verified.
+        return $this->isAdmin() || ($this->isTutor() && (bool) $this->tutorProfile?->is_content_reviewer && (bool) $this->tutorProfile?->isVerified());
     }
 
     /** The name other learners may see: "First L.". */

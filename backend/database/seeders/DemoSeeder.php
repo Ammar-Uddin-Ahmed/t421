@@ -139,6 +139,8 @@ class DemoSeeder extends Seeder
                 'headline_en' => $headlineEn, 'headline_ar' => $headlineAr,
                 'bio_en' => "{$name} has taught Arabic to non-native speakers for {$years} years.",
                 'specialties' => $specialties, 'spoken_languages' => ['ar', 'en'], 'years_experience' => $years,
+                // F-062: DEMO teachers are marked verified so demo groups work; this is not a real credential check.
+                'verification_status' => 'verified', 'verified_at' => now(), 'verification_note' => 'DEMO: not a real check',
             ]);
             $tutors[$key] = $tutor;
         }

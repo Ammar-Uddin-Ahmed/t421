@@ -240,7 +240,7 @@ class PhraseContentTest extends TestCase
 
         $student = User::factory()->student()->create();
         $plainTutor = User::factory()->tutor()->create();
-        TutorProfile::create(['user_id' => $plainTutor->id]);
+        TutorProfile::updateOrCreate(['user_id' => $plainTutor->id]);
         $inactiveAdmin = User::factory()->admin()->create(['is_active' => false]);
 
         foreach ([$student, $plainTutor, $inactiveAdmin] as $reviewer) {
@@ -272,7 +272,7 @@ class PhraseContentTest extends TestCase
         $service = app(PhraseService::class);
         $admin = User::factory()->admin()->create();
         $tutor = User::factory()->tutor()->create();
-        TutorProfile::create(['user_id' => $tutor->id, 'is_content_reviewer' => true]);
+        TutorProfile::updateOrCreate(['user_id' => $tutor->id], ['is_content_reviewer' => true]);
 
         $first = $this->variant($this->phrase(), 'gulf', 'draft');
         $second = $this->variant($this->phrase(), 'gulf', 'inReview');

@@ -106,6 +106,7 @@
                     </div>
                     <p class="mt-4 text-[18px] font-semibold">{{ $cohort->tutor->name }}</p>
                     <p class="mt-0.5 text-[13.5px] text-ink2">{{ $cohort->tutor->tutorProfile?->tr('headline') }}</p>
+                    <x-learn.teacher-trust :tutor="$cohort->tutor" />
                     @chat
                     <div class="mt-5 grid grid-cols-2 gap-2">
                         <form method="POST" action="{{ route('learn.message-tutor', $enrollment) }}">@csrf

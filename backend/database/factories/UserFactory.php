@@ -50,7 +50,16 @@ class UserFactory extends Factory
     /** Staff have MFA (owner decision D-2): factory staff come with an authenticator secret; withoutMfa() removes it. */
     public function tutor(): static
     {
-        return $this->state(fn (array $attributes) => ['role' => UserRole::Tutor, 'app_authentication_secret' => self::TEST_MFA_SECRET]);
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Tutor, 'app_authentication_secret' => self::TEST_MFA_SECRET])
+            // F-062: factory tutors are verified so they can be given groups; unverifiedTutor() makes one that is not.
+            ->afterCreating(fn (User $user) => $user->tutorProfile()->firstOrCreate([], ['verification_status' => 'verified', 'verified_at' => now(), 'verification_note' => 'TEST']));
+    }
+
+    /** A tutor whose credentials have not been checked yet (F-062). */
+    public function unverifiedTutor(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Tutor, 'app_authentication_secret' => self::TEST_MFA_SECRET])
+            ->afterCreating(fn (User $user) => $user->tutorProfile()->firstOrCreate([]));
     }
 
     public function admin(): static

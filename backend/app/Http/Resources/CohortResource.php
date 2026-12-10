@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Cohort;
+use App\Services\TeacherService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -32,6 +33,8 @@ class CohortResource extends JsonResource
                 'name' => $this->tutor->name,
                 'initials' => $this->tutor->initials(),
                 'headline' => $this->tutor->tutorProfile?->tr('headline'),
+                // F-062: credentials checked, and the average rating once enough learners have rated.
+                ...TeacherService::trust($this->tutor),
             ] : null),
             'course' => new CourseResource($this->whenLoaded('course')),
         ];

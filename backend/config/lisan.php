@@ -105,6 +105,11 @@ return [
     /*
      * Board tooling (F-063, F-058A, F-099). Interim values until the board's charter sets them (P0-19).
      */
+    // Expert registry (F-062): a teacher's average rating is shown only once this many learners have rated.
+    'experts' => [
+        'min_ratings_shown' => (int) env('LISAN_MIN_RATINGS_SHOWN', 3),
+    ],
+
     'board' => [
         // Verified scholars with the area's specialisation who must approve the current version before publishing.
         'min_approvals' => (int) env('LISAN_BOARD_MIN_APPROVALS', 2),

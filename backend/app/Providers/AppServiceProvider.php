@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Http\Responses\PanelLoginResponse;
+use App\Models\Cohort;
+use App\Observers\CohortTutorObserver;
 use App\Services\AppProfile;
 use App\Services\Features;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
@@ -30,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Cohort::observe(CohortTutorObserver::class);
+
         // Views only name Alinma Pay while the live gateway is active; the sandbox is a local simulator.
         View::share('usesAlinmaGateway', config('lisan.payments.gateway') === 'alinma');
 

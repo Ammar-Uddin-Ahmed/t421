@@ -20,6 +20,7 @@ use App\Http\Controllers\Web\QuizController;
 use App\Http\Controllers\Web\ReligiousContentController;
 use App\Http\Controllers\Web\SandboxPaymentController;
 use App\Http\Controllers\Web\TeachController;
+use App\Http\Controllers\Web\TeacherRatingController;
 use App\Http\Controllers\Web\VerifyEmailController;
 use App\Livewire\ChatRoom;
 use Illuminate\Support\Facades\Route;
@@ -100,6 +101,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/learn/{enrollment}', [LearnController::class, 'show'])->name('learn.show');
     Route::get('/learn/{enrollment}/lessons/{lesson}', [LearnController::class, 'lesson'])->name('learn.lesson');
     Route::post('/learn/{enrollment}/lessons/{lesson}/complete', [LearnController::class, 'complete'])->name('learn.complete');
+    Route::post('/teachers/{tutor}/rating', [TeacherRatingController::class, 'store'])->middleware('throttle:20,1')->name('teachers.rate');
     Route::get('/learn/{enrollment}/lessons/{lesson}/captions/{locale}.vtt', [LessonPlayerController::class, 'caption'])->whereIn('locale', ['en', 'ar'])->name('learn.captions');
     Route::put('/learn/{enrollment}/lessons/{lesson}/position', [LessonPlayerController::class, 'position'])->middleware('throttle:60,1')->name('learn.position');
     Route::post('/learn/{enrollment}/lessons/{lesson}/phrases/{phrase}/complete', [LearnController::class, 'completePhrase'])->middleware('throttle:120,1')->name('learn.phrase.complete');

@@ -87,7 +87,7 @@ class PhraseContentAdminTest extends TestCase
         $this->assertSame('draft', $variant->fresh()->status);
 
         $tutor = User::factory()->tutor()->create();
-        TutorProfile::create(['user_id' => $tutor->id, 'is_content_reviewer' => true]);
+        TutorProfile::updateOrCreate(['user_id' => $tutor->id], ['is_content_reviewer' => true]);
         $this->actingAs($tutor->fresh());
         $this->manager($phrase)->assertTableActionVisible('publishVariant', $phrase);
     }

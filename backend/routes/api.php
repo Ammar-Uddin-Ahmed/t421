@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\V1\QuizController;
 use App\Http\Controllers\Api\V1\QuranController;
 use App\Http\Controllers\Api\V1\ReaderController;
 use App\Http\Controllers\Api\V1\ReligiousContentController;
+use App\Http\Controllers\Api\V1\TeacherRatingController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
@@ -71,6 +72,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('enrollments/{enrollment}', [LearningController::class, 'show'])->name('enrollments.show');
         Route::get('enrollments/{enrollment}/path', [LearningController::class, 'path'])->name('enrollments.path');
         Route::post('enrollments/{enrollment}/lessons/{lesson}/complete', [LearningController::class, 'completeLesson'])->name('lessons.complete');
+        // Teacher ratings (F-062): adults only, stars only
+        Route::post('tutors/{tutor}/rating', [TeacherRatingController::class, 'store'])->middleware('throttle:20,1')->name('tutors.rate');
         // Lesson player (F-105)
         Route::get('enrollments/{enrollment}/lessons/{lesson}/player', [LessonPlayerController::class, 'show'])->name('lessons.player');
         Route::put('enrollments/{enrollment}/lessons/{lesson}/position', [LessonPlayerController::class, 'position'])->middleware('throttle:60,1')->name('lessons.position');
