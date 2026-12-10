@@ -554,3 +554,15 @@
         box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent);
     }
 }
+
+/* F-095: honour the device's reduced-motion setting everywhere (transitions, animations, smooth scrolling). */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

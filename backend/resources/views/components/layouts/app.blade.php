@@ -18,6 +18,8 @@
     @livewireStyles
 </head>
 <body class="min-h-screen flex flex-col">
+    {{-- F-095: the first thing a keyboard reaches on every page. --}}
+    <a href="#main" class="sr-only z-[100] rounded-full bg-ink px-5 py-3 text-[15px] font-semibold text-white focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:outline-none focus:ring-2 focus:ring-gold" data-skip-link>{{ __('Skip to main content') }}</a>
 @unless($bare)
     <x-site.header />
 @endunless
@@ -31,7 +33,7 @@
         </div>
     @endif
 
-    <main class="flex-1">
+    <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
         {{ $slot }}
     </main>
 
