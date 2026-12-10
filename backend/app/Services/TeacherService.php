@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 class TeacherService
 {
     /**
-     * @param  array{kind: string, title: string, issuer?: ?string, year?: ?int}  $data
+     * @param  array{kind: string, title: string, issuer?: ?string, year?: ?int, expires_on?: ?string}  $data
      */
     public function addCredential(TutorProfile $profile, array $data, User $admin): TutorCredential
     {
@@ -31,6 +31,7 @@ class TeacherService
 
         $credential = $profile->credentials()->create([
             'kind' => $data['kind'], 'title' => $data['title'], 'issuer' => $data['issuer'] ?? null, 'year' => $data['year'] ?? null,
+            'expires_on' => $data['expires_on'] ?? null,
         ]);
         AuditLog::record($admin, 'teacher.credential.added', $profile, ['credential' => $credential->id]);
 
@@ -42,6 +43,9 @@ class TeacherService
         $this->assertAdmin($admin);
         if ($accepted && mb_strlen(trim((string) $evidence)) < 5) {
             throw ValidationException::withMessages(['evidence' => __('Say where the checked document is kept.')]);
+        }
+        if ($accepted && $credential->isExpired()) {
+            throw ValidationException::withMessages(['evidence' => __('This credential has expired. Add the renewed one instead.')]);
         }
         if (! $accepted && blank($note)) {
             throw ValidationException::withMessages(['note' => __('Give the reason.')]);
@@ -60,8 +64,8 @@ class TeacherService
     public function verify(TutorProfile $profile, User $admin, ?string $note = null): TutorProfile
     {
         $this->assertAdmin($admin);
-        if (! $profile->credentials()->where('status', 'verified')->exists()) {
-            throw ValidationException::withMessages(['credentials' => __('Check at least one credential before verifying the teacher.')]);
+        if (! $profile->credentials()->valid()->exists()) {
+            throw ValidationException::withMessages(['credentials' => __('Check at least one credential that has not expired before verifying the teacher.')]);
         }
 
         return $this->setStatus($profile, $admin, TutorProfile::VERIFIED, $note);
@@ -80,6 +84,25 @@ class TeacherService
         $this->assertAdmin($admin);
 
         return $this->setStatus($profile, $admin, TutorProfile::SUSPENDED, $note);
+    }
+
+    /**
+     * The daily job: verified teachers whose checked credentials have all expired become lapsed, with an audit entry.
+     * Returns how many lapsed.
+     */
+    public function lapseExpired(): int
+    {
+        $count = 0;
+        TutorProfile::query()->where('verification_status', TutorProfile::VERIFIED)
+            ->whereHas('credentials', fn ($q) => $q->where('status', 'verified'))
+            ->whereDoesntHave('credentials', fn ($q) => $q->valid())
+            ->each(function (TutorProfile $profile) use (&$count): void {
+                $profile->forceFill(['verification_status' => TutorProfile::LAPSED, 'verification_note' => 'Every checked credential has expired.'])->save();
+                AuditLog::record(null, 'teacher.lapsed', $profile, ['reason' => 'credentials expired']);
+                $count++;
+            });
+
+        return $count;
     }
 
     /** An adult learner rates a verified teacher who teaches or taught one of their groups. One rating each, changeable. */

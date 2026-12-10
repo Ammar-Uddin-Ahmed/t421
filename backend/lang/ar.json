@@ -905,5 +905,12 @@
     "Year": "السنة",
     "Mark checked": "تعليم كمتحقَّق منه",
     "Where the checked document is kept": "أين تُحفظ الوثيقة التي تم التحقق منها",
-    "Could not confirm": "تعذّر التأكيد"
+    "Could not confirm": "تعذّر التأكيد",
+    "This credential has expired. Add the renewed one instead.": "انتهت صلاحية هذا المؤهل. أضف المؤهل المجدَّد بدلًا منه.",
+    "Check at least one credential that has not expired before verifying the teacher.": "تحقّق من مؤهل واحد على الأقل لم تنتهِ صلاحيته قبل توثيق المعلّم.",
+    "Expires on (leave empty if it does not expire)": "تنتهي صلاحيته في (اتركه فارغًا إن لم تكن له صلاحية)",
+    "Expires": "تنتهي صلاحيته",
+    "Does not expire": "لا تنتهي صلاحيته",
+    "Expired": "منتهي الصلاحية",
+    "Lapsed": "انقضت صلاحية التوثيق"
 }

@@ -178,4 +178,56 @@ class TeacherRegistryTest extends TestCase
         $this->assertTrue($tutor->tutorProfile->fresh()->isVerified());
         $this->assertSame('HR file 7', $credential->fresh()->evidence_location);
     }
+
+    public function test_a_teacher_lapses_when_every_checked_credential_has_expired_and_can_be_verified_again(): void
+    {
+        $this->travelTo(now()->startOfDay()->setDate(2027, 1, 10));
+        $tutor = User::factory()->unverifiedTutor()->create();
+        $profile = $tutor->tutorProfile;
+        $licence = $this->teachers->addCredential($profile, ['kind' => 'licence', 'title' => 'TEST teaching licence', 'expires_on' => '2027-01-31'], $this->admin);
+        $this->teachers->checkCredential($licence, $this->admin, true, 'HR file 9');
+        $this->teachers->verify($profile->fresh(), $this->admin);
+        $cohort = $this->createCohort();
+        $cohort->update(['tutor_id' => $tutor->id]);
+
+        // The day after expiry the teacher no longer counts as verified, before the daily job runs.
+        $this->travelTo(now()->setDate(2027, 2, 1));
+        $this->assertFalse($profile->fresh()->isVerified());
+        $this->assertFalse(TeacherService::trust($tutor->fresh())['verified']);
+
+        $this->artisan('lisan:check-teacher-credentials')->expectsOutputToContain('1 teacher(s) lapsed.')->assertSuccessful();
+        $this->assertSame('lapsed', $profile->fresh()->verification_status);
+        $this->assertTrue(AuditLog::query()->where('action', 'teacher.lapsed')->exists());
+
+        // An expired credential cannot be checked again, and the teacher cannot be re-verified without a valid one.
+        try {
+            $this->teachers->checkCredential($licence->fresh(), $this->admin, true, 'HR file 9');
+            $this->fail('An expired credential was accepted.');
+        } catch (ValidationException) {
+        }
+        try {
+            $this->teachers->verify($profile->fresh(), $this->admin);
+            $this->fail('A teacher with only expired credentials was verified.');
+        } catch (ValidationException) {
+        }
+
+        $renewed = $this->teachers->addCredential($profile, ['kind' => 'licence', 'title' => 'TEST renewed licence', 'expires_on' => '2029-01-31'], $this->admin);
+        $this->teachers->checkCredential($renewed, $this->admin, true, 'HR file 9, renewal');
+        $this->teachers->verify($profile->fresh(), $this->admin);
+        $this->assertTrue($profile->fresh()->isVerified());
+        // The group kept its teacher throughout; only new assignments were blocked while lapsed.
+        $this->assertSame($tutor->id, $cohort->fresh()->tutor_id);
+    }
+
+    public function test_credentials_without_an_expiry_date_never_lapse(): void
+    {
+        $tutor = User::factory()->unverifiedTutor()->create();
+        $degree = $this->teachers->addCredential($tutor->tutorProfile, ['kind' => 'degree', 'title' => 'TEST BA'], $this->admin);
+        $this->teachers->checkCredential($degree, $this->admin, true, 'HR file 3');
+        $this->teachers->verify($tutor->tutorProfile->fresh(), $this->admin);
+
+        $this->travel(20)->years();
+        $this->artisan('lisan:check-teacher-credentials')->expectsOutputToContain('0 teacher(s) lapsed.');
+        $this->assertTrue($tutor->tutorProfile->fresh()->isVerified());
+    }
 }

@@ -24,6 +24,9 @@ class TutorProfile extends Model
 
     public const SUSPENDED = 'suspended';
 
+    /** Every checked credential has expired; set by the daily job (lisan:check-teacher-credentials). */
+    public const LAPSED = 'lapsed';
+
     protected $guarded = ['id'];
 
     /** @var array<string, mixed> */
@@ -45,8 +48,20 @@ class TutorProfile extends Model
         return $this->hasMany(TutorCredential::class)->orderByDesc('id');
     }
 
+    /**
+     * Verified by an administrator and not lapsed: a teacher whose checked credentials have all expired stops counting
+     * as verified at once, before the daily job records it. Teachers with no credential on file are judged by status.
+     */
     public function isVerified(): bool
     {
-        return $this->verification_status === self::VERIFIED;
+        return $this->verification_status === self::VERIFIED && ! $this->credentialsLapsed();
+    }
+
+    /** True when the teacher has checked credentials and every one of them has expired. */
+    public function credentialsLapsed(): bool
+    {
+        $checked = $this->credentials()->where('status', 'verified');
+
+        return $checked->exists() && ! $this->credentials()->valid()->exists();
     }
 }

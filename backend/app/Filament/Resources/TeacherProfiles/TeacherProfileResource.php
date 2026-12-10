@@ -85,7 +85,7 @@ class TeacherProfileResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('verification_status')->label(__('Check'))
-                    ->options(['pending' => __('Pending'), 'verified' => __('Verified'), 'rejected' => __('Rejected'), 'suspended' => __('Suspended')]),
+                    ->options(['pending' => __('Pending'), 'verified' => __('Verified'), 'lapsed' => __('Lapsed'), 'rejected' => __('Rejected'), 'suspended' => __('Suspended')]),
             ])
             ->recordActions([
                 EditAction::make()->label(__('Credentials')),
@@ -112,7 +112,7 @@ class TeacherProfileResource extends Resource
             Action::make('suspend')
                 ->label(__('Suspend'))
                 ->color('danger')
-                ->visible(fn (TutorProfile $record): bool => $record->verification_status === TutorProfile::VERIFIED)
+                ->visible(fn (TutorProfile $record): bool => in_array($record->verification_status, [TutorProfile::VERIFIED, TutorProfile::LAPSED], true))
                 ->requiresConfirmation()
                 ->schema([Textarea::make('note')->label(__('Reason'))->required()->maxLength(1000)])
                 ->action(fn (TutorProfile $record, array $data) => static::run(fn () => app(TeacherService::class)->suspend($record, auth()->user(), $data['note']))),

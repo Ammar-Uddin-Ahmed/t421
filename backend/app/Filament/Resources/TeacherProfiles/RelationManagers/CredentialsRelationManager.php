@@ -6,6 +6,7 @@ use App\Filament\Resources\TeacherProfiles\TeacherProfileResource;
 use App\Models\TutorCredential;
 use App\Services\TeacherService;
 use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -43,6 +44,9 @@ class CredentialsRelationManager extends RelationManager
                     ->color(fn (string $state): string => match ($state) {
                         'verified' => 'success', 'pending' => 'warning', default => 'danger'
                     }),
+                TextColumn::make('expires_on')->label(__('Expires'))->date()->placeholder(__('Does not expire'))
+                    ->color(fn (TutorCredential $record): ?string => $record->isExpired() ? 'danger' : null)
+                    ->description(fn (TutorCredential $record): ?string => $record->isExpired() ? __('Expired') : null),
                 TextColumn::make('evidence_location')->label(__('Document kept at'))->placeholder('—')->wrap(),
                 TextColumn::make('checker.name')->label(__('Checked by'))->placeholder('—'),
             ])
@@ -54,6 +58,7 @@ class CredentialsRelationManager extends RelationManager
                         TextInput::make('title')->label(__('Title'))->required()->maxLength(200),
                         TextInput::make('issuer')->label(__('Issued by'))->maxLength(200),
                         TextInput::make('year')->label(__('Year'))->numeric()->minValue(1950)->maxValue((int) date('Y')),
+                        DatePicker::make('expires_on')->label(__('Expires on (leave empty if it does not expire)')),
                     ])
                     ->action(fn (array $data) => TeacherProfileResource::run(fn () => app(TeacherService::class)->addCredential($this->getOwnerRecord(), $data, auth()->user()))),
             ])

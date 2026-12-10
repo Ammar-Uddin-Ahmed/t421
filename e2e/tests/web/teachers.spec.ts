@@ -51,12 +51,14 @@ test('F-062: an admin checks a credential and verifies a teacher; an unverified 
     await page.getByRole('option', { name: 'Ijazah' }).click();
   });
   await page.getByLabel('Title').fill('TEST teaching ijazah');
+  await page.getByLabel('Expires on (leave empty if it does not expire)').fill('2030-01-31');
   await page.getByRole('button', { name: 'Submit' }).click();
   const row = page.getByRole('row').filter({ hasText: 'TEST teaching ijazah' });
   await row.getByRole('button', { name: 'Mark checked' }).click();
   await page.getByLabel('Where the checked document is kept').fill('E2E: HR file 12');
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect(row.getByText('E2E: HR file 12')).toBeVisible();
+  await expect(row).toContainText('2030');
 
   await page.getByRole('button', { name: 'Verify' }).first().click();
   await page.getByRole('button', { name: 'Submit' }).click();
