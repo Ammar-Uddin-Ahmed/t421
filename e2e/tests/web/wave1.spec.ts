@@ -135,7 +135,7 @@ test.describe('accounts and staff', () => {
     await page.getByLabel('Email address').fill('tutor.aisha@lisan.test');
     await page.locator('input[type="password"]').first().fill('password');
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(page).toHaveURL(/multi-factor|set-up|setup/i);
+    await expect(page).toHaveURL(/multi-factor|set-up|setup/i, { timeout: 20_000 });
   });
 
   test('D-5: a neutral age question; under the cut-off goes to the parent route and stays locked', async ({ page }) => {

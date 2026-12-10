@@ -1,0 +1,18 @@
+# F-105: the lesson player around the video: DEMO label, chapters, DRAFT transcript, vocabulary, review line.
+appId: ${APP_ID}
+---
+- runFlow: _login.yaml
+- openLink: ${SCHEME}://enrollment/${ENROLLMENT_ID}/lesson/${LESSON_ID}
+- extendedWaitUntil:
+    visible: "Chapters"
+    timeout: 20000
+- assertVisible: "DEMO"
+- assertVisible: "NATIVE TEST chapter"
+- scrollUntilVisible:
+    element: "Show transcript"
+- tapOn: "Show transcript"
+- assertVisible: "NATIVE TEST line one."
+- scrollUntilVisible:
+    element: "marhaba · hello"
+- scrollUntilVisible:
+    element: "This lesson has not been reviewed by a teacher yet."

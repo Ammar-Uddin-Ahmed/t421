@@ -59,10 +59,27 @@ const cases = [
     flow: 'f066-content-report.yaml',
     setup: () => {
       flag('religious_content', true);
-      const id = tinker(`$admin=App\Models\User::where('email','admin@lisan.test')->first();$svc=app(App\Services\ScholarService::class);$r=app(App\Services\ContentReviewService::class);$i=$r->create(['area'=>'akhlaq','title_en'=>'NATIVE TEST ITEM','body'=>['en'=>'TEST BODY, not religious text'],'is_demo'=>true],$admin);$r->submit($i,$admin);foreach([1,2] as $n){$u=App\Models\User::create(['name'=>'Native Test Scholar','email'=>'native-scholar-'.uniqid().'@e2e.test','password'=>'x']);$p=$svc->register($u,['display_name'=>'Native Test Scholar '.$n,'specialisations'=>['aqidah'],'qualifications'=>'TEST'],$admin);$svc->verify($p,$admin,'TEST evidence');$r->review($i->fresh(),$u->fresh(),'approve');}$r->publish($i->fresh(),$admin);echo $i->id;`);
+      const id = tinker(`$admin=App\\Models\\User::where('email','admin@lisan.test')->first();$svc=app(App\\Services\\ScholarService::class);$r=app(App\\Services\\ContentReviewService::class);$i=$r->create(['area'=>'akhlaq','title_en'=>'NATIVE TEST ITEM','body'=>['en'=>'TEST BODY, not religious text'],'is_demo'=>true],$admin);$r->submit($i,$admin);foreach([1,2] as $n){$u=App\\Models\\User::create(['name'=>'Native Test Scholar','email'=>'native-scholar-'.uniqid().'@e2e.test','password'=>'x']);$p=$svc->register($u,['display_name'=>'Native Test Scholar '.$n,'specialisations'=>['aqidah'],'qualifications'=>'TEST'],$admin);$svc->verify($p,$admin,'TEST evidence');$r->review($i->fresh(),$u->fresh(),'approve');}$r->publish($i->fresh(),$admin);echo $i->id;`);
       return { EMAIL: learner(), CONTENT_ID: id };
     },
     after: () => flag('religious_content', false),
+  },
+  {
+    flow: 'f105-lesson-player.yaml',
+    setup: (variant) => {
+      const e = learner();
+      const vtt = 'WEBVTT\\n\\n00:00:01.000 --> 00:00:03.000\\nNATIVE TEST line one.\\n';
+      const ids = artisan('tinker', '--execute',
+        `$u=App\\Models\\User::where('email','${e}')->first();$c=App\\Models\\Cohort::whereHas('course.track',fn($q)=>$q->where('code','${variant}'))->first();` +
+          `$en=App\\Models\\Enrollment::create(['user_id'=>$u->id,'course_id'=>$c->course_id,'cohort_id'=>$c->id,'status'=>'active','enrolled_at'=>now()]);` +
+          `$l=$c->course->lessons()->first();$l->forceFill(['video_url'=>'/demo-media/e2e.mp4','is_demo'=>true])->saveQuietly();` +
+          `$l->chapters()->delete();$l->captions()->delete();$l->vocabulary()->delete();` +
+          `$l->chapters()->create(['starts_at'=>65,'title_en'=>'NATIVE TEST chapter','sort'=>0]);` +
+          `$l->captions()->create(['locale'=>'en','vtt'=>"${vtt}",'is_draft'=>true]);` +
+          `$l->vocabulary()->create(['term_ar'=>'مرحبا','transliteration'=>'marhaba','meaning_en'=>'hello','sort'=>0]);echo $en->id.' '.$l->id;`,
+      ).trim().split(/\s+/).slice(-2);
+      return { EMAIL: e, ENROLLMENT_ID: ids[0], LESSON_ID: ids[1] };
+    },
   },
 ];
 
@@ -72,7 +89,7 @@ for (const [variant, app] of Object.entries(apps)) {
   if (only.length && !only.includes(variant)) continue;
   execFileSync('adb', ['install', '-r', app.apk], { stdio: 'inherit' });
   for (const c of cases) {
-    const vars = { APP_ID: app.appId, SCHEME: app.scheme, PASSWORD: 'e2e-pass-123', ...c.setup() };
+    const vars = { APP_ID: app.appId, SCHEME: app.scheme, PASSWORD: 'e2e-pass-123', ...c.setup(variant) };
     const args = ['test', ...Object.entries(vars).flatMap(([k, v]) => ['-e', `${k}=${v}`]), path.join(here, 'flows', c.flow)];
     const r = spawnSync(maestro, args, { stdio: 'inherit', shell: process.platform === 'win32' });
     c.after?.();
