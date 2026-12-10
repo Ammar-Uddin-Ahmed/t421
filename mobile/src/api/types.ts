@@ -165,6 +165,10 @@ export type Order = {
   number: string;
   status: OrderStatus;
   status_label: string;
+  /** F-098: the course fee before a scholarship, the discount (before VAT) and its percent. */
+  list_price?: string | null;
+  discount_amount?: string;
+  scholarship_percent?: number | null;
   subtotal: string;
   vat_rate: string;
   vat_amount: string;
@@ -351,4 +355,15 @@ export type LessonPlayer = {
   exercises: { quiz: boolean; phrases: boolean };
   review: { reviewed: boolean; reviewer: string | null; reviewed_at: string | null };
   resume_at: number;
+};
+
+/** F-098: a request for help with one course fee. */
+export type Scholarship = {
+  id: number;
+  course_slug: string;
+  course_title: string;
+  status: 'pending' | 'awarded' | 'declined' | 'withdrawn' | 'used';
+  percent: number | null;
+  decision_note: string | null;
+  created_at: string | null;
 };

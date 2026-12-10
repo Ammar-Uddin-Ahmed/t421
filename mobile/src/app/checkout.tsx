@@ -80,6 +80,15 @@ export default function Checkout() {
     );
   }
 
+  // F-098: nothing to pay (a free course or a full scholarship): the server has already enrolled the learner.
+  if (o.status === 'paid') {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', padding: space.md }}>
+        <EmptyState icon="check" title={t('checkout.freeTitle')} body={t('checkout.freeBody')} action={t('course.goToCourse')} onAction={() => router.replace({ pathname: '/course/[slug]', params: { slug: slug ?? c?.slug ?? '' } })} />
+      </View>
+    );
+  }
+
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c0.paper }}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 24, paddingBottom: space.xxl }}>

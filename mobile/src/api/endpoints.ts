@@ -5,6 +5,7 @@ import type {
   ServerFlags,
   ReligiousContent,
   LessonPlayer,
+  Scholarship,
   ScholarQuestion,
   AuthResponse,
   Child,
@@ -144,6 +145,10 @@ export const Api = {
   reportContent: (id: number, category: string, note: string) => post<{ message: string }>(`content/${id}/report`, { category, note }),
   scholarQuestions: () => unwrap(get<Envelope<ScholarQuestion[]>>('scholar-questions')),
   askScholar: (question: string) => post<{ message: string }>('scholar-questions', { question }),
+  // F-098 scholarships (adults, behind the scholarships flag)
+  scholarships: () => unwrap(get<Envelope<Scholarship[]>>('scholarships')),
+  applyScholarship: (courseSlug: string, reason: string | null) => post<Envelope<Scholarship>>(`courses/${courseSlug}/scholarships`, { reason }),
+  withdrawScholarship: (id: number) => post<Envelope<Scholarship>>(`scholarships/${id}/withdraw`),
   logoutEverywhere: () => post<{ message: string }>('auth/logout-everywhere', {}),
   forgotPassword: (email: string) => post<{ message: string }>('auth/forgot-password', { email }),
   children: () => unwrap(get<Envelope<Child[]>>('children')),

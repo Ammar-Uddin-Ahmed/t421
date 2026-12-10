@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { useCourse, useEnrollments } from '@/api/hooks';
+import { ScholarshipLink } from '@/components/ScholarshipLink';
 import type { Cohort, CourseModule } from '@/api/types';
 import { MetaLine, SectionTitle } from '@/components/CourseParts';
 import { ErrorState, LoadingState } from '@/components/States';
@@ -131,6 +132,7 @@ export default function CourseDetail() {
               ) : null}
             </View>
           )}
+          {enrollment ? null : <ScholarshipLink slug={data.slug} price={data.price_with_vat} />}
         </View>
         </View>
       </ScrimScrollView>
@@ -142,11 +144,13 @@ export default function CourseDetail() {
             {t('course.total')}
           </Text>
           <Text variant="h2" tone={quran ? 'em' : 'teal'}>
-            {money(data.price_with_vat)}
+            {Number(data.price_with_vat) === 0 ? t('course.free') : money(data.price_with_vat)}
           </Text>
-          <Text variant="sm" tone="muted" style={{ fontSize: 12, lineHeight: 16 }}>
-            {t('common.inclVat')}
-          </Text>
+          {Number(data.price_with_vat) === 0 ? null : (
+            <Text variant="sm" tone="muted" style={{ fontSize: 12, lineHeight: 16 }}>
+              {t('common.inclVat')}
+            </Text>
+          )}
         </View>
         {enrollment ? (
           <Button

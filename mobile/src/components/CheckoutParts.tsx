@@ -45,6 +45,12 @@ export function OrderSummary({ order, title, trackCode, cohort }: { order: Order
           </SoftCard>
         ) : null}
         <View style={{ height: 1, backgroundColor: c.line }} />
+        {Number(order.discount_amount ?? 0) > 0 ? (
+          <>
+            <SummaryLine label={t('checkout.courseFee')} value={money2(order.list_price ?? order.subtotal)} />
+            <SummaryLine label={t('checkout.scholarship', { percent: order.scholarship_percent ?? 0 })} value={`−${money2(order.discount_amount ?? '0')}`} />
+          </>
+        ) : null}
         <SummaryLine label={t('checkout.subtotal')} value={money2(order.subtotal)} />
         <SummaryLine label={t('checkout.vat', { rate: Number(order.vat_rate || 15).toString() })} value={money2(order.vat_amount)} />
         <View style={{ height: 1, backgroundColor: c.line }} />

@@ -5,9 +5,9 @@ import { Api } from '@/api/endpoints';
 import { features, type FeatureName } from './features';
 
 /** Flags that exist only on the server (release gates). They have no build-time switch, so the server alone decides. */
-export type ServerGate = 'live_sessions' | 'parent_registration' | 'religious_content' | 'scholar_questions' | 'urdu';
+export type ServerGate = 'live_sessions' | 'parent_registration' | 'religious_content' | 'scholar_questions' | 'urdu' | 'scholarships';
 
-const SERVER_ONLY: readonly ServerGate[] = ['live_sessions', 'parent_registration', 'religious_content', 'scholar_questions', 'urdu'];
+const SERVER_ONLY: readonly ServerGate[] = ['live_sessions', 'parent_registration', 'religious_content', 'scholar_questions', 'urdu', 'scholarships'];
 
 /** Server flags for this app, refreshed every 5 minutes. */
 export function useServerFlags() {
