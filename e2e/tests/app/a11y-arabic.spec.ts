@@ -63,7 +63,8 @@ test('Wave 1 screens are right to left, in Arabic and accessible', async ({ page
   const learner = await adultLearner();
   await signIn(page, learner.email, learner.password, 'تسجيل الدخول');
   await page.goto('/ranks');
-  await expect(page.getByText('أنت غير مُدرَج. لا يظهر إلا المتعلمون الذين يختارون الظهور.')).toBeVisible();
+  // The test server answers one request at a time, so the screen's requests queue up on a busy machine.
+  await expect(page.getByText('أنت غير مُدرَج. لا يظهر إلا المتعلمون الذين يختارون الظهور.')).toBeVisible({ timeout: 20_000 });
   await expectAccessible(page);
 
   const child = childLearner();
@@ -74,5 +75,5 @@ test('Wave 1 screens are right to left, in Arabic and accessible', async ({ page
   });
   await signIn(page, child.email, child.password, 'تسجيل الدخول');
   await page.goto('/ranks');
-  await expect(page.getByText('للمتعلمين البالغين', { exact: true })).toBeVisible();
+  await expect(page.getByText('للمتعلمين البالغين', { exact: true })).toBeVisible({ timeout: 20_000 });
 });

@@ -9,8 +9,8 @@ appId: ${APP_ID}
 - assertVisible: "DEMO"
 - assertVisible: "NATIVE TEST chapter"
 - scrollUntilVisible:
-    element: "Show transcript"
-- tapOn: "Show transcript"
+    element: "Transcript"
+- tapOn: "Transcript"
 - assertVisible: "NATIVE TEST line one."
 - scrollUntilVisible:
     element: "marhaba · hello"

@@ -61,6 +61,7 @@ test('F-094: an admin verifies a scholar; only then can the scholar enter the po
 });
 
 test('F-063 and F-039: scholars approve in the portal, the admin publishes, learners see who reviewed it', async ({ page }) => {
+  test.setTimeout(120_000); // several people sign in one after another on a one-request-at-a-time test server
   const title = `TEST ITEM ${Date.now()}`;
   const id = itemInReview(title);
   const first = scholar();

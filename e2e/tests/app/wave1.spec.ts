@@ -108,11 +108,12 @@ test('F-081: adults are unlisted until they opt in; children get no leaderboard'
   const learner = await adultLearner('App Opt Inner');
   await appLogin(page, learner.email, learner.password);
   await page.getByRole('tab', { name: 'Ranks', exact: true }).click();
-  await expect(page.getByText('You are not listed. Only learners who choose to appear are shown.')).toBeVisible();
+  // The test server answers one request at a time, so the screen's requests queue up on a busy machine.
+  await expect(page.getByText('You are not listed. Only learners who choose to appear are shown.')).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole('tab', { name: 'Me', exact: true }).click();
   await page.getByRole('switch', { name: 'Show me on the leaderboard' }).click();
-  await expect(page.getByRole('switch', { name: 'Show me on the leaderboard' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('switch', { name: 'Show me on the leaderboard' })).toHaveAttribute('aria-checked', 'true', { timeout: 20_000 });
   await open(page, '/ranks');
   await expect(page.getByText('You are not listed. Only learners who choose to appear are shown.')).toHaveCount(0);
 
@@ -120,10 +121,11 @@ test('F-081: adults are unlisted until they opt in; children get no leaderboard'
   await page.evaluate(() => localStorage.clear());
   await appLogin(page, child.email, child.password);
   await open(page, '/ranks');
-  await expect(page.getByText('For adult learners', { exact: true })).toBeVisible();
+  await expect(page.getByText('For adult learners', { exact: true })).toBeVisible({ timeout: 20_000 });
 });
 
 test('F-101: report and block a message in the app; chat is closed to children', async ({ page }) => {
+  test.setTimeout(120_000); // several people sign in one after another on a one-request-at-a-time test server
   const reporter = uniqueEmail('app-reporter');
   const id = tinker(
     `$a=App\\Models\\User::create(['name'=>'App Reporter','email'=>'${reporter}','password'=>'e2e-pass-123','role'=>'student','email_verified_at'=>now()]);$a->studentProfile()->create(['age_band'=>'18+']);` +
@@ -161,6 +163,7 @@ test('F-101: report and block a message in the app; chat is closed to children',
 });
 
 test('F-093: the AI tutor screen follows its flag and is never shown to a child', async ({ page }) => {
+  test.setTimeout(120_000); // several people sign in one after another on a one-request-at-a-time test server
   const learner = await adultLearner();
   await appLogin(page, learner.email, learner.password);
   await open(page, '/ai-tutor');

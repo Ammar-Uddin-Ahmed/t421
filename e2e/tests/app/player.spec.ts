@@ -53,7 +53,7 @@ test('F-105: the app lesson shows chapters, DRAFT transcript, vocabulary, DEMO l
   await expect(page.getByTestId('lesson-chapters')).toContainText('TEST second part');
   await expect(page.getByTestId('lesson-chapters')).toContainText('1:05');
   await expect(page.getByTestId('lesson-transcript')).toContainText('DRAFT');
-  await page.getByRole('button', { name: 'Show transcript' }).click();
+  await page.getByRole('button', { name: /^Transcript/ }).click();
   await expect(page.getByTestId('lesson-transcript')).toContainText('TEST line one.');
   await expect(page.getByTestId('lesson-vocabulary')).toContainText('marhaba');
   await expect(page.getByTestId('lesson-review')).toContainText('has not been reviewed by a teacher yet');
