@@ -4,17 +4,20 @@ import { useTranslation } from 'react-i18next';
 
 import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { useCurrentLesson } from '@/hooks/useCurrentLesson';
-import { features } from '@/lib/features';
+import { useFeature } from '@/lib/useFeature';
+import { LOCKED_TRACK } from '@/lib/variant';
 import { onDark } from '@/theme';
 import { Button, Card, Chip, CurvedHeader, HeroPanel, Text } from '@/ui';
 
 /**
- * Speak tab (the raised centre button; Redesign v2 board M03 header and panel). Voice scoring is not built, so this opens the current lesson in listen-and-read mode (the existing lesson
- * screen). "Hold to speak" exists only behind features.voice_scoring (off): a disabled shell with no recording behind it.
+ * Speak tab (the raised centre button; Redesign v2 board M03 header and panel). Opens the current lesson in listen-and-read mode (the existing lesson
+ * screen). With voice_scoring on (build and server), it also opens speech practice: Recite and check (Quran app) and
+ * Pronunciation practice (Pro app); the combined app shows both.
  */
 export default function Speak() {
   const { t } = useTranslation();
   const current = useCurrentLesson();
+  const voiceOn = useFeature('voice_scoring');
   const href = current.href;
 
   return (
@@ -53,9 +56,14 @@ export default function Speak() {
           <V2Empty icon="mic" title={t('speak.empty')} body={t('speak.emptyBody')} action={t('home.browse')} onAction={() => router.push('/courses')} />
         </Card>
       )}
-      {features.voice_scoring ? (
-        <View>
-          <Button label={t('play.holdToSpeak')} icon="mic" variant="primary" size="lg" full disabled />
+      {voiceOn ? (
+        <View style={{ gap: 10 }}>
+          {LOCKED_TRACK !== 'pro' ? (
+            <Button label={t('speech.openRecite')} icon="mic" variant="primary" size="lg" full testID="open-recite" onPress={() => router.push('/recite')} />
+          ) : null}
+          {LOCKED_TRACK !== 'quran' ? (
+            <Button label={t('speech.openPronounce')} icon="mic" variant="primary" size="lg" full testID="open-pronounce" onPress={() => router.push('/pronounce')} />
+          ) : null}
         </View>
       ) : null}
     </V2Screen>
