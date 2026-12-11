@@ -18,4 +18,5 @@ return [
     ],
     'CredentialStatus' => ['pending' => 'Waiting for check', 'verified' => 'Verified', 'rejected' => 'Not accepted'],
     'PayoutStatus' => ['pending' => 'Pending', 'approved' => 'Approved', 'paid' => 'Paid (test)'],
+    'AppScope' => ['quran' => 'Lisan Quran', 'pro' => 'Lisan Pro', 'both' => 'Both apps'],
 ];

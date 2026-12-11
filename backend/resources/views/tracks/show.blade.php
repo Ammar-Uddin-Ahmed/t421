@@ -3,7 +3,7 @@
         $isQuran = $track->isQuran();
         $otherName = app()->getLocale() === 'ar' ? $track->name_en : $track->name_ar;
         $nextCohort = $courses->flatMap->openCohorts->sortBy('starts_on')->first();
-        $hasFilters = request()->filled('level') || request()->filled('audience');
+        $hasFilters = request()->filled('level') || request()->filled('audience') || request()->filled('dialect') || request()->filled('cefr');
         $selectClasses = 'min-h-[48px] w-full rounded-full border-0 bg-card ps-5 pe-10 text-[14.5px] font-medium text-ink shadow-[inset_0_0_0_1.5px_var(--line2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-paper sm:w-auto';
         $stats = [
             ['book', trans_choice(':count course|:count courses', $courseCount), $track->tr('name')],
@@ -76,6 +76,27 @@
                     </select>
                     <x-ui.icon name="chevron-down" class="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink2" />
                 </span>
+                @if ($dialects->isNotEmpty())
+                    {{-- F-030, F-031, F-032: Arabic variety (MSA beside the spoken dialects) and CEFR level. --}}
+                    <span class="relative">
+                        <select name="dialect" aria-label="{{ __('All varieties') }}" data-testid="variety-filter" onchange="this.form.submit()" class="appearance-none {{ $selectClasses }}">
+                            <option value="">{{ __('All varieties') }}</option>
+                            @foreach ($dialects as $dialect)
+                                <option value="{{ $dialect->code }}" @selected(request('dialect') === $dialect->code)>{{ $dialect->tr('name') }}</option>
+                            @endforeach
+                        </select>
+                        <x-ui.icon name="chevron-down" class="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink2" />
+                    </span>
+                    <span class="relative">
+                        <select name="cefr" aria-label="{{ __('All CEFR levels') }}" data-testid="cefr-filter" onchange="this.form.submit()" class="appearance-none {{ $selectClasses }}">
+                            <option value="">{{ __('All CEFR levels') }}</option>
+                            @foreach (\App\Enums\CefrLevel::cases() as $cefr)
+                                <option value="{{ $cefr->value }}" @selected(request('cefr') === $cefr->value)>{{ $cefr->label() }}</option>
+                            @endforeach
+                        </select>
+                        <x-ui.icon name="chevron-down" class="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink2" />
+                    </span>
+                @endif
                 <noscript><button type="submit" class="btn-gold min-h-[48px] rounded-full px-5 text-[14.5px] font-semibold">{{ __('Apply') }}</button></noscript>
                 @if ($hasFilters)
                     <a href="{{ route('tracks.show', $track) }}#catalog" class="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-[var(--accent-ink)] no-underline hover:bg-sunk"><x-ui.icon name="x" class="h-4 w-4" />{{ __('Clear filters') }}</a>

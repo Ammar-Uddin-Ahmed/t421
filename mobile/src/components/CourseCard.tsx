@@ -39,6 +39,7 @@ function CalmCourseCard({ course, enrolled, onPress }: { course: Course; enrolle
         <Chip label={t(`levels.${course.level}`, { defaultValue: course.level_label })} tone="em" />
         {course.cefr_level ? <Chip label={`CEFR ${course.cefr_level}`} tone="gold" accessibilityLabel={course.cefr_label ?? undefined} /> : null}
         {enrolled ? <Chip label={t('courses.enrolled')} tone="ok" icon="check" /> : null}
+        {course.is_demo ? <Chip label={t('courses.demo')} tone="gold" testID="demo-chip" /> : null}
       </View>
       <Text variant="h3" align="center">
         {course.title}
@@ -100,6 +101,7 @@ function CorporateCourseCard({ course, enrolled, onPress }: { course: Course; en
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           <Chip label={t(`levels.${course.level}`, { defaultValue: course.level_label })} tone={quran ? 'em' : 'teal'} />
           {enrolled ? <Chip label={t('courses.enrolled')} tone="ok" icon="check" /> : null}
+          {course.is_demo ? <Chip label={t('courses.demo')} tone="gold" testID="demo-chip" /> : null}
         </View>
         <Text variant="h3">{course.title}</Text>
         {course.summary && course.summary !== course.title ? (

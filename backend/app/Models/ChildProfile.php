@@ -16,7 +16,7 @@ class ChildProfile extends Model
     /** @use HasFactory<ChildProfileFactory> */
     use HasFactory;
 
-    protected $guarded = ['id', 'guardian_id'];
+    protected $guarded = ['id', 'guardian_id', 'learner_id'];
 
     /** Mirrors the column defaults so a freshly created profile is complete. Children are never listed by default. */
     protected $attributes = [
@@ -57,5 +57,11 @@ class ChildProfile extends Model
     public function guardian(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guardian_id');
+    }
+
+    /** F-071: the child's own learner account, linked by staff (parents cannot link one until the verification method is chosen). */
+    public function learner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'learner_id');
     }
 }

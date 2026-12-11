@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\AgeBand;
+use App\Enums\AppScope;
 use App\Enums\EnrollmentStatus;
 use App\Enums\LearnerType;
 use App\Enums\UserRole;
@@ -350,10 +351,10 @@ class GamificationService
             ->when($trackCode, fn ($q) => $q->whereExists(fn ($e) => $e->selectRaw('1')
                 ->from('enrollments')
                 ->join('courses', 'courses.id', '=', 'enrollments.course_id')
-                ->join('tracks', 'tracks.id', '=', 'courses.track_id')
                 ->whereColumn('enrollments.user_id', 'users.id')
                 ->where('enrollments.status', EnrollmentStatus::Active->value)
-                ->where('tracks.code', $trackCode)))
+                // F-104: learners of any course this app shows (its own and those for both apps).
+                ->whereIn('courses.app_scope', AppScope::valuesFor($trackCode) ?? [$trackCode])))
             ->orderByDesc('scores.points')
             ->orderBy('users.id')
             ->limit($size)

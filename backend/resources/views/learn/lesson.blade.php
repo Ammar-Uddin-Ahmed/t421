@@ -57,6 +57,17 @@
             <p class="text-[14px] font-semibold text-gold-d">{{ $lesson->module->tr('title') }}</p>
             <h1 class="mt-1 text-[clamp(26px,4vw,38px)] font-semibold leading-[1.15] tracking-[-0.01em]">{{ $lesson->tr('title') }}</h1>
             <p class="mt-1.5 inline-flex items-center gap-1.5 text-[14px] text-ink2"><x-ui.icon name="play" class="h-4 w-4 text-gold-d rtl-flip" />{{ $lesson->duration_minutes }} {{ __('min') }}</p>
+            {{-- F-113: learning objectives of this lesson. --}}
+            @if ($lesson->objectives() !== [])
+                <div class="mt-3" data-testid="lesson-objectives">
+                    <p class="text-[13.5px] font-semibold text-ink2">{{ __('In this lesson you will:') }}</p>
+                    <ul class="mt-1 list-disc ps-5 text-[15px]">
+                        @foreach ($lesson->objectives() as $objective)
+                            <li>{{ $objective }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
         </header>
 
         <div class="mt-[22px] grid items-start gap-6 min-[900px]:grid-cols-[minmax(0,1fr)_340px]">
@@ -64,6 +75,22 @@
                 {{-- D-3: nothing loads before a click. A YouTube or Vimeo player is created only when the learner presses
                      play, and child accounts never get one (VideoEmbed::forViewer). Self-hosted files use preload="none". --}}
                 @php($video = \App\Support\VideoEmbed::forViewer($lesson->video_url, auth()->user()))
+                @php($canSeek = $video && $video->type === 'file')
+                {{-- F-105 lesson player: chapters seek the self-hosted video, captions are WebVTT tracks, and the place reached
+                     is saved (on pause, every 15 seconds and at the end) so the video resumes there. --}}
+                <div class="grid min-w-0 gap-5" data-testid="lesson-player"
+                    x-data="{
+                        resume: {{ (int) ($player['resume_seconds'] ?? 0) }}, last: -10, url: @js(route('learn.position', [$enrollment, $lesson])),
+                        video() { return this.$root.querySelector('video') },
+                        seek(seconds) { const v = this.video(); if (! v) return; v.currentTime = seconds; v.play().catch(() => {}); v.focus(); },
+                        save() {
+                            const v = this.video(); if (! v) return;
+                            const at = v.ended ? 0 : Math.floor(v.currentTime);
+                            if (! v.ended && Math.abs(at - this.last) < 5) return;
+                            this.last = at;
+                            fetch(this.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content ?? '' }, body: JSON.stringify({ position_seconds: at }) }).catch(() => {});
+                        },
+                    }">
                 @if ($video)
                     <section class="overflow-hidden rounded-2xl bg-ink-surface text-white" aria-label="{{ __('Lesson video') }}" data-lesson-video="{{ $video->type }}">
                         <p class="truncate px-4 py-2.5 text-[13px] text-white/85">{{ $course->track->tr('name') }} · {{ $course->tr('title') }}</p>
@@ -78,19 +105,58 @@
                                 </button>
                             </div>
                         @else
-                            <video src="{{ $video->src }}" controls preload="none" playsinline class="block aspect-video w-full bg-ink-surface" aria-label="{{ __('Lesson video') }}"></video>
+                            <video src="{{ $video->src }}" controls preload="none" playsinline class="block aspect-video w-full bg-ink-surface" aria-label="{{ __('Lesson video') }}"
+                                x-on:loadedmetadata.once="if (resume > 0 && $el.currentTime < 1) $el.currentTime = resume"
+                                x-on:pause="save()" x-on:ended="save()" x-on:timeupdate.throttle.15000ms="save()">@foreach ($player['captions'] ?? [] as $caption)
+                                <track kind="captions" srclang="{{ $caption['lang'] }}" label="{{ $caption['label'] }}" src="{{ $caption['url'] }}" @if ($caption['lang'] === app()->getLocale()) default @endif>@endforeach
+                            </video>
                         @endif
                     </section>
                 @endif
 
+                @if (! empty($player['chapters']))
+                    <section class="{{ $card }}" aria-labelledby="lesson-chapters-title" data-testid="lesson-chapters">
+                        <h2 id="lesson-chapters-title" class="text-[18px] font-semibold">{{ __('Chapters') }}</h2>
+                        @unless ($canSeek)
+                            <p class="mt-1 text-[13.5px] text-ink2">{{ __('Use these times in the video player.') }}</p>
+                        @endunless
+                        <ol class="mt-3 grid gap-1">
+                            @foreach ($player['chapters'] as $chapter)
+                                @php($time = $chapter['start_seconds'] >= 3600 ? gmdate('G:i:s', $chapter['start_seconds']) : gmdate('i:s', $chapter['start_seconds']))
+                                <li>
+                                    @if ($canSeek)
+                                        <button type="button" x-on:click="seek({{ $chapter['start_seconds'] }})" data-seek="{{ $chapter['start_seconds'] }}"
+                                            class="flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-xl px-2 text-start hover:bg-sunk {{ $focus }}">
+                                            <span class="w-14 flex-none text-[13.5px] font-semibold tabular-nums text-gold-d" dir="ltr">{{ $time }}</span>
+                                            <span class="min-w-0 flex-1 text-[15px]">{{ $chapter['title'] }}</span>
+                                            <span class="sr-only">{{ __('Play from :time', ['time' => $time]) }}</span>
+                                        </button>
+                                    @else
+                                        <span class="flex min-h-[44px] items-center gap-3 px-2">
+                                            <span class="w-14 flex-none text-[13.5px] font-semibold tabular-nums text-gold-d" dir="ltr">{{ $time }}</span>
+                                            <span class="min-w-0 flex-1 text-[15px]">{{ $chapter['title'] }}</span>
+                                        </span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ol>
+                    </section>
+                @endif
+                </div>
+
                 @if ($lesson->tr('transcript'))
-                    <section class="{{ $card }}" aria-labelledby="lesson-transcript-title">
-                        <div class="mb-3 inline-flex items-center gap-2 text-[13px] font-semibold text-gold-d">
-                            <x-ui.icon name="play" class="h-4 w-4" />
-                            {{ __('Video transcript') }}
-                        </div>
-                        <h2 id="lesson-transcript-title" class="text-[18px] font-semibold">{{ __('What is explained in this video') }}</h2>
-                        <div class="mt-3 max-w-[68ch] whitespace-pre-line text-[16px] leading-[1.7] text-ink2">{{ $lesson->tr('transcript') }}</div>
+                    <section class="{{ $card }}" aria-labelledby="lesson-transcript-title" data-testid="lesson-transcript">
+                        <details open class="group">
+                            <summary class="cursor-pointer list-none rounded-lg {{ $focus }}">
+                                <span class="mb-3 inline-flex items-center gap-2 text-[13px] font-semibold text-gold-d">
+                                    <x-ui.icon name="play" class="h-4 w-4" />
+                                    {{ __('Video transcript') }}
+                                    <x-ui.icon name="chevron" class="h-4 w-4 rotate-90 group-open:-rotate-90" />
+                                </span>
+                                <h2 id="lesson-transcript-title" class="text-[18px] font-semibold">{{ __('What is explained in this video') }}</h2>
+                            </summary>
+                            <div class="mt-3 max-w-[68ch] whitespace-pre-line text-[16px] leading-[1.7] text-ink2">{{ $lesson->tr('transcript') }}</div>
+                        </details>
                     </section>
                 @elseif ($lesson->tr('content'))
                     <section class="{{ $card }}" aria-labelledby="lesson-notes-title">
@@ -194,6 +260,35 @@
                         <p class="text-[14px] text-ink2">{{ __('This is the last lesson in the course.') }}</p>
                     @endif
                 </section>
+
+                @if (count($player['playlist'] ?? []) > 1)
+                    {{-- F-105 playlist: every lesson of the course in order. Locked lessons (LessonGate) show only their title. --}}
+                    <nav class="{{ $card }}" aria-labelledby="playlist-title" data-testid="lesson-playlist">
+                        <h2 id="playlist-title" class="mb-2 text-[18px] font-semibold">{{ __('Course playlist') }}</h2>
+                        <ol class="grid max-h-[360px] gap-0.5 overflow-y-auto">
+                            @foreach ($player['playlist'] as $item)
+                                <li>
+                                    @if ($item['locked'])
+                                        <span class="flex min-h-[44px] items-center gap-2.5 px-2 text-[14px] text-ink2">
+                                            <x-ui.icon name="lock" class="h-4 w-4 flex-none" /><span class="min-w-0 flex-1">{{ $item['title'] }}</span><span class="sr-only">{{ __('Locked') }}</span>
+                                        </span>
+                                    @else
+                                        <a href="{{ route('learn.lesson', [$enrollment, $item['id']]) }}" @if ($item['current']) aria-current="page" @endif
+                                            class="flex min-h-[44px] items-center gap-2.5 rounded-xl px-2 text-[14px] no-underline {{ $item['current'] ? 'bg-[var(--accent-t)] font-semibold text-[var(--accent-ink)]' : 'text-ink hover:bg-sunk' }} {{ $focus }}">
+                                            @if ($item['completed'])
+                                                <x-ui.icon name="check" class="h-4 w-4 flex-none text-gold-d" /><span class="sr-only">{{ __('Completed') }}</span>
+                                            @else
+                                                <x-ui.icon name="play" class="h-4 w-4 flex-none rtl-flip" />
+                                            @endif
+                                            <span class="min-w-0 flex-1">{{ $item['title'] }}</span>
+                                            <span class="flex-none text-[12.5px] tabular-nums text-ink2">{{ $item['duration_minutes'] }} {{ __('min') }}</span>
+                                        </a>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ol>
+                    </nav>
+                @endif
 
                 @chat
                 <section class="{{ $card }} !bg-gold-t" aria-labelledby="questions-title">

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Modal, Pressable, View } from 'react-native';
+import { Animated, Easing, Modal, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ArchBadge, OrnamentEyebrow } from '@/components/Riwaq';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useRiwaq, useTheme } from '@/theme';
 import { type IconName, Button, StarPattern, Text } from '@/ui';
 
@@ -35,16 +36,8 @@ export function CelebrationModal({
   const c = useTheme();
   const r = useRiwaq();
   const { t } = useTranslation();
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [progress] = useState(() => new Animated.Value(0));
-
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then(setReduceMotion)
-      .catch(() => {});
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => sub.remove();
-  }, []);
 
   useEffect(() => {
     if (!visible) {
@@ -62,7 +55,7 @@ export function CelebrationModal({
   const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [24, 0] });
 
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType={reduceMotion ? 'none' : 'fade'} statusBarTranslucent onRequestClose={onClose}>
       <Pressable
         accessibilityLabel={t('common.close')}
         onPress={onClose}

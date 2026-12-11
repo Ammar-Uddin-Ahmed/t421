@@ -46,6 +46,9 @@
                 <h2 class="flex items-center gap-3 text-[19px] font-semibold"><span class="grid h-10 w-10 place-items-center rounded-xl bg-gold-t text-gold-x"><x-ui.icon name="chart" class="h-5 w-5" /></span>{{ __('Progress') }}</h2>
                 @if ($readerEnabled)
                     <a href="{{ route('parent.children.reader', $child) }}" class="btn-gold inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[14.5px] font-semibold no-underline {{ $focus }}"><x-ui.icon name="book" class="h-5 w-5" />{{ $position ? __('Continue reading') : __('Open the reader') }}</a>
+                    @if (app(\App\Services\Features::class)->enabled('hifz_tools'))
+                        <a href="{{ route('parent.children.hifz', $child) }}" data-testid="child-hifz-link" class="btn-outline inline-flex min-h-[48px] items-center gap-2 rounded-full bg-card px-6 text-[14.5px] font-semibold no-underline {{ $focus }}"><x-ui.icon name="refresh" class="h-5 w-5" />{{ __('quran_study.hifz') }}</a>
+                    @endif
                     <div class="wash-gold frame-gold flex items-center justify-between gap-4 rounded-2xl p-4">
                         <p class="text-[15px] font-semibold">{{ __('Ayat read: :n', ['n' => $ayatRead]) }}</p>
                         @if ($position)<p class="text-[13.5px] text-ink2">{{ __('Last read: surah :s, ayah :a', ['s' => $position->surah, 'a' => $position->ayah]) }}</p>@endif
@@ -62,6 +65,19 @@
                 @endif
             </section>
         </div>
+
+        {{-- F-071 / F-115: the child's learning, from the learner account staff linked to this profile; shown only with consent. --}}
+        <section class="relative z-10 mt-6 card-lift rounded-[28px] p-6 sm:p-8" aria-labelledby="child-learning-title" data-testid="child-learning">
+            <h2 id="child-learning-title" class="text-[19px] font-semibold">{{ __('Learning in the last :days days', ['days' => \App\Services\LearningAnalytics::DEFAULT_DAYS]) }}</h2>
+            <p class="mt-1 text-[14px] text-ink2">{{ trans_choice(':count reading day|:count reading days', $insights['reading_days']) }}</p>
+            @if ($insights['learning'])
+                <x-analytics.learner :a="$insights['learning']" class="mt-4" />
+            @elseif (! $insights['consent'])
+                <p class="mt-3 text-[14.5px] text-ink2">{{ __('Learning details appear once consent is given.') }}</p>
+            @else
+                <p class="mt-3 text-[14.5px] text-ink2" data-testid="child-not-linked">{{ __('Course progress, quiz and exam results appear here once our team has linked your child\'s learner account. Contact support to link it.') }}</p>
+            @endif
+        </section>
 
         <div class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-dashed border-bad-line p-5">
             <p class="text-[14px] text-ink2">{{ __('Delete this profile and all its progress?') }}</p>

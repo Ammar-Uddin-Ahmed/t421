@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { useCourses, useEnrollments, useTracks } from '@/api/hooks';
+import { useCourses, useDialects, useEnrollments, useTracks } from '@/api/hooks';
 import type { TrackCode } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { CourseCard } from '@/components/CourseCard';
@@ -17,6 +17,8 @@ import { space, useRiwaq, useTheme } from '@/theme';
 import { Chip, CurvedHeader, Icon, SegmentedControl, AmbientBackground } from '@/ui';
 
 const LEVELS = ['', 'beginner', 'intermediate', 'advanced'] as const;
+/** CEFR levels the Arabic catalogue can be narrowed to (F-035); variety chips come from GET /dialects (F-030 to F-032). */
+const CEFR = ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 
 /** Courses: reachable from Home (not a tab any more). Search, track and level filters, then the course cards. */
 export default function Courses() {
@@ -30,6 +32,9 @@ export default function Courses() {
   const fromParam = trackParam === 'quran' || trackParam === 'pro' ? trackParam : null;
   const [track, setTrack] = useState<TrackCode>(LOCKED_TRACK ?? fromParam ?? 'pro');
   const [level, setLevel] = useState<string>('');
+  const [variety, setVariety] = useState<string>('');
+  const [cefr, setCefr] = useState<string>('');
+  const dialects = useDialects();
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
   const [focused, setFocused] = useState(false);
@@ -50,7 +55,9 @@ export default function Courses() {
     return () => clearTimeout(id);
   }, [search]);
 
-  const courses = useCourses(track, level, q);
+  // Arabic varieties (MSA beside the spoken dialects) and CEFR levels apply to Lisan Pro only, never to the Quran track.
+  const arabicFilters = track === 'pro';
+  const courses = useCourses(track, level, q, arabicFilters ? variety : '', arabicFilters ? cefr : '');
   const enrollments = useEnrollments();
   const enrolledCourseIds = useMemo(() => new Set(enrollments.data?.map((e) => e.course.id) ?? []), [enrollments.data]);
   const quran = track === 'quran';
@@ -115,6 +122,21 @@ export default function Courses() {
             <Chip key={lv || 'all'} label={t(lv ? `levels.${lv}` : 'levels.all')} selected={level === lv} onPress={() => setLevel(lv)} />
           ))}
         </ScrollView>
+        {arabicFilters && dialects.data && dialects.data.length > 0 ? (
+          <>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexGrow: 1 }} accessibilityLabel={t('courses.variety')} testID="variety-chips">
+              <Chip label={t('courses.allVarieties')} selected={variety === ''} onPress={() => setVariety('')} />
+              {dialects.data.map((d) => (
+                <Chip key={d.code} label={d.name} selected={variety === d.code} onPress={() => setVariety(d.code)} />
+              ))}
+            </ScrollView>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexGrow: 1 }} accessibilityLabel={t('courses.cefr')} testID="cefr-chips">
+              {CEFR.map((lv) => (
+                <Chip key={lv || 'all'} label={lv || t('courses.allCefr')} selected={cefr === lv} onPress={() => setCefr(lv)} />
+              ))}
+            </ScrollView>
+          </>
+        ) : null}
       </View>
 
       {courses.data ? (
@@ -157,7 +179,7 @@ export default function Courses() {
           ))}
         </ScrollView>
       ) : (
-        <EmptyState icon="book" title={t('courses.empty')} body={q || level ? t('courses.emptyHint') : undefined} />
+        <EmptyState icon="book" title={t('courses.empty')} body={q || level || variety || cefr ? t('courses.emptyHint') : undefined} />
       )}
       </View>
       </ScrimScrollView>

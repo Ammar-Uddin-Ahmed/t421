@@ -12,7 +12,9 @@ use App\Models\LiveSession;
 use App\Services\ChatService;
 use App\Services\ClassCompetitionService;
 use App\Services\GamificationService;
+use App\Services\LessonCompletion;
 use App\Services\LessonGate;
+use App\Services\LessonPlayer;
 use App\Services\LiveSessionService;
 use App\Services\PhraseService;
 use App\Services\WordMatchGame;
@@ -66,6 +68,8 @@ class LearnController extends Controller
             'quizPending' => $state['quiz_pending'],
             'hasGame' => app(WordMatchGame::class)->isAvailable($lesson),
             'practice' => $this->phrasePractice($enrollment, $lesson, $request, $phrases),
+            // F-105: chapters, captions, transcript, playlist and resume (the lesson is unlocked here).
+            'player' => app(LessonPlayer::class)->forLesson($enrollment, $lesson),
         ]);
     }
 
@@ -130,8 +134,8 @@ class LearnController extends Controller
         abort_unless($lesson->module->course_id === $enrollment->course_id, 404);
 
         if ($block = $gate->completionBlock($enrollment, $lesson)) {
-            return redirect()->route('learn.lesson', [$enrollment, $block === 'quiz_required' ? $lesson : $gate->states($enrollment)[$lesson->id]['blocked_by']])
-                ->with('error', __('Take the quiz in this lesson and submit your answers before you go on.'));
+            return redirect()->route('learn.lesson', [$enrollment, $block === 'lesson_locked' ? $gate->states($enrollment)[$lesson->id]['blocked_by'] : $lesson])
+                ->with('error', $block === 'prerequisites_required' ? LessonCompletion::blockMessage($block) : __('Take the quiz in this lesson and submit your answers before you go on.'));
         }
 
         $enrollment->completedLessons()->syncWithoutDetaching([$lesson->id => ['completed_at' => now()]]);

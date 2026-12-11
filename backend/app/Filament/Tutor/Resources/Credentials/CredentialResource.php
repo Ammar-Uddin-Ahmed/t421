@@ -32,7 +32,7 @@ class CredentialResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('Credential');
+        return __('credential.model_label');
     }
 
     public static function getPluralModelLabel(): string

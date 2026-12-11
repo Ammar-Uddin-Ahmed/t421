@@ -64,4 +64,20 @@ class ContentItem extends Model
     {
         return $query->where('status', ContentStatus::Published);
     }
+
+    /**
+     * F-104: items the given app shows. `app` is null for both apps; the combined site shows every item.
+     *
+     * @param  Builder<ContentItem>  $query
+     */
+    public function scopeVisibleIn(Builder $query, string $appKey): Builder
+    {
+        return $query->when(in_array($appKey, ['pro', 'quran'], true), fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereNull('app')->orWhere('app', $appKey)));
+    }
+
+    /** F-104: true when the given app ('pro', 'quran', 'combined') shows this item. */
+    public function isVisibleIn(string $appKey): bool
+    {
+        return ! in_array($appKey, ['pro', 'quran'], true) || $this->app === null || $this->app === $appKey;
+    }
 }

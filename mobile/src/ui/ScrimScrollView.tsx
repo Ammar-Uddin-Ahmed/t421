@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewProps } from 'react-native';
 
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useTopInset } from '@/hooks/useTopInset';
 import { useRiwaq, useTheme } from '@/theme';
 
@@ -15,10 +16,15 @@ export function ScrimScrollView({ onScroll, ...rest }: ScrollViewProps) {
   const topInset = useTopInset();
   const [scrolled, setScrolled] = useState(false);
   const [fade] = useState(() => new Animated.Value(0));
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
+    if (reduceMotion) {
+      fade.setValue(scrolled ? 1 : 0);
+      return;
+    }
     Animated.timing(fade, { toValue: scrolled ? 1 : 0, duration: 140, useNativeDriver: true }).start();
-  }, [scrolled, fade]);
+  }, [scrolled, fade, reduceMotion]);
 
   const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = e.nativeEvent.contentOffset.y > 6;

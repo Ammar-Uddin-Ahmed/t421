@@ -29,7 +29,7 @@ export const tokenStorage = {
 };
 
 export type Prefs = {
-  language?: 'en' | 'ar';
+  language?: 'en' | 'ar' | 'ur';
   track?: 'pro' | 'quran';
   learnerType?: 'professional' | 'general';
   onboardingStep?: number;

@@ -29,7 +29,7 @@ class LearningController extends Controller
             ->with(['course.track', 'cohort.tutor', 'cohort.liveSessions' => fn ($q) => $q->upcoming()->with(['tutor', 'cohort.course.track'])])
             ->latest('enrolled_at')
             ->get()
-            ->filter(fn (Enrollment $enrollment): bool => $app->shows($enrollment->course->track))
+            ->filter(fn (Enrollment $enrollment): bool => $app->showsCourse($enrollment->course))
             ->values();
 
         $showSessions = $this->showsLiveSessions($request);
@@ -90,6 +90,9 @@ class LearningController extends Controller
                     'quiz_required' => $gateStates[$l->id]['quiz_pending'],
                     'locked' => $gateStates[$l->id]['locked'],
                     'blocked_by_lesson_id' => $gateStates[$l->id]['blocked_by']?->id,
+                    // F-113: what the learner will be able to do, and lessons (any course) to complete before this one.
+                    'objectives' => $l->objectives(),
+                    'prerequisite_lesson_ids' => $gateStates[$l->id]['prerequisites_missing'],
                     'duration_minutes' => $l->duration_minutes,
                     'completed' => in_array($l->id, $done, true),
                     'has_quiz' => (bool) $l->quiz?->is_published,

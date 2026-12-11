@@ -9,20 +9,22 @@ import { prefsStorage } from '@/lib/storage';
 
 import ar from './ar';
 import en from './en';
-import { isRtlLanguage, type Language } from './locales';
+import { isRtlLanguage, toLanguage, usesArabicScript, type Language } from './locales';
+import ur from './ur';
 
-export { enabledLanguages, isRtlLanguage, LOCALES, type Language } from './locales';
+export { enabledLanguages, isRtlLanguage, LOCALES, toLanguage, usesArabicScript, type Language } from './locales';
 
 function deviceLanguage(): Language {
   try {
-    return getLocales()[0]?.languageCode === 'ar' ? 'ar' : 'en';
+    return toLanguage(getLocales()[0]?.languageCode);
   } catch {
     return 'en';
   }
 }
 
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, ar: { translation: ar } },
+  // Urdu is machine-drafted (F-043); any key it lacks falls back to English.
+  resources: { en: { translation: en }, ar: { translation: ar }, ur: { translation: ur } },
   lng: deviceLanguage(),
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
@@ -38,7 +40,7 @@ function applyWebDirection(lang: Language) {
 /** Loads the persisted language (falls back to the device locale) and aligns native RTL. */
 export async function initLanguage(): Promise<Language> {
   const prefs = await prefsStorage.get();
-  const lang: Language = prefs.language ?? deviceLanguage();
+  const lang: Language = prefs.language ? toLanguage(prefs.language) : deviceLanguage();
   if (i18n.language !== lang) await i18n.changeLanguage(lang);
   applyWebDirection(lang);
   if (Platform.OS !== 'web') {
@@ -50,7 +52,7 @@ export async function initLanguage(): Promise<Language> {
 }
 
 export function currentLanguage(): Language {
-  return i18n.language === 'ar' ? 'ar' : 'en';
+  return toLanguage(i18n.language);
 }
 
 /**
@@ -94,11 +96,17 @@ export function useDirection() {
   const override = useContext(DirectionOverrideContext);
   if (override) {
     // UI-kit preview: pretend the whole subtree is in this direction (the View also needs style `direction`).
-    return { lang: override === 'rtl' ? ('ar' as Language) : ('en' as Language), isRTL: override === 'rtl', isArabic: override === 'rtl' };
+    return {
+      lang: override === 'rtl' ? ('ar' as Language) : ('en' as Language),
+      isRTL: override === 'rtl',
+      isArabic: override === 'rtl',
+      arabicScript: override === 'rtl',
+    };
   }
-  const lang: Language = inst.language === 'ar' ? 'ar' : 'en';
+  const lang: Language = toLanguage(inst.language);
   const isRTL = Platform.OS === 'web' ? isRtlLanguage(lang) : I18nManager.isRTL;
-  return { lang, isRTL, isArabic: lang === 'ar' };
+  // isArabic: the interface language is Arabic (content in Arabic). arabicScript: Arabic or Urdu, for the font choice.
+  return { lang, isRTL, isArabic: lang === 'ar', arabicScript: usesArabicScript(lang) };
 }
 
 /** Forces the direction `useDirection` reports for a subtree. Only the UI-kit screen uses it; pair it with a View style `direction`. */

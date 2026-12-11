@@ -35,7 +35,7 @@ class Track extends Model
 
     public function publishedCourses(): HasMany
     {
-        return $this->courses()->where('is_published', true);
+        return $this->courses()->where('is_published', true)->when(app()->isProduction(), fn ($q) => $q->where('is_demo', false));
     }
 
     /** @param Builder<Track> $query */

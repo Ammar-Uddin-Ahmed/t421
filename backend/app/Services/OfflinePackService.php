@@ -145,7 +145,7 @@ class OfflinePackService
     private function enrollments(User $user)
     {
         return $user->activeEnrollments()->with('course.track')->get()
-            ->filter(fn (Enrollment $e): bool => $this->profile->shows($e->course->track));
+            ->filter(fn (Enrollment $e): bool => $this->profile->showsCourse($e->course));
     }
 
     /**

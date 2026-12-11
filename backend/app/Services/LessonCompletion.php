@@ -34,8 +34,10 @@ class LessonCompletion
     /** The message for a gate block, as the lesson screen shows it. */
     public static function blockMessage(string $block): string
     {
-        return $block === 'quiz_required'
-            ? __('Take the quiz and submit your answers to complete this lesson.')
-            : __('Finish the quiz in an earlier lesson first.');
+        return match ($block) {
+            'quiz_required' => __('Take the quiz and submit your answers to complete this lesson.'),
+            'prerequisites_required' => __('Complete the lessons this one builds on first.'),
+            default => __('Finish the quiz in an earlier lesson first.'),
+        };
     }
 }

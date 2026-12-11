@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\CefrLevel;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Dialect;
@@ -24,6 +25,12 @@ class CatalogController extends Controller
 
         $data = ['tracks' => $tracks, 'dialects' => Dialect::active()->get(), 'verse' => $verse->today()];
 
+        // F-104: a single-app site lists every course its app shows, including courses for both apps.
+        if ($profile->isSplit()) {
+            $data['siteCourses'] = Course::published()->visibleIn($profile->key())
+                ->with('openCohorts')->withCount('lessons')->orderBy('price')->get();
+        }
+
         // Two separate websites: each site has its own home page and shows only its own track.
         return match ($profile->key()) {
             'pro' => view('sites.pro-home', [...$data, 'track' => $tracks->get(Track::PRO)]),
@@ -40,28 +47,36 @@ class CatalogController extends Controller
             return $this->toSisterSite($profile, $track, $request);
         }
 
-        $courses = $track->publishedCourses()
-            ->with(['openCohorts.tutor'])
+        // F-104: on a single-app site the track page is that app's catalogue (its own courses and courses for both apps).
+        $catalogue = fn () => $profile->isSplit() ? Course::published()->visibleIn($profile->key()) : $track->publishedCourses();
+
+        $courses = $catalogue()
+            ->with(['openCohorts.tutor', 'dialect'])
             ->withCount('lessons')
             ->when($request->query('level'), fn ($q, $level) => $q->where('level', $level))
             ->when($request->query('audience'), fn ($q, $audience) => $q->where('audience', $audience))
+            // F-030, F-031, F-032: Arabic variety (MSA or a dialect) and CEFR level, on the Arabic track only.
+            ->when(! $track->isQuran() && is_string($request->query('dialect')), fn ($q) => $q->whereHas('dialect', fn ($d) => $d->where('code', $request->query('dialect'))))
+            ->when(! $track->isQuran() && in_array($request->query('cefr'), array_column(CefrLevel::cases(), 'value'), true), fn ($q) => $q->where('cefr_level', $request->query('cefr')))
             ->orderBy('price')
             ->get();
 
         return view('tracks.show', [
             'track' => $track,
             'courses' => $courses,
-            'courseCount' => $track->publishedCourses()->count(),
+            'courseCount' => $catalogue()->count(),
             'isSplit' => $profile->isSplit(),
+            'dialects' => $track->isQuran() ? collect() : Dialect::active()->whereHas('courses', fn ($q) => $q->where('track_id', $track->id)->published())->get(),
         ]);
     }
 
     public function course(Request $request, Course $course, AppProfile $profile): View|RedirectResponse
     {
-        abort_unless($course->is_published, 404);
+        abort_unless($course->isListed(), 404);
 
-        if (! $profile->shows($course->track)) {
-            return $this->toSisterSite($profile, $course->track, $request);
+        if (! $profile->showsCourse($course)) {
+            // A course for one app only lives on that app's site: its scope names the sister site.
+            return $this->toSisterSite($profile, $course->app_scope?->value === Track::QURAN ? Track::QURAN : Track::PRO, $request);
         }
 
         $course->load(['track', 'modules.lessons', 'openCohorts.tutor.tutorProfile'])->loadCount('lessons');
@@ -74,9 +89,9 @@ class CatalogController extends Controller
     }
 
     /** A page of the other track belongs to the sister site: send the visitor there, or 404 when it is not configured. */
-    private function toSisterSite(AppProfile $profile, Track $track, Request $request): RedirectResponse
+    private function toSisterSite(AppProfile $profile, Track|string $track, Request $request): RedirectResponse
     {
-        $base = $profile->urlFor($track->code);
+        $base = $profile->urlFor($track instanceof Track ? $track->code : $track);
         abort_if($base === null, 404);
 
         return redirect()->away(rtrim($base, '/').'/'.ltrim($request->path(), '/'));

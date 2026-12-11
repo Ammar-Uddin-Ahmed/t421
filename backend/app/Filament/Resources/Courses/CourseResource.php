@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Courses;
 
+use App\Enums\AppScope;
 use App\Enums\CefrLevel;
 use App\Enums\CourseLevel;
 use App\Filament\Resources\Courses\Pages\CreateCourse;
@@ -120,6 +121,11 @@ class CourseResource extends Resource
                             ->relationship('track', 'name_en')
                             ->required()
                             ->preload(),
+                        // F-104: which app lists the course. Left empty on create, it follows the track.
+                        Select::make('app_scope')
+                            ->label(__('Shown in'))
+                            ->options(AppScope::class)
+                            ->placeholder(__('Same as the track')),
                         Select::make('dialect_id')
                             ->label(__('Accent taught'))
                             ->relationship('dialect', 'name_en')
@@ -140,6 +146,14 @@ class CourseResource extends Resource
                             ->label(__('CEFR level'))
                             ->options(CefrLevel::class)
                             ->placeholder(__('Not mapped yet')),
+                        // F-113: courses to complete before ordering this one (checked at checkout).
+                        Select::make('prerequisites')
+                            ->label(__('Complete these courses first'))
+                            ->relationship('prerequisites', 'title_en', fn ($query, ?Course $record) => $query->when($record, fn ($q) => $q->whereKeyNot($record->id)))
+                            ->multiple()
+                            ->searchable()
+                            ->preload()
+                            ->columnSpanFull(),
                         // F-075: curriculum standard codes per board, shown in institution portals and OneRoster exports.
                         Repeater::make('curriculum_codes')
                             ->label(__('Curriculum codes'))
@@ -193,6 +207,7 @@ class CourseResource extends Resource
                     ->label(__('Track'))
                     ->badge()
                     ->color(fn (Course $record): string => $record->track?->code === 'quran' ? 'success' : 'info'),
+                TextColumn::make('app_scope')->label(__('Shown in'))->badge(),
                 TextColumn::make('level')
                     ->label(__('Level'))
                     ->badge(),
@@ -214,6 +229,9 @@ class CourseResource extends Resource
                 SelectFilter::make('track')
                     ->label(__('Track'))
                     ->relationship('track', 'name_en'),
+                SelectFilter::make('app_scope')
+                    ->label(__('Shown in'))
+                    ->options(AppScope::class),
                 SelectFilter::make('level')
                     ->label(__('Level'))
                     ->options(CourseLevel::class),

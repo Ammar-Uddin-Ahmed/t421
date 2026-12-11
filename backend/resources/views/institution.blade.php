@@ -71,6 +71,41 @@
                 </div>
             @endif
         </section>
+        {{-- F-115 institution analytics and F-112 academic years, programmes and classrooms. --}}
+        <section class="mt-8" aria-labelledby="inst-analytics-title" data-testid="institution-analytics">
+            <h2 id="inst-analytics-title" class="text-[20px] font-semibold">{{ __('Analytics (last :days days)', ['days' => \App\Services\LearningAnalytics::DEFAULT_DAYS]) }}</h2>
+            <dl class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div class="card-lift rounded-[20px] p-4"><dt class="text-[13px] text-ink2">{{ __('Active learners') }}</dt><dd class="mt-1 text-[24px] font-semibold">{{ $analytics['totals']['active_learners'] }} / {{ $analytics['totals']['learners'] }}</dd></div>
+                <div class="card-lift rounded-[20px] p-4"><dt class="text-[13px] text-ink2">{{ __('Learning time (est.)') }}</dt><dd class="mt-1 text-[24px] font-semibold">{{ __(':n min', ['n' => $analytics['totals']['learning_minutes']]) }}</dd></div>
+                <div class="card-lift rounded-[20px] p-4"><dt class="text-[13px] text-ink2">{{ __('Live class attendance') }}</dt><dd class="mt-1 text-[24px] font-semibold">{{ $analytics['totals']['attendance_rate'] === null ? '—' : $analytics['totals']['attendance_rate'].'%' }}</dd></div>
+                <div class="card-lift rounded-[20px] p-4"><dt class="text-[13px] text-ink2">{{ __('Classrooms') }}</dt><dd class="mt-1 text-[24px] font-semibold">{{ $analytics['totals']['classrooms'] }}</dd></div>
+            </dl>
+        </section>
+
+        <section class="mt-8" aria-labelledby="years-title" data-testid="academic-years">
+            <h2 id="years-title" class="text-[20px] font-semibold">{{ __('Academic years and classrooms') }}</h2>
+            @if ($structure['programmes'] !== [])
+                <p class="mt-2 text-[14px] text-ink2">{{ __('Programmes:') }} {{ collect($structure['programmes'])->pluck('name')->implode(' → ') }}</p>
+            @endif
+            @forelse ($structure['years'] as $year)
+                <div class="card-lift mt-3 rounded-[20px] p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h3 class="text-[17px] font-semibold">{{ $year['name'] }}@if ($year['is_current']) <span class="ms-2 rounded-full bg-gold-t px-2 py-0.5 text-[12px] text-gold-x">{{ __('Current') }}</span>@endif</h3>
+                        <a href="{{ route('institution.year', [$institution, $year['id']]) }}" class="btn-outline inline-flex min-h-[44px] items-center rounded-full px-4 text-[14px] font-semibold no-underline {{ $focus }}">{{ __('End-of-year decisions') }}</a>
+                    </div>
+                    <ul class="mt-2 grid gap-1 text-[14.5px]">
+                        @forelse ($year['classrooms'] as $room)
+                            <li>{{ $room['name'] }} · {{ $room['programme'] ?? '—' }} · {{ $room['course'] }} · {{ trans_choice(':count learner|:count learners', $room['learners']) }} · {{ $room['average_progress'] }}%</li>
+                        @empty
+                            <li class="text-ink2">{{ __('No classrooms in this year yet.') }}</li>
+                        @endforelse
+                    </ul>
+                </div>
+            @empty
+                <p class="mt-2 text-[14.5px] text-ink2">{{ __('No academic years yet. Our team sets them up with you.') }}</p>
+            @endforelse
+        </section>
+
         <p class="mt-6 text-[13px] text-ink2">{{ __('The OneRoster export lists your cohorts, tutors and learners. Learners under 18 are exported with their first name only and no email.') }}</p>
     </div>
 </x-layouts.learner>

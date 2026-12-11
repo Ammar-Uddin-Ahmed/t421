@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { Api } from '@/api/endpoints';
 import type { Message } from '@/api/types';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { space, useTheme } from '@/theme';
 import { Text } from '@/ui';
 
@@ -19,6 +20,7 @@ export type ReportReason = (typeof REPORT_REASONS)[number];
 export function MessageActions({ message, onClose, onBlocked }: { message: Message | null; onClose: () => void; onBlocked: (userId: number) => void }) {
   const { t } = useTranslation();
   const c = useTheme();
+  const reduceMotion = useReducedMotion();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -53,7 +55,7 @@ export function MessageActions({ message, onClose, onBlocked }: { message: Messa
   );
 
   return (
-    <Modal visible={!!message} transparent animationType="fade" onRequestClose={close}>
+    <Modal visible={!!message} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={close}>
       <Pressable accessibilityLabel={t('common.close')} onPress={close} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' }}>
         <Pressable onPress={() => {}} style={{ backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: space.md, gap: 4 }}>
           {notice ? (

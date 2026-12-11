@@ -13,7 +13,7 @@
 
                 <form method="POST" action="{{ route('password.email') }}" class="mt-8 space-y-5">
                     @csrf
-                    <x-ui.text-field name="email" type="email" :label="__('Email')" :value="old('email')" :error="$errors->first('email')" required autofocus autocomplete="email" />
+                    <x-ui.text-field name="email" type="email" :label="__('Email')" :value="old('email')" :error="$errors->first('email')" required autocomplete="email" />
                     <button type="submit" class="btn-gold flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full px-6 text-[16px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2">{{ __('Send the reset link') }}<x-ui.icon name="chevron" class="h-5 w-5 rtl:rotate-180" /></button>
                 </form>
 

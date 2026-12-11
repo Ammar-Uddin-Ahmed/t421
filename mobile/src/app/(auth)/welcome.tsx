@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useDialects } from '@/api/hooks';
 import type { LearnerType, TrackCode } from '@/api/types';
-import { setLanguage, useDirection, type Language } from '@/i18n';
+import { enabledLanguages, LOCALES, setLanguage, useDirection, type Language } from '@/i18n';
 import { useTopInset } from '@/hooks/useTopInset';
 import { accentPref } from '@/lib/accentPref';
 import { useFeature } from '@/lib/useFeature';
@@ -122,12 +122,16 @@ export default function Welcome() {
             )}
             <StepTitle title={t('onboarding.chooseLanguage')} hint={t('onboarding.languageHint')} />
             <View role="radiogroup" style={{ gap: 8 }}>
-              {(['en', 'ar'] as Language[]).map((code) => (
+              {enabledLanguages.map((code) => (
                 <RadioOption
                   key={code}
                   selected={lang === code}
-                  label={code === 'en' ? 'English' : 'العربية'}
-                  sublabel={switching === code ? t('common.loading') : code === 'en' ? 'Left-to-right' : 'من اليمين إلى اليسار'}
+                  label={LOCALES[code].native}
+                  sublabel={
+                    switching === code
+                      ? t('common.loading')
+                      : { en: 'Left-to-right', ar: 'من اليمين إلى اليسار', ur: 'دائیں سے بائیں' }[code]
+                  }
                   onPress={() => chooseLanguage(code)}
                 />
               ))}

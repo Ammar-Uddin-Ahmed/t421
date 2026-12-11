@@ -25,4 +25,5 @@ return [
     ],
     'CredentialStatus' => ['pending' => 'بانتظار المراجعة', 'verified' => 'موثّق', 'rejected' => 'غير مقبول'],
     'PayoutStatus' => ['pending' => 'قيد الانتظار', 'approved' => 'معتمد', 'paid' => 'مدفوع (تجريبي)'],
+    'AppScope' => ['quran' => 'لسان القرآن', 'pro' => 'لسان المهني', 'both' => 'كلا التطبيقين'],
 ];

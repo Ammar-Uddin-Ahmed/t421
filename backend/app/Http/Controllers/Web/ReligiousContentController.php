@@ -24,7 +24,7 @@ class ReligiousContentController extends Controller
         $items = ContentItem::query()
             ->published()
             ->where('area', '!=', ContentArea::VerseOfTheDay->value)
-            ->where(fn ($query) => $query->whereNull('app')->orWhere('app', $profile->key()))
+            ->visibleIn($profile->key())
             ->when(app()->isProduction(), fn ($query) => $query->where('is_demo', false))
             ->orderByDesc('published_at')
             ->get()

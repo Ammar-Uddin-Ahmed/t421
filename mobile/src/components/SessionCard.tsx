@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, View } from 'react-native';
+import { Animated, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { LiveSession } from '@/api/types';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { countdown, dateTime } from '@/lib/format';
 import { onDark, useTheme } from '@/theme';
 import { Avatar, Button, Card, HeroPanel, Icon, Text } from '@/ui';
@@ -29,14 +30,7 @@ export function canJoin(s: LiveSession, now: number): boolean {
 /** Pulsing dot for "live now". Still when the system asks to reduce motion. */
 function PulseDot({ color }: { color: string }) {
   const [scale] = useState(() => new Animated.Value(1));
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then(setReduce)
-      .catch(() => {});
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-    return () => sub.remove();
-  }, []);
+  const reduce = useReducedMotion();
   useEffect(() => {
     if (reduce) {
       scale.setValue(1);

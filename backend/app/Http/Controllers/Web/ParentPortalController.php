@@ -12,6 +12,7 @@ use App\Services\ChildReadingService;
 use App\Services\ConsentService;
 use App\Services\FamilyChallengeService;
 use App\Services\Features;
+use App\Services\LearningAnalytics;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,6 +61,8 @@ class ParentPortalController extends Controller
             'ayatRead' => (int) $child->progressEvents()->where('type', ChildProgressEvent::TYPE_QURAN_READ)->sum(DB::raw('ayah_to - ayah_from + 1')),
             'events' => $child->progressEvents()->latest('occurred_at')->limit(10)->get(),
             'readerEnabled' => app(Features::class)->enabled('quran_reader'),
+            // F-071 / F-115: learning time, quizzes, exams and attendance of the child's linked learner account (consent only).
+            'insights' => app(LearningAnalytics::class)->forChild($child),
         ]);
     }
 

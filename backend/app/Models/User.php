@@ -44,7 +44,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     /** Emails and notifications are written in the language the user chose. */
     public function preferredLocale(): string
     {
-        return in_array($this->locale, ['en', 'ar'], true) ? $this->locale : 'en';
+        return in_array($this->locale, (array) config('lisan.locales'), true) ? $this->locale : 'en';
     }
 
     /** @return array<string, string> */

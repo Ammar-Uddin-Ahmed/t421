@@ -100,7 +100,7 @@ class PlacementService
     public function coursesFor(CefrLevel $level): Collection
     {
         return Course::query()->where('is_published', true)->where('cefr_level', $level->value)
-            ->whereHas('track', fn ($q) => $q->where('code', 'pro'))->orderBy('id')->get();
+            ->visibleIn('pro')->orderBy('id')->get();   // F-104: courses Lisan Pro shows
     }
 
     public function latest(User $user): ?PlacementResult

@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('Lisan Pro')">
-    @php($courses = $track?->publishedCourses ?? collect())
+    @php($courses = $siteCourses ?? $track?->publishedCourses ?? collect())
     {{-- Lisan Pro home (design v5). Dark hero band with the bronze headline, floating stats, courses, a vertical
          "how it works" list, accents, a teams panel, FAQ and a closing band. Only real figures; the example phrase is an
          everyday office sentence, not lesson data. --}}

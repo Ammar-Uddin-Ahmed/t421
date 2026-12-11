@@ -12,12 +12,20 @@ class Dialect extends Model
 {
     use HasLocalizedAttributes;
 
+    /** Modern Standard Arabic (F-032): the written standard, offered beside the spoken dialects. */
+    public const MSA = 'msa';
+
     protected $guarded = ['id'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];
+    }
+
+    public function isStandard(): bool
+    {
+        return $this->code === self::MSA;
     }
 
     public function courses(): HasMany

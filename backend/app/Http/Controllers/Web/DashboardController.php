@@ -51,7 +51,7 @@ class DashboardController extends Controller
             ->get();
 
         // Each site lists only its own track's enrolments (Pro or Quran); the combined site lists all of them.
-        [$enrollments, $otherEnrollments] = $allEnrollments->partition(fn (Enrollment $enrollment): bool => $site->shows($enrollment->course->track));
+        [$enrollments, $otherEnrollments] = $allEnrollments->partition(fn (Enrollment $enrollment): bool => $site->showsCourse($enrollment->course));
         $enrollments = $enrollments->values();
 
         // Live classes are listed only while the live_sessions gate is on, and never for a child account (G-1).

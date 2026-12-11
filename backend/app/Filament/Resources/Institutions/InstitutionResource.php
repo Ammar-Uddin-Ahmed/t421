@@ -11,6 +11,8 @@ use App\Services\Standards\OneRosterExport;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -65,6 +67,23 @@ class InstitutionResource extends Resource
                     Select::make('staff')->label(__('Portal staff'))->relationship('staff', 'name')->multiple()->searchable()->preload()
                         ->helperText(__('These people see the institution portal: its cohorts, progress and exports.'))->columnSpanFull(),
                     Toggle::make('is_active')->label(__('Active'))->default(true),
+                ]),
+            // F-112: academic years and the grade programmes learners progress through (in this order).
+            Section::make(__('Academic structure'))
+                ->columnSpanFull()
+                ->schema([
+                    Repeater::make('academicYears')->label(__('Academic years'))->relationship()
+                        ->schema([
+                            TextInput::make('name')->label(__('Name'))->required()->maxLength(40)->placeholder('2026-2027'),
+                            DatePicker::make('starts_on')->label(__('Starts'))->required(),
+                            DatePicker::make('ends_on')->label(__('Ends'))->required()->after('starts_on'),
+                            Toggle::make('is_current')->label(__('Current year')),
+                        ])->columns(4)->defaultItems(0)->addActionLabel(__('Add academic year')),
+                    Repeater::make('gradeProgrammes')->label(__('Grades and programmes'))->relationship()->orderColumn('sort')
+                        ->schema([
+                            TextInput::make('name_en')->label(__('Name (English)'))->required()->maxLength(255),
+                            TextInput::make('name_ar')->label(__('Name (Arabic)'))->required()->maxLength(255)->extraInputAttributes(['dir' => 'rtl']),
+                        ])->columns(2)->defaultItems(0)->addActionLabel(__('Add grade or programme')),
                 ]),
         ]);
     }

@@ -19,6 +19,8 @@ class DialectResource extends JsonResource
             'name_en' => $this->name_en,
             'name_ar' => $this->name_ar,
             'region' => $this->tr('region'),
+            // F-032: Modern Standard Arabic is offered beside the spoken dialects, as an optional layer.
+            'is_standard' => $this->isStandard(),
         ];
     }
 }

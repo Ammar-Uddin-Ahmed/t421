@@ -16,7 +16,7 @@ type Props = TextInputProps & {
 export const TextField = forwardRef<ComponentRef<typeof TextInput>, Props>(function TextField({ label, error, hint, style, ...rest }, ref) {
   const colors = useTheme();
   const [focused, setFocused] = useState(false);
-  const { isArabic, isRTL } = useDirection();
+  const { arabicScript, isRTL } = useDirection();
   return (
     <View style={{ gap: 6 }}>
       <Text variant="small" weight="medium" color={colors.ink}>
@@ -35,7 +35,7 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, Props>(funct
           rest.onBlur?.(e);
         }}
         style={[
-          textStyle('body', 'regular', isArabic),
+          textStyle('body', 'regular', arabicScript),
           {
             minHeight: 48,
             paddingHorizontal: space.sm,

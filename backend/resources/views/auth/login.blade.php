@@ -13,7 +13,7 @@
 
                 <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
                     @csrf
-                    <x-ui.text-field name="email" type="email" :label="__('Email')" :value="old('email')" :error="$errors->first('email')" required autofocus autocomplete="email" />
+                    <x-ui.text-field name="email" type="email" :label="__('Email')" :value="old('email')" :error="$errors->first('email')" required autocomplete="email" />
                     <x-ui.text-field name="password" type="password" :label="__('Password')" required autocomplete="current-password" />
                     <p class="-mt-2 text-end"><a href="{{ route('password.request') }}" class="inline-flex min-h-[44px] items-center text-[14.5px] font-semibold text-[var(--accent-ink)] underline-offset-4 hover:underline">{{ __('Forgot your password?') }}</a></p>
                     <label class="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[15px]"><input type="checkbox" name="remember" class="h-5 w-5 rounded accent-[var(--accent)]"> {{ __('Remember me') }}</label>

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ContentApproval;
 use App\Models\ContentItem;
 use App\Models\ScholarQuestion;
+use App\Services\AppProfile;
 use App\Services\ContentReviewService;
 use App\Services\ScholarService;
 use Illuminate\Http\JsonResponse;
@@ -59,7 +60,9 @@ class ReligiousContentController extends Controller
     /** Published, and never DEMO content in production (ground rule 4). */
     public static function isVisible(ContentItem $item): bool
     {
-        return $item->status === ContentStatus::Published && ! ($item->is_demo && app()->isProduction());
+        // F-104: an item for the other app only does not exist in this one.
+        return $item->status === ContentStatus::Published && ! ($item->is_demo && app()->isProduction())
+            && $item->isVisibleIn(app(AppProfile::class)->key());
     }
 
     /** @return array<string, mixed> */

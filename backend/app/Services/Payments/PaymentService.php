@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\EnrollmentService;
 use App\Services\InvoiceService;
 use App\Services\Payments\Data\GatewayNotification;
+use App\Services\PrerequisiteService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +53,12 @@ class PaymentService
 
         if (! $cohort->isEnrollable()) {
             throw ValidationException::withMessages(['cohort_id' => __('This cohort is not open for enrollment.')]);
+        }
+
+        // F-113: courses this one builds on must be completed first.
+        $missing = app(PrerequisiteService::class)->missingCourses($user, $cohort->course);
+        if ($missing->isNotEmpty()) {
+            throw ValidationException::withMessages(['cohort_id' => __('Complete these courses first: :courses', ['courses' => $missing->map->tr('title')->implode(', ')])]);
         }
 
         $existing = Order::query()

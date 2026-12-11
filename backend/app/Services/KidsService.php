@@ -34,7 +34,7 @@ class KidsService
         $this->assertChild($child);
 
         $enrollments = $child->activeEnrollments()->with('course.track')->get()
-            ->filter(fn (Enrollment $e): bool => $this->profile->shows($e->course->track));
+            ->filter(fn (Enrollment $e): bool => $this->profile->showsCourse($e->course));
         $doneLessons = DB::table('lesson_progress')->whereIn('enrollment_id', $enrollments->pluck('id'))->whereNotNull('completed_at')->count();
 
         $adventure = null;

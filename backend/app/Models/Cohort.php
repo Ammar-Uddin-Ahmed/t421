@@ -51,6 +51,17 @@ class Cohort extends Model
         return $this->belongsTo(Institution::class);
     }
 
+    /** F-112: the academic year and grade programme of this classroom, for institution cohorts. */
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
+    }
+
+    public function gradeProgramme(): BelongsTo
+    {
+        return $this->belongsTo(GradeProgramme::class);
+    }
+
     public function tutor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'tutor_id');

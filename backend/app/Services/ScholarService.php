@@ -68,7 +68,7 @@ class ScholarService
             'question' => trim($question),
             'area' => $area,
             'app' => $app,
-            'language' => in_array($asker->locale, ['en', 'ar'], true) ? $asker->locale : 'en',
+            'language' => in_array($asker->locale, (array) config('lisan.locales'), true) ? $asker->locale : 'en',
         ]);
         AuditLog::record($asker, 'question.asked', $item);
 

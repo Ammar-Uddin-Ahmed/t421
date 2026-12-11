@@ -1,9 +1,12 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { useCompleteLesson, useEnrollment } from '@/api/hooks';
+import { Api } from '@/api/endpoints';
+import { useCompleteLesson, useEnrollment, useLessonPlayer } from '@/api/hooks';
 import { MetaLine, TrackLabel } from '@/components/CourseParts';
+import { ChapterList, PlaylistCard, TranscriptCard, pickCaption } from '@/components/LessonPlayerParts';
 import { LessonVideo } from '@/components/LessonVideo';
 import { TwoToneHeading } from '@/components/Riwaq';
 import { Screen } from '@/components/Screen';
@@ -37,11 +40,20 @@ function PhrasePractice({ enrollmentId, lessonId }: { enrollmentId: number; less
 
 export default function LessonView() {
   const c = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id, lessonId } = useLocalSearchParams<{ id: string; lessonId: string }>();
   const enrollmentId = Number(id);
   const query = useEnrollment(enrollmentId);
   const complete = useCompleteLesson(enrollmentId);
+  // F-105 lesson player: chapters, captions, playlist and resume (the server sends none of it for a locked lesson).
+  const player = useLessonPlayer(enrollmentId, Number(lessonId));
+  const [seek, setSeek] = useState<{ seconds: number; n: number } | null>(null);
+  const savePosition = useCallback(
+    (seconds: number) => {
+      Api.saveLessonPosition(enrollmentId, Number(lessonId), seconds).catch(() => undefined);
+    },
+    [enrollmentId, lessonId],
+  );
 
   if (query.isLoading) return <LoadingState style={{ flex: 1 }} />;
   if (!query.data) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
@@ -118,15 +130,37 @@ export default function LessonView() {
           {complete.data && complete.data.points_awarded > 0 ? <Chip label={t('play.pointsEarned', { count: complete.data.points_awarded })} tone="gold" icon="star-fill" /> : null}
         </View>
       </View>
+        {/* F-113: learning objectives, and a note when prerequisite lessons (any course) are not completed yet. */}
+        {lesson.objectives && lesson.objectives.length > 0 ? (
+          <View style={{ gap: 2 }} testID="lesson-objectives">
+            <Text variant="sm" tone="muted">{t('platform.objectives')}</Text>
+            {lesson.objectives.map((o) => <Text key={o}>{`• ${o}`}</Text>)}
+          </View>
+        ) : null}
+        {lesson.prerequisite_lesson_ids && lesson.prerequisite_lesson_ids.length > 0 && !lesson.completed ? (
+          <Text variant="sm" tone="gold" testID="lesson-prerequisites">{t('platform.prerequisites')}</Text>
+        ) : null}
 
-      <LessonVideo key={lesson.id} videoUrl={lesson.video_url} embedUrl={lesson.video_embed_url} tone={quran ? 'em' : 'teal'} />
+      <LessonVideo
+        key={lesson.id}
+        videoUrl={lesson.video_url}
+        embedUrl={lesson.video_embed_url}
+        tone={quran ? 'em' : 'teal'}
+        captionsUrl={pickCaption(player.data?.captions, i18n.language)?.url ?? null}
+        resumeSeconds={player.data?.resume_seconds ?? 0}
+        seek={seek}
+        onPosition={savePosition}
+      />
+
+      {player.data?.chapters.length ? (
+        <ChapterList
+          chapters={player.data.chapters}
+          onSeek={lesson.video_url && !lesson.video_embed_url ? (seconds) => setSeek({ seconds, n: Date.now() }) : undefined}
+        />
+      ) : null}
 
       {lesson.transcript ? (
-        <Card>
-          <Text weight="bold" style={{ marginBottom: 8 }}>{t('enrollment.videoTranscript')}</Text>
-          <Text variant="sm" weight="bold" style={{ marginBottom: 8 }}>{t('enrollment.videoTranscriptDescription')}</Text>
-          <Text style={{ lineHeight: 26 }}>{lesson.transcript}</Text>
-        </Card>
+        <TranscriptCard text={lesson.transcript} />
       ) : lesson.content ? (
         <Card>
           <Text style={{ lineHeight: 26 }}>{lesson.content}</Text>
@@ -151,6 +185,8 @@ export default function LessonView() {
       ) : lesson.has_quiz ? (
         <Button label={t('play.takeQuiz')} icon="clipboard" variant="quiet" press onPress={takeQuiz} testID="take-quiz" />
       ) : null}
+
+      {player.data ? <PlaylistCard playlist={player.data.playlist} onOpen={openLesson} /> : null}
     </Screen>
   );
 }

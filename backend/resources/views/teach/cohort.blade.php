@@ -76,5 +76,31 @@
                 </x-ui.data-table>
             @endif
         </section>
+
+        {{-- F-115 class analytics (no learner names), F-111 the teacher's ratings, F-114 missions for this class. --}}
+        <section class="card-lift rounded-[28px] p-6" aria-labelledby="class-analytics-title" data-testid="class-analytics">
+            <h2 id="class-analytics-title" class="text-[20px] font-semibold">{{ __('Class analytics (last :days days)', ['days' => \App\Services\LearningAnalytics::DEFAULT_DAYS]) }}</h2>
+            <dl class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <div><dt class="{{ $kpiLabel }}">{{ __('Learning time (est.)') }}</dt><dd class="mt-1 text-[22px] font-semibold">{{ __(':n min', ['n' => $analytics['learning_minutes']]) }}</dd></div>
+                <div><dt class="{{ $kpiLabel }}">{{ __('Lessons completed') }}</dt><dd class="mt-1 text-[22px] font-semibold">{{ $analytics['lessons_completed'] }}</dd></div>
+                <div><dt class="{{ $kpiLabel }}">{{ __('Quiz average') }}</dt><dd class="mt-1 text-[22px] font-semibold">{{ $analytics['quiz_average'] === null ? '—' : $analytics['quiz_average'].'%' }}</dd></div>
+                <div><dt class="{{ $kpiLabel }}">{{ __('Live class attendance') }}</dt><dd class="mt-1 text-[22px] font-semibold">{{ $analytics['attendance']['rate'] === null ? '—' : $analytics['attendance']['rate'].'%' }}</dd></div>
+            </dl>
+            <h3 class="mt-5 text-[16px] font-semibold">{{ __('Hardest lessons for this class') }}</h3>
+            <ul class="mt-2 list-disc ps-5 text-[14.5px]" data-testid="hardest-lessons">
+                @forelse ($analytics['hardest_lessons'] as $h)<li>{{ $h['lesson'] }}: {{ $h['average_percent'] }}% ({{ trans_choice(':count attempt|:count attempts', $h['attempts']) }})</li>@empty<li class="list-none text-ink2">—</li>@endforelse
+            </ul>
+            <p class="mt-5 text-[14.5px]" data-testid="teacher-rating">{{ $ratings['average'] === null ? __('No ratings yet.') : __('Your rating: :avg of 5 from :count ratings', ['avg' => $ratings['average'], 'count' => $ratings['count']]) }} <a href="{{ route('ratings') }}" class="underline">{{ __('Details') }}</a></p>
+        </section>
+
+        <section aria-labelledby="missions-title" class="grid gap-4">
+            <h2 id="missions-title" class="text-[20px] font-semibold">{{ __('Missions') }}</h2>
+            @if (session('status'))<p class="rounded-2xl bg-card p-3 text-[14px] shadow" role="status">{{ session('status') }}</p>@endif
+            @if ($errors->any())<p class="rounded-2xl bg-bad-t p-3 text-[14px] text-bad" role="alert">{{ $errors->first() }}</p>@endif
+            <ul class="grid gap-3 md:grid-cols-2">
+                @foreach ($missions as $m)<x-analytics.mission :m="$m" />@endforeach
+            </ul>
+            <x-analytics.mission-form :action="route('teach.missions.store', $cohort)" :title="__('Set a mission for this class')" :learners="$learners" />
+        </section>
     </div>
 </x-layouts.teacher>

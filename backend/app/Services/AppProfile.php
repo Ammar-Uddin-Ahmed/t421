@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Course;
 use App\Models\Track;
 
 /**
@@ -16,18 +17,19 @@ class AppProfile
     {
         $host = app()->runningInConsole() && ! app()->runningUnitTests() ? null : request()->getHttpHost();
 
-        foreach ((array) config('lisan.app_hosts') as $key => $hosts) {
-            if ($host !== null && in_array(strtolower($host), array_map('strtolower', array_filter((array) $hosts)), true)) {
-                return $key;
-            }
-        }
-
         // The mobile apps share one API host and say which app they are. This hint only narrows what is shown:
-        // server flags can be switched OFF per app but never ON (see App\Services\Features).
+        // server flags can be switched OFF per app but never ON (see App\Services\Features). It is read before the
+        // host, so both apps get their own content scope (F-104) even when the API host is also one site's host.
         if ($host !== null && request()->is('api/*')) {
             $hinted = strtolower((string) request()->header('X-Lisan-App'));
             if (in_array($hinted, ['pro', 'quran'], true)) {
                 return $hinted;
+            }
+        }
+
+        foreach ((array) config('lisan.app_hosts') as $key => $hosts) {
+            if ($host !== null && in_array(strtolower($host), array_map('strtolower', array_filter((array) $hosts)), true)) {
+                return $key;
             }
         }
 
@@ -72,6 +74,15 @@ class AppProfile
     public function shows(?Track $track): bool
     {
         return $this->trackCode() === null || $track?->code === $this->trackCode();
+    }
+
+    /**
+     * F-104: true when this app shows the course. Decided by the course's app scope (pro, quran or both), so a course
+     * for both apps appears in both. Every enrolment and course listing goes through this or Course::visibleIn().
+     */
+    public function showsCourse(?Course $course): bool
+    {
+        return $course !== null && $course->isVisibleIn($this->key());
     }
 
     /** Base URL of the sister site that shows the given track, when configured. */

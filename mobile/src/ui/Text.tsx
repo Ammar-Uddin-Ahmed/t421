@@ -27,10 +27,10 @@ export type UiTextProps = TextProps & {
 /** v2 text. Inter for Latin, IBM Plex Sans Arabic for Arabic; Arabic never takes letter-spacing or uppercase. */
 export function Text({ variant = 'body', weight, tone = 'ink', color, align, quran, arabic, style, ...rest }: UiTextProps) {
   const c = useTheme();
-  const { isRTL, isArabic } = useDirection();
+  const { isRTL, arabicScript } = useDirection();
   const spec = typeStyles[variant];
   const w: FontWeightName = weight ?? spec.weight;
-  const latin = !(arabic ?? isArabic) && !quran;
+  const latin = !(arabic ?? arabicScript) && !quran;
 
   const tones: Record<TextTone, string> = {
     ink: c.ink,

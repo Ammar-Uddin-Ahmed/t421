@@ -95,12 +95,17 @@ class ContentItemResource extends Resource
                 TextColumn::make('area')->label(__('Area'))->badge(),
                 TextColumn::make('title_en')->label(__('Title'))->searchable()->wrap(),
                 TextColumn::make('version')->label(__('Version')),
+                // F-104: the app that shows the item (empty = both apps).
+                TextColumn::make('app')->label(__('Shown in'))->badge()
+                    ->formatStateUsing(fn (?string $state): string => ['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')][$state] ?? __('Both apps'))
+                    ->placeholder(__('Both apps')),
                 TextColumn::make('status')->label(__('Status'))->badge(),
                 TextColumn::make('published_at')->label(__('Published'))->dateTime()->placeholder('—'),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('Status'))->options(ContentStatus::class),
                 SelectFilter::make('area')->label(__('Area'))->options(ContentArea::class),
+                SelectFilter::make('app')->label(__('Shown in'))->options(['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')]),
             ])
             ->recordActions([
                 Action::make('edit')

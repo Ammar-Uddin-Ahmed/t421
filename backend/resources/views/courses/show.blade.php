@@ -57,6 +57,18 @@
                     @endforeach
                 </ul>
                 <p class="mt-6 max-w-[720px] text-[16px] leading-[1.75] text-ink2">{{ $course->tr('description') }}</p>
+                @php($prerequisites = $course->prerequisites()->get())
+                @if ($prerequisites->isNotEmpty())
+                    {{-- F-113: courses to complete before ordering this one (checked again at checkout). --}}
+                    <div class="mt-6 rounded-[20px] bg-gold-t p-5 text-[15px]" data-testid="course-prerequisites">
+                        <p class="font-semibold">{{ __('Before you start, complete:') }}</p>
+                        <ul class="mt-2 list-disc ps-5">
+                            @foreach ($prerequisites as $required)
+                                <li><a href="{{ route('courses.show', $required) }}" class="underline">{{ $required->tr('title') }}</a></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
             </section>
 
             <section aria-labelledby="syllabus-title">

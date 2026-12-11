@@ -86,6 +86,11 @@ class LisanPanel
                     ->label(fn (): string => app()->getLocale() === 'ar' ? 'English' : 'عربي')
                     ->icon(Heroicon::OutlinedLanguage)
                     ->url(fn (): string => static::languageUrl(app()->getLocale() === 'ar' ? 'en' : 'ar')),
+                // F-043: Urdu (machine-drafted, waiting for a native review).
+                Action::make('switchLanguageUrdu')
+                    ->label(fn (): string => app()->getLocale() === 'ur' ? 'English' : 'اردو')
+                    ->icon(Heroicon::OutlinedLanguage)
+                    ->url(fn (): string => static::languageUrl(app()->getLocale() === 'ur' ? 'en' : 'ur')),
             ])
             ->sidebarCollapsibleOnDesktop()
             ->middleware([

@@ -31,7 +31,7 @@
                     <x-ui.text-field name="name" :label="__('Full name')" :value="old('name', $user->name)" required />
                     <x-ui.text-field name="phone" type="tel" :label="__('Phone')" :value="old('phone', $user->phone)" />
                     <div class="flex flex-col gap-1.5"><label for="locale" class="text-[14px] font-semibold">{{ __('Language') }}</label>
-                        <select id="locale" name="locale" class="{{ $selectClass }}"><option value="en" @selected($user->locale === 'en')>English</option><option value="ar" @selected($user->locale === 'ar')>العربية</option></select>
+                        <select id="locale" name="locale" class="{{ $selectClass }}"><option value="en" @selected($user->locale === 'en')>English</option><option value="ar" @selected($user->locale === 'ar')>العربية</option><option value="ur" lang="ur" @selected($user->locale === 'ur')>اردو</option></select>
                     </div>
                     <div class="flex flex-col gap-1.5"><label for="timezone" class="text-[14px] font-semibold">{{ __('Time zone') }}</label>
                         <select id="timezone" name="timezone" class="{{ $selectClass }}">

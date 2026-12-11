@@ -38,6 +38,18 @@ class Institution extends Model
         return $this->hasMany(Cohort::class);
     }
 
+    /** F-112 */
+    public function academicYears(): HasMany
+    {
+        return $this->hasMany(AcademicYear::class)->orderByDesc('starts_on');
+    }
+
+    /** F-112, in progression order. */
+    public function gradeProgrammes(): HasMany
+    {
+        return $this->hasMany(GradeProgramme::class)->orderBy('sort')->orderBy('id');
+    }
+
     public function boardLabel(): ?string
     {
         $label = config('lisan.curriculum_boards.'.$this->curriculum_board);

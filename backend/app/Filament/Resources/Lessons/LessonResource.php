@@ -9,11 +9,15 @@ use App\Filament\Resources\Lessons\RelationManagers\PhrasesRelationManager;
 use App\Filament\Support\AdminNavigationGroup;
 use App\Models\CourseModule;
 use App\Models\Lesson;
+use App\Services\LessonPlayer;
 use App\Support\VideoEmbed;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -26,6 +30,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\UploadedFile;
 use UnitEnum;
 
 class LessonResource extends Resource
@@ -102,8 +107,76 @@ class LessonResource extends Resource
                             ->default(0),
                         Toggle::make('is_preview')
                             ->label(__('Free preview')),
+                        // F-113 learning objectives and prerequisite lessons (checked on the server when completing).
+                        TagsInput::make('objectives_en')
+                            ->label(__('Learning objectives (English)'))
+                            ->placeholder(__('Add an objective')),
+                        TagsInput::make('objectives_ar')
+                            ->label(__('Learning objectives (Arabic)'))
+                            ->placeholder(__('Add an objective')),
+                        Select::make('prerequisites')
+                            ->label(__('Complete these lessons first'))
+                            ->relationship('prerequisites', 'title_en', fn ($query, ?Lesson $record) => $query->when($record, fn ($q) => $q->whereKeyNot($record->id)))
+                            ->multiple()
+                            ->searchable()
+                            ->preload()
+                            ->helperText(__('A learner cannot complete this lesson until they have completed these.'))
+                            ->columnSpanFull(),
                     ]),
+                static::playerSection(),
             ]);
+    }
+
+    /** F-105 lesson player: transcript, chapters and WebVTT captions (captions play with a self-hosted video file). */
+    public static function playerSection(): Section
+    {
+        return Section::make(__('Video player'))
+            ->columns(2)
+            ->columnSpanFull()
+            ->collapsible()
+            ->schema([
+                Textarea::make('transcript_en')
+                    ->label(__('Transcript (English)'))
+                    ->rows(6),
+                Textarea::make('transcript_ar')
+                    ->label(__('Transcript (Arabic)'))
+                    ->rows(6)
+                    ->extraInputAttributes(['dir' => 'rtl']),
+                Repeater::make('chapters')
+                    ->label(__('Chapters'))
+                    ->schema([
+                        TextInput::make('start_seconds')->label(__('Start (seconds)'))->integer()->minValue(0)->required(),
+                        TextInput::make('title_en')->label(__('Chapter title (English)'))->required()->maxLength(120),
+                        TextInput::make('title_ar')->label(__('Chapter title (Arabic)'))->maxLength(120)->extraInputAttributes(['dir' => 'rtl']),
+                    ])
+                    ->columns(3)
+                    ->defaultItems(0)
+                    ->addActionLabel(__('Add chapter'))
+                    ->columnSpanFull(),
+                static::captionsField('en', __('Captions (English)')),
+                static::captionsField('ar', __('Captions (Arabic)')),
+            ]);
+    }
+
+    /** A WebVTT caption file on the public disk. Only .vtt files that start with the WEBVTT signature are accepted. */
+    public static function captionsField(string $lang, string $label): FileUpload
+    {
+        return FileUpload::make("captions_{$lang}_path")
+            ->label($label)
+            ->disk('public')
+            ->directory('captions')
+            ->visibility('public')
+            ->acceptedFileTypes(['text/vtt', 'text/plain'])
+            ->maxSize(1024)
+            ->helperText(__('A WebVTT (.vtt) file. Captions show with a self-hosted video file.'))
+            ->rule(fn (): \Closure => function (string $attribute, mixed $value, \Closure $fail): void {
+                if (! $value instanceof UploadedFile) {
+                    return;
+                }
+                if (strtolower($value->getClientOriginalExtension()) !== 'vtt' || ! LessonPlayer::isWebVtt((string) file_get_contents($value->getRealPath(), length: 16))) {
+                    $fail(__('Upload a WebVTT caption file (.vtt) that starts with WEBVTT.'));
+                }
+            });
     }
 
     public static function table(Table $table): Table

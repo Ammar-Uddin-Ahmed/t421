@@ -16,6 +16,8 @@
         <div class="flex flex-wrap items-center gap-2">
             <x-ui.chip tone="dim">{{ $course->level->label() }}</x-ui.chip>
             @if ($course->audience === 'kids')<x-ui.chip tone="gold">{{ __('Kids') }}</x-ui.chip>@endif
+            @if ($course->relationLoaded('dialect') && $course->dialect)<x-ui.chip tone="dim">{{ $course->dialect->tr('name') }}@if ($course->cefr_level) · {{ $course->cefr_level->value }}@endif</x-ui.chip>@endif
+            @if ($course->is_demo)<x-ui.chip tone="gold" data-testid="demo-chip">{{ __('DEMO') }}</x-ui.chip>@endif
         </div>
         <h3 class="mt-3 text-[19px] font-semibold leading-[1.3] text-ink">{{ $course->tr('title') }}</h3>
         <p class="mt-2 line-clamp-2 text-[14px] leading-relaxed text-ink2">{{ $course->tr('summary') }}</p>
