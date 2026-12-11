@@ -29,6 +29,8 @@ const envFile = [
   'LISAN_STAFF_MFA_REQUIRED=true',
   'PAYMENT_GATEWAY=sandbox',
   'LIVE_PROVIDER=jitsi',
+  // AI tutor answers from App\Services\Ai\FakeAiClient: no model is ever called in the e2e run.
+  'LISAN_AI_DRIVER=fake',
 ].join('\n');
 
 fs.writeFileSync(`${BACKEND}/.env.e2e`, `${envFile}\n`);

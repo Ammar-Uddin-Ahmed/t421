@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-nativ
 import { useTranslation } from 'react-i18next';
 
 import { useFeature } from '@/lib/useFeature';
+import { useQuranFlag } from '@/lib/quranStudy';
 
 import { Api } from '@/api/endpoints';
 
@@ -16,7 +17,7 @@ import { useUnreadCount } from '@/components/MessageButton';
 import { useSavedPacks } from '@/hooks/useOffline';
 import { GoalRow, GraceRow, Group, QuietRow, TeacherPrefRow } from '@/components/SettingsRows';
 import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
-import { setLanguage, useDirection, type Language } from '@/i18n';
+import { enabledLanguages, LOCALES, setLanguage, useDirection, type Language } from '@/i18n';
 import { API_ORIGIN } from '@/lib/config';
 import { features } from '@/lib/features';
 import { longDate, money2 } from '@/lib/format';
@@ -121,7 +122,11 @@ export default function Profile() {
   const dialectId = user?.profile?.dialect_id ?? null;
   // F-061: Ask a scholar, for adults only, while its server flag is on.
   const askScholar = useFeature('scholar_questions') && !user?.is_minor;
+  // F-093: the AI tutor is never offered to a child account (the server refuses them too).
+  const aiTutor = useFeature('ai_tutor') && !user?.is_minor;
   const expertsOn = useFeature('expert_booking') && !user?.is_minor;
+  // Quran app study tools (F-001 to F-023): the Quran app only, while quran_reader is on.
+  const quranOn = useQuranFlag('quran_reader') === 'on' && LOCKED_TRACK !== 'pro';
   // F-096: shown while the flag is on, and also whenever packs are saved (they open with no network).
   const savedPacks = useSavedPacks();
   const offlineOn = useFeature('offline_packs') || Object.keys(savedPacks.data ?? {}).length > 0;
@@ -221,6 +226,9 @@ export default function Profile() {
           onPress={() => router.push('/chat')}
         />
         <SettingsRow icon="award" tone="gold" label={t('engage.badges')} onPress={() => router.push('/badges')} />
+        <SettingsRow icon="chart" tone="teal" label={t('platform.progressTitle')} onPress={() => router.push('/progress' as never)} />
+        <SettingsRow icon="trophy" tone="gold" label={t('platform.missionsTitle')} onPress={() => router.push('/missions' as never)} />
+        <SettingsRow icon="star" tone="ind" label={t('platform.ratingsTitle')} onPress={() => router.push('/ratings' as never)} />
         {expertsOn ? <SettingsRow icon="group" tone="ind" label={t('experts.title')} onPress={() => router.push('/experts')} /> : null}
         <SettingsRow icon="refresh" tone="teal" label={t('review.title')} onPress={() => router.push('/review')} />
         <SettingsRow icon="bulb" tone="gold" label={t('focus.title')} onPress={() => router.push('/focus')} />
@@ -228,6 +236,7 @@ export default function Profile() {
           <SettingsRow icon="building" tone="teal" label={t('institution.title')} onPress={() => router.push('/institution')} />
         ) : null}
         <SettingsRow icon="language" tone="em" label={t('alphabet.title')} onPress={() => router.push('/alphabet')} />
+        {quranOn ? <SettingsRow icon="book" tone="em" label={t('quranStudy.title')} onPress={() => router.push('/quran' as never)} /> : null}
         <SettingsRow icon="gauge" tone="gold" label={t('placement.title')} onPress={() => router.push('/placement')} />
         <SettingsRow icon="language" label={t('profile.accentRow')} sublabel={dialectName ?? t('play.noAccent')} />
         {offlineOn ? <SettingsRow icon="download" tone="em" label={t('profile.offlinePacks')} onPress={() => router.push('/offline')} /> : null}
@@ -312,10 +321,7 @@ export default function Profile() {
         label={t('profile.language')}
         value={lang}
         onChange={changeLanguage}
-        options={[
-          { value: 'en', label: 'English' },
-          { value: 'ar', label: 'العربية' },
-        ]}
+        options={enabledLanguages.map((code) => ({ value: code, label: LOCALES[code].native }))}
       />
 
       <Cap>{t('profile.learnerType')}</Cap>
@@ -398,6 +404,7 @@ export default function Profile() {
         </Card>
       )}
 
+      {aiTutor ? <SettingsRow label={t('ai.title')} onPress={() => router.push('/ai-tutor')} /> : null}
       {askScholar ? <SettingsRow label={t('scholar.title')} onPress={() => router.push('/ask-a-scholar')} /> : null}
       <Button label={t('profile.logout')} icon="logout" variant="quiet" full onPress={doLogout} />
       <Button label={t('profile.logoutEverywhere')} variant="quiet" full onPress={doLogoutEverywhere} />

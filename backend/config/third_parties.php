@@ -44,6 +44,13 @@ return [
             'when' => 'Only if a visitor follows the link.',
             'child' => false,
         ],
+        [
+            'name' => 'OpenAI Whisper (speech-to-text)',
+            'hosts' => ['api.openai.com'],
+            'purpose' => 'Turns a learner\'s recording into text so the app can show which words were heard (speech practice, voice search and voice commands).',
+            'when' => 'Switched off until the voice features are approved. Then only from our server, only for adult learners who turned on speech checking. Recordings from child accounts are never sent.',
+            'child' => false,
+        ],
     ],
 
     /* Hosts that appear in code but are never contacted by a visitor's browser or device (documentation, XML namespaces). */

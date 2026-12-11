@@ -10,6 +10,12 @@ import type {
   ReviewSession,
   FocusArea,
   InstitutionReport,
+  ChildInsights,
+  InstitutionAnalytics,
+  LearnerAnalytics,
+  Mission,
+  PendingRating,
+  RatingSubjectType,
   Competition,
   FamilyChallenge,
   GameResult,
@@ -30,6 +36,11 @@ import type {
   ExpertBooking,
   ReligiousContent,
   ScholarQuestion,
+  AiChatMessage,
+  AiConversationDetail,
+  AiConversationSummary,
+  AiMode,
+  AiOptions,
   AuthResponse,
   Child,
   ChildInput,
@@ -43,6 +54,7 @@ import type {
   Course,
   Dialect,
   EnrollmentDetail,
+  LessonPlayerData,
   EnrollmentPath,
   EnrollmentSummary,
   Envelope,
@@ -81,7 +93,7 @@ export const Api = {
     password_confirmation: string;
     /** D-5: neutral age question; the server stores only an age band. */
     age: number;
-    locale?: 'en' | 'ar';
+    locale?: 'en' | 'ar' | 'ur';
     learner_type?: LearnerType;
     preferred_track_id?: number | null;
   }) => post<AuthResponse>('auth/register', { ...input, device_name: 'lisan-mobile' }),
@@ -90,7 +102,7 @@ export const Api = {
   updateMe: (input: Partial<{
     name: string;
     phone: string | null;
-    locale: 'en' | 'ar';
+    locale: 'en' | 'ar' | 'ur';
     learner_type: LearnerType;
     preferred_track_id: number | null;
     dialect_id: number | null;
@@ -101,7 +113,7 @@ export const Api = {
 
   // Catalog (public)
   tracks: () => unwrap(get<Envelope<Track[]>>('tracks')),
-  courses: (params: { track?: TrackCode; level?: string; audience?: string; q?: string }) =>
+  courses: (params: { track?: TrackCode; level?: string; audience?: string; q?: string; dialect?: string; cefr?: string }) =>
     unwrap(get<Envelope<Course[]>>('courses', params)),
   dialects: () => unwrap(get<Envelope<Dialect[]>>('dialects')),
   course: (slug: string) => unwrap(get<Envelope<Course>>(`courses/${encodeURIComponent(slug)}`)),
@@ -122,6 +134,11 @@ export const Api = {
     post<{ progress_percent: number; points_awarded: number; gamification: GamificationSummary }>(
       `enrollments/${enrollmentId}/lessons/${lessonId}/complete`,
     ),
+  // F-105 lesson player
+  lessonPlayer: (enrollmentId: number, lessonId: number) =>
+    unwrap(get<Envelope<LessonPlayerData>>(`enrollments/${enrollmentId}/lessons/${lessonId}/player`)),
+  saveLessonPosition: (enrollmentId: number, lessonId: number, seconds: number) =>
+    put(`enrollments/${enrollmentId}/lessons/${lessonId}/position`, { position_seconds: Math.max(0, Math.floor(seconds)) }),
 
   // Speaking phrases (published and reviewed only)
   lessonPhrases: (lessonId: number, dialect?: string) =>
@@ -198,6 +215,14 @@ export const Api = {
   reportContent: (id: number, category: string, note: string) => post<{ message: string }>(`content/${id}/report`, { category, note }),
   scholarQuestions: () => unwrap(get<Envelope<ScholarQuestion[]>>('scholar-questions')),
   askScholar: (question: string) => post<{ message: string }>('scholar-questions', { question }),
+  // AI tutor (F-060, F-037): server flag ai_tutor + adults only; the server refuses child accounts.
+  aiOptions: () => unwrap(get<Envelope<AiOptions>>('ai/options')),
+  aiConversations: () => unwrap(get<Envelope<AiConversationSummary[]>>('ai/conversations')),
+  aiConversation: (id: number) => unwrap(get<Envelope<AiConversationDetail>>(`ai/conversations/${id}`)),
+  aiStart: (mode: AiMode, scenario?: string) => unwrap(post<Envelope<AiConversationDetail>>('ai/conversations', { mode, scenario })),
+  aiSend: (id: number, text: string) => unwrap(post<Envelope<{ message: AiChatMessage; reply: AiChatMessage }>>(`ai/conversations/${id}/messages`, { text })),
+  aiDelete: (id: number) => del<unknown>(`ai/conversations/${id}`),
+  aiReport: (messageId: number, note?: string) => post<{ message: string }>(`ai/messages/${messageId}/report`, { note }),
   logoutEverywhere: () => post<{ message: string }>('auth/logout-everywhere', {}),
   forgotPassword: (email: string) => post<{ message: string }>('auth/forgot-password', { email }),
   children: () => unwrap(get<Envelope<Child[]>>('children')),
@@ -219,4 +244,13 @@ export const Api = {
 
   // Invoices
   invoices: () => unwrap(get<Envelope<Invoice[]>>('invoices')),
+
+  // F-115 analytics (F-071 parent, F-112 institution), F-111 ratings, F-114 missions
+  myAnalytics: (days?: number) => unwrap(get<Envelope<LearnerAnalytics>>('me/analytics', days ? { days } : undefined)),
+  childAnalytics: (childId: number) => unwrap(get<Envelope<ChildInsights>>(`children/${childId}/analytics`)),
+  institutionAnalytics: (institutionId: number) => unwrap(get<Envelope<InstitutionAnalytics>>(`institutions/${institutionId}/analytics`)),
+  pendingRatings: () => get<{ data: PendingRating[]; meta: { comments_allowed: boolean } }>('me/ratings/pending'),
+  rate: (input: { subject_type: RatingSubjectType; subject_id: number; stars: number; comment?: string }) =>
+    unwrap(post<Envelope<{ id: number; stars: number; status: string }>>('ratings', input)),
+  missions: () => unwrap(get<Envelope<Mission[]>>('me/missions')),
 };

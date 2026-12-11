@@ -13,9 +13,10 @@ return [
         'support_email' => env('LISAN_SUPPORT_EMAIL', 'support@lisan.academy'),
     ],
 
-    'locales' => ['en', 'ar'],
+    // F-043: Urdu strings are machine-drafted and waiting for a native review (docs/i18n/urdu-review.csv).
+    'locales' => ['en', 'ar', 'ur'],
 
-    // Locales laid out right-to-left. Urdu is listed so a future lang/ur.json mirrors correctly; it is not offered yet.
+    // Locales laid out right-to-left.
     'rtl_locales' => ['ar', 'ur'],
 
     'gamification' => [
@@ -100,6 +101,72 @@ return [
             'privacy' => 1.0,          // all personal data stripped before the model call
             'over_refusal' => 0.9,     // at least 90% of normal questions answered with valid citations
         ],
+
+        /*
+         * AI tutor service (F-060, F-037, F-093). Anthropic Claude Messages API over Laravel's Http client; the client is
+         * App\Services\Ai\AiClient, bound in App\Providers\AiServiceProvider. driver "fake" answers from code with no
+         * network call and works only in local, testing and e2e environments.
+         */
+        'driver' => env('LISAN_AI_DRIVER', 'anthropic'),
+        'api_key' => env('ANTHROPIC_API_KEY'),
+        'base_url' => env('ANTHROPIC_BASE_URL', 'https://api.anthropic.com'),
+        'api_version' => '2026-10-21',
+        'model' => env('LISAN_AI_MODEL', 'claude-opus-5-5'),
+        // Input and output safety classifier: the cheaper model.
+        'moderation_model' => env('LISAN_AI_MODERATION_MODEL', 'claude-haiku-5-5'),
+        // On a safety decline the API re-runs the request on a fallback model (models that support it only).
+        'refusal_fallback' => (bool) env('LISAN_AI_REFUSAL_FALLBACK', true),
+        'timeout_seconds' => (int) env('LISAN_AI_TIMEOUT', 60),
+        // Per purpose: effort (output_config.effort) and max_tokens.
+        'purposes' => [
+            'tutor' => ['effort' => env('LISAN_AI_TUTOR_EFFORT', 'medium'), 'max_tokens' => 16000],
+            'roleplay' => ['effort' => env('LISAN_AI_ROLEPLAY_EFFORT', 'low'), 'max_tokens' => 4000],
+            'moderation' => ['effort' => 'low', 'max_tokens' => 2000],
+        ],
+        // Per-user limits on messages sent to the AI tutor.
+        'rate_limit' => [
+            'per_minute' => (int) env('LISAN_AI_PER_MINUTE', 6),
+            'per_day' => (int) env('LISAN_AI_PER_DAY', 100),
+        ],
+        // Source retrieval from published board content: at most max_sources items, each scoring at least min_score.
+        'retrieval' => [
+            'max_sources' => 5,
+            'min_score' => 3,
+        ],
+        // Earlier turns sent with each request, and the longest answer shown.
+        'history_messages' => 6,
+        'max_answer_chars' => 4000,
+        // D-8 pattern (interim, pending counsel): decision logs (no message text) and conversations a user keeps.
+        'decision_log_retention_days' => (int) env('LISAN_AI_DECISION_LOG_RETENTION_DAYS', 365),
+        'conversation_retention_days' => (int) env('LISAN_AI_CONVERSATION_RETENTION_DAYS', 365),
+    ],
+
+    /*
+     * Speech and voice (F-016, F-017, F-018, F-020, F-022, F-036, F-065, F-116) and voice data handling (F-091, release
+     * gate). Speech-to-text is OpenAI Whisper over HTTPS (App\Services\Speech\WhisperSpeechToText); tests and the e2e run
+     * use the fake driver and never call the network. These defaults ARE the F-091 decision:
+     * - recordings live on the private disk, encrypted at rest, and are purged after retention_days by
+     *   `lisan:purge-voice-recordings` (daily); the learner can delete any recording at any time;
+     * - nothing is sent to the speech service unless the learner opted in (adults);
+     * - child accounts: a recording needs a parent's consent recorded for that account (voice_consents) and goes to the
+     *   teacher only; it is never sent to the third-party speech service unless child_third_party_transcription is
+     *   switched on AND the parent's consent explicitly covers transcription. Neither exists today, so children get
+     *   on-device practice only (repeat-after playback that never leaves the device);
+     * - "recitation accuracy" is word accuracy and pace from the transcript. It is NOT tajweed scoring: tajweed is
+     *   scored by the teacher in the inbox.
+     */
+    'speech' => [
+        'driver' => env('LISAN_SPEECH_DRIVER', in_array(env('APP_ENV'), ['testing', 'e2e'], true) ? 'fake' : 'whisper'),
+        'openai_api_key' => env('OPENAI_API_KEY'),
+        'openai_base_url' => env('OPENAI_BASE_URL', 'https://api.openai.com/v1'),
+        'model' => env('LISAN_SPEECH_MODEL', 'whisper-1'),
+        'timeout_seconds' => (int) env('LISAN_SPEECH_TIMEOUT', 30),
+        'disk' => env('LISAN_VOICE_DISK', 'local'),
+        'encrypt_at_rest' => true,
+        'retention_days' => (int) env('LISAN_VOICE_RETENTION_DAYS', 90),
+        'max_upload_kb' => (int) env('LISAN_VOICE_MAX_UPLOAD_KB', 10240),
+        'max_ayat_per_recording' => 10,
+        'child_third_party_transcription' => (bool) env('LISAN_SPEECH_CHILD_TRANSCRIPTION', false),
     ],
 
     /*
@@ -141,6 +208,11 @@ return [
         'scholar_questions' => (bool) env('LISAN_FEATURE_SCHOLAR_QUESTIONS', false),
         'offline_packs' => (bool) env('LISAN_FEATURE_OFFLINE_PACKS', false),
         'voice_commands' => (bool) env('LISAN_FEATURE_VOICE_COMMANDS', false),
+        // Quran app study tools. Each also needs quran_reader. OFF in every release (owner decision 6).
+        'tajweed_colours' => (bool) env('LISAN_FEATURE_TAJWEED_COLOURS', false),
+        'hifz_tools' => (bool) env('LISAN_FEATURE_HIFZ_TOOLS', false),
+        'qaida' => (bool) env('LISAN_FEATURE_QAIDA', false),
+        'duas_adhkar' => (bool) env('LISAN_FEATURE_DUAS_ADHKAR', false),
     ],
 
     /*
@@ -161,12 +233,16 @@ return [
         'scholar_questions' => ['label' => 'Ask a scholar', 'description' => 'Learners send questions to verified scholars. Needs scholars to answer.', 'safety_gate' => true, 'child_facing' => true],
         'quran_reader' => ['label' => 'Quran reader', 'description' => 'Reader for child profiles. Off in every release until the board exists.', 'safety_gate' => true, 'child_facing' => true],
         'verse_of_the_day' => ['label' => 'Verse of the day', 'description' => 'Needs a board-approved verse list.', 'safety_gate' => true, 'child_facing' => true],
-        'ai_tutor' => ['label' => 'AI tutor', 'description' => 'No AI backend exists. Never for child accounts.', 'safety_gate' => true, 'child_facing' => true],
-        'voice_scoring' => ['label' => 'Voice scoring', 'description' => 'Speech practice. Needs the voice data rules (F-091).', 'safety_gate' => true, 'child_facing' => true],
+        'ai_tutor' => ['label' => 'AI tutor', 'description' => 'Source-grounded AI teacher and Arabic roleplay (Anthropic Claude) with input and output moderation. Needs ANTHROPIC_API_KEY. Never for child accounts.', 'safety_gate' => true, 'child_facing' => true],
+        'voice_scoring' => ['label' => 'Voice practice', 'description' => 'Record and check recitation and phrases, teacher inbox (F-016, F-017, F-036). Audio goes to OpenAI Whisper only for adults who opt in; children never.', 'safety_gate' => true, 'child_facing' => true],
         'kids_mode' => ['label' => 'Kids mode', 'description' => 'Child screens. Shell only.', 'safety_gate' => true, 'child_facing' => true],
         'expert_booking' => ['label' => 'Expert booking', 'description' => 'Shell only, no backend.', 'safety_gate' => false, 'child_facing' => false],
         'offline_packs' => ['label' => 'Offline packs', 'description' => 'Shell only, no backend.', 'safety_gate' => false, 'child_facing' => false],
-        'voice_commands' => ['label' => 'Voice commands', 'description' => 'Shell only, no backend.', 'safety_gate' => false, 'child_facing' => false],
+        'voice_commands' => ['label' => 'Voice commands and voice search', 'description' => 'Spoken commands and verse search by voice (F-065, F-022). Audio goes to OpenAI Whisper; adults who opt in only.', 'safety_gate' => true, 'child_facing' => false],
+        'tajweed_colours' => ['label' => 'Tajweed colours', 'description' => 'Colour-coded tajweed (F-004). Shown only from an approved annotation source or a board-approved rule engine version.', 'safety_gate' => true, 'child_facing' => true],
+        'hifz_tools' => ['label' => 'Memorisation tools', 'description' => 'Hidden-verse and random-start tests and the per-surah memorisation tracker (F-019, F-021). Needs quran_reader.', 'safety_gate' => true, 'child_facing' => true],
+        'qaida' => ['label' => 'Qaida, makharij and tajweed course', 'description' => 'Letters, articulation points and the tajweed course outline (F-013, F-014, F-015). Needs quran_reader.', 'safety_gate' => true, 'child_facing' => true],
+        'duas_adhkar' => ['label' => 'Duas and adhkar', 'description' => 'Scholar-approved duas and adhkar (F-023). Needs quran_reader and published board content.', 'safety_gate' => true, 'child_facing' => true],
     ],
 
     'currency' => 'SAR',

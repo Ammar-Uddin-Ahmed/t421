@@ -9,7 +9,7 @@ export type OrderStatus = 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunde
 
 export type Envelope<T> = { data: T };
 
-export type Dialect = { id: number; code: string; name: string; name_en: string; name_ar: string; region: string | null };
+export type Dialect = { id: number; code: string; name: string; name_en: string; name_ar: string; region: string | null; is_standard?: boolean };
 
 export type GamificationSummary = {
   points: number;
@@ -276,6 +276,10 @@ export type Course = {
   /** F-035: CEFR level (A1..C2) when the course is mapped. */
   cefr_level?: string | null;
   cefr_label?: string | null;
+  /** F-104: the app(s) that list this course; the server already filters by the app (X-Lisan-App). */
+  app_scope?: 'quran' | 'pro' | 'both' | null;
+  /** DEMO course skeleton (F-030, F-031, F-032); the server never lists one in production. */
+  is_demo?: boolean;
   audience: string | null;
   duration_weeks: number | null;
   price: string;
@@ -371,10 +375,26 @@ export type EnrollmentLesson = {
   /** Locked until an earlier lesson's quiz is submitted; content and video are withheld by the server. */
   locked?: boolean;
   blocked_by_lesson_id?: number | null;
+  /** F-113: learning objectives, and prerequisite lessons (any course) not completed yet. */
+  objectives?: string[];
+  prerequisite_lesson_ids?: number[];
   /** F-086: the lesson has a word-match game (enough reviewed phrases; never on the Quran track). */
   has_game?: boolean;
   /** Set by the server when the lesson has published, reviewed practice phrases. */
   has_phrases?: boolean;
+};
+
+/** F-105 lesson player: chapters, WebVTT captions, transcript, playlist and resume. Empty when the lesson is locked. */
+export type LessonPlayerData = {
+  lesson_id: number;
+  locked: boolean;
+  chapters: { start_seconds: number; title: string }[];
+  captions: { lang: string; label: string; url: string }[];
+  transcript: { en: string | null; ar: string | null };
+  resume_seconds: number;
+  playlist: { id: number; title: string; module: string; duration_minutes: number; completed: boolean; locked: boolean; current: boolean }[];
+  previous_lesson_id: number | null;
+  next_lesson_id: number | null;
 };
 
 export type EnrollmentDetail = {
@@ -571,3 +591,74 @@ export type RegisterParentInput = { name: string; email: string; password: strin
 export type QuranSurah = { surah: number; ayah_count: number; name_ar?: string; name_transliteration?: string; name_en?: string };
 export type QuranAyah = { surah: number; ayah: number; text: string; bismillah: string | null };
 export type ReaderPosition = { surah: number; ayah: number; ayah_from?: number | null } | null;
+/** AI tutor (F-060, F-037). Every AI message is labelled AI in the UI; refusal texts come from the server, never the model. */
+export type AiMode = 'islamic' | 'arabic';
+export type AiScenario = { key: string; title: string; description: string };
+export type AiOptions = { modes: AiMode[]; scenarios: AiScenario[] };
+export type AiCitation = { n: number; content_item_id: number; version: number; title: string; area: string; source: string | null; reference: string | null; schools: string[] | null };
+export type AiChatMessage = {
+  id: number;
+  role: 'user' | 'assistant';
+  is_ai: boolean;
+  status: 'sent' | 'blocked' | 'answered' | 'refused' | 'withheld';
+  reason: string | null;
+  text: string | null;
+  translation: string | null;
+  hint: string | null;
+  notice: string | null;
+  citations: AiCitation[];
+  ask_scholar: boolean;
+  can_report: boolean;
+  personal_data_removed: boolean;
+  created_at: string | null;
+};
+export type AiConversationSummary = { id: number; mode: AiMode; scenario: string | null; title: string; last_message_at: string | null };
+export type AiConversationDetail = AiConversationSummary & { messages: AiChatMessage[] };
+
+/** F-115 one learner's analytics (own progress page, and a linked child for a parent). */
+export type LearnerAnalytics = {
+  period_days: number;
+  lessons_completed: number;
+  learning_minutes: number;
+  active_days: number;
+  quiz: { attempts: number; average_percent: number | null };
+  exams: { title: string; best_percent: number; passed: boolean; attempts: number }[];
+  attendance: { attended: number; held: number; rate: number | null };
+  weekly_lessons: { week_start: string; lessons: number }[];
+  strengths: string[];
+  weaknesses: string[];
+  recommendations: { type: 'continue' | 'review' | 'weak_spot'; label: string; enrollment_id?: number; lesson_id?: number }[];
+};
+/** F-071: what a parent sees about one child. learning is null without consent or a linked learner account. */
+export type ChildInsights = { consent: boolean; linked: boolean; reading_days: number; learning: LearnerAnalytics | null };
+/** F-112 / F-115 institution analytics and academic structure. */
+export type InstitutionAnalytics = {
+  analytics: {
+    totals: { classrooms: number; learners: number; active_learners: number; learning_minutes: number; attendance_rate: number | null };
+    classrooms: { id: number; name: string; learners: number; active_learners: number; average_progress: number; quiz_average: number | null; attendance_rate: number | null }[];
+  };
+  structure: {
+    years: { id: number; name: string; is_current: boolean; starts_on: string; ends_on: string; classrooms: { id: number; name: string; programme: string | null; course: string; learners: number; average_progress: number }[] }[];
+    programmes: { id: number; name: string; sort: number; classrooms: number }[];
+  };
+};
+/** F-111 something the learner can rate. */
+export type RatingSubjectType = 'live_session' | 'assignment' | 'expert_booking';
+export type PendingRating = { subject_type: RatingSubjectType; subject_id: number; teacher_id: number; teacher: string; title: string; at: string };
+/** F-114 a mission: shared total, team totals by team name, the learner's own part. Never member names. */
+export type Mission = {
+  id: number;
+  title: string;
+  mode: 'cooperative' | 'teams';
+  metric: 'lessons' | 'active_days';
+  season: string | null;
+  goal: number;
+  starts_at: string;
+  ends_at: string;
+  finished: boolean;
+  class: string | null;
+  family: boolean;
+  progress: { total: number; goal: number; percent: number; reached: boolean; teams: { id: number; name: string; total: number; percent: number }[] };
+  my_team: { id: number; name: string; total: number; percent: number } | null;
+  my_contribution: number | null;
+};

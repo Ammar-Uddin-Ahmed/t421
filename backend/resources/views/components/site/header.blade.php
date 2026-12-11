@@ -21,6 +21,7 @@
     }
     if ($user && $user->isParent()) {
         $links[] = ['label' => __('Parent portal'), 'href' => route('parent.home'), 'active' => request()->routeIs('parent.*')];
+        $links[] = ['label' => __('Missions'), 'href' => route('missions'), 'active' => request()->routeIs('missions')];   // F-114 family missions
     } elseif ($user && $user->isScholar()) {
         $links[] = ['label' => __('Scholar portal'), 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard')];
     } elseif ($user && ! $user->isAdmin() && ! $user->isTutor()) {
@@ -32,6 +33,12 @@
         if (! $user->isMinor() && app(\App\Services\Features::class)->enabled('expert_booking')) {
             $links[] = ['label' => __('Experts'), 'href' => route('experts.index'), 'active' => request()->routeIs('experts.*', 'expert-bookings.*')];
         }
+        // F-016, F-036: speech practice (voice_scoring). The Quran site recites; the Pro site practises phrases.
+        if (app(\App\Services\Features::class)->enabled('voice_scoring')) {
+            $links[] = app(\App\Services\AppProfile::class)->key() === 'quran'
+                ? ['label' => __('Recite'), 'href' => route('voice.recite'), 'active' => request()->routeIs('voice.recite')]
+                : ['label' => __('Pronounce'), 'href' => route('voice.pronounce'), 'active' => request()->routeIs('voice.pronounce')];
+        }
     }
 @endphp
 {{-- Site header (design v5): a thin accent strip with the site line, language and account links, then the sticky main bar. --}}
@@ -39,9 +46,12 @@
     <div class="mx-auto flex min-h-[40px] max-w-[1240px] items-center gap-4 px-4 text-[13px] sm:px-8">
         <span class="hidden truncate opacity-90 sm:inline">{{ $siteLine }}</span>
         <div class="ms-auto flex items-center gap-1">
-            <a href="{{ route('locale', $isRtl ? 'en' : 'ar') }}" hreflang="{{ $isRtl ? 'en' : 'ar' }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 font-medium text-white no-underline hover:bg-white/10 {{ $focus }}">
-                <x-ui.icon name="language" class="h-4 w-4" /><span lang="{{ $isRtl ? 'en' : 'ar' }}">{{ $isRtl ? 'English' : 'العربية' }}</span>
-            </a>
+            {{-- F-043: a link to each other interface language, in its own script. --}}
+            @foreach (array_diff(['en', 'ar', 'ur'], [app()->getLocale()]) as $otherLocale)
+                <a href="{{ route('locale', $otherLocale) }}" hreflang="{{ $otherLocale }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 font-medium text-white no-underline hover:bg-white/10 {{ $focus }}">
+                    @if ($loop->first)<x-ui.icon name="language" class="h-4 w-4" />@endif<span lang="{{ $otherLocale }}">{{ ['en' => 'English', 'ar' => 'العربية', 'ur' => 'اردو'][$otherLocale] }}</span>
+                </a>
+            @endforeach
             @guest
                 <a href="{{ route('login') }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 font-medium text-white no-underline hover:bg-white/10 {{ $focus }}"><x-ui.icon name="user" class="h-4 w-4" />{{ __('Log in') }}</a>
             @endguest

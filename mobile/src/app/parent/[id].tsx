@@ -4,10 +4,12 @@ import { Alert, Platform, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
-import { useChild, useChildProgress, useConsent, useDeleteChild, useGiveConsent, useQuranSurahs, useResendEmail, useWithdrawConsent } from '@/api/hooks';
+import { useChild, useChildAnalytics, useChildProgress, useConsent, useDeleteChild, useGiveConsent, useQuranSurahs, useResendEmail, useWithdrawConsent } from '@/api/hooks';
+import { LearnerAnalyticsView } from '@/components/AnalyticsParts';
 import { V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { longDate } from '@/lib/format';
 import { useFeature } from '@/lib/useFeature';
+import { useQuranFlag } from '@/lib/quranStudy';
 import { useRiwaq } from '@/theme';
 import { OrnamentEyebrow, PageHero } from '@/components/Riwaq';
 import { Button, Card, Chip, SettingsRow, Switch, Text } from '@/ui';
@@ -31,6 +33,7 @@ export default function ChildDetail() {
   const consent = useConsent(id);
   const progress = useChildProgress(id);
   const readerOn = useFeature('quran_reader');
+  const hifzOn = useQuranFlag('hifz_tools') === 'on'; // F-021: the child's memorisation tracker
   const probe = useQuranSurahs();
   const give = useGiveConsent(id);
   const withdraw = useWithdrawConsent(id);
@@ -172,6 +175,8 @@ export default function ChildDetail() {
         )}
       </Card>
 
+      <ChildLearning childId={id} />
+
       {readerOn && probe.isSuccess ? (
         <Button
           label={t('parent.openReader')}
@@ -183,8 +188,31 @@ export default function ChildDetail() {
         />
       ) : null}
       {readerOn && probe.isSuccess && !active ? <Text variant="sm" tone="muted">{t('parent.consentRequired')}</Text> : null}
+      {hifzOn ? <Button label={t('quranStudy.childHifz')} icon="refresh" variant="quiet" full onPress={() => router.push({ pathname: '/parent/hifz/[id]', params: { id: String(id) } })} testID="child-hifz" /> : null}
 
       <Button label={t('parent.deleteChild')} icon="x" variant="quiet" full loading={del.isPending} onPress={deleteChild} />
     </V2Screen>
+  );
+}
+
+/** F-071 / F-115: the child's learning from the learner account staff linked to this profile; shown only with consent. */
+function ChildLearning({ childId }: { childId: number }) {
+  const { t } = useTranslation();
+  const q = useChildAnalytics(childId);
+  if (q.isLoading) return <V2Loading padded={false} />;
+  if (!q.data) return <V2Error error={q.error} onRetry={() => q.refetch()} />;
+
+  return (
+    <View style={{ gap: 8 }} testID="child-learning">
+      <OrnamentEyebrow label={t('platform.childLearning', { days: q.data.learning?.period_days ?? 30 })} />
+      <Text variant="sm" tone="muted">{t('platform.readingDays', { n: q.data.reading_days })}</Text>
+      {q.data.learning ? (
+        <LearnerAnalyticsView a={q.data.learning} />
+      ) : (
+        <Text tone="muted" testID={q.data.consent ? 'child-not-linked' : 'child-needs-consent'}>
+          {q.data.consent ? t('platform.notLinked') : t('platform.needsConsent')}
+        </Text>
+      )}
+    </View>
   );
 }

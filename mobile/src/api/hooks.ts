@@ -14,7 +14,8 @@ const lang = () => currentLanguage();
 
 export const qk = {
   tracks: () => ['tracks', lang()] as const,
-  courses: (track: TrackCode, level?: string, q?: string) => ['courses', lang(), track, level ?? '', q ?? ''] as const,
+  courses: (track: TrackCode, level?: string, q?: string, dialect?: string, cefr?: string) =>
+    ['courses', lang(), track, level ?? '', q ?? '', dialect ?? '', cefr ?? ''] as const,
   course: (slug: string) => ['course', lang(), slug] as const,
   enrollments: () => ['enrollments', lang()] as const,
   enrollment: (id: number) => ['enrollment', lang(), id] as const,
@@ -50,10 +51,11 @@ export function useTracks() {
   return useQuery({ queryKey: qk.tracks(), queryFn: Api.tracks, staleTime: 10 * 60_000 });
 }
 
-export function useCourses(track: TrackCode, level?: string, q?: string) {
+/** F-030, F-031, F-032: `variety` (MSA or a dialect code) and `cefr` (A1..C2) narrow the Arabic catalogue. */
+export function useCourses(track: TrackCode, level?: string, q?: string, variety?: string, cefr?: string) {
   return useQuery({
-    queryKey: qk.courses(track, level, q),
-    queryFn: () => Api.courses({ track, level: level || undefined, q: q || undefined }),
+    queryKey: qk.courses(track, level, q, variety, cefr),
+    queryFn: () => Api.courses({ track, level: level || undefined, q: q || undefined, dialect: variety || undefined, cefr: cefr || undefined }),
   });
 }
 
@@ -143,6 +145,15 @@ export function useProgress() {
 /** The learning path of one enrollment (units and steps with their states, from the server). */
 export function useEnrollmentPath(id: number | undefined) {
   return useQuery({ queryKey: qk.path(id ?? 0), queryFn: () => Api.enrollmentPath(id!), enabled: !!id });
+}
+
+/** F-105 lesson player data (chapters, captions, transcript, playlist, resume). Skipped for a locked lesson. */
+export function useLessonPlayer(enrollmentId: number, lessonId: number, enabled = true) {
+  return useQuery({
+    queryKey: ['lesson-player', lang(), enrollmentId, lessonId] as const,
+    queryFn: () => Api.lessonPlayer(enrollmentId, lessonId),
+    enabled: enabled && !!enrollmentId && !!lessonId,
+  });
 }
 
 /** Keeps the cached progress (which also holds the week and daily goal) when a response carries only the summary. */
@@ -439,3 +450,20 @@ export function useQuranSurahs() {
 export const useReaderPosition = (id: number) => useQuery({ queryKey: ['reader-position', id], queryFn: () => Api.readerPosition(id), enabled: id > 0, retry: false });
 export const useQuranAyat = (surah: number, from: number, to: number) =>
   useQuery({ queryKey: ['quran-ayat', surah, from, to], queryFn: () => Api.quranAyat(surah, from, to), enabled: surah > 0, staleTime: 10 * 60_000 });
+
+/** F-115 the learner's own analytics. */
+export const useMyAnalytics = (days?: number) => useQuery({ queryKey: ['analytics', 'me', days ?? 30, lang()], queryFn: () => Api.myAnalytics(days) });
+/** F-071 a parent's view of one child (learning only with consent and a staff-linked learner account). */
+export const useChildAnalytics = (childId: number) =>
+  useQuery({ queryKey: ['analytics', 'child', childId, lang()], queryFn: () => Api.childAnalytics(childId), enabled: childId > 0 });
+/** F-112 / F-115 institution analytics and academic structure. */
+export const useInstitutionAnalytics = (institutionId: number) =>
+  useQuery({ queryKey: ['analytics', 'institution', institutionId, lang()], queryFn: () => Api.institutionAnalytics(institutionId), enabled: institutionId > 0 });
+/** F-111 */
+export const usePendingRatings = () => useQuery({ queryKey: ['ratings', 'pending'], queryFn: Api.pendingRatings });
+export function useRate() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: Api.rate, onSuccess: () => qc.invalidateQueries({ queryKey: ['ratings', 'pending'] }) });
+}
+/** F-114 */
+export const useMissions = () => useQuery({ queryKey: ['missions', lang()], queryFn: Api.missions });
