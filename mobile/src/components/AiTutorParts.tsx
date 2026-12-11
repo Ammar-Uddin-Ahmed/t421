@@ -1,9 +1,10 @@
 /**
- * AI tutor layout parts (design v2, mobile-06). Props-driven: the screen passes real data when a backend exists.
+ * AI tutor layout parts (design v2, mobile-06). Props-driven: ai-tutor.tsx passes real data from /api/v1/ai.
  * AI is always labelled: the banner at the top and the AI avatar on every AI message (ChatBubble `ai`).
- * Nothing here invents replies; the shipped screen has no messages and shows an honest "not available yet" state.
+ * Nothing here invents replies; replies and refusal texts come from the server.
  */
-import { Pressable, TextInput, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useDirection } from '@/i18n';
@@ -18,6 +19,10 @@ export type AiMessage = {
   translation?: string;
   /** Clarity score for a learner message, 0 to 100. Only pass a real score. */
   clarity?: number;
+  /** Arabic styling (roleplay lines). Defaults to true; false for Islamic-teacher answers in the app language. */
+  arabic?: boolean;
+  /** Extra content under the text: sources, notices, "ask a scholar", report. */
+  extra?: ReactNode;
 };
 
 /** Indigo banner: replies come from an AI, not a person. Required whenever the AI tutor is shown. */
@@ -48,15 +53,18 @@ export function AiMessageList({ messages }: { messages: AiMessage[] }) {
             side={me ? 'out' : 'in'}
             ai={!me}
             aiLabel={t('ai.avatarLabel')}
-            arabic
+            arabic={m.arabic ?? true}
             text={m.text}
             translation={m.translation}
             meta={
-              me && m.clarity != null ? (
-                <Text variant="sm" weight="semibold" color={c.onBrand}>
-                  {t('ai.clear', { percent: m.clarity })}
-                </Text>
-              ) : null
+              <>
+                {me && m.clarity != null ? (
+                  <Text variant="sm" weight="semibold" color={c.onBrand}>
+                    {t('ai.clear', { percent: m.clarity })}
+                  </Text>
+                ) : null}
+                {m.extra}
+              </>
             }
           />
         );
@@ -79,8 +87,11 @@ export function ReplyChips({ suggestions = [], onSuggestion, onHint, onSlower, d
   );
 }
 
-/** Input row: text field (56px, radius 18) and the gold mic button with its 3px base. */
-export function ReplyInput({ value, onChangeText, onMic, disabled = false }: { value?: string; onChangeText?: (v: string) => void; onMic?: () => void; disabled?: boolean }) {
+/**
+ * Input row: text field (56px, radius 18), a send button when `onSend` is given, and the gold mic button with its 3px
+ * base when `onMic` is given (voice input waits for the speech-to-text service).
+ */
+export function ReplyInput({ value, onChangeText, onMic, onSend, sending = false, placeholder, disabled = false }: { value?: string; onChangeText?: (v: string) => void; onMic?: () => void; onSend?: () => void; sending?: boolean; placeholder?: string; disabled?: boolean }) {
   const c = useTheme();
   const { t } = useTranslation();
   const { isRTL } = useDirection();
@@ -92,19 +103,33 @@ export function ReplyInput({ value, onChangeText, onMic, disabled = false }: { v
         editable={!disabled}
         accessibilityLabel={t('ai.replyLabel')}
         aria-disabled={disabled}
-        placeholder={t('ai.replyPlaceholder')}
+        placeholder={placeholder ?? t('ai.replyPlaceholder')}
+        onSubmitEditing={disabled || sending ? undefined : onSend}
+        returnKeyType={onSend ? 'send' : undefined}
         placeholderTextColor={c.ink2}
         textAlign={isRTL ? 'right' : 'left'}
         style={{ flex: 1, minHeight: 56, borderRadius: 18, borderWidth: 1.5, borderColor: c.line2, backgroundColor: c.card, paddingHorizontal: 16, color: c.ink, fontSize: 16 }}
       />
-      <Pressable
-        onPress={disabled ? undefined : onMic}
-        role="button"
-        accessibilityLabel={t('ai.speakReply')}
-        aria-disabled={disabled}
-        style={({ pressed }) => ({ width: 56, height: 56, borderRadius: 18, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center', boxShadow: `0px 3px 0px ${c.goldD}`, opacity: pressed ? 0.85 : 1 })}>
-        <Icon name="mic" size={24} color={c.inkSurface} />
-      </Pressable>
+      {onSend ? (
+        <Pressable
+          onPress={disabled || sending ? undefined : onSend}
+          role="button"
+          accessibilityLabel={t('ai.send')}
+          aria-disabled={disabled || sending}
+          style={({ pressed }) => ({ width: 56, height: 56, borderRadius: 18, backgroundColor: c.teal, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
+          {sending ? <ActivityIndicator color={c.onBrand} /> : <Icon name="send" size={22} color={c.onBrand} />}
+        </Pressable>
+      ) : null}
+      {onMic || !onSend ? (
+        <Pressable
+          onPress={disabled ? undefined : onMic}
+          role="button"
+          accessibilityLabel={t('ai.speakReply')}
+          aria-disabled={disabled}
+          style={({ pressed }) => ({ width: 56, height: 56, borderRadius: 18, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center', boxShadow: `0px 3px 0px ${c.goldD}`, opacity: pressed ? 0.85 : 1 })}>
+          <Icon name="mic" size={24} color={c.inkSurface} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -125,8 +150,45 @@ export function AiUnavailable() {
   );
 }
 
-/** Full chat layout. With no `messages` (and `available` false) it shows the unavailable state and a disabled composer. */
-export function AiTutorView({ title, subtitle, banner, messages, suggestions, available, onBack }: { title?: string; subtitle?: string; banner?: string; messages: AiMessage[]; suggestions?: string[]; available: boolean; onBack?: () => void }) {
+/**
+ * Full chat layout. With `available` false it shows the unavailable state and a disabled composer. With `onSend` the
+ * composer is live; `empty` is shown when the conversation has no messages yet.
+ */
+export function AiTutorView({
+  title,
+  subtitle,
+  banner,
+  messages,
+  suggestions,
+  available,
+  onBack,
+  onSend,
+  sending,
+  value,
+  onChangeText,
+  onSuggestion,
+  placeholder,
+  empty,
+  headerRight,
+  footer,
+}: {
+  title?: string;
+  subtitle?: string;
+  banner?: string;
+  messages: AiMessage[];
+  suggestions?: string[];
+  available: boolean;
+  onBack?: () => void;
+  onSend?: () => void;
+  sending?: boolean;
+  value?: string;
+  onChangeText?: (v: string) => void;
+  onSuggestion?: (s: string) => void;
+  placeholder?: string;
+  empty?: ReactNode;
+  headerRight?: ReactNode;
+  footer?: ReactNode;
+}) {
   const { t } = useTranslation();
   return (
     <View style={{ flex: 1, gap: 14 }}>
@@ -142,12 +204,15 @@ export function AiTutorView({ title, subtitle, banner, messages, suggestions, av
             </Text>
           ) : null}
         </View>
-        <Chip label={t('ai.title')} tone="ind" />
+        {headerRight ?? <Chip label={t('ai.title')} tone="ind" />}
       </View>
       <AiBanner note={banner} />
-      <View style={{ flex: 1 }}>{available ? <AiMessageList messages={messages} /> : <AiUnavailable />}</View>
-      <ReplyChips suggestions={suggestions} disabled={!available} />
-      <ReplyInput disabled={!available} />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 12, paddingBottom: 8 }}>
+        {!available ? <AiUnavailable /> : messages.length === 0 ? empty ?? null : <AiMessageList messages={messages} />}
+        {footer}
+      </ScrollView>
+      {suggestions && suggestions.length > 0 ? <ReplyChips suggestions={suggestions} onSuggestion={onSuggestion} disabled={!available || sending} /> : !onSend ? <ReplyChips disabled={!available} /> : null}
+      <ReplyInput disabled={!available} onSend={onSend} sending={sending} value={value} onChangeText={onChangeText} placeholder={placeholder} />
     </View>
   );
 }

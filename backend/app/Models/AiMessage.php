@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * One turn in an AI conversation. Learner text is stored with personal data stripped; the text of a blocked input or a
+ * withheld answer is never stored here (only, encrypted and for a limited time, on its AiFlag).
+ */
+class AiMessage extends Model
+{
+    public const STATUS_SENT = 'sent';
+
+    public const STATUS_BLOCKED = 'blocked';
+
+    public const STATUS_ANSWERED = 'answered';
+
+    public const STATUS_REFUSED = 'refused';
+
+    public const STATUS_WITHHELD = 'withheld';
+
+    protected $fillable = ['ai_conversation_id', 'role', 'content', 'status', 'reason', 'citations', 'extra', 'personal_data_removed'];
+
+    protected function casts(): array
+    {
+        return [
+            'content' => 'encrypted',
+            'citations' => 'array',
+            'extra' => 'array',
+            'personal_data_removed' => 'boolean',
+        ];
+    }
+
+    public function conversation(): BelongsTo
+    {
+        return $this->belongsTo(AiConversation::class, 'ai_conversation_id');
+    }
+}
