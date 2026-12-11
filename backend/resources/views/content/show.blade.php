@@ -28,7 +28,10 @@
                 <h2 class="text-[15px] font-semibold">{{ __('Reviewed by') }}</h2>
                 <ul class="mt-1 space-y-1 text-[14.5px]">
                     @foreach ($item['reviewed_by'] as $reviewer)
-                        <li>{{ $reviewer['name'] }} @if ($reviewer['school'])({{ __(ucfirst($reviewer['school'])) }})@endif · <time>{{ $reviewer['date'] }}</time></li>
+                        <li data-testid="content-reviewer">
+                            {{ $reviewer['name'] ?? __('A verified scholar') }} @if ($reviewer['school'])({{ __(ucfirst($reviewer['school'])) }})@endif · <time>{{ $reviewer['date'] }}</time>
+                            @if ($reviewer['qualifications'])<span class="block text-[13.5px] text-ink2">{{ $reviewer['qualifications'] }}</span>@endif
+                        </li>
                     @endforeach
                 </ul>
             </div>

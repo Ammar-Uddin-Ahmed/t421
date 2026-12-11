@@ -2,13 +2,16 @@
 
 namespace App\Filament\Resources\Quizzes;
 
+use App\Enums\QuizKind;
 use App\Filament\Resources\Quizzes\Pages\CreateQuiz;
 use App\Filament\Resources\Quizzes\Pages\EditQuiz;
 use App\Filament\Resources\Quizzes\Pages\ListQuizzes;
 use App\Filament\Support\AdminNavigationGroup;
 use App\Models\Lesson;
 use App\Models\Quiz;
+use App\Services\Standards\QtiExport;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Repeater;
@@ -18,6 +21,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -72,6 +76,22 @@ class QuizResource extends Resource
                         TextInput::make('points_reward')
                             ->label(__('Points for first pass'))
                             ->required()->numeric()->minValue(0)->default(20),
+                        // F-073: an exam is timed by the server, never shows the correct answers and counts for the certificate.
+                        Select::make('kind')
+                            ->label(__('Type'))
+                            ->options(QuizKind::class)
+                            ->default(QuizKind::Practice)
+                            ->live()
+                            ->required(),
+                        TextInput::make('time_limit_minutes')
+                            ->label(__('Time limit (minutes)'))
+                            ->numeric()->minValue(1)->maxValue(300)
+                            ->visible(fn (Get $get): bool => static::isExamKind($get('kind'))),
+                        TextInput::make('max_attempts')
+                            ->label(__('Attempts allowed'))
+                            ->numeric()->minValue(1)->maxValue(10)
+                            ->helperText(__('Leave empty for no limit.'))
+                            ->visible(fn (Get $get): bool => static::isExamKind($get('kind'))),
                         Toggle::make('is_published')->label(__('Published'))->default(true),
                     ]),
                 Section::make(__('Questions'))
@@ -135,6 +155,16 @@ class QuizResource extends Resource
             ])
             ->recordActions([
                 EditAction::make(),
+                // F-075: IMS QTI 2.1 package for another LMS or item bank.
+                Action::make('exportQti')
+                    ->label(__('Export QTI'))
+                    ->icon(Heroicon::OutlinedArrowDownTray)
+                    ->schema([Select::make('locale')->label(__('Language'))->options(['en' => 'English', 'ar' => 'العربية'])->default('en')->required()])
+                    ->action(function (Quiz $record, array $data) {
+                        $export = app(QtiExport::class);
+
+                        return response()->download($export->zip($record, $data['locale']), $export->filename($record, $data['locale']))->deleteFileAfterSend();
+                    }),
                 DeleteAction::make(),
             ]);
     }
@@ -146,5 +176,10 @@ class QuizResource extends Resource
             'create' => CreateQuiz::route('/create'),
             'edit' => EditQuiz::route('/{record}/edit'),
         ];
+    }
+
+    private static function isExamKind(mixed $kind): bool
+    {
+        return ($kind instanceof QuizKind ? $kind : QuizKind::tryFrom((string) $kind)) === QuizKind::Exam;
     }
 }

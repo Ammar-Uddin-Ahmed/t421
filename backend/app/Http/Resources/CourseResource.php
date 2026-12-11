@@ -21,6 +21,8 @@ class CourseResource extends JsonResource
             'summary' => $this->tr('summary'),
             'level' => $this->level->value,
             'level_label' => $this->level->label(),
+            'cefr_level' => $this->cefr_level?->value,
+            'cefr_label' => $this->cefr_level?->label(),
             'audience' => $this->audience,
             'duration_weeks' => $this->duration_weeks,
             'price' => (string) $this->price,

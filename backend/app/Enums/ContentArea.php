@@ -27,6 +27,9 @@ enum ContentArea: string implements HasLabel
     case Aqidah = 'aqidah';
     case Akhlaq = 'akhlaq';
 
+    /** A verse picked for the verse of the day: a reference only (surah:ayah); the text always comes from the Tanzil import. */
+    case VerseOfTheDay = 'verse_of_the_day';
+
     public function getLabel(): string
     {
         return __(match ($this) {
@@ -46,6 +49,7 @@ enum ContentArea: string implements HasLabel
             self::ComparativeReligion => 'Comparative religion',
             self::Aqidah => 'Beliefs (aqidah)',
             self::Akhlaq => 'Character (akhlaq)',
+            self::VerseOfTheDay => 'Verse of the day',
         });
     }
 
@@ -61,11 +65,17 @@ enum ContentArea: string implements HasLabel
         return in_array($this, [self::Translation, self::Tafsir, self::Recitation, self::Hadith], true);
     }
 
+    /** Items that only point at an ayah of the imported Quran text and carry no text of their own. */
+    public function isVerseReference(): bool
+    {
+        return $this === self::VerseOfTheDay;
+    }
+
     /** Specialisation a reviewing scholar must hold for this area. */
     public function specialisation(): string
     {
         return match ($this) {
-            self::Translation, self::Tafsir, self::Hifz => 'quran',
+            self::Translation, self::Tafsir, self::Hifz, self::VerseOfTheDay => 'quran',
             self::Recitation, self::Tajweed => 'tajweed',
             self::Hadith => 'hadith',
             self::Seerah, self::Khulafa, self::ProphetStory => 'seerah',

@@ -57,10 +57,11 @@ class DemoLessonVideoRenderer
 
     /**
      * @param  list<Slide>  $slides
+     * @param  string  $brand  The app name shown in the top band (LISAN PRO or LISAN QURAN).
      *
      * @throws RuntimeException when a voice, font or ffmpeg step fails.
      */
-    public function render(array $slides, string $title, string $target): void
+    public function render(array $slides, string $title, string $target, string $brand = 'LISAN PRO'): void
     {
         $work = sys_get_temp_dir().'/lisan-demo-'.bin2hex(random_bytes(6));
         File::ensureDirectoryExists($work);
@@ -70,7 +71,7 @@ class DemoLessonVideoRenderer
 
             $segments = [];
             foreach ($slides as $index => $slide) {
-                $segments[] = $this->slideSegment($slide, $index, count($slides), $title, $work);
+                $segments[] = $this->slideSegment($slide, $index, count($slides), $brand.' · '.$title, $work);
             }
 
             $list = "{$work}/segments.txt";
@@ -87,12 +88,27 @@ class DemoLessonVideoRenderer
      */
     private function speak(array $slides, string $work): void
     {
-        $jobs = [];
+        $lines = [];
         foreach ($slides as $s => $slide) {
             foreach ($slide['speech'] as $l => $line) {
-                $jobs[] = ['text' => $line['text'], 'voice' => $this->voices[$line['voice']], 'rate' => $line['rate'], 'out' => str_replace('\\', '/', "{$work}/s{$s}-l{$l}.wav")];
+                $lines[] = ['text' => $line['text'], 'voice' => $line['voice'], 'rate' => $line['rate'], 'out' => "{$work}/s{$s}-l{$l}.wav"];
             }
         }
+        $this->speakLines($lines, $work);
+    }
+
+    /**
+     * Speaks each line with the Windows voices into its own WAV file, in one PowerShell run.
+     *
+     * @param  list<array{text: string, voice: 'en'|'ar', rate: float, out: string}>  $lines
+     *
+     * @throws RuntimeException when a voice fails.
+     */
+    public function speakLines(array $lines, string $work): void
+    {
+        $jobs = array_map(fn (array $line): array => [
+            'text' => $line['text'], 'voice' => $this->voices[$line['voice']], 'rate' => $line['rate'], 'out' => str_replace('\\', '/', $line['out']),
+        ], $lines);
         File::put("{$work}/jobs.json", json_encode($jobs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         $process = new Process(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', resource_path('scripts/windows-tts.ps1'), "{$work}/jobs.json"]);
@@ -101,6 +117,17 @@ class DemoLessonVideoRenderer
         if (! $process->isSuccessful()) {
             throw new RuntimeException('Text to speech failed: '.trim($process->getErrorOutput() ?: $process->getOutput()));
         }
+    }
+
+    /**
+     * Converts a WAV file to MP3.
+     *
+     * @throws RuntimeException when ffmpeg fails.
+     */
+    public function toMp3(string $wav, string $target): void
+    {
+        File::ensureDirectoryExists(dirname($target));
+        $this->ffmpeg(['-i', $wav, '-codec:a', 'libmp3lame', '-q:a', '4', $target]);
     }
 
     /**
@@ -139,14 +166,14 @@ class DemoLessonVideoRenderer
     private function drawSlide(array $slide, int $index, int $count, string $title, string $work): array
     {
         $filters = ['drawbox=x=0:y=0:w=iw:h='.self::BAND.':color=0x063F33:t=fill', 'drawbox=x=0:y='.self::BAND.':w=iw:h=4:color=0xC9A24B:t=fill'];
-        $filters[] = $this->text($work, "s{$index}-band", 'LISAN PRO · '.mb_strtoupper($title), 'bold', 22, '0xE0C78F', '40', '21');
+        $filters[] = $this->text($work, "s{$index}-band", mb_strtoupper($title), 'bold', 22, '0xE0C78F', '40', '21');
         $filters[] = $this->text($work, "s{$index}-count", ($index + 1)." / {$count}", 'regular', 22, '0xE0C78F', 'w-text_w-40', '21');
         $filters[] = $this->text($work, "s{$index}-demo", DemoLessonVideoScript::DISCLAIMER, 'regular', 20, '0x7A8A82', '(w-text_w)/2', 'h-42');
 
         $blocks = [];
         foreach ($slide['lines'] as $n => $line) {
             $style = self::STYLES[$line['style']];
-            $wrapped = isset($line['gloss']) ? $line['text'] : wordwrap($line['text'], (int) floor(1100 / ($style['size'] * 0.52)), "\n", true);
+            $wrapped = isset($line['gloss']) ? $line['text'] : self::wrap($line['text'], (int) floor(1100 / ($style['size'] * 0.52)));
             $lines = substr_count($wrapped, "\n") + 1;
             $height = (int) round($style['size'] * 1.45 * $lines) + ($line['style'] === 'word' ? 0 : 14)
                 + (($slide['lines'][$n + 1]['style'] ?? null) !== 'word' && $line['style'] === 'word' ? 20 : 0);
@@ -154,7 +181,7 @@ class DemoLessonVideoRenderer
         }
 
         $total = array_sum(array_column($blocks, 4));
-        $y = max(self::BAND + 40, (int) ((self::HEIGHT + self::BAND - 50 - $total) / 2));
+        $y = max(self::BAND + 16, (int) ((self::HEIGHT + self::BAND - 50 - $total) / 2));
 
         foreach ($blocks as [$n, $line, $style, $wrapped, $height]) {
             if (isset($line['gloss'])) {
@@ -167,6 +194,27 @@ class DemoLessonVideoRenderer
         }
 
         return $filters;
+    }
+
+    /**
+     * Wraps text at word boundaries, counting visible characters: not bytes (Arabic is two bytes a letter in UTF-8),
+     * and not vowel marks, which sit above or below a letter and take no width.
+     */
+    public static function wrap(string $text, int $width): string
+    {
+        $lines = [];
+        $current = '';
+        foreach (preg_split('/ +/u', $text) ?: [] as $word) {
+            $candidate = $current === '' ? $word : "{$current} {$word}";
+            if ($current !== '' && mb_strlen(preg_replace('/\p{Mn}/u', '', $candidate) ?? $candidate) > $width) {
+                $lines[] = $current;
+                $candidate = $word;
+            }
+            $current = $candidate;
+        }
+        $lines[] = $current;
+
+        return implode("\n", $lines);
     }
 
     /** One drawtext filter. The text goes through a file, so no character in it needs escaping. */

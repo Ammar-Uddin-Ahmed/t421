@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\Gender;
 use App\Enums\LearnerType;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
@@ -144,6 +145,8 @@ class AuthController extends Controller
             'show_on_leaderboard' => ['sometimes', 'boolean'],
             'company_name' => ['sometimes', 'nullable', 'string', 'max:150'],
             'institute_name' => ['sometimes', 'nullable', 'string', 'max:150'],
+            // F-076: optional, used only to admit the learner to a men-only or women-only group.
+            'gender' => ['sometimes', 'nullable', Rule::enum(Gender::class)],
         ]);
 
         // D-5: an account marked as a child cannot switch itself to an adult type.
@@ -151,7 +154,7 @@ class AuthController extends Controller
             unset($data['learner_type']);
         }
 
-        $profileKeys = ['learner_type', 'preferred_track_id', 'arabic_level', 'dialect_id', 'show_on_leaderboard', 'company_name', 'institute_name'];
+        $profileKeys = ['learner_type', 'preferred_track_id', 'arabic_level', 'dialect_id', 'show_on_leaderboard', 'company_name', 'institute_name', 'gender'];
         $user->update(collect($data)->except($profileKeys)->all());
 
         $profile = collect($data)->only($profileKeys)->all();
@@ -170,6 +173,8 @@ class AuthController extends Controller
             'grace_days_enabled' => ['sometimes', 'boolean'],
             'teacher_gender_preference' => ['sometimes', Rule::in(['any', 'women', 'men'])],
             'daily_goal' => ['sometimes', 'integer', 'between:1,20'],
+            'show_transliteration' => ['sometimes', 'boolean'],
+            'show_tashkeel' => ['sometimes', 'boolean'],
         ]);
 
         $user = $request->user();

@@ -71,6 +71,26 @@ class LearningApiTest extends TestCase
             ->assertJsonPath('data.modules.0.lessons.0.completed', true);
     }
 
+    public function test_each_mobile_app_lists_only_its_own_tracks_enrollments(): void
+    {
+        $user = User::factory()->student()->create();
+        foreach (['pro', 'quran'] as $trackCode) {
+            $cohort = $this->createCohort($trackCode);
+            Enrollment::create([
+                'user_id' => $user->id,
+                'course_id' => $cohort->course_id,
+                'cohort_id' => $cohort->id,
+                'status' => EnrollmentStatus::Active,
+                'enrolled_at' => now(),
+            ]);
+        }
+
+        $this->actingAs($user, 'sanctum')->getJson('/api/v1/enrollments', ['X-Lisan-App' => 'pro'])
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.course.track.code', 'pro');
+        $this->actingAs($user, 'sanctum')->getJson('/api/v1/enrollments', ['X-Lisan-App' => 'quran'])
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.course.track.code', 'quran');
+    }
+
     public function test_non_enrolled_user_cannot_open_enrollment(): void
     {
         [, $enrollment] = $this->enrolledLearner();

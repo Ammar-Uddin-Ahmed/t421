@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CefrLevel;
 use App\Enums\CohortStatus;
 use App\Enums\CourseLevel;
 use App\Models\Concerns\HasLocalizedAttributes;
@@ -23,9 +24,11 @@ class Course extends Model
     {
         return [
             'level' => CourseLevel::class,
+            'cefr_level' => CefrLevel::class,
             'price' => 'decimal:2',
             'outcomes_en' => 'array',
             'outcomes_ar' => 'array',
+            'curriculum_codes' => 'array',
             'is_published' => 'boolean',
             'published_at' => 'datetime',
         ];

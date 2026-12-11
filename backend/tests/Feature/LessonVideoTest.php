@@ -77,12 +77,31 @@ class LessonVideoTest extends TestCase
             $this->assertStringNotContainsString('data-lesson-video', $html);
             $this->assertStringNotContainsString('youtube', $html);
             $this->assertStringNotContainsString('vimeo', $html);
-            $this->assertNull($this->actingAs($child, 'sanctum')->getJson("/api/v1/enrollments/{$enrollment->id}")->json('data.modules.0.lessons.0.video_url'));
+            $lessonJson = $this->actingAs($child, 'sanctum')->getJson("/api/v1/enrollments/{$enrollment->id}")->json('data.modules.0.lessons.0');
+            $this->assertNull($lessonJson['video_url']);
+            $this->assertNull($lessonJson['video_embed_url']);
         }
 
         $lesson->forceFill(['video_url' => '/demo-media/demo.mp4'])->save();
         $this->assertStringContainsString('data-lesson-video="file"', $this->get(route('learn.lesson', [$enrollment, $lesson]))->getContent());
         $this->assertSame(url('/demo-media/demo.mp4'), $this->getJson("/api/v1/enrollments/{$enrollment->id}")->json('data.modules.0.lessons.0.video_url'));
+    }
+
+    public function test_the_api_gives_the_mobile_app_an_in_app_player_link(): void
+    {
+        $lesson = $this->enrollment->course->lessons->first();
+        $this->actingAs($this->enrollment->user, 'sanctum');
+        $lessonJson = fn (): array => $this->getJson("/api/v1/enrollments/{$this->enrollment->id}")->assertOk()->json('data.modules.0.lessons.0');
+
+        $lesson->forceFill(['video_url' => 'https://youtu.be/dQw4w9WgXcQ'])->save();
+        $this->assertSame('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', $lessonJson()['video_embed_url']);
+
+        $lesson->forceFill(['video_url' => 'https://vimeo.com/76979871'])->save();
+        $this->assertSame('https://player.vimeo.com/video/76979871?dnt=1', $lessonJson()['video_embed_url']);
+
+        $lesson->forceFill(['video_url' => '/demo-media/demo.mp4'])->save();
+        $this->assertSame(url('/demo-media/demo.mp4'), $lessonJson()['video_url']);
+        $this->assertNull($lessonJson()['video_embed_url']);
     }
 
     public function test_a_direct_file_plays_in_a_video_player(): void

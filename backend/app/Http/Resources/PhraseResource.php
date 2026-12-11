@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\PhraseVariant;
 use App\Models\User;
+use App\Support\ArabicText;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -22,12 +23,13 @@ class PhraseResource extends JsonResource
     {
         $phrase = $this->phrase;
         $credential = $this->{'reviewer_credential_'.app()->getLocale()};
+        $reader = $request->user();
 
         return [
             'id' => $phrase->id,
             'meaning' => $phrase->tr('meaning'),
-            'text_ar' => $this->text_ar,
-            'transliteration' => $this->transliteration,
+            'text_ar' => ArabicText::forReader($this->text_ar, $reader),                          // F-045
+            'transliteration' => ArabicText::transliterationFor($this->transliteration, $reader),  // F-044
             'audio_url' => $this->audioUrl(),
             'tip' => $phrase->tr('tip'),
             'reviewer' => [
@@ -37,7 +39,7 @@ class PhraseResource extends JsonResource
             ],
             'words' => $this->words->map(fn ($word): array => [
                 'position' => $word->position,
-                'text_ar' => $word->text_ar,
+                'text_ar' => ArabicText::forReader($word->text_ar, $reader),
                 'gloss' => $word->tr('gloss'),
             ])->all(),
             'accent_used' => $this->dialect->code,

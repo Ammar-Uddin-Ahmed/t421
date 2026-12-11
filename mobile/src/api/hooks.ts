@@ -7,7 +7,7 @@ import { useFeature } from '@/lib/useFeature';
 
 import { Api } from './endpoints';
 import { ApiError } from './client';
-import type { EnrollmentDetail, LeaderboardPeriod, ProgressSummary, SettingsInput, TrackCode, User } from './types';
+import type { EnrollmentDetail, LeaderboardPeriod, ProgressSummary, ReviewGrade, SettingsInput, TrackCode, User } from './types';
 
 /** Localised resources are cached per language so a switch never shows stale strings. */
 const lang = () => currentLanguage();
@@ -24,9 +24,24 @@ export const qk = {
   invoices: () => ['invoices'] as const,
   dialects: () => ['dialects', lang()] as const,
   progress: () => ['progress'] as const,
+  verse: () => ['verse-of-the-day'] as const,
+  experts: () => ['experts'] as const,
+  expertSlots: (id: number) => ['experts', id, 'slots'] as const,
+  expertBookings: () => ['expert-bookings'] as const,
   path: (id: number) => ['path', lang(), id] as const,
   leaderboard: (period: LeaderboardPeriod) => ['leaderboard', period] as const,
   quiz: (lessonId: number) => ['quiz', lang(), lessonId] as const,
+  assignments: (enrollmentId: number) => ['assignments', enrollmentId] as const,
+  transcript: () => ['transcript', lang()] as const,
+  badges: () => ['badges', lang()] as const,
+  reviews: () => ['reviews', lang()] as const,
+  focus: () => ['focus', lang()] as const,
+  institutions: () => ['institutions', lang()] as const,
+  alphabet: () => ['alphabet', lang()] as const,
+  placement: () => ['placement', lang()] as const,
+  competitions: (cohortId?: number) => ['competitions', cohortId ?? 0] as const,
+  familyChallenge: () => ['family-challenge'] as const,
+  game: (lessonId: number) => ['game', lang(), lessonId] as const,
   phrases: (lessonId: number, dialect: string) => ['phrases', lessonId, dialect] as const,
   phraseVariant: (phraseId: number, dialect: string) => ['phrase-variant', phraseId, dialect] as const,
 };
@@ -77,6 +92,47 @@ export function useOrders() {
 
 export function useDialects() {
   return useQuery({ queryKey: qk.dialects(), queryFn: Api.dialects, staleTime: 10 * 60_000 });
+}
+
+/** F-110 expert booking (adults only; server flag expert_booking). */
+export function useExperts() {
+  return useQuery({ queryKey: qk.experts(), queryFn: Api.experts });
+}
+
+export function useExpertSlots(expertId: number) {
+  return useQuery({ queryKey: qk.expertSlots(expertId), queryFn: () => Api.expertSlots(expertId), enabled: expertId > 0 });
+}
+
+export function useMyExpertBookings() {
+  return useQuery({ queryKey: qk.expertBookings(), queryFn: Api.myExpertBookings });
+}
+
+export function useBookExpert() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ slotId, topic }: { slotId: number; topic: string }) => Api.bookExpert(slotId, topic),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: qk.experts() });
+      void qc.invalidateQueries({ queryKey: qk.expertBookings() });
+    },
+  });
+}
+
+export function useCancelExpertBooking() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => Api.cancelExpertBooking(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: qk.experts() });
+      void qc.invalidateQueries({ queryKey: qk.expertBookings() });
+    },
+  });
+}
+
+/** Verse of the day; only asked for while its server flag is on. */
+export function useVerseOfTheDay() {
+  const on = useFeature('verse_of_the_day');
+  return useQuery({ queryKey: qk.verse(), queryFn: Api.verseOfTheDay, enabled: on, staleTime: 60 * 60_000 });
 }
 
 export function useProgress() {
@@ -155,6 +211,129 @@ export function useSubmitQuiz(lessonId: number) {
       mergeSummary(qc, res.gamification);
       qc.invalidateQueries({ queryKey: ['quiz'] });
       qc.invalidateQueries({ queryKey: ['leaderboard'] });
+      // Submitting unlocks "Mark as complete" and the next lesson (LessonGate on the server).
+      qc.invalidateQueries({ queryKey: ['enrollment'] });
+      qc.invalidateQueries({ queryKey: ['path'] });
+    },
+  });
+}
+
+/** F-073: starts (or resumes) an exam; the server keeps the clock. */
+export function useStartExam(lessonId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => Api.startExam(lessonId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['quiz'] }),
+  });
+}
+
+export function useSubmitExam(lessonId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (answers: Record<number, number>) => Api.submitExam(lessonId, answers),
+    onSuccess: (res) => {
+      mergeSummary(qc, res.gamification);
+      qc.invalidateQueries({ queryKey: ['quiz'] });
+      qc.invalidateQueries({ queryKey: ['transcript'] });
+      qc.invalidateQueries({ queryKey: ['enrollment'] });
+    },
+  });
+}
+
+/** F-070 */
+export function useAssignments(enrollmentId: number | undefined) {
+  return useQuery({ queryKey: qk.assignments(enrollmentId ?? 0), queryFn: () => Api.assignments(enrollmentId!), enabled: !!enrollmentId });
+}
+
+export function useSubmitAssignment(enrollmentId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ assignmentId, body }: { assignmentId: number; body: string }) => Api.submitAssignment(assignmentId, body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.assignments(enrollmentId) }),
+  });
+}
+
+/** F-073 */
+export function useTranscript() {
+  return useQuery({ queryKey: qk.transcript(), queryFn: Api.transcript });
+}
+
+/** F-033 */
+export function useAlphabet() {
+  return useQuery({ queryKey: qk.alphabet(), queryFn: Api.alphabet, staleTime: 60 * 60_000 });
+}
+
+/** F-034 */
+export function usePlacement() {
+  return useQuery({ queryKey: qk.placement(), queryFn: Api.placement });
+}
+
+export function useSubmitPlacement() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (answers: Record<number, number>) => Api.submitPlacement(answers),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['placement'] }),
+  });
+}
+
+/** F-072 */
+export function useInstitutions() {
+  return useQuery({ queryKey: qk.institutions(), queryFn: Api.institutions });
+}
+
+/** F-064 */
+export function useFocusAreas() {
+  return useQuery({ queryKey: qk.focus(), queryFn: Api.focusAreas });
+}
+
+/** F-040 */
+export function useReviews() {
+  return useQuery({ queryKey: qk.reviews(), queryFn: Api.reviews });
+}
+
+export function useGradeReview() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ itemId, grade }: { itemId: number; grade: ReviewGrade }) => Api.gradeReview(itemId, grade),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['reviews'] }),
+  });
+}
+
+/** F-080 */
+export function useBadges() {
+  return useQuery({ queryKey: qk.badges(), queryFn: Api.badges });
+}
+
+/** F-083 */
+export function useCompetitions(cohortId?: number) {
+  return useQuery({ queryKey: qk.competitions(cohortId), queryFn: () => Api.competitions(cohortId) });
+}
+
+/** F-082 (parents only) */
+export function useFamilyChallenge(enabled = true) {
+  return useQuery({ queryKey: qk.familyChallenge(), queryFn: Api.familyChallenge, enabled });
+}
+
+export function useSetFamilyChallenge() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (goalDays: number) => Api.setFamilyChallenge(goalDays),
+    onSuccess: (data) => qc.setQueryData(qk.familyChallenge(), data),
+  });
+}
+
+/** F-086 */
+export function useGame(lessonId: number) {
+  return useQuery({ queryKey: qk.game(lessonId), queryFn: () => Api.game(lessonId), retry: false });
+}
+
+export function usePlayGame(lessonId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (answers: Record<number, string>) => Api.playGame(lessonId, answers),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['badges'] });
+      qc.invalidateQueries({ queryKey: ['progress'] });
     },
   });
 }

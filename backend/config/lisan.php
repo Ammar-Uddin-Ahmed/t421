@@ -184,6 +184,26 @@ return [
         'address' => env('LISAN_SELLER_ADDRESS', 'Riyadh, Kingdom of Saudi Arabia'),
     ],
 
+    /*
+     * Tutor payouts ledger. TEST MODE ONLY: amounts are calculated and tracked, no money moves. The share is a placeholder
+     * until the owner sets the real revenue share; a payout provider needs the owner's and counsel's approval.
+     */
+    /* F-072 curriculum boards an institution can follow. Course codes per board are entered by staff (F-075). */
+    'curriculum_boards' => [
+        'moe_sa' => 'Saudi Ministry of Education',
+        'moe_ae' => 'UAE Ministry of Education',
+        'ib' => 'International Baccalaureate',
+        'cambridge' => 'Cambridge International',
+        'actfl' => 'ACTFL (United States)',
+        'cefr' => 'CEFR (Europe)',
+        'other' => 'Other',
+    ],
+
+    'payouts' => [
+        'tutor_share_percent' => (float) env('LISAN_TUTOR_SHARE_PERCENT', 70),
+        'mode' => 'test',
+    ],
+
     'payments' => [
         /* sandbox | alinma */
         'gateway' => env('PAYMENT_GATEWAY', 'sandbox'),

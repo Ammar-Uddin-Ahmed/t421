@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -11,7 +12,7 @@ import { FeatureGate } from '@/components/FeatureGate';
 import { TwoToneHeading } from '@/components/Riwaq';
 import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { onDark, useRiwaq, useTheme } from '@/theme';
-import { Button, Card, StarPattern, Text } from '@/ui';
+import { Button, Card, Icon, StarPattern, Text } from '@/ui';
 
 const PAGE = 20;
 
@@ -25,6 +26,33 @@ function VerseMarker({ n }: { n: number }) {
       <Text variant="sm" weight="semibold" tone="gold" style={{ fontVariant: ['tabular-nums'] }}>
         {n}
       </Text>
+    </View>
+  );
+}
+
+/**
+ * Per-verse speaker, shown disabled. Recitation audio is a religious content area: nothing plays until the scholar board
+ * approves a recitation source (plan file 20, section 4). Phones have no hover, so a tap shows the reason under the verse.
+ */
+function RecitationPending({ verse, open, onToggle }: { verse: number; open: boolean; onToggle: () => void }) {
+  const c = useTheme();
+  const { t } = useTranslation();
+  return (
+    <View style={{ alignItems: 'flex-end', paddingHorizontal: 8, gap: 2 }}>
+      <Pressable
+        role="button"
+        aria-disabled
+        accessibilityLabel={`${t('parent.listenVerse', { n: verse })}. ${t('parent.recitationPending')}`}
+        onPress={onToggle}
+        hitSlop={6}
+        style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: 0.5 }}>
+        <Icon name="speaker" size={22} color={c.ink2} />
+      </Pressable>
+      {open ? (
+        <Text variant="sm" tone="muted" accessibilityLiveRegion="polite">
+          {t('parent.recitationPending')}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -50,13 +78,18 @@ function Reader() {
   const childId = Number(params.id) || 0;
   const surahs = useQuranSurahs();
   const position = useReaderPosition(childId);
+  const qc = useQueryClient();
   const [picked, setPicked] = useState<{ surah: number; from: number } | null>(null);
   const [savedAyah, setSavedAyah] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [audioNote, setAudioNote] = useState<number | null>(null);
   const p = position.data;
-  // Until the parent picks a surah, resume from the saved position (if any).
+  // Until the parent picks a surah, resume on the page that holds the saved verse (same rule as the web reader),
+  // so the verses before it on that page stay visible.
   const surah = picked ? picked.surah : (p?.surah ?? 0);
-  const from = picked ? picked.from : (p ? (p.ayah_from ?? p.ayah) : 1);
+  const from = picked ? picked.from : p ? p.ayah - ((p.ayah - 1) % PAGE) : 1;
+  // The saved verse is highlighted: the one just saved, else the last-read place when it is in this surah.
+  const highlighted = savedAyah ?? (p && p.surah === surah ? p.ayah : null);
   const ayat = useQuranAyat(surah, from, from + PAGE - 1);
 
   const save = async (ayah: number) => {
@@ -64,6 +97,9 @@ function Reader() {
     try {
       await Api.saveReaderPosition(childId, { surah, ayah, ayah_from: from });
       setSavedAyah(ayah);
+      // Coming back to the reader (or the child screen) shows the new place and progress.
+      void qc.invalidateQueries({ queryKey: ['reader-position', childId] });
+      void qc.invalidateQueries({ queryKey: ['child-progress', childId] });
     } catch (e) {
       if (e instanceof ApiError && e.status === 403) setMessage(t('parent.consentRequired'));
       else setMessage(t('common.errorBody'));
@@ -109,7 +145,7 @@ function Reader() {
       {/* Emerald heading panel (v2 board M09) with a gold edge. The surah name comes from GET quran/surahs. */}
       {/* Design v5: arch-topped (mihrab) heading panel in the app accent with a hairline gold frame. */}
       <View style={{ backgroundColor: rq.calm ? rq.accent : c.em, borderTopLeftRadius: 120, borderTopRightRadius: 120, borderBottomLeftRadius: rq.radius.card, borderBottomRightRadius: rq.radius.card, paddingTop: 36, paddingBottom: 16, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderColor: rq.frame, overflow: 'hidden', boxShadow: rq.float }}>
-        <StarPattern opacity={0.08} />
+        <StarPattern />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="cap" color={onDark.soft}>{t('parent.reader')}</Text>
           <Text weight="semibold" tone="onFill">{t('parent.surahN', { n: surah })}</Text>
@@ -139,7 +175,16 @@ function Reader() {
               role="button"
               accessibilityLabel={t('parent.verseN', { n: a.ayah })}
               onPress={() => save(a.ayah)}
-              style={{ minHeight: 48, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, backgroundColor: savedAyah === a.ayah ? c.goldT : undefined }}>
+              style={{
+                minHeight: 48,
+                paddingVertical: 6,
+                paddingHorizontal: 8,
+                borderRadius: 12,
+                // The saved verse: a clear gold wash and edge (goldT is the same colour as the Quran ground, so it did not show).
+                backgroundColor: highlighted === a.ayah ? `${c.gold}38` : undefined,
+                borderWidth: 1.5,
+                borderColor: highlighted === a.ayah ? c.gold : 'transparent',
+              }}>
               {/* Right-to-left row: the verse text, then its gold-ringed number marker at the reading end. */}
               <View style={{ direction: 'rtl', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Text quran variant="h3" align="end" style={{ flex: 1, writingDirection: 'rtl' }}>
@@ -147,12 +192,14 @@ function Reader() {
                 </Text>
                 <VerseMarker n={a.ayah} />
               </View>
-              {savedAyah === a.ayah ? <Text variant="sm" tone="ok">{t('parent.savedPosition')}</Text> : null}
+              {highlighted === a.ayah ? <Text variant="sm" tone="ok">{t('parent.savedPosition')}</Text> : null}
             </Pressable>
+            <RecitationPending verse={a.ayah} open={audioNote === a.ayah} onToggle={() => setAudioNote(audioNote === a.ayah ? null : a.ayah)} />
             </View>
           ))}
         </Card>
       )}
+      {from > 1 ? <Button label={t('parent.previousPage')} icon="back" variant="quiet" press full onPress={() => setPicked({ surah, from: Math.max(1, from - PAGE) })} /> : null}
       {list.length >= PAGE ? <Button label={t('parent.nextPage')} iconEnd="chevron" variant="gold" press full onPress={() => setPicked({ surah, from: from + PAGE })} /> : null}
     </V2Screen>
   );

@@ -9,7 +9,7 @@
          practice, classes and messages on the right. Only this site's track is listed; the other track's enrolments
          are reached through the sister-site card (DashboardController). The verse comes from the Tanzil import only. --}}
     <section class="relative overflow-hidden bg-ink-surface text-white">
-        <x-star-pattern class="opacity-40" />
+        <x-star-pattern />
         <div class="relative mx-auto grid max-w-[1240px] items-center gap-10 px-4 pb-40 pt-12 sm:px-8 lg:grid-cols-12 lg:pt-16">
             <div class="flex flex-col gap-4 lg:col-span-7">
                 <p class="ornament ornament-start text-[13px] font-semibold uppercase tracking-[0.12em] !text-gold">{{ now()->timezone($user->timezone)->locale(app()->getLocale())->translatedFormat('l j F') }}</p>
@@ -17,6 +17,12 @@
                 <div class="mt-2 flex flex-wrap gap-3">
                     <a href="{{ route('tracks.show', $user->studentProfile?->preferredTrack ?? 'professionals') }}" class="inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[15px] font-semibold text-white no-underline shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.35)] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">{{ __('Browse courses') }}<x-ui.icon name="chevron" class="h-4 w-4 rtl:rotate-180" /></a>
                     <a href="{{ route('leaderboard') }}" class="inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white/85 no-underline hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"><x-ui.icon name="trophy" class="h-5 w-5 text-gold" />{{ __('Leaderboard') }}</a>
+                    <a href="{{ route('badges') }}" class="inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white/85 no-underline hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"><x-ui.icon name="star" class="h-5 w-5 text-gold" />{{ __('My badges') }}</a>
+                    <a href="{{ route('review') }}" class="inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white/85 no-underline hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"><x-ui.icon name="refresh" class="h-5 w-5 text-gold" />{{ __('Review') }}</a>
+                    @if ($user->institutions()->exists())<a href="{{ route('institution') }}" class="inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white/85 no-underline hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold" data-testid="institution-link"><x-ui.icon name="building" class="h-5 w-5 text-gold" />{{ __('Institution portal') }}</a>@endif
+                    <a href="{{ route('focus') }}" class="inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white/85 no-underline hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"><x-ui.icon name="bulb" class="h-5 w-5 text-gold" />{{ __('Focus areas') }}</a>
+                    <a href="{{ route('alphabet') }}" class="inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white/85 no-underline hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"><x-ui.icon name="language" class="h-5 w-5 text-gold" />{{ __('Arabic alphabet') }}</a>
+                    <a href="{{ route('placement') }}" class="inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white/85 no-underline hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"><x-ui.icon name="gauge" class="h-5 w-5 text-gold" />{{ __('Placement test') }}</a>
                     @feature('religious_content')<a href="{{ route('content.index') }}" class="inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white/85 no-underline hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold" data-testid="religious-content-link"><x-ui.icon name="book" class="h-5 w-5 text-gold" />{{ __('Religious content') }}</a>@endfeature
                 </div>
             </div>
@@ -31,8 +37,8 @@
             @php($continueCourse = $continueLesson['enrollment']->course)
             @php($isQuranCourse = $continueCourse->track->isQuran())
             <article class="card-lift relative z-10 grid items-center gap-6 rounded-[32px] p-5 sm:p-6 md:grid-cols-[176px_1fr_auto] md:gap-8">
-                <div @class(['arch-sm frame-gold relative hidden h-48 items-center justify-center overflow-hidden px-4 text-center md:flex', 'bg-em-t' => $isQuranCourse, 'bg-teal-t' => ! $isQuranCourse])>
-                    <x-star-pattern class="opacity-60" />
+                <div @class(['frame-gold relative hidden h-48 items-center justify-center overflow-hidden rounded-[20px] px-4 text-center md:flex', 'bg-em-t' => $isQuranCourse, 'bg-teal-t' => ! $isQuranCourse])>
+                    <x-star-pattern light />
                     <span @class(['relative font-arabic text-[20px] font-bold leading-snug', 'text-em-x' => $isQuranCourse, 'text-teal-x' => ! $isQuranCourse])><bdi>{{ $continueCourse->title_ar }}</bdi></span>
                 </div>
                 <div class="min-w-0">
@@ -85,7 +91,7 @@
                         @php($isQuran = $enrollment->course->track->isQuran())
                         <a href="{{ route('learn.show', $enrollment) }}" class="card-lift group flex gap-4 rounded-[24px] p-4 text-ink no-underline transition motion-safe:hover:-translate-y-0.5 {{ $focus }}">
                             <span @class(['arch-sm frame-gold relative grid w-20 flex-none place-items-center overflow-hidden sm:w-24', 'bg-em-t text-em-x' => $isQuran, 'bg-teal-t text-teal-x' => ! $isQuran]) aria-hidden="true">
-                                <x-star-pattern class="opacity-60" />
+                                <x-star-pattern light />
                                 <x-ui.icon :name="$isQuran ? 'book' : 'briefcase'" class="relative h-7 w-7" />
                             </span>
                             <span class="flex min-w-0 flex-1 flex-col py-1">
@@ -122,12 +128,16 @@
             </section>
 
             @if ($verse)
-                <section class="wash-gold frame-gold relative overflow-hidden rounded-[32px] px-6 py-10 text-center sm:px-12">
-                    <x-star-pattern class="opacity-30" />
+                @php($surahName = app()->getLocale() === 'ar' && $verse['surah_name_ar'] ? $verse['surah_name_ar'] : $verse['surah_name'])
+                <section class="wash-gold frame-gold relative overflow-hidden rounded-[32px] px-6 py-10 text-center sm:px-12" data-testid="verse-of-the-day">
+                    <x-star-pattern light />
                     <div class="relative">
-                        <p class="ornament mx-auto text-[12.5px] font-semibold uppercase tracking-[0.12em]">{{ __('Verse of the day') }} · {{ $verse['surah_name'] ? $verse['surah_name'].' ' : '' }}<bdi>{{ $verse['surah'] }}:{{ $verse['ayah'] }}</bdi></p>
-                        <p lang="ar" dir="rtl" class="font-quran mx-auto my-5 max-w-[760px] text-[30px] leading-[1.9] text-ink sm:text-[38px]">{{ $verse['text'] }}</p>
+                        <p class="ornament mx-auto text-[12.5px] font-semibold uppercase tracking-[0.12em]">{{ __('Verse of the day') }} · {{ $surahName ? $surahName.' ' : '' }}<bdi>{{ $verse['surah'] }}:{{ $verse['ayah'] }}</bdi></p>
+                        <p lang="ar" dir="rtl" class="font-quran mx-auto my-5 max-w-[760px] text-[30px] leading-[1.9] text-ink sm:text-[38px]" data-testid="verse-text">{{ $verse['text'] }}</p>
                         <p class="text-[12.5px] text-ink2">{{ $verse['credit'] }}</p>
+                        @feature('religious_content')
+                            <p class="mt-4"><a href="{{ route('content.show', $verse['content_item_id']) }}" class="inline-flex min-h-[44px] items-center gap-2 text-[14px] font-semibold text-ink">{{ __('Chosen and reviewed by scholars') }}</a></p>
+                        @endfeature
                     </div>
                 </section>
             @endif

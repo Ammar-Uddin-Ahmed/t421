@@ -1,3 +1,12 @@
-{{-- Eight-point star lattice for hero panels. Place it as the first child of a `relative overflow-hidden` teal, emerald or ink panel;
-     put the panel's content after it in a `relative` wrapper. Decorative only. --}}
-<div {{ $attributes->class(['star-pattern absolute inset-0']) }} aria-hidden="true"></div>
+@props(['light' => false])
+{{-- Option F ornament (docs/brand/art/make_ornament.py): a faint glowing star-and-cross lattice and a glowing gold medallion, cropped
+     at the inline end in wide panels and centred in small boxes. Place it as the first child of a `relative overflow-hidden` panel and
+     put the content after it in a `relative` wrapper. `light` switches to deep gold for tinted and ivory grounds. Modifiers:
+     star-pattern--rise (medallion rising from the bottom edge, for covers), star-pattern--corners (one medallion in each bottom corner,
+     no lattice, for open ivory heroes). Decorative only, and never holds text. --}}
+<div {{ $attributes->class(['star-pattern absolute inset-0', 'star-pattern--light' => $light]) }} aria-hidden="true">
+    <span class="art-lattice"></span>
+    <span class="art-medallion"></span>
+    <span class="art-medallion art-medallion--2"></span>
+    <span class="art-dome-line"></span>
+</div>

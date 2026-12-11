@@ -10,9 +10,12 @@ use App\Models\LessonPhrase;
  * The first incomplete step is `now`. Later incomplete steps are `locked` while `lisan.learning.sequential_unlock` is on,
  * and `open` (nothing is locked) when it is off. A unit is `complete` when all its steps are, `now` when it holds the first
  * incomplete step, otherwise `locked` (or `open` with the switch off). Units without lessons are left out.
+ * A step behind an unsubmitted end-of-lesson quiz (LessonGate) is always `locked`, whatever the switch says.
  */
 class LearningPathService
 {
+    public function __construct(private LessonGate $gate) {}
+
     /**
      * @return array{sequential_unlock: bool, current_lesson_id: int|null, units: array<int, array<string, mixed>>}
      */
@@ -29,14 +32,16 @@ class LearningPathService
 
         $currentLessonId = $modules->flatMap->lessons->first(fn ($lesson) => ! in_array($lesson->id, $done, true))?->id;
         $lockedState = $sequential ? 'locked' : 'open';
+        $gateStates = $this->gate->states($enrollment);
 
-        $units = $modules->map(function ($module) use ($done, $withPhrases, $currentLessonId, $lockedState): array {
+        $units = $modules->map(function ($module) use ($done, $withPhrases, $currentLessonId, $lockedState, $gateStates): array {
             $steps = $module->lessons->map(fn ($lesson): array => [
                 'id' => $lesson->id,
                 'title' => $lesson->tr('title'),
                 'state' => match (true) {
                     in_array($lesson->id, $done, true) => 'complete',
                     $lesson->id === $currentLessonId => 'now',
+                    $gateStates[$lesson->id]['locked'] ?? false => 'locked',
                     default => $lockedState,
                 },
                 'duration_minutes' => $lesson->duration_minutes,

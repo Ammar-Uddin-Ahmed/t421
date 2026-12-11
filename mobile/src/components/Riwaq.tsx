@@ -3,10 +3,12 @@
  * from useRiwaq(): Lisan Pro is "corporate" (start-aligned, squarer, deep ink), Lisan Quran is "calm" (centred, round, emerald arch).
  * Decorative only: none of them carry text of their own, so no religious text can come from here.
  */
-import type { ReactNode } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useId, type ReactNode } from 'react';
+import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Circle, Defs, G, RadialGradient, Stop } from 'react-native-svg';
 
 import { onDark, useRiwaq, useTheme } from '@/theme';
+import { OrnamentArt } from '@/components/StarPattern';
 import { Button, Card, Icon, StarPattern, Text, type IconName } from '@/ui';
 
 /* --------------------------------------------------------------------------------------------- Ornament */
@@ -119,78 +121,71 @@ export function SectionHeading({ eyebrow, title, highlight, action, onAction }: 
 
 /* --------------------------------------------------------------------------------------------- Arch */
 
-export type ArchTone = 'accent' | 'ink' | 'soft';
+export type ArchTone = 'accent' | 'ink';
 
 /**
- * Arch (mihrab) frame, `.arch` + `.frame-gold`: a fully rounded top, a gently rounded base, the star lattice and an inset gold
- * hairline in the same shape. Decorative; put content inside.
+ * Brand seal ("A · Seal", the web's <x-site.arch-art>): the gold medallion with a clean disc in its centre, framed by a double gold
+ * ring with a soft glow. tone is the disc colour; `dark` draws the glowing medallion for dark bands (default: deep gold for ivory
+ * and tinted grounds). Square: `size` is its width and height. Children are centred in the disc (58% of the size), so keep them
+ * small: a logo, an icon, a short name. Decorative frame; the children are read.
  */
 export function ArchFrame({
-  width,
-  height,
+  size,
   tone = 'accent',
+  dark = false,
   children,
   style,
 }: {
-  width: number;
-  height: number;
+  size: number;
   tone?: ArchTone;
+  dark?: boolean;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
   const r = useRiwaq();
   const c = useTheme();
-  const bg = tone === 'ink' ? c.inkSurface : tone === 'soft' ? r.accentTint : r.accent;
-  const top = width / 2;
-  const base = Math.min(28, width / 6);
-  const inset = Math.max(8, Math.round(width / 22));
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const disc = tone === 'ink' ? c.inkSurface : r.accent;
+  const S = size;
+  const R = (S * 0.584) / 2;
+  const gap = S * 0.016;
   return (
-    <View
-      style={[
-        {
-          width,
-          height,
-          backgroundColor: bg,
-          borderTopLeftRadius: top,
-          borderTopRightRadius: top,
-          borderBottomLeftRadius: base,
-          borderBottomRightRadius: base,
-          overflow: 'hidden',
-          boxShadow: r.float,
-        },
-        style,
-      ]}>
-      {tone === 'soft' ? null : <StarPattern opacity={0.1} tile={40} />}
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          top: inset,
-          start: inset,
-          end: inset,
-          bottom: inset,
-          borderTopLeftRadius: top - inset,
-          borderTopRightRadius: top - inset,
-          borderBottomLeftRadius: Math.max(4, base - inset / 2),
-          borderBottomRightRadius: Math.max(4, base - inset / 2),
-          borderWidth: 1,
-          borderColor: r.frame,
-        }}
-      />
-      <View style={{ flex: 1 }}>{children}</View>
+    <View style={[{ width: S, height: S, alignItems: 'center', justifyContent: 'center' }, style]}>
+      <Svg width={S} height={S} style={{ position: 'absolute' }} pointerEvents="none" {...decorative}>
+        <OrnamentArt width={S} height={S} light={!dark} mode="seal" />
+        <Defs>
+          <RadialGradient id={`d${id}`} cx="50%" cy="38%" r="62%">
+            <Stop offset={0} stopColor={mix(disc, '#ffffff', 0.09)} />
+            <Stop offset={0.72} stopColor={disc} />
+          </RadialGradient>
+        </Defs>
+        <G transform={`translate(${S / 2} ${S / 2})`}>
+          <Circle r={R + S * 0.02} fill={r.goldTo} opacity={0.16} />
+          <Circle r={R + S * 0.008} fill={r.goldTo} opacity={0.22} />
+          <Circle r={R} fill={`url(#d${id})`} />
+          <Circle r={R - 1} fill="none" stroke={r.goldFrom} strokeWidth={2} />
+          <Circle r={R - gap - 0.5} fill="none" stroke={r.goldTo} strokeWidth={1} />
+        </G>
+      </Svg>
+      <View style={{ width: R * 2, height: R * 2, alignItems: 'center', justifyContent: 'center', gap: S * 0.026, padding: S * 0.06 }}>{children}</View>
     </View>
   );
 }
 
-/** Small arch medallion holding an icon: the Quran app's page mark. */
+/** Mixes two #rrggbb colours: t = 0 gives a, 1 gives b. */
+function mix(a: string, b: string, t: number): string {
+  const n = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  return `#${[0, 1, 2].map((i) => Math.round(n(a, i) + (n(b, i) - n(a, i)) * t).toString(16).padStart(2, '0')).join('')}`;
+}
+
+const decorative: object = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' };
+
+/** Small seal holding an icon: the Quran app's page mark. */
 export function ArchBadge({ icon, size = 52 }: { icon: IconName; size?: number }) {
-  const r = useRiwaq();
   const c = useTheme();
   return (
-    <ArchFrame width={size} height={size * 1.2} style={{ boxShadow: r.lift }}>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: size * 0.15 }}>
-        <Icon name={icon} size={Math.round(size * 0.42)} color={c.onBrand} />
-      </View>
+    <ArchFrame size={Math.round(size * 1.35)}>
+      <Icon name={icon} size={Math.round(size * 0.42)} color={c.onBrand} />
     </ArchFrame>
   );
 }
@@ -453,7 +448,7 @@ export function PageHero({ icon, eyebrow, title, highlight, lead, children }: { 
   }
   return (
     <View style={{ backgroundColor: r.band, borderRadius: r.radius.hero, padding: 20, gap: 12, overflow: 'hidden' }}>
-      <StarPattern opacity={0.1} tile={48} />
+      <StarPattern />
       <View pointerEvents="none" style={{ position: 'absolute', top: 6, start: 6, end: 6, bottom: 6, borderRadius: r.radius.hero - 6, borderWidth: 1, borderColor: r.frame }} />
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1 }}>

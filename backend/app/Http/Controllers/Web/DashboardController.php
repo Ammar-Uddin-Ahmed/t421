@@ -33,6 +33,18 @@ class DashboardController extends Controller
             return redirect('/tutor');
         }
 
+        // Kids mode (F-117): child learners get their own simple home while the flag is on.
+        if ($user->isMinor() && app(Features::class)->enabled('kids_mode')) {
+            return redirect()->route('kids.home');
+        }
+
+        // F-094: scholars are not learners. Verified scholars work in their portal; the others see where their check is.
+        if ($user->isScholar()) {
+            return $user->scholarProfile?->isVerified()
+                ? redirect('/scholar')
+                : view('scholar-status', ['status' => $user->scholarProfile?->verification_status ?? 'unregistered']);
+        }
+
         $allEnrollments = $user->activeEnrollments()
             ->with(['course.track', 'course.modules.lessons', 'cohort.tutor'])
             ->latest('enrolled_at')

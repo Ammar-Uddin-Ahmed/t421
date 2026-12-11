@@ -32,13 +32,12 @@ function CalmCourseCard({ course, enrolled, onPress }: { course: Course; enrolle
     : t('courses.noCohort');
   return (
     <Card onPress={onPress} padding={18} accessibilityLabel={course.title} style={{ alignItems: 'center', gap: 10 }}>
-      <ArchFrame width={84} height={100}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 12 }}>
-          <Icon name="book" size={30} color={c.onBrand} />
-        </View>
+      <ArchFrame size={116}>
+        <Icon name="book" size={28} color={c.onBrand} />
       </ArchFrame>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
         <Chip label={t(`levels.${course.level}`, { defaultValue: course.level_label })} tone="em" />
+        {course.cefr_level ? <Chip label={`CEFR ${course.cefr_level}`} tone="gold" accessibilityLabel={course.cefr_label ?? undefined} /> : null}
         {enrolled ? <Chip label={t('courses.enrolled')} tone="ok" icon="check" /> : null}
       </View>
       <Text variant="h3" align="center">

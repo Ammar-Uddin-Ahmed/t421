@@ -4,26 +4,33 @@
          "how it works" list, accents, a teams panel, FAQ and a closing band. Only real figures; the example phrase is an
          everyday office sentence, not lesson data. --}}
     <section class="relative overflow-hidden bg-ink-surface text-white">
-        <x-star-pattern class="opacity-40" />
-        <div class="relative mx-auto grid max-w-[1240px] items-center gap-12 px-4 pb-32 pt-16 sm:px-8 lg:grid-cols-12 lg:pb-40 lg:pt-24">
-            <div class="flex flex-col gap-6 lg:col-span-7">
+        {{-- Wide screens (xl): three columns, as in Option F. The glowing medallion in its own column at the start edge, the
+             headline in the middle, the example phrase inside the dome arch at the end. Smaller screens keep two columns with the
+             medallion cropped at the end edge behind the card. --}}
+        <x-star-pattern class="xl:[&_.art-medallion]:hidden" />
+        <div class="relative mx-auto grid max-w-[1240px] items-center gap-12 px-4 pb-32 pt-16 sm:px-8 lg:grid-cols-12 lg:pb-40 lg:pt-24 xl:max-w-[1440px] xl:grid-cols-[minmax(180px,1fr)_minmax(0,600px)_300px] xl:gap-x-24 xl:pe-28">
+            <div class="relative hidden self-stretch xl:block" aria-hidden="true">
+                <span class="art-medallion-solo absolute end-0 top-1/2 aspect-square h-[min(820px,135%)] -translate-y-1/2"></span>
+            </div>
+            <div class="flex flex-col gap-6 lg:col-span-7 xl:col-span-1">
                 <p class="ornament ornament-start text-[13px] font-semibold uppercase tracking-[0.12em] !text-gold">{{ __('Lisan Pro') }}</p>
-                <h1 class="text-[42px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[56px] lg:text-[68px]">{{ __('Arabic that works') }}<br><span class="text-gold">{{ __('at work.') }}</span></h1>
+                <h1 class="text-[42px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[56px] lg:text-[68px] xl:text-[62px]">{{ __('Arabic that works') }}<br><span class="text-gold">{{ __('at work.') }}</span></h1>
                 <p class="max-w-[560px] text-[18px] leading-[1.65] text-white/80">{{ __('Business Arabic for meetings, clients and daily office life. Short lessons at your pace, a weekly live class with your tutor, and the accent of the city you work in.') }}</p>
                 <div class="flex flex-wrap gap-3">
                     <a href="#courses" class="btn-gold inline-flex min-h-[56px] items-center gap-2 rounded-full px-8 text-[16px] font-semibold no-underline">{{ __('See the courses') }}<x-ui.icon name="chevron" class="h-5 w-5 rtl:rotate-180" /></a>
                     @guest<a href="{{ route('login') }}" class="inline-flex min-h-[56px] items-center rounded-full px-7 text-[16px] font-semibold text-white no-underline shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.35)] hover:bg-white/10">{{ __('I already have an account') }}</a>@endguest
                 </div>
             </div>
-            <div class="lg:col-span-5">
-                <div class="relative mx-auto max-w-[420px]">
-                    <div class="rounded-[28px] bg-card p-7 pb-14 text-ink shadow-2xl">
-                        <div class="flex items-center gap-2"><x-ui.chip tone="teal">{{ $dialects->first()?->tr('name') ?? __('Arabic') }}</x-ui.chip><span class="ms-auto text-[12.5px] text-ink2">{{ __('Example phrase') }}</span></div>
-                        <p lang="ar" dir="rtl" class="mt-5 text-center font-arabic text-[34px] font-semibold leading-[1.4]">هل يمكننا تحديد موعد؟</p>
+            <div class="lg:col-span-5 xl:col-span-1 xl:self-end">
+                <div class="relative mx-auto max-w-[420px] xl:max-w-[300px] xl:pt-[240px]">
+                    <span class="dome-frame pointer-events-none absolute -inset-x-[112px] top-0 -bottom-40 hidden xl:block" aria-hidden="true"></span>
+                    <div class="relative rounded-[28px] bg-card p-7 pb-14 text-ink shadow-2xl xl:p-5 xl:pb-5">
+                        <div class="flex flex-wrap items-center gap-2"><x-ui.chip tone="teal">{{ $dialects->first()?->tr('name') ?? __('Arabic') }}</x-ui.chip><span class="ms-auto whitespace-nowrap text-[12.5px] text-ink2">{{ __('Example phrase') }}</span></div>
+                        <p lang="ar" dir="rtl" class="mt-5 text-center font-arabic text-[34px] font-semibold leading-[1.4] xl:text-[24px]">هل يمكننا تحديد موعد؟</p>
                         <p class="mt-1 text-center text-[15px] italic text-ink2" dir="ltr">hal yumkinuna tahdid maw'id?</p>
                         <p class="mt-1 text-center text-[16px] font-semibold">{{ __('Can we set an appointment?') }}</p>
                     </div>
-                    <div class="absolute -bottom-8 -start-6 hidden rounded-2xl bg-card px-5 py-3 text-ink shadow-xl sm:flex sm:items-center sm:gap-3">
+                    <div class="absolute -bottom-8 -start-6 hidden rounded-2xl bg-card px-5 py-3 text-ink shadow-xl sm:flex sm:items-center sm:gap-3 xl:relative xl:inset-auto xl:mx-auto xl:mt-4 xl:w-fit">
                         <span class="grid h-10 w-10 place-items-center rounded-xl bg-gold-t text-gold-x"><x-ui.icon name="briefcase" class="h-5 w-5" /></span>
                         <span class="text-[13.5px]"><b class="block font-semibold">{{ __('Built for the office') }}</b><span class="text-ink2">{{ __('Meetings, email, small talk') }}</span></span>
                     </div>
@@ -96,13 +103,14 @@
 
     <section id="teams" class="mx-auto mt-28 max-w-[1240px] scroll-mt-28 px-4 sm:px-8">
         <div class="grid items-center gap-12 lg:grid-cols-2">
-            <x-site.arch-art tone="ink" class="mx-auto aspect-[4/5] w-full max-w-[420px]">
-                <div class="flex h-full flex-col items-center justify-end gap-3 p-10 text-center">
-                    <x-ui.icon name="building" class="h-12 w-12 text-gold" />
-                    <p class="text-[22px] font-semibold">{{ __('Your team, one cohort') }}</p>
-                    <p class="text-[14.5px] text-white/75">{{ __('A tutor and a schedule that fit your office hours.') }}</p>
-                </div>
-            </x-site.arch-art>
+            <div class="mx-auto flex w-full max-w-[420px] flex-col items-center gap-4 text-center">
+                <x-site.arch-art tone="ink" class="w-full">
+                    <x-ui.icon name="building" class="seal-icon" />
+                    <p class="seal-title">{{ __('Your team, one cohort') }}</p>
+                    <span class="seal-rule" aria-hidden="true"></span>
+                </x-site.arch-art>
+                <p class="max-w-[300px] text-[14.5px] text-ink2">{{ __('A tutor and a schedule that fit your office hours.') }}</p>
+            </div>
             <div class="flex flex-col gap-6">
                 <x-site.heading :eyebrow="__('For teams')" :title="__('Arabic for your')" :highlight="__('whole team.')" :lead="__('Tell us about your staff and we will help set up cohorts with a tutor for your group.')" />
                 <ul class="flex flex-col gap-3 text-[15px]">

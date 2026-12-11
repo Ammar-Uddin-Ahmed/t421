@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\ContentArea;
 use App\Http\Controllers\Api\V1\ReligiousContentController as Api;
 use App\Http\Controllers\Controller;
 use App\Models\ContentItem;
@@ -22,6 +23,7 @@ class ReligiousContentController extends Controller
     {
         $items = ContentItem::query()
             ->published()
+            ->where('area', '!=', ContentArea::VerseOfTheDay->value)
             ->where(fn ($query) => $query->whereNull('app')->orWhere('app', $profile->key()))
             ->when(app()->isProduction(), fn ($query) => $query->where('is_demo', false))
             ->orderByDesc('published_at')

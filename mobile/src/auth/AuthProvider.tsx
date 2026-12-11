@@ -5,6 +5,7 @@ import { setAuthToken, setUnauthorizedHandler } from '@/api/client';
 import { Api } from '@/api/endpoints';
 import type { RegisterParentInput, User } from '@/api/types';
 import { tokenStorage } from '@/lib/storage';
+import { wipeOfflineData } from '@/lib/offline';
 
 type RegisterInput = Parameters<typeof Api.register>[0];
 
@@ -31,6 +32,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOutLocal = useCallback(async () => {
     setAuthToken(null);
     await tokenStorage.clear();
+    // F-096: offline packs and queued progress belong to the account; never leave them on a shared device.
+    await wipeOfflineData();
     setUser(null);
     setStatus('signedOut');
     qc.clear();

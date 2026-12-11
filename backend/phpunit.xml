@@ -21,6 +21,10 @@
         <env name="APP_ENV" value="testing"/>
         <env name="LISAN_PRO_HOSTS" value=""/>
         <env name="LISAN_QURAN_HOSTS" value=""/>
+        <!-- Pin safety defaults so a developer's demo .env never changes what the tests check. -->
+        <env name="LISAN_FEATURE_PARENT_REGISTRATION" value="false" force="true"/>
+        <env name="LISAN_FEATURE_QURAN_READER" value="false" force="true"/>
+        <env name="LISAN_STAFF_MFA_REQUIRED" value="true" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

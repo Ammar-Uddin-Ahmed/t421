@@ -5,8 +5,16 @@ namespace Tests\Feature;
 use App\Enums\ContentArea;
 use App\Enums\ContentStatus;
 use App\Enums\Madhhab;
+use App\Enums\UserRole;
 use App\Filament\Resources\ScholarProfiles\Pages\ListScholarProfiles;
+use App\Filament\Resources\ScholarProfiles\ScholarProfileResource;
 use App\Filament\Scholar\Resources\ReviewQueue\Pages\ListReviewQueue;
+use App\Filament\Scholar\ScholarScope;
+use App\Filament\Scholar\Widgets\BoardContentChart;
+use App\Filament\Scholar\Widgets\LatestQuestions;
+use App\Filament\Scholar\Widgets\ReviewActivityChart;
+use App\Filament\Scholar\Widgets\ScholarStatsOverview;
+use App\Filament\Scholar\Widgets\WaitingForReview;
 use App\Models\ContentItem;
 use App\Models\User;
 use App\Services\ContentReviewService;
@@ -63,9 +71,16 @@ class BoardScreensTest extends TestCase
 
     public function test_an_admin_registers_an_appointed_scholar_from_an_existing_account(): void
     {
-        $account = User::factory()->create(['email' => 'appointed@example.test']);
+        $account = User::factory()->create(['email' => 'appointed@example.test', 'name' => 'Appointed Account', 'role' => UserRole::Scholar]);
+        $student = User::factory()->student()->create(['name' => 'Some Student']);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $this->actingAs($this->admin);
+
+        $this->assertSame([$account->id => 'Appointed Account'], ScholarProfileResource::unregisteredScholarAccounts());
+        Livewire::test(ListScholarProfiles::class)
+            ->callAction('register', ['user_id' => $student->id, 'display_name' => 'X', 'specialisations' => ['fiqh'], 'qualifications' => 'TEST'])
+            ->assertHasActionErrors(['user_id']);
+        $this->assertFalse($student->fresh()->isScholar());
 
         Livewire::test(ListScholarProfiles::class)
             ->callAction('register', [
@@ -146,9 +161,18 @@ class BoardScreensTest extends TestCase
         $this->actingAs($learner, 'sanctum')->getJson("/api/v1/content/{$item->id}")->assertNotFound();
 
         config(['lisan.features.religious_content' => true]);
-        $this->actingAs($learner)->get("/content/{$item->id}?lang=en")->assertOk()->assertSee('TEST PUBLISHED ITEM')->assertSee('Reviewed by')->assertSee('Test Scholar');
+        // Scholars are named only when their "publish name and qualifications" switch is on.
+        $this->actingAs($learner)->get("/content/{$item->id}?lang=en")->assertOk()->assertSee('TEST PUBLISHED ITEM')->assertSee('Reviewed by')
+            ->assertSee('A verified scholar')->assertDontSee('Test Scholar');
         $this->actingAs($learner, 'sanctum')->getJson("/api/v1/content/{$item->id}")
-            ->assertOk()->assertJsonCount(2, 'data.reviewed_by')->assertJsonPath('data.version', 1);
+            ->assertOk()->assertJsonCount(2, 'data.reviewed_by')->assertJsonPath('data.version', 1)
+            ->assertJsonPath('data.reviewed_by.0.name', null)->assertJsonPath('data.reviewed_by.0.qualifications', null);
+
+        $named = $item->approvals()->with('scholar')->first()->scholar;
+        $named->update(['publish_profile' => true, 'qualifications' => 'TEST Ijazah in fiqh']);
+        $this->actingAs($learner)->get("/content/{$item->id}?lang=en")->assertSee($named->display_name)->assertSee('TEST Ijazah in fiqh')->assertSee('A verified scholar');
+        $this->actingAs($learner, 'sanctum')->getJson("/api/v1/content/{$item->id}")
+            ->assertJsonFragment(['name' => $named->display_name, 'qualifications' => 'TEST Ijazah in fiqh']);
 
         $this->actingAs($learner)->post("/content/{$item->id}/report", ['category' => 'wording', 'note' => 'TEST: this looks wrong'])->assertRedirect();
         $this->actingAs($learner, 'sanctum')->postJson("/api/v1/content/{$item->id}/report", ['category' => 'source', 'note' => 'TEST: the reference looks wrong'])->assertCreated();
@@ -193,5 +217,62 @@ class BoardScreensTest extends TestCase
 
         $this->assertSame(ContentStatus::Draft, $item->fresh()->status);
         $this->actingAs(User::factory()->student()->create())->get("/content/{$item->id}")->assertNotFound();
+    }
+
+    public function test_a_scholar_signs_up_as_a_scholar_and_lands_on_the_scholar_side_not_on_courses(): void
+    {
+        $this->get(route('register'))->assertSee(route('register.scholar'), false);
+        $this->post(route('register.scholar'), ['name' => 'Sheikh Test', 'email' => 'appointed@lisan.test', 'password' => 'Scholar-Test-2026!', 'password_confirmation' => 'Scholar-Test-2026!'])
+            ->assertSessionHasErrors('adult');
+        $this->post(route('register.scholar'), ['name' => 'Sheikh Test', 'email' => 'appointed@lisan.test', 'password' => 'Scholar-Test-2026!', 'password_confirmation' => 'Scholar-Test-2026!', 'adult' => '1'])
+            ->assertRedirect(route('dashboard'));
+
+        $user = User::query()->where('email', 'appointed@lisan.test')->sole();
+        $this->assertSame(UserRole::Scholar, $user->role);
+        $this->assertNull($user->studentProfile);
+        $this->assertSame([$user->id => 'Sheikh Test'], ScholarProfileResource::unregisteredScholarAccounts());
+        $this->get(route('dashboard'))->assertOk()->assertSee('data-status="unregistered"', false)->assertDontSee('My learning');
+
+        $profile = app(ScholarService::class)->register($user, ['display_name' => 'Sheikh Test', 'specialisations' => ['fiqh'], 'qualifications' => 'TEST'], $this->admin);
+        $this->assertSame([], ScholarProfileResource::unregisteredScholarAccounts());
+        $this->actingAs($user->fresh())->get(route('dashboard'))->assertOk()->assertSee('data-status="pending"', false)->assertSee('Your scholar account is being checked');
+
+        app(ScholarService::class)->verify($profile, $this->admin, 'TEST evidence');
+        $this->actingAs($user->fresh())->get(route('dashboard'))->assertRedirect('/scholar');
+
+        app(ScholarService::class)->suspend($profile->fresh(), $this->admin, 'TEST');
+        $this->actingAs($user->fresh())->get(route('dashboard'))->assertOk()->assertSee('data-status="suspended"', false);
+
+        auth()->logout();
+        $this->post(route('login'), ['email' => 'appointed@lisan.test', 'password' => 'Scholar-Test-2026!'])->assertRedirect(route('dashboard'));
+    }
+
+    public function test_the_scholar_dashboard_shows_figures_charts_and_what_is_waiting(): void
+    {
+        $reviews = app(ContentReviewService::class);
+        $waiting = $reviews->create(['area' => ContentArea::Akhlaq, 'title_en' => 'TEST WAITING ITEM', 'body' => ['en' => 'TEST']], $this->admin);
+        $reviews->submit($waiting, $this->admin);
+        $done = $reviews->create(['area' => ContentArea::Akhlaq, 'title_en' => 'TEST ALREADY REVIEWED', 'body' => ['en' => 'TEST']], $this->admin);
+        $reviews->submit($done, $this->admin);
+        $outside = $reviews->create(['area' => ContentArea::Seerah, 'title_en' => 'TEST OTHER AREA', 'body' => ['en' => 'TEST']], $this->admin);
+        $reviews->submit($outside, $this->admin);
+
+        $scholar = $this->scholar();   // covers aqidah (akhlaq) and fiqh, not seerah
+        $reviews->review($done->fresh(), $scholar, 'approve');
+        app(ScholarService::class)->ask(User::factory()->student()->create(), 'TEST: is this a question for a scholar?');
+
+        Filament::setCurrentPanel(Filament::getPanel('scholar'));
+        $this->actingAs($scholar);
+        $this->get('/scholar')->assertOk()->assertSee('As-salamu alaykum');
+
+        Livewire::test(ScholarStatsOverview::class)->assertSee('Waiting for your review')->assertSee('Your reviews this month');
+        Livewire::test(ReviewActivityChart::class)->assertOk();
+        Livewire::test(BoardContentChart::class)->assertOk();
+        Livewire::test(WaitingForReview::class)
+            ->assertCanSeeTableRecords([$waiting])->assertCanNotSeeTableRecords([$done, $outside]);
+        Livewire::test(LatestQuestions::class)->assertSee('TEST: is this a question for a scholar?');
+        $this->assertSame(1, ScholarScope::waitingForMe()->count());
+
+        $this->get('/scholar?lang=ar')->assertOk()->assertSee('dir="rtl"', false);
     }
 }

@@ -131,6 +131,12 @@ class WebGamificationTest extends TestCase
             ->post(route('learn.quiz.attempt', [$enrollment, $lesson]), ['answers' => [$quiz->questions[0]->id => 2]])
             ->assertSessionHas('quiz_result.passed', false);
 
+        $this->actingAs($user)
+            ->get(route('learn.quiz', [$enrollment, $lesson]))
+            ->assertOk()
+            ->assertSee('Your answer: C')
+            ->assertSee('Not correct');
+
         $this->assertSame(0, $this->profileOf($user)->total_points);
     }
 

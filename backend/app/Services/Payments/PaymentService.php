@@ -44,6 +44,12 @@ class PaymentService
             throw ValidationException::withMessages(['cohort_id' => __('You are already enrolled in this cohort.')]);
         }
 
+        if (! $cohort->admits($user)) {
+            throw ValidationException::withMessages(['cohort_id' => $user->studentProfile?->gender === null
+                ? __('This group is for :audience. Set your gender in your account to join it.', ['audience' => $cohort->audience->label()])
+                : __('This group is for :audience.', ['audience' => $cohort->audience->label()])]);
+        }
+
         if (! $cohort->isEnrollable()) {
             throw ValidationException::withMessages(['cohort_id' => __('This cohort is not open for enrollment.')]);
         }

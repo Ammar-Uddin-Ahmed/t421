@@ -55,6 +55,17 @@ class DemoLessonVideoScriptTest extends TestCase
         $this->assertStringContainsString('DEMO', DemoLessonVideoScript::DISCLAIMER);
     }
 
+    public function test_a_lesson_can_name_its_items_words_instead_of_phrases(): void
+    {
+        $slides = DemoLessonVideoScript::slides([...self::LESSON, 'item' => ['word', 'words']], 'Course', 'Module', 1, 3);
+        $text = collect($slides)->flatMap(fn ($slide) => [...array_column($slide['lines'], 'text'), ...array_column($slide['speech'], 'text')])->implode(' ');
+
+        $this->assertSame('WORD 1 OF 2', $slides[1]['lines'][0]['text']);
+        $this->assertStringContainsString('Word 1.', $text);
+        $this->assertStringContainsString('Practise these words', $text);
+        $this->assertStringNotContainsStringIgnoringCase('phrase', $text);
+    }
+
     /**
      * @return array<string, array{string, string}>
      */

@@ -1194,7 +1194,7 @@ into your web browser:","إذا واجهت مشكلة في الضغط على ز�
 "Mobile apps (both)","mobile/src/i18n/ar.ts","speaking.listen","Listen","استمع","no","","",""
 "Mobile apps (both)","mobile/src/i18n/ar.ts","speaking.slowDown","Slow down","أبطئ","no","","",""
 "Mobile apps (both)","mobile/src/i18n/ar.ts","speaking.noAudio","No audio yet","لا يوجد صوت بعد","no","","",""
-"Mobile apps (both)","mobile/src/i18n/ar.ts","speaking.audioSoon","Audio is coming soon","الصوت قادم قريبًا","no","","",""
+"Mobile apps (both)","mobile/src/i18n/ar.ts","speaking.audioError","Could not play this recording. Try again.","تعذّر تشغيل هذا التسجيل. حاول مرة أخرى.","yes","","",""
 "Mobile apps (both)","mobile/src/i18n/ar.ts","speaking.wordByWord","Word by word","كلمة بكلمة","no","","",""
 "Mobile apps (both)","mobile/src/i18n/ar.ts","speaking.tipLabel","Optional tip:","نصيحة اختيارية:","no","","",""
 "Mobile apps (both)","mobile/src/i18n/ar.ts","speaking.skipTips","Skip tips","تخطَّ النصائح","no","","",""

@@ -92,6 +92,7 @@
                 </form>
 
                 <p class="mt-8 border-t border-line pt-6 text-center text-[14.5px] text-ink2">{{ __('Already have an account?') }} <a href="{{ route('login') }}" class="inline-flex min-h-[44px] items-center font-semibold text-[var(--accent-ink)] underline-offset-4 hover:underline">{{ __('Log in') }}</a></p>
+                <p class="mt-1 text-center text-[14px] text-ink2">{{ __('Appointed as a scholar by Lisan?') }} <a href="{{ route('register.scholar') }}" class="inline-flex min-h-[44px] items-center font-semibold text-[var(--accent-ink)] underline-offset-4 hover:underline" data-testid="scholar-signup-link">{{ __('Create a scholar account') }}</a></p>
             </div>
         </div>
         <x-auth-panel class="lg:order-1 lg:min-h-[680px]" :title="__('Your first live class could be')" :highlight="__('this week.')" :lead="__('Create an account, pick a course and reserve your seat in the next cohort.')" />

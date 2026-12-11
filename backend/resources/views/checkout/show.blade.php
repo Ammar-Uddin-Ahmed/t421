@@ -70,8 +70,8 @@
             <aside class="lg:col-span-5">
                 <div class="card-lift overflow-hidden rounded-[28px] lg:sticky lg:top-28">
                     <div class="px-4 pt-4">
-                        <div @class(['arch-sm frame-gold relative flex h-36 items-center justify-center overflow-hidden px-6 text-center', 'bg-em-t text-em-x' => $isQuran, 'bg-teal-t text-teal-x' => ! $isQuran])>
-                            <x-star-pattern class="opacity-60" />
+                        <div @class(['frame-gold relative flex h-36 items-center justify-center overflow-hidden rounded-[20px] px-6 text-center', 'bg-em-t text-em-x' => $isQuran, 'bg-teal-t text-teal-x' => ! $isQuran])>
+                            <x-star-pattern light />
                             <span lang="ar" class="relative pt-6 font-arabic text-[24px] font-bold leading-snug"><bdi>{{ $order->course->title_ar }}</bdi></span>
                         </div>
                     </div>

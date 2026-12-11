@@ -3,12 +3,13 @@
         $isQuran = $track->isQuran();
         $otherTitle = app()->getLocale() === 'ar' ? $course->title_en : $course->title_ar;
         $tutors = $course->openCohorts->pluck('tutor')->filter()->unique('id');
+        $verifiedTutorIds = app(\App\Services\CredentialService::class)->verifiedAmong($tutors->pluck('id')->all());
     @endphp
     {{-- Course detail (design v5): a band with the course facts beside an arch carrying the Arabic title, then the
          outcomes, syllabus, open cohorts with their tutors and FAQ, with a sticky enrolment card on the side.
          Pro: deep teal band. Quran: calm ivory wash with an emerald arch. --}}
     <section @class(['relative overflow-hidden', 'bg-ink-surface text-white' => ! $isQuran, 'wash-accent' => $isQuran])>
-        @unless ($isQuran)<x-star-pattern class="opacity-40" />@endunless
+        @unless ($isQuran)<x-star-pattern />@endunless
         <div class="relative mx-auto grid max-w-[1240px] items-center gap-10 px-4 pb-16 pt-10 sm:px-8 lg:grid-cols-12 lg:pb-20 lg:pt-14">
             <div class="flex flex-col gap-5 lg:col-span-7">
                 <nav aria-label="{{ __('Breadcrumb') }}" @class(['flex flex-wrap items-center gap-1 text-[14px]', 'text-white/75' => ! $isQuran, 'text-ink2' => $isQuran])>
@@ -18,6 +19,7 @@
                 </nav>
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="btn-gold inline-flex min-h-[30px] items-center rounded-full px-3 text-[13px] font-semibold">{{ $course->level->label() }}</span>
+                    @if ($course->cefr_level)<span class="inline-flex min-h-[30px] items-center rounded-full bg-white/15 px-3 text-[13px] font-semibold" data-testid="cefr-level" title="{{ __('Common European Framework of Reference') }}">{{ __('CEFR') }} {{ $course->cefr_level->label() }}</span>@endif
                     @if ($course->audience === 'kids')<x-ui.chip :tone="$isQuran ? 'gold' : 'dark'">{{ __('Kids') }}</x-ui.chip>@endif
                 </div>
                 <h1 class="text-[38px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[50px]">{{ $course->tr('title') }}</h1>
@@ -35,13 +37,11 @@
                 </ul>
             </div>
             <div class="hidden lg:col-span-5 lg:block">
-                <x-site.arch-art :tone="$isQuran ? 'accent' : 'soft'" @class(['mx-auto aspect-[4/5] w-full max-w-[340px]', '!text-[var(--accent-x)]' => ! $isQuran])>
-                    <div class="flex h-full flex-col items-center justify-center gap-5 px-8 pb-10 pt-16 text-center">
-                        <x-logo-star :variant="$isQuran ? 'light' : 'teal'" class="h-12 w-12" />
-                        <p lang="{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}" class="text-[28px] font-bold leading-[1.45] {{ app()->getLocale() === 'ar' ? '' : 'font-arabic' }}"><bdi>{{ $otherTitle }}</bdi></p>
-                        <span class="h-px w-16 bg-gold" aria-hidden="true"></span>
-                        <p class="text-[14px] font-medium opacity-80">{{ $track->tr('name') }}</p>
-                    </div>
+                <x-site.arch-art :tone="$isQuran ? 'accent' : 'ink'" :dark="! $isQuran" class="mx-auto w-full max-w-[400px]">
+                    <x-logo-star variant="light" class="seal-logo" />
+                    <p lang="{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}" class="seal-title {{ app()->getLocale() === 'ar' ? '' : 'font-arabic' }}"><bdi>{{ $otherTitle }}</bdi></p>
+                    <span class="seal-rule" aria-hidden="true"></span>
+                    <p class="seal-text">{{ $track->tr('name') }}</p>
                 </x-site.arch-art>
             </div>
         </div>
@@ -112,7 +112,7 @@
                                         <x-ui.avatar :initials="$cohort->tutor->initials()" />
                                         <div class="min-w-0">
                                             <p class="text-[12.5px] text-ink2">{{ __('Tutor') }}</p>
-                                            <p class="truncate text-[15px] font-semibold">{{ $cohort->tutor->name }}</p>
+                                            <p class="flex items-center gap-1.5 truncate text-[15px] font-semibold">{{ $cohort->tutor->name }}@if (in_array($cohort->tutor->id, $verifiedTutorIds, true))<span class="inline-flex items-center gap-1 rounded-full bg-[var(--accent-t)] px-2 py-0.5 text-[11.5px] font-semibold text-[var(--accent-ink)]" data-testid="verified-tutor"><x-ui.icon name="check" class="h-3 w-3" aria-hidden="true" />{{ __('Credentials checked') }}</span>@endif</p>
                                             @if ($profile?->tr('headline'))<p class="truncate text-[13px] text-ink2">{{ $profile->tr('headline') }}</p>@endif
                                         </div>
                                     </div>

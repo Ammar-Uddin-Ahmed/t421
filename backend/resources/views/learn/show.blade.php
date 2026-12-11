@@ -16,9 +16,10 @@
         }
     @endphp
     {{-- Course syllabus (design v5): accent hero band with the arch cover, a floating progress strip, then the modules as a
-         numbered path on the left and tutor, live classes and materials on the right. Every lesson stays openable. --}}
+         numbered path on the left and tutor, live classes and materials on the right. A lesson behind an earlier lesson's
+         unsubmitted quiz is locked (LessonGate); every other lesson stays openable. --}}
     <section class="relative overflow-hidden bg-[var(--accent)] text-white">
-        <x-star-pattern class="opacity-30" />
+        <x-star-pattern />
         <div class="relative mx-auto grid max-w-[1240px] items-center gap-10 px-4 pb-32 pt-8 sm:px-8 lg:grid-cols-12 lg:pb-36">
             <div class="flex flex-col gap-4 lg:col-span-8">
                 <a href="{{ route('dashboard') }}" class="inline-flex min-h-[44px] items-center gap-1.5 self-start text-[14px] font-medium text-white/80 no-underline hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"><x-ui.icon name="chevron" class="h-4 w-4 rotate-180 rtl:rotate-0" />{{ __('My learning') }}</a>
@@ -30,11 +31,11 @@
                 </p>
             </div>
             <div class="hidden lg:col-span-4 lg:block">
-                <div class="arch frame-gold relative mx-auto flex aspect-[4/5] max-w-[260px] items-center justify-center overflow-hidden bg-white/10 px-6 text-center">
-                    <x-star-pattern class="opacity-50" />
-                    <div class="absolute inset-3 arch border border-[color-mix(in_srgb,var(--gold)_50%,transparent)]" aria-hidden="true"></div>
-                    <span class="relative font-arabic text-[26px] font-bold leading-snug"><bdi>{{ $course->title_ar }}</bdi></span>
-                </div>
+                <x-site.arch-art dark class="mx-auto w-full max-w-[320px]">
+                    <x-logo-star variant="light" class="seal-logo" />
+                    <p lang="ar" class="seal-title font-arabic"><bdi>{{ $course->title_ar }}</bdi></p>
+                    <span class="seal-rule" aria-hidden="true"></span>
+                </x-site.arch-art>
             </div>
         </div>
     </section>
@@ -76,9 +77,20 @@
                             @foreach ($module->lessons as $lesson)
                                 @php($done = in_array($lesson->id, $completedIds, true))
                                 @php($isNext = $lesson->id === $nextLessonId)
+                                @php($isLocked = in_array($lesson->id, $lockedIds, true))
                                 <li>
+                                    @if ($isLocked)
+                                    <div class="relative flex min-h-[64px] items-center gap-4 rounded-2xl px-3 py-2 text-ink2" aria-disabled="true" data-testid="lesson-locked">
+                                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line2 bg-sunk"><x-ui.icon name="lock" class="h-5 w-5" /></span>
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block text-[15px]">{{ $lesson->tr('title') }}</span>
+                                            <span class="block text-[13px]">{{ __('Locked: take the quiz in the earlier lesson first') }}</span>
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 text-[13px] tabular-nums"><x-ui.icon name="play" class="h-3.5 w-3.5 rtl-flip" />{{ $lesson->duration_minutes }} {{ __('min') }}</span>
+                                    </div>
+                                    @else
                                     <a href="{{ route('learn.lesson', [$enrollment, $lesson]) }}" @if ($isNext) aria-current="step" @endif @class(['relative flex min-h-[64px] items-center gap-4 rounded-2xl px-3 py-2 text-ink no-underline hover:bg-sunk focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]', 'wash-gold frame-gold' => $isNext])>
-                                        {{-- Lesson node: done = green check, next = gold, the rest = numbered (every lesson stays openable, so there is no lock state). --}}
+                                        {{-- Lesson node: done = green check, next = gold, the rest = numbered (locked lessons are drawn above). --}}
                                         <span @class(['flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold tabular-nums', 'bg-ok text-white' => $done, 'btn-gold' => $isNext, 'border border-line2 bg-card text-ink2' => ! $done && ! $isNext])>
                                             @if ($done)<x-ui.icon name="check" class="h-5 w-5" />@elseif ($isNext)<x-ui.icon name="play" class="h-5 w-5 rtl-flip" />@else<bdi>{{ $loop->iteration }}</bdi>@endif
                                         </span>
@@ -88,6 +100,7 @@
                                         </span>
                                         <span class="inline-flex items-center gap-1 text-[13px] tabular-nums text-ink2"><x-ui.icon name="play" class="h-3.5 w-3.5 rtl-flip" />{{ $lesson->duration_minutes }} {{ __('min') }}</span>
                                     </a>
+                                    @endif
                                 </li>
                             @endforeach
                         </ul>
@@ -97,6 +110,21 @@
         </div>
 
         <aside class="min-w-0 space-y-6 lg:col-span-4">
+            {{-- Certificate (F-074) and transcript (F-073) --}}
+            @if ($enrollment->certificate)
+                <section class="wash-gold frame-gold rounded-[24px] p-5" data-testid="certificate-card">
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-11 w-11 flex-none place-items-center rounded-xl bg-card text-gold-x"><x-ui.icon name="shield-check" class="h-5 w-5" /></span>
+                        <div class="min-w-0">
+                            <h2 class="text-[17px] font-semibold">{{ __('Course completed') }}</h2>
+                            <p class="text-[13px] text-ink2"><bdi>{{ $enrollment->certificate->number }}</bdi></p>
+                        </div>
+                    </div>
+                    <a href="{{ route('certificates.show', $enrollment->certificate->number) }}" class="btn-gold mt-4 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-4 text-[14px] font-semibold no-underline {{ $focus }}">{{ __('View certificate') }}</a>
+                </section>
+            @endif
+            <a href="{{ route('transcript') }}" class="card-lift flex min-h-[56px] items-center justify-between rounded-[24px] px-5 text-[15px] font-semibold text-ink no-underline {{ $focus }}">{{ __('My transcript') }}<x-ui.icon name="chevron" class="h-4 w-4 rtl:rotate-180" /></a>
+
             {{-- Tutor --}}
             @if ($cohort->tutor)
                 <section class="card-lift rounded-[24px] p-6 text-center">
@@ -147,6 +175,54 @@
                 </ul>
             </section>
             @endif
+
+            {{-- Assignments (F-070) --}}
+            <section class="card-lift rounded-[24px] p-5" data-testid="assignments-card">
+                <h2 class="text-[17px] font-semibold">{{ __('Assignments') }}</h2>
+                <ul class="mt-2 divide-y divide-line">
+                    @forelse ($assignments as $assignment)
+                        @php($mine = $assignment->submissions->first())
+                        <li>
+                            <a href="{{ route('learn.assignment', [$enrollment, $assignment]) }}" class="flex min-h-[56px] items-center justify-between gap-3 py-2 text-ink no-underline {{ $focus }}">
+                                <span class="min-w-0">
+                                    <span class="block truncate text-[14.5px] font-medium">{{ $assignment->title }}</span>
+                                    @if ($assignment->due_at)<span class="block text-[12.5px] text-ink2">{{ __('Due :date', ['date' => $assignment->due_at->translatedFormat('j M, H:i')]) }}</span>@endif
+                                </span>
+                                @if ($mine?->isGraded())
+                                    <x-ui.chip tone="teal"><bdi>{{ $mine->score }}/{{ $assignment->max_score }}</bdi></x-ui.chip>
+                                @elseif ($mine)
+                                    <x-ui.chip tone="dim">{{ __('Submitted') }}</x-ui.chip>
+                                @else
+                                    <x-ui.chip tone="gold">{{ __('To do') }}</x-ui.chip>
+                                @endif
+                            </a>
+                        </li>
+                    @empty
+                        <li class="py-2 text-[14px] text-ink2">{{ __('No assignments yet.') }}</li>
+                    @endforelse
+                </ul>
+            </section>
+
+            {{-- Class competitions (F-083): classes ranked by points per learner. No learner is named. --}}
+            @foreach ($competitions as $competition)
+                <section class="card-lift rounded-[24px] p-5" data-testid="competition-card">
+                    <h2 class="text-[17px] font-semibold">{{ $competition['title'] }}</h2>
+                    <p class="text-[13px] text-ink2">{{ $competition['finished'] ? __('Final result') : __('Ends :date', ['date' => \Illuminate\Support\Carbon::parse($competition['ends_at'])->translatedFormat('j M, H:i')]) }}</p>
+                    <table class="mt-3 w-full text-[14px]">
+                        <caption class="sr-only">{{ __('Points per learner in each class') }}</caption>
+                        <thead class="text-[12.5px] text-ink2"><tr><th scope="col" class="pb-1 text-start font-medium">{{ __('Rank') }}</th><th scope="col" class="pb-1 text-start font-medium">{{ __('Class') }}</th><th scope="col" class="pb-1 text-end font-medium">{{ __('Points per learner') }}</th></tr></thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach ($competition['standings'] as $row)
+                                <tr @class(['font-semibold' => $row['cohort_id'] === $competition['my_cohort_id']])>
+                                    <td class="py-1.5"><bdi>{{ $row['rank'] }}</bdi></td>
+                                    <td class="py-1.5">{{ $row['name'] }}@if ($row['cohort_id'] === $competition['my_cohort_id']) <span class="text-[12.5px] font-medium text-gold-d">({{ __('your class') }})</span>@endif</td>
+                                    <td class="py-1.5 text-end tabular-nums"><bdi>{{ $row['score'] }}</bdi></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </section>
+            @endforeach
 
             {{-- Materials --}}
             <section class="wash-gold frame-gold rounded-[24px] p-5">

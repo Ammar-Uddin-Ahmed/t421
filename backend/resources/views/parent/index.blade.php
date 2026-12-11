@@ -32,7 +32,7 @@
                         @php($consented = $child->hasActiveConsent())
                         <a href="{{ route('parent.children.show', $child) }}" class="card-lift group flex items-center gap-5 rounded-[28px] p-5 text-ink no-underline transition motion-safe:hover:-translate-y-0.5 {{ $focus }}">
                             <span class="arch-sm frame-gold relative grid h-28 w-24 flex-none place-items-center overflow-hidden bg-[var(--accent-t)] text-[var(--accent-ink)]" aria-hidden="true">
-                                <x-star-pattern class="opacity-60" />
+                                <x-star-pattern light />
                                 <span class="relative text-[30px] font-semibold">{{ mb_strtoupper(mb_substr($child->nickname, 0, 1)) }}</span>
                             </span>
                             <span class="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -49,6 +49,35 @@
                         </div>
                     @endforelse
                 </div>
+
+                {{-- Family challenge (F-082): one cooperative weekly goal for the whole family. No ranking, no other families. --}}
+                <section class="wash-gold frame-gold mt-8 rounded-[28px] p-6" aria-labelledby="family-heading" data-testid="family-challenge">
+                    <h2 id="family-heading" class="text-[20px] font-semibold">{{ __('Family challenge') }}</h2>
+                    <p class="mt-1 text-[14px] text-ink2">{{ __('Set a goal of learning days this week. A day counts when you or a child with consent learns something.') }}</p>
+                    @if ($challenge)
+                        <p class="mt-4 text-[17px] font-semibold" data-testid="family-progress">{{ __(':done of :goal family learning days', ['done' => $challenge['done_days'], 'goal' => $challenge['goal_days']]) }}</p>
+                        @if ($challenge['reached'])<p class="mt-1 text-[14px] font-medium text-[var(--accent-ink)]">{{ __('Goal reached this week. Well done, everyone!') }}</p>@endif
+                        <ol class="mt-3 flex gap-2" aria-label="{{ __('This week') }}">
+                            @foreach ($challenge['days'] as $day)
+                                @php($date = \Illuminate\Support\Carbon::parse($day['date'])->locale(app()->getLocale()))
+                                <li class="grid h-11 w-11 place-items-center rounded-full text-[13px] font-semibold {{ $day['done'] ? 'bg-[var(--accent)] text-white' : 'bg-card text-ink2 shadow-[inset_0_0_0_1.5px_var(--line2)]' }}">
+                                    <span aria-hidden="true">{{ mb_substr($date->translatedFormat('D'), 0, 2) }}</span>
+                                    <span class="sr-only">{{ $date->translatedFormat('l') }}: {{ $day['done'] ? __('Done') : __('No activity') }}</span>
+                                </li>
+                            @endforeach
+                        </ol>
+                    @endif
+                    <form method="POST" action="{{ route('parent.challenge.update') }}" class="mt-5 flex flex-wrap items-end gap-3">@csrf @method('PUT')
+                        <div class="flex flex-col gap-1.5">
+                            <label for="goal_days" class="text-[14px] font-semibold">{{ __('Learning days this week') }}</label>
+                            <select id="goal_days" name="goal_days" class="min-h-[48px] rounded-2xl border-0 bg-card px-4 text-[15px] shadow-[inset_0_0_0_1.5px_var(--line2)] {{ $focus }}">
+                                @for ($n = 1; $n <= 7; $n++)<option value="{{ $n }}" @selected(($challenge['goal_days'] ?? 3) === $n)>{{ $n }}</option>@endfor
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-gold inline-flex min-h-[48px] cursor-pointer items-center rounded-full px-6 text-[15px] font-semibold {{ $focus }}">{{ $challenge ? __('Change the goal') : __('Start the challenge') }}</button>
+                    </form>
+                    @error('goal_days')<p class="mt-2 text-[13.5px] text-bad">{{ $message }}</p>@enderror
+                </section>
             </section>
 
             <aside class="min-w-0 lg:col-span-4">

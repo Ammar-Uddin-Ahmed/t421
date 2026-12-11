@@ -15,12 +15,11 @@
             @continue(! $track)
             @php($url = $profile->urlFor($track->code) ?? route('tracks.show', $track))
             <a href="{{ $url }}" data-app="{{ $key }}" class="group flex flex-col no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-4 focus-visible:ring-offset-paper rounded-[32px]">
-                <x-site.arch-art class="aspect-[4/3] w-full">
-                    <div class="flex h-full flex-col items-center justify-center gap-3 p-10 text-center">
-                        <x-ui.icon :name="$icon" class="h-10 w-10 text-gold" />
-                        <p lang="ar" class="font-arabic text-[32px] font-semibold">{{ $arabic }}</p>
-                        <p class="text-[22px] font-semibold">{{ $track->tr('name') }}</p>
-                    </div>
+                <x-site.arch-art class="mx-auto w-full max-w-[360px]">
+                    <x-ui.icon :name="$icon" class="seal-icon" />
+                    <p lang="ar" class="seal-title font-arabic">{{ $arabic }}</p>
+                    <span class="seal-rule" aria-hidden="true"></span>
+                    <p class="seal-text font-semibold">{{ $track->tr('name') }}</p>
                 </x-site.arch-art>
                 <div class="mt-6 px-2 text-start">
                     <p class="text-[18px] font-semibold text-ink">{{ $track->tr('tagline') }}</p>

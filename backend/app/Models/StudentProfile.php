@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AgeBand;
+use App\Enums\Gender;
 use App\Enums\LearnerType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,7 @@ class StudentProfile extends Model
         return [
             'learner_type' => LearnerType::class,
             'age_band' => AgeBand::class,
+            'gender' => Gender::class,
             // Deprecated and unused: kept only until the owner approves dropping it (see the add_age_band migration).
             'date_of_birth' => 'date',
             'last_activity_on' => 'date',
@@ -24,6 +26,8 @@ class StudentProfile extends Model
             'quiet_mode' => 'boolean',
             'grace_days_enabled' => 'boolean',
             'daily_goal' => 'integer',
+            'show_transliteration' => 'boolean',
+            'show_tashkeel' => 'boolean',
         ];
     }
 

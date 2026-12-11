@@ -84,6 +84,14 @@ final class VideoEmbed
         return self::forViewer($url, $viewer) ? self::publicUrl($url) : null;
     }
 
+    /** The YouTube or Vimeo player link for an in-app player; null for a video file, an invalid link or a child viewer. */
+    public static function embedUrlFor(?string $url, ?User $viewer): ?string
+    {
+        $video = self::forViewer($url, $viewer);
+
+        return $video?->isThirdParty() ? $video->src : null;
+    }
+
     public static function isValid(?string $url): bool
     {
         return self::from($url) !== null;

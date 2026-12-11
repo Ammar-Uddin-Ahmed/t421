@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/auth/AuthProvider';
+import { useOfflineSync } from '@/hooks/useOffline';
 import { useFeature } from '@/lib/useFeature';
 import { useTheme } from '@/theme';
 import { TabBar, type TabItem } from '@/ui';
@@ -16,6 +17,8 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const paper = useTheme().paper;
   const { user } = useAuth();
+  // F-096: send lessons finished offline when the app starts or returns to the foreground.
+  useOfflineSync();
 
   // G-1: the Live tab exists only while the live_sessions server flag is on for this app.
   const liveOn = useFeature('live_sessions');

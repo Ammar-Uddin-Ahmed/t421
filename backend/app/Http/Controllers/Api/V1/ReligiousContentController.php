@@ -76,7 +76,13 @@ class ReligiousContentController extends Controller
             'schools' => $item->schools,
             'hadith' => $item->hadith_grade ? ['reference' => $item->source_locator, 'grade' => $item->hadith_grade, 'grading_authority' => $item->grading_authority] : null,
             'source' => $item->source ? ['name' => $item->source->name, 'edition' => $item->source->edition, 'attribution' => $item->source->attribution, 'reference' => $item->source_locator] : null,
-            'reviewed_by' => $reviewers->map(fn (ContentApproval $a): array => ['name' => $a->scholar?->display_name, 'school' => $a->school, 'date' => $a->created_at?->toDateString()])->values(),
+            // A scholar's name and qualifications are shown only when they agreed (publish_profile); otherwise "a verified scholar".
+            'reviewed_by' => $reviewers->map(fn (ContentApproval $a): array => [
+                'name' => $a->scholar?->publish_profile ? $a->scholar->display_name : null,
+                'qualifications' => $a->scholar?->publish_profile ? $a->scholar->qualifications : null,
+                'school' => $a->school,
+                'date' => $a->created_at?->toDateString(),
+            ])->values(),
             'version' => $item->version,
             'published_at' => $item->published_at?->toIso8601String(),
             'changes' => $item->versions->sortByDesc('version')->map(fn ($v): array => ['version' => $v->version, 'date' => $v->created_at?->toDateString(), 'note' => $v->change_note])->values(),

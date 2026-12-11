@@ -3,13 +3,13 @@
     {{-- Child profile (design v5): an accent band with the arch initial and the consent state, then consent and progress as
          two cards side by side, and the delete action set apart at the bottom. --}}
     <section class="relative overflow-hidden bg-[var(--accent)] text-white">
-        <x-star-pattern class="opacity-30" />
+        <x-star-pattern />
         <div class="relative mx-auto flex max-w-[1100px] flex-wrap items-center gap-6 px-4 pb-24 pt-8 sm:px-8">
             <div class="w-full">
                 <a href="{{ route('parent.home') }}" class="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold text-white/80 no-underline hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"><x-ui.icon name="chevron" class="h-4 w-4 rotate-180 rtl:rotate-0" />{{ __('Back') }}</a>
             </div>
             <div class="arch-sm frame-gold relative grid h-32 w-28 flex-none place-items-center overflow-hidden bg-white/10">
-                <x-star-pattern class="opacity-50" />
+                <x-star-pattern />
                 <span class="relative text-[40px] font-semibold">{{ mb_strtoupper(mb_substr($child->nickname, 0, 1)) }}</span>
             </div>
             <div class="min-w-0 flex-1">
@@ -45,6 +45,7 @@
             <section class="card-lift space-y-4 rounded-[28px] p-6 sm:p-8">
                 <h2 class="flex items-center gap-3 text-[19px] font-semibold"><span class="grid h-10 w-10 place-items-center rounded-xl bg-gold-t text-gold-x"><x-ui.icon name="chart" class="h-5 w-5" /></span>{{ __('Progress') }}</h2>
                 @if ($readerEnabled)
+                    <a href="{{ route('parent.children.reader', $child) }}" class="btn-gold inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[14.5px] font-semibold no-underline {{ $focus }}"><x-ui.icon name="book" class="h-5 w-5" />{{ $position ? __('Continue reading') : __('Open the reader') }}</a>
                     <div class="wash-gold frame-gold flex items-center justify-between gap-4 rounded-2xl p-4">
                         <p class="text-[15px] font-semibold">{{ __('Ayat read: :n', ['n' => $ayatRead]) }}</p>
                         @if ($position)<p class="text-[13.5px] text-ink2">{{ __('Last read: surah :s, ayah :a', ['s' => $position->surah, 'a' => $position->ayah]) }}</p>@endif

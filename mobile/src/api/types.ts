@@ -33,7 +33,7 @@ export type PathUnit = { id: number; title: string; state: PathState; completed_
 export type EnrollmentPath = { enrollment_id: number; sequential_unlock: boolean; current_lesson_id: number | null; units: PathUnit[] };
 
 export type TeacherPreference = 'any' | 'women' | 'men';
-export type SettingsInput = Partial<{ quiet_mode: boolean; grace_days_enabled: boolean; teacher_gender_preference: TeacherPreference; daily_goal: number }>;
+export type SettingsInput = Partial<{ quiet_mode: boolean; grace_days_enabled: boolean; teacher_gender_preference: TeacherPreference; daily_goal: number; show_transliteration: boolean; show_tashkeel: boolean }>;
 export type PhraseCompletion = { recorded: boolean; points_awarded: number; daily_goal: DailyGoal; gamification: GamificationSummary };
 
 export type QuizQuestion = { id: number; prompt: string; options: { index: number; text: string }[] };
@@ -46,6 +46,141 @@ export type Quiz = {
   best_score_percent: number | null;
   passed: boolean;
   questions: QuizQuestion[];
+  /** F-073: an exam is timed by the server and never reveals the correct answers. */
+  kind?: 'practice' | 'exam';
+  time_limit_minutes?: number | null;
+  attempts_left?: number | null;
+  exam_session?: ExamSession | null;
+};
+
+export type ExamSession = { started_at: string; expires_at: string | null; seconds_left: number | null; attempts_left?: number | null };
+
+/** Result of an exam: score only, never the correct answers (F-073). */
+export type ExamResult = {
+  score_percent: number;
+  passed: boolean;
+  pass_percent: number;
+  points_awarded: number;
+  late: boolean;
+  attempts_left: number | null;
+  gamification: GamificationSummary;
+};
+
+/** F-070: an assignment set by the cohort's tutor, with the learner's own submission and grade. */
+export type Assignment = {
+  id: number;
+  title: string;
+  instructions: string;
+  due_at: string | null;
+  max_score: number;
+  submission: { body: string; submitted_at: string; score: number | null; feedback: string | null; graded_at: string | null } | null;
+};
+
+/** F-033 one letter of the Arabic alphabet. */
+export type AlphabetLetter = {
+  position: number;
+  letter: string;
+  name_ar: string;
+  name_en: string;
+  transliteration: string;
+  hint: string;
+  joins_next: boolean;
+  forms: { isolated: string; initial: string; medial: string; final: string };
+};
+
+/** F-034 placement test. Questions never carry the answer. */
+export type PlacementQuestion = { id: number; level: string; prompt: string; options: string[] };
+export type PlacementResult = {
+  correct: number;
+  total: number;
+  level: string;
+  level_label: string;
+  taken_at: string;
+  courses: Course[];
+};
+export type Placement = { available: boolean; questions: PlacementQuestion[]; latest: PlacementResult | null };
+
+/** F-040 spaced repetition: today's session. */
+export type ReviewCard = { id: number; phrase_id: number; text_ar: string; transliteration: string | null; meaning: string; lesson: string; due_on: string };
+export type ReviewSession = { due_count: number; total: number; items: ReviewCard[] };
+export type InstitutionReport = {
+  id: number;
+  name: string;
+  country: string;
+  curriculum_board: string | null;
+  totals: { cohorts: number; learners: number; completed: number };
+  cohorts: {
+    id: number;
+    name: string;
+    course: string;
+    tutor: string | null;
+    starts_on: string | null;
+    learners: number;
+    completed: number;
+    average_progress: number;
+    codes: { code: string; label: string }[];
+  }[];
+};
+export type FocusArea = {
+  lesson_id: number;
+  lesson: string;
+  course: string;
+  enrollment_id: number;
+  score: number;
+  quiz: { wrong: number; total: number; questions: string[] } | null;
+  phrases: { text_ar: string; meaning: string; lapses: number }[];
+  game: { correct: number; total: number } | null;
+};
+export type ReviewGrade = 'again' | 'hard' | 'good' | 'easy';
+
+/** F-080 badge. Titles come from the app's own strings, by code. */
+export type Badge = { code: string; title: string; description: string; earned: boolean; awarded_at: string | null };
+
+/** F-083 class competition: points per learner per class, no learner named. */
+export type CompetitionStanding = { cohort_id: number; name: string; learners: number; points: number; score: number; rank: number };
+export type Competition = {
+  id: number;
+  title: string;
+  starts_at: string;
+  ends_at: string;
+  finished: boolean;
+  my_cohort_id: number;
+  standings: CompetitionStanding[];
+};
+
+/** F-082 family challenge for the current week (parents only). */
+export type FamilyChallenge = {
+  goal_days: number;
+  done_days: number;
+  reached: boolean;
+  starts_on: string;
+  ends_on: string;
+  days: { date: string; done: boolean }[];
+};
+
+/** F-086 word-match round and result. Practice only: no points. */
+export type GameRound = {
+  lesson_id: number;
+  phrases: { id: number; text_ar: string; transliteration: string | null }[];
+  meanings: string[];
+  best: { correct: number; total: number } | null;
+};
+export type GameResult = { correct: number; total: number; results: { id: number; correct: boolean; meaning: string }[]; new_badges: string[] };
+
+/** F-073 transcript, one row per course. Never behind a payment. */
+export type TranscriptCourse = {
+  enrollment_id: number;
+  course: string;
+  track: string;
+  cohort: string;
+  status: string;
+  status_label: string;
+  progress_percent: number;
+  enrolled_at: string | null;
+  completed_at: string | null;
+  quizzes: { quiz_id: number; title: string; kind: 'practice' | 'exam'; best_score_percent: number | null; passed: boolean; attempts: number }[];
+  assignments: { assignment_id: number; title: string; score: number | null; max_score: number; feedback: string | null; graded_at: string | null }[];
+  certificate: { number: string; issued_at: string; url: string } | null;
 };
 
 export type QuizResult = {
@@ -80,6 +215,9 @@ export type User = {
     show_on_leaderboard: boolean;
     quiet_mode?: boolean;
     grace_days_enabled?: boolean;
+    /** F-044 / F-045 reading aids; both on by default. */
+    show_transliteration?: boolean;
+    show_tashkeel?: boolean;
     teacher_gender_preference?: TeacherPreference;
     daily_goal?: number;
     company_name: string | null;
@@ -102,7 +240,7 @@ export type Track = {
   courses_count?: number;
 };
 
-export type CohortTutor = { id: number; name: string; initials: string; headline?: string | null };
+export type CohortTutor = { id: number; name: string; initials: string; headline?: string | null; verified?: boolean };
 
 export type Cohort = {
   id: number;
@@ -135,6 +273,9 @@ export type Course = {
   summary: string | null;
   level: Level;
   level_label: string;
+  /** F-035: CEFR level (A1..C2) when the course is mapped. */
+  cefr_level?: string | null;
+  cefr_label?: string | null;
   audience: string | null;
   duration_weeks: number | null;
   price: string;
@@ -215,10 +356,23 @@ export type EnrollmentLesson = {
   id: number;
   title: string;
   content: string | null;
+  transcript: string | null;
   video_url: string | null;
+  /** YouTube or Vimeo player link, played inside the app; null for a self-hosted video file. */
+  video_embed_url?: string | null;
   duration_minutes: number | null;
   completed: boolean;
   has_quiz: boolean;
+  has_exam?: boolean;
+  /** The learner has submitted this lesson's quiz (passing not required). */
+  quiz_submitted?: boolean;
+  /** LessonGate: the end-of-lesson quiz must be submitted before this lesson can be completed. Exams are not gated. */
+  quiz_required?: boolean;
+  /** Locked until an earlier lesson's quiz is submitted; content and video are withheld by the server. */
+  locked?: boolean;
+  blocked_by_lesson_id?: number | null;
+  /** F-086: the lesson has a word-match game (enough reviewed phrases; never on the Quran track). */
+  has_game?: boolean;
   /** Set by the server when the lesson has published, reviewed practice phrases. */
   has_phrases?: boolean;
 };
@@ -229,6 +383,8 @@ export type EnrollmentDetail = {
   course: Course;
   cohort: Cohort;
   conversation_id: number | null;
+  /** F-074: set once every lesson is done and every exam is passed. */
+  certificate?: { number: string; issued_at: string; url: string } | null;
   modules: { id: number; title: string; lessons: EnrollmentLesson[] }[];
   materials: { id: number; title: string; type: string; url: string }[];
   sessions: LiveSession[];
@@ -312,7 +468,7 @@ export type ReligiousContent = {
   schools: string[] | null;
   hadith: { reference: string | null; grade: string; grading_authority: string | null } | null;
   source: { name: string; edition: string | null; attribution: string; reference: string | null } | null;
-  reviewed_by: { name: string | null; school: string | null; date: string | null }[];
+  reviewed_by: { name: string | null; qualifications: string | null; school: string | null; date: string | null }[];
   version: number;
   published_at: string | null;
   changes: { version: number; date: string | null; note: string | null }[];
@@ -320,6 +476,95 @@ export type ReligiousContent = {
 };
 export type ScholarQuestion = { id: number; question: string; status: string; answer: string | null; declined_reason: string | null; asked_at: string | null; answered_at: string | null };
 export type ServerFlags = { app: string; flags: Record<string, boolean> };
+
+/** Offline packs (F-096). */
+export type OfflinePackSummary = { enrollment_id: number; course: string; lessons: number; version: string; size_bytes: number };
+
+export type OfflineLesson = {
+  id: number;
+  module: string;
+  title: string;
+  content: string | null;
+  locked: boolean;
+  quiz_required: boolean;
+  completed: boolean;
+  duration_minutes: number | null;
+  phrases: { id: number; text_ar: string; transliteration: string | null; meaning: string }[];
+};
+
+export type OfflinePack = { enrollment_id: number; course: string; version: string; size_bytes: number; built_at: string; lessons: OfflineLesson[] };
+
+export type OfflineEventResult = { id: string; result: 'applied' | 'blocked' | 'rejected'; message: string | null };
+
+/** Kids mode (F-117): a child's own home. */
+export type KidsHomeData = {
+  name: string;
+  stars: number;
+  adventure: {
+    enrollment_id: number;
+    lesson_id: number;
+    title: string;
+    course: string;
+    stars: number;
+    total: number;
+    has_phrases: boolean;
+    has_game: boolean;
+  } | null;
+  reader: boolean;
+};
+
+/** Kid reader (F-010): one ayah, verbatim from the Tanzil import. */
+export type KidsAyah = {
+  surah: number;
+  ayah: number;
+  ayah_count: number;
+  text: string;
+  surah_name: string | null;
+  surah_name_ar: string | null;
+  credit: string;
+  ayat_read: number;
+  has_previous: boolean;
+  has_next: boolean;
+};
+
+/** F-110 expert booking. */
+export type Expert = {
+  id: number;
+  name: string;
+  headline: string | null;
+  bio: string | null;
+  languages: string[];
+  next_slot_at: string;
+  open_slots: number;
+};
+
+export type ExpertSlot = { id: number; starts_at: string; duration_minutes: number };
+
+export type ExpertBookingStatus = 'requested' | 'confirmed' | 'declined' | 'cancelled';
+
+export type ExpertBooking = {
+  id: number;
+  status: ExpertBookingStatus;
+  topic: string;
+  decline_reason: string | null;
+  expert: { id: number; name: string };
+  starts_at: string;
+  ends_at: string;
+  duration_minutes: number;
+  is_joinable: boolean;
+  can_cancel: boolean;
+};
+
+/** Verse of the day: one ayah from the board-approved list, text verbatim from the Tanzil import. */
+export type VerseOfTheDay = {
+  text: string;
+  surah: number;
+  ayah: number;
+  surah_name: string | null;
+  surah_name_ar: string | null;
+  credit: string;
+  content_item_id: number;
+};
 export type AppProfile = { variant: string; name: string; accent: string; data_app: boolean | string | null };
 export type RegisterParentInput = { name: string; email: string; password: string; password_confirmation: string };
 /** Reader payloads: all text comes from the server; fields beyond the numbers are read defensively. */

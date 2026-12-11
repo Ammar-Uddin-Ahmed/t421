@@ -35,7 +35,7 @@ export default function CourseDetail() {
   const secondaryTitle = isArabic ? data.title_en : data.title_ar;
   // Default to the first cohort with seats until the learner picks one.
   const effectiveCohortId = cohortId ?? cohorts.find((x) => x.is_enrollable && x.seats_left > 0)?.id ?? null;
-  const subtitle = [quran ? t('tracks.quran') : t('tracks.pro'), t(`levels.${data.level}`, { defaultValue: data.level_label }), data.duration_weeks ? t('common.weeks', { count: data.duration_weeks }) : null].filter(Boolean).join(' · ');
+  const subtitle = [quran ? t('tracks.quran') : t('tracks.pro'), t(`levels.${data.level}`, { defaultValue: data.level_label }), data.cefr_level ? `CEFR ${data.cefr_level}` : null, data.duration_weeks ? t('common.weeks', { count: data.duration_weeks }) : null].filter(Boolean).join(' · ');
   const selected = cohorts.find((x) => x.id === effectiveCohortId);
   const canEnroll = !!selected && selected.is_enrollable && selected.seats_left > 0;
 
@@ -119,6 +119,11 @@ export default function CourseDetail() {
                         <Text variant="sm" weight="semibold">
                           {selected.tutor.name}
                         </Text>
+                        {selected.tutor.verified ? (
+                          <Text variant="sm" tone="teal" weight="semibold" testID="verified-tutor">
+                            {t('course.verifiedTutor')}
+                          </Text>
+                        ) : null}
                         {selected.tutor.headline ? (
                           <Text variant="sm" tone="muted" numberOfLines={2}>
                             {selected.tutor.headline}

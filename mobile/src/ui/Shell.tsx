@@ -83,7 +83,7 @@ export function CurvedHeader({
     <View style={{ paddingBottom: children ? 0 : 12 }}>
       <View style={{ backgroundColor: r.band, paddingTop: topInset + 8, paddingHorizontal: 20, paddingBottom: children ? 52 : 24, overflow: 'hidden' }}>
         <LightStatusBar />
-        <StarPattern opacity={0.1} tile={52} />
+        <StarPattern />
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: 48 }}>
           {back ? <IconButton icon="back" label={t('common.back')} onPress={goBack} /> : null}
           <View style={{ flex: 1, gap: 6, paddingTop: back ? 2 : 4 }}>

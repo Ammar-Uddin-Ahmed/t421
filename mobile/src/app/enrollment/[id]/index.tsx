@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
 import { Api } from '@/api/endpoints';
-import { useCompleteLesson, useEnrollment, useEnrollmentPath } from '@/api/hooks';
+import { useAssignments, useCompetitions, useCompleteLesson, useEnrollment, useEnrollmentPath } from '@/api/hooks';
 import type { EnrollmentDetail, EnrollmentLesson } from '@/api/types';
 import { SectionTitle } from '@/components/CourseParts';
 import { TwoToneHeading } from '@/components/Riwaq';
@@ -26,6 +26,9 @@ export default function EnrollmentScreen() {
   const query = useEnrollment(enrollmentId);
   const path = useEnrollmentPath(enrollmentId);
   const complete = useCompleteLesson(enrollmentId);
+  const assignments = useAssignments(enrollmentId);
+  // One request for all of the learner's competitions, sent alongside the course request; filtered to this class below.
+  const competitions = useCompetitions();
   const { join, joiningId } = useJoinSession();
   const now = useNow(30_000);
   const [opening, setOpening] = useState(false);
@@ -149,6 +152,79 @@ export default function EnrollmentScreen() {
         </View>
       </View>
 
+      {e.certificate ? (
+        <Card style={{ gap: 12 }} testID="certificate-card">
+          <SettingsRow icon="award" tone="gold" label={t('lms.courseCompleted')} sublabel={e.certificate.number} />
+          <Button label={t('lms.viewCertificate')} variant="gold" press full onPress={() => WebBrowser.openBrowserAsync(e.certificate!.url)} />
+        </Card>
+      ) : null}
+
+      {/* F-070 assignments set by the tutor */}
+      <View testID="assignments-section">
+        <SectionTitle title={t('lms.assignments')} />
+        {(assignments.data ?? []).length === 0 ? (
+          <EmptyState icon="clipboard" title={t('lms.noAssignments')} />
+        ) : (
+          <Card padding={16} style={{ gap: 4 }}>
+            {(assignments.data ?? []).map((a) => {
+              const graded = a.submission?.graded_at != null;
+              const status = graded ? `${a.submission!.score} / ${a.max_score}` : a.submission ? t('lms.submitted') : t('lms.toDo');
+              return (
+                <SettingsRow
+                  key={a.id}
+                  icon="clipboard"
+                  tone={quran ? 'em' : 'teal'}
+                  label={a.title}
+                  sublabel={status}
+                  onPress={() => router.push({ pathname: '/assignment/[id]', params: { id: String(a.id), enrollmentId: String(e.id) } })}
+                />
+              );
+            })}
+          </Card>
+        )}
+      </View>
+
+      {/* F-086 word match: lessons with enough reviewed phrases (never on the Quran track) */}
+      {allLessons.some((l) => l.has_game) ? (
+        <View testID="games-section">
+          <SectionTitle title={t('engage.practiceGames')} />
+          <Card padding={16} style={{ gap: 4 }}>
+            {allLessons.filter((l) => l.has_game).map((l) => (
+              <SettingsRow
+                key={l.id}
+                icon="grid"
+                tone="teal"
+                label={t('engage.playWordMatch')}
+                sublabel={l.title}
+                onPress={() => router.push({ pathname: '/game/[lessonId]', params: { lessonId: String(l.id) } })}
+              />
+            ))}
+          </Card>
+        </View>
+      ) : null}
+
+      {/* F-083 class competitions: points per learner per class, no learner named */}
+      {(competitions.data ?? []).filter((comp) => comp.standings.some((row) => row.cohort_id === e.cohort.id)).map((comp) => (
+        <Card key={comp.id} style={{ gap: 8 }} testID="competition-card">
+          <Text variant="h3">{comp.title}</Text>
+          <Text variant="sm" tone="muted">{comp.finished ? t('engage.finalResult') : t('engage.endsOn', { date: new Date(comp.ends_at).toLocaleDateString() })}</Text>
+          {comp.standings.map((row) => {
+            const mine = row.cohort_id === comp.my_cohort_id;
+            return (
+              <View key={row.cohort_id} accessible style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 32 }}>
+                <Text weight={mine ? 'semibold' : undefined} style={{ width: 28 }}>{`${row.rank}.`}</Text>
+                <Text weight={mine ? 'semibold' : undefined} style={{ flex: 1 }}>{mine ? `${row.name} (${t('engage.yourClass')})` : row.name}</Text>
+                <Text tone="muted">{t('engage.perLearner', { score: row.score })}</Text>
+              </View>
+            );
+          })}
+        </Card>
+      ))}
+
+      <Card padding={16}>
+        <SettingsRow icon="chart" tone={quran ? 'em' : 'teal'} label={t('lms.transcript')} onPress={() => router.push('/transcript')} />
+      </Card>
+
       <View>
         <SectionTitle title={t('enrollment.materials')} />
         {e.materials.length === 0 ? (
@@ -235,14 +311,18 @@ function ModuleBlock({
       </Pressable>
       {open ? (
         <View style={{ borderTopWidth: 1, borderTopColor: colors.line }}>
-          {module.lessons.map((l) => (
+          {module.lessons.map((l) => {
+            // LessonGate: a pending quiz or a locked lesson cannot be ticked here; the tick opens the lesson instead.
+            const gated = !l.completed && (!!l.quiz_required || !!l.locked);
+            return (
             <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 }}>
               <Pressable
                 role="checkbox"
-                aria-checked={l.completed} aria-disabled={l.completed}
+                aria-checked={l.completed} aria-disabled={l.completed || gated}
                 accessibilityLabel={`${t('enrollment.markComplete')}: ${l.title}`}
+                accessibilityHint={gated ? (l.locked ? t('enrollment.lessonLockedBody') : t('enrollment.quizToContinue')) : undefined}
                 disabled={l.completed}
-                onPress={() => onComplete(l)}
+                onPress={() => (gated ? onOpen(l) : onComplete(l))}
                 style={{ width: 44, height: 48, alignItems: 'center', justifyContent: 'center' }}>
                 <View
                   style={{
@@ -255,7 +335,7 @@ function ModuleBlock({
                     borderWidth: l.completed ? 0 : 2,
                     borderColor: colors.line2,
                   }}>
-                  {l.completed ? <Icon name="check" size={14} color={colors.onBrand} /> : null}
+                  {l.completed ? <Icon name="check" size={14} color={colors.onBrand} /> : gated ? <Icon name="lock" size={12} color={colors.ink2} /> : null}
                 </View>
               </Pressable>
               <Pressable
@@ -273,11 +353,12 @@ function ModuleBlock({
                     </Text>
                   ) : null}
                 </View>
-                {l.id === nextId ? <Chip label={t('enrollment.upNext')} tone="gold" /> : null}
+                {l.locked ? <Chip label={t('enrollment.locked')} icon="lock" /> : l.id === nextId ? <Chip label={t('enrollment.upNext')} tone="gold" /> : null}
                 <Icon name="chevron" size={18} color={colors.ink2} />
               </Pressable>
             </View>
-          ))}
+            );
+          })}
         </View>
       ) : null}
     </Card>

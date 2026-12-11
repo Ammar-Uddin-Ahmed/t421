@@ -18,8 +18,8 @@
                     <li>
                         <a href="{{ route('teach.cohort', $cohort) }}" class="card-lift group flex h-full flex-col overflow-hidden rounded-[28px] text-ink no-underline transition motion-safe:hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-paper">
                             <div class="px-4 pt-4">
-                                <div class="arch-sm frame-gold relative flex h-32 items-center justify-center overflow-hidden bg-[var(--accent-t)] px-6 text-center">
-                                    <x-star-pattern class="opacity-60" />
+                                <div class="frame-gold relative flex h-32 items-center justify-center overflow-hidden rounded-[20px] bg-[var(--accent-t)] px-6 text-center">
+                                    <x-star-pattern light />
                                     <span class="relative font-arabic text-[20px] font-bold leading-snug text-[var(--accent-ink)]"><bdi>{{ $cohort->course->title_ar }}</bdi></span>
                                 </div>
                             </div>

@@ -2,6 +2,8 @@
 
 namespace App\Filament\Tutor;
 
+use App\Models\Assignment;
+use App\Models\ClassCompetition;
 use App\Models\Cohort;
 use App\Models\LiveSession;
 use App\Models\User;
@@ -49,6 +51,24 @@ class TutorScope
         return $query->where(fn (Builder $inner) => $inner
             ->where('tutor_id', $userId)
             ->orWhereHas('cohort', fn (Builder $cohort) => $cohort->where('tutor_id', $userId)));
+    }
+
+    /**
+     * @param  Builder<Assignment>  $query
+     * @return Builder<Assignment>
+     */
+    public static function assignments(Builder $query): Builder
+    {
+        return static::seesEverything() ? $query : $query->whereHas('cohort', fn (Builder $cohort) => $cohort->where('tutor_id', static::user()->id));
+    }
+
+    /**
+     * @param  Builder<ClassCompetition>  $query
+     * @return Builder<ClassCompetition>
+     */
+    public static function competitions(Builder $query): Builder
+    {
+        return static::seesEverything() ? $query : $query->where('created_by', static::user()->id);
     }
 
     /** @return Builder<Cohort> */

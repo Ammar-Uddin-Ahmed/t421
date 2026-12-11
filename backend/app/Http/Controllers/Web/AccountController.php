@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\Gender;
 use App\Enums\LearnerType;
 use App\Http\Controllers\Controller;
 use App\Models\Dialect;
@@ -59,6 +60,10 @@ class AccountController extends Controller
             'grace_days_enabled' => ['sometimes', 'boolean'],
             'teacher_gender_preference' => ['sometimes', Rule::in(['any', 'women', 'men'])],
             'daily_goal' => ['sometimes', 'integer', 'between:1,20'],
+            'show_transliteration' => ['sometimes', 'boolean'],
+            'show_tashkeel' => ['sometimes', 'boolean'],
+            // F-076: optional, used only to admit the learner to a men-only or women-only group.
+            'gender' => ['sometimes', 'nullable', Rule::enum(Gender::class)],
         ]);
 
         $user->update(collect($data)->only(['name', 'phone', 'locale', 'timezone'])->all());
@@ -66,7 +71,7 @@ class AccountController extends Controller
         if ($user->studentProfile?->learner_type === LearnerType::Child) {
             unset($data['learner_type']);
         }
-        $user->studentProfile()->updateOrCreate(['user_id' => $user->id], collect($data)->only(['learner_type', 'preferred_track_id', 'company_name', 'vat_number', 'dialect_id', 'show_on_leaderboard', 'quiet_mode', 'grace_days_enabled', 'teacher_gender_preference', 'daily_goal'])->all());
+        $user->studentProfile()->updateOrCreate(['user_id' => $user->id], collect($data)->only(['learner_type', 'preferred_track_id', 'company_name', 'vat_number', 'dialect_id', 'show_on_leaderboard', 'quiet_mode', 'grace_days_enabled', 'teacher_gender_preference', 'daily_goal', 'gender', 'show_transliteration', 'show_tashkeel'])->all());
         $request->session()->put('locale', $data['locale']);
 
         return back()->with('status', __('Profile updated.'));

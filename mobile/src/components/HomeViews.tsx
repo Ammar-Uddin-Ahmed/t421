@@ -24,13 +24,14 @@ import { useJoinSession } from '@/hooks/useJoinSession';
 import { useFeature } from '@/lib/useFeature';
 import { useNow } from '@/hooks/useNow';
 import { useTopInset } from '@/hooks/useTopInset';
+import { VerseCard } from '@/components/VerseCard';
 import { useDirection } from '@/i18n';
 import { countdown, dateTime } from '@/lib/format';
 import { features } from '@/lib/features';
 import { LOCKED_TRACK } from '@/lib/variant';
 import { getAppProfile, onDark, useRiwaq, useTheme } from '@/theme';
 import { ScrimScrollView } from '@/ui/ScrimScrollView';
-import { Button, Card, Chip, HeroPanel, Icon, IconTile, LightStatusBar, LogoMark, Meter, PathTimeline, SettingsRow, StarPattern, Text, type PathNode } from '@/ui';
+import { Button, Card, Chip, HeroPanel, Icon, IconTile, LightStatusBar, LogoMark, Meter, PathTimeline, StarPattern, Text, type PathNode } from '@/ui';
 
 import { ArchFrame, GoldButton, LiftCard, OrnamentEyebrow, StatStrip, StepPath, TwoToneHeading, WeekTimeline, type StatItem, type StepItem } from './Riwaq';
 
@@ -114,7 +115,7 @@ export function ProHome() {
         refreshControl={<RefreshControl refreshing={d.refreshing} onRefresh={d.onRefresh} tintColor={c.gold} colors={[c.teal]} />}>
         {/* Hero band: deep ink with the lattice, a white headline with a gold second line, and the example office phrase. */}
         <View style={{ backgroundColor: r.band, paddingTop: topInset + 10, paddingHorizontal: 20, paddingBottom: 64, overflow: 'hidden', gap: 18 }}>
-          <StarPattern opacity={0.1} tile={52} />
+          <StarPattern />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 }}>
             <LogoMark size={36} variant="light" />
             <View style={{ flex: 1 }}>
@@ -158,8 +159,9 @@ export function ProHome() {
 
           <YourPath current={d.current} />
 
+          <VerseCard />
+
           {features.grace_days && !d.quiet && p?.week ? <StreakCard week={p.week} streak={p.current_streak} /> : null}
-          {features.kids_mode ? <SettingsRow icon="star" tone="gold" label={t('kids.title')} onPress={() => router.push('/kids')} /> : null}
           {LOCKED_TRACK ? null : <QuranShortcut />}
         </View>
       </ScrimScrollView>
@@ -284,17 +286,15 @@ export function QuranHome() {
 
         {/* Emerald arch with the app name only (no Quran text is typed in the app). */}
         <View style={{ alignItems: 'center' }}>
-          <ArchFrame width={220} height={264}>
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingTop: 36, paddingHorizontal: 24 }}>
-              <LogoMark size={56} variant="light" />
-              <Text weight="semibold" align="center" color={c.onBrand} style={{ fontSize: 22, lineHeight: 30 }}>
-                {t('tracks.quran')}
-              </Text>
-              <View style={{ width: 48, height: 1, backgroundColor: r.goldTo }} />
-              <Text variant="sm" align="center" color={onDark.soft}>
-                {t('riwaq.quranArchLine')}
-              </Text>
-            </View>
+          <ArchFrame size={290}>
+            <LogoMark size={44} variant="light" />
+            <Text weight="semibold" align="center" color={c.onBrand} style={{ fontSize: 21, lineHeight: 27 }}>
+              {t('tracks.quran')}
+            </Text>
+            <View style={{ width: 40, height: 1, backgroundColor: r.goldTo }} />
+            <Text align="center" color={onDark.soft} style={{ fontSize: 13, lineHeight: 17 }}>
+              {t('riwaq.quranArchLine')}
+            </Text>
           </ArchFrame>
           <View style={{ alignSelf: 'stretch', marginTop: -34 }}>
             <StatStrip items={stats} />
@@ -302,6 +302,8 @@ export function QuranHome() {
         </View>
 
         <CalmContinue current={d.current} />
+
+        <VerseCard />
 
         {d.liveSoon && d.nextSession ? <LiveSoonCard session={d.nextSession} now={d.now} /> : null}
 
@@ -327,7 +329,6 @@ export function QuranHome() {
         </View>
 
         <FamiliesCard />
-        {features.kids_mode ? <SettingsRow icon="star" tone="gold" label={t('kids.title')} onPress={() => router.push('/kids')} /> : null}
       </ScrimScrollView>
     </View>
   );

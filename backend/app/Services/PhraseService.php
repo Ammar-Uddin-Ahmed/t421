@@ -35,6 +35,8 @@ class PhraseService
         ]);
 
         $this->gamification->recordActivity($user);
+        // F-040: a finished phrase joins the learner's review queue (once).
+        app(ReviewService::class)->enqueuePhrase($user, $phrase);
 
         return $inserted > 0;
     }

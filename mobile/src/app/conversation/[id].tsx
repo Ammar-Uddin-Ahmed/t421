@@ -37,7 +37,7 @@ function mergeMessages(current: UiMessage[], incoming: UiMessage[]): UiMessage[]
 export default function ConversationScreen() {
   const colors = useTheme();
   const { t } = useTranslation();
-  const keyboardInset = useKeyboardInset();
+  const keyboard = useKeyboardInset();
   const { isRTL } = useDirection();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -182,7 +182,8 @@ export default function ConversationScreen() {
             : undefined,
         }}
       />
-      <KeyboardAvoidingView style={{ flex: 1, paddingBottom: keyboardInset }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 96 : 0}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 96 : 0}>
+        <View onLayout={keyboard.onLayout} style={{ flex: 1, paddingBottom: keyboard.inset }}>
         {loading ? (
           <LoadingState style={{ flex: 1 }} />
         ) : error ? (
@@ -261,6 +262,7 @@ export default function ConversationScreen() {
             })}>
             <Icon name="send" size={22} color={draft.trim() ? colors.inkSurface : colors.ink2} />
           </Pressable>
+        </View>
         </View>
       </KeyboardAvoidingView>
       <MessageActions message={acting} onClose={() => setActing(null)} onBlocked={(id) => setMessages((all) => all.filter((m) => m.user.id !== id))} />

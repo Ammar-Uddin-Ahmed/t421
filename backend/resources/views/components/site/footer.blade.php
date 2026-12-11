@@ -4,8 +4,9 @@
     $sister = match ($site) { 'pro' => ['label' => __('Lisan Quran'), 'line' => __('Understand the Quran you recite'), 'url' => $profile->urlFor(\App\Models\Track::QURAN)], 'quran' => ['label' => __('Lisan Pro'), 'line' => __('Arabic for the workplace'), 'url' => $profile->urlFor(\App\Models\Track::PRO)], default => null };
 @endphp
 {{-- Site footer (design v5): deep surface, sister-site card, company details and credits. --}}
-<footer class="mt-24 bg-ink-surface text-white">
-    <div class="mx-auto max-w-[1240px] px-4 pb-10 pt-16 sm:px-8">
+<footer class="relative mt-24 overflow-hidden bg-ink-surface text-white">
+    <x-star-pattern />
+    <div class="relative mx-auto max-w-[1240px] px-4 pb-10 pt-16 sm:px-8">
         <div class="grid gap-10 md:grid-cols-12">
             <div class="md:col-span-5">
                 <a href="{{ route('home') }}" class="inline-flex min-h-[48px] items-center gap-3 text-white no-underline">

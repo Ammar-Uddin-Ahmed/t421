@@ -33,15 +33,20 @@ class LisanPanel
         // Arabic strings for panel-specific labels; the app's own lang/ar.json still takes precedence.
         app('translator')->addJsonPath(app_path('Filament/lang'));
 
-        return $panel
-            ->login()
-            // F-100, owner decision D-2: MFA is required for every staff role. The authenticator app (with recovery
-            // codes) is the sign-in factor; an emailed code is only a recovery route once the app is set up.
-            ->profile(isSimple: false)
-            ->multiFactorAuthentication(
+        $panel->login()->profile(isSimple: false);
+
+        // F-100, owner decision D-2: MFA is required for every staff role. The authenticator app (with recovery codes) is
+        // the sign-in factor; an emailed code is only a recovery route once the app is set up. The local override
+        // LISAN_STAFF_MFA_REQUIRED=false turns MFA off entirely (no code asked, even for staff who set up the app); their
+        // saved authenticator setup is kept, so turning it back on needs no new enrolment.
+        if ((bool) config('lisan.staff_session.mfa_required')) {
+            $panel->multiFactorAuthentication(
                 [AppAuthentication::make()->recoverable(), EmailRecoveryAuthentication::make()],
-                isRequired: fn (): bool => (bool) config('lisan.staff_session.mfa_required'),
-            )
+                isRequired: true,
+            );
+        }
+
+        return $panel
             ->brandName('Lisan')
             ->darkMode(false)
             ->colors([

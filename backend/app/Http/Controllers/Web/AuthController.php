@@ -32,12 +32,13 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        // This portal is for learners and parents only; staff sign in at /admin/login or /tutor/login.
+        // This portal is for learners, parents and appointed scholars (who are sent on to their portal);
+        // other staff sign in at /admin/login or /tutor/login.
         if (! Auth::attempt([...$credentials, 'is_active' => true], $request->boolean('remember'))) {
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
 
-        if (! in_array($request->user()->role, [UserRole::Student, UserRole::Parent], true)) {
+        if (! in_array($request->user()->role, [UserRole::Student, UserRole::Parent, UserRole::Scholar], true)) {
             Auth::logout();
             $request->session()->invalidate();
 

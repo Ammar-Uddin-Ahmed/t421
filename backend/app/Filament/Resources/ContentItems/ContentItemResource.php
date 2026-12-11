@@ -20,6 +20,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -65,12 +66,18 @@ class ContentItemResource extends Resource
             Select::make('app')->label(__('App'))->options(['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')])->placeholder(__('Both apps')),
             TextInput::make('title_en')->label(__('Title (English)'))->required()->maxLength(200),
             TextInput::make('title_ar')->label(__('Title (Arabic)'))->maxLength(200)->extraInputAttributes(['dir' => 'rtl']),
-            Textarea::make('body.en')->label(__('Text (English)'))->required()->rows(6),
-            Textarea::make('body.ar')->label(__('Text (Arabic)'))->rows(6)->extraInputAttributes(['dir' => 'rtl']),
+            Textarea::make('body.en')->label(__('Text (English)'))->rows(6)
+                ->required(fn (Get $get): bool => ! static::isVerse($get))
+                ->hidden(fn (Get $get): bool => static::isVerse($get)),
+            Textarea::make('body.ar')->label(__('Text (Arabic)'))->rows(6)->extraInputAttributes(['dir' => 'rtl'])
+                ->hidden(fn (Get $get): bool => static::isVerse($get)),
             Select::make('content_source_id')->label(__('Approved source'))
                 ->options(fn (): array => ContentSource::query()->get()->filter->isUsable()->pluck('name', 'id')->all())
                 ->helperText(__('Only sources approved by a board resolution with a written licence are listed.')),
-            TextInput::make('source_locator')->label(__('Reference in the source'))->maxLength(200),
+            TextInput::make('source_locator')->label(__('Reference in the source'))->maxLength(200)
+                ->helperText(fn (Get $get): ?string => static::isVerse($get)
+                    ? __('Verse of the day: give surah:ayah, for example 2:255. The text is taken from the imported Quran, never typed here.')
+                    : null),
             TextInput::make('hadith_grade')->label(__('Hadith grade'))->maxLength(40),
             TextInput::make('grading_authority')->label(__('Grading authority'))->maxLength(150),
             CheckboxList::make('schools')->label(__('Schools shown'))->options(Madhhab::class)->columns(5),
@@ -122,6 +129,14 @@ class ContentItemResource extends Resource
                     ->schema([Textarea::make('reason')->label(__('Reason'))->required()])
                     ->action(fn (ContentItem $record, array $data) => static::run(fn () => app(ContentReviewService::class)->withdraw($record, auth()->user(), $data['reason']))),
             ]);
+    }
+
+    /** The form is for a verse of the day: a surah:ayah reference only, no text. */
+    private static function isVerse(Get $get): bool
+    {
+        $area = $get('area');
+
+        return ($area instanceof ContentArea ? $area : ContentArea::tryFrom((string) $area)) === ContentArea::VerseOfTheDay;
     }
 
     public static function createAction(): Action

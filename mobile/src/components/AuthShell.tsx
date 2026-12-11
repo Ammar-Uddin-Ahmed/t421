@@ -20,7 +20,7 @@ export function AuthShell({ title, highlight, subtitle, children }: { title: str
   const c = useTheme();
   const r = useRiwaq();
   const { t } = useTranslation();
-  const keyboardInset = useKeyboardInset();
+  const keyboard = useKeyboardInset();
   const topInset = useTopInset();
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/welcome'));
   const appName = getAppProfile().name;
@@ -33,21 +33,22 @@ export function AuthShell({ title, highlight, subtitle, children }: { title: str
     return (
       <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
         <View style={{ height: topInset }} />
-        <KeyboardAvoidingView style={{ flex: 1, paddingBottom: keyboardInset }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          {/* Android: padding measured against the keyboard (useKeyboardInset), so there is no blank band. */}
+          <View onLayout={keyboard.onLayout} style={{ flex: 1, paddingBottom: keyboard.inset }}>
           <ScrollView contentContainerStyle={{ padding: 20, gap: 22, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <IconButton icon="back" round label={t('common.back')} onPress={goBack} />
             </View>
             <View style={{ alignItems: 'center', gap: 16 }}>
-              <ArchFrame width={96} height={116}>
-                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 14 }}>
-                  <LogoMark size={40} variant="light" />
-                </View>
+              <ArchFrame size={132}>
+                <LogoMark size={38} variant="light" />
               </ArchFrame>
               <TwoToneHeading eyebrow={appName} title={title} highlight={highlight} lead={subtitle} size="h1" center />
             </View>
             {card}
           </ScrollView>
+          </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
     );
@@ -56,10 +57,12 @@ export function AuthShell({ title, highlight, subtitle, children }: { title: str
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
       <LightStatusBar />
-      <KeyboardAvoidingView style={{ flex: 1, paddingBottom: keyboardInset }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {/* Android: padding measured against the keyboard (useKeyboardInset), so there is no blank band. */}
+        <View onLayout={keyboard.onLayout} style={{ flex: 1, paddingBottom: keyboard.inset }}>
         <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
           <View style={{ backgroundColor: r.band, paddingTop: topInset + 12, paddingHorizontal: 20, paddingBottom: 64, gap: 20, overflow: 'hidden' }}>
-            <StarPattern opacity={0.1} tile={52} />
+            <StarPattern />
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <IconButton icon="back" label={t('common.back')} onPress={goBack} />
               <LogoMark size={40} variant="light" />
@@ -68,6 +71,7 @@ export function AuthShell({ title, highlight, subtitle, children }: { title: str
           </View>
           <View style={{ marginTop: -40, paddingHorizontal: 20 }}>{card}</View>
         </ScrollView>
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

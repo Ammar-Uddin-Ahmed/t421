@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Cohorts;
 
+use App\Enums\CohortAudience;
 use App\Enums\CohortStatus;
 use App\Enums\UserRole;
 use App\Filament\Resources\Cohorts\Pages\CreateCohort;
@@ -106,6 +107,13 @@ class CohortResource extends Resource
                             ->relationship('tutor', 'name', fn (Builder $query) => $query->where('role', UserRole::Tutor))
                             ->searchable()
                             ->preload(),
+                        // F-072: cohorts run for a school or employer show in that institution's portal.
+                        Select::make('institution_id')
+                            ->label(__('Institution'))
+                            ->relationship('institution', 'name_en')
+                            ->searchable()
+                            ->preload()
+                            ->placeholder(__('None (open to the public)')),
                         TextInput::make('name')
                             ->label(__('Name'))
                             ->placeholder('Jan 2027 · Evening')
@@ -121,6 +129,12 @@ class CohortResource extends Resource
                             ->numeric()
                             ->minValue(1)
                             ->default(20)
+                            ->required(),
+                        // F-076: men-only or women-only groups. Learners state their gender only to join one.
+                        Select::make('audience')
+                            ->label(__('Group'))
+                            ->options(CohortAudience::class)
+                            ->default(CohortAudience::Mixed)
                             ->required(),
                     ]),
                 Section::make(__('Schedule'))

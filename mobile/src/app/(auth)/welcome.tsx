@@ -97,17 +97,15 @@ export default function Welcome() {
             {r.calm ? (
               // Lisan Quran: calm, centred arch with the app name, a two-tone heading and the parent route up front.
               <View style={{ alignItems: 'center', gap: 16 }}>
-                <ArchFrame width={180} height={216}>
-                  <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingTop: 28, paddingHorizontal: 18 }}>
-                    <LogoMark size={48} variant="light" />
-                    <Text weight="semibold" align="center" color={c.onBrand} style={{ fontSize: 19, lineHeight: 26 }}>
-                      {t('tracks.quran')}
-                    </Text>
-                    <View style={{ width: 40, height: 1, backgroundColor: r.goldTo }} />
-                    <Text variant="sm" align="center" color={onDark.soft}>
-                      {t('riwaq.quranArchLine')}
-                    </Text>
-                  </View>
+                <ArchFrame size={260}>
+                  <LogoMark size={40} variant="light" />
+                  <Text weight="semibold" align="center" color={c.onBrand} style={{ fontSize: 19, lineHeight: 25 }}>
+                    {t('tracks.quran')}
+                  </Text>
+                  <View style={{ width: 34, height: 1, backgroundColor: r.goldTo }} />
+                  <Text align="center" color={onDark.soft} style={{ fontSize: 12, lineHeight: 16 }}>
+                    {t('riwaq.quranArchLine')}
+                  </Text>
                 </ArchFrame>
                 <TwoToneHeading title={t('riwaq.quranHeroTitle')} highlight={t('riwaq.quranHeroHighlight')} lead={t('onboarding.welcomeBody')} size="h1" center />
                 {parentSignUp ? <Button label={t('riwaq.forParents')} icon="group" variant="quiet" onPress={() => router.push('/register-parent')} /> : null}

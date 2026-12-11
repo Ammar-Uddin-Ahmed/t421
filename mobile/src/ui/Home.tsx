@@ -135,7 +135,7 @@ export function HomeHeader({ children, bottomPad = 56 }: { children: ReactNode; 
     <View style={{ paddingBottom: bottomPad }}>
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, start: 0, end: 0, bottom: 0, overflow: 'hidden', borderBottomLeftRadius: 36, borderBottomRightRadius: 36 }}>
         <GradientFill id="home-header" />
-        <StarPattern opacity={0.14} tile={52} />
+        <StarPattern />
       </View>
       {children}
     </View>

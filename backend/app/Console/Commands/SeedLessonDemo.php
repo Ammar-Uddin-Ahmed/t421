@@ -7,11 +7,15 @@ use App\Models\Dialect;
 use App\Models\Lesson;
 use App\Models\Module;
 use App\Models\PhraseVariant;
+use App\Models\User;
+use App\Services\PhraseService;
+use App\Support\DemoLessonQuiz;
 use App\Support\DemoLessonVideoRenderer;
 use App\Support\DemoLessonVideoScript;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
@@ -20,13 +24,25 @@ use Symfony\Component\Process\Process;
  *
  * - Lisan Pro lessons: lesson notes plus everyday/business phrases from database/seeders/data/lesson-demo-pro.php.
  *   Phrases are saved as DRAFTS: learners only see them after a qualified reviewer publishes them.
- * - Lisan Quran lessons: structure-only notes. No Quran, hadith or other religious text is written.
+ * - Lisan Quran lessons: structure-only notes and quizzes. Their phrases are the single words and short fragments
+ *   their narrated video reads (database/seeders/data/lesson-demo-quran.php), saved as DRAFTS like the Pro ones:
+ *   an owner decision of 2026-12-10, so the Quran app can be tested with phrase practice. Never a whole verse.
  * - Lisan Pro lessons get a narrated DEMO slide video: each phrase in Arabic, slowly, word by word, read by the
  *   Windows voices (DemoLessonVideoScript and DemoLessonVideoRenderer; needs ffmpeg and Windows).
- * - Lisan Quran lessons get a plain DEMO title-card video only: no religious teaching is generated.
+ * - Lisan Quran lessons with data in database/seeders/data/lesson-demo-quran.php (vocabulary, Nahw & Sarf and kids'
+ *   courses) get the same kind of narrated DEMO video, of single words and short fragments only: an owner decision
+ *   of 2026-12-10, made despite ground rule 3 so the Quran app can be tested with sound. Their notes and quizzes
+ *   stay structure-only. A lesson without demo data keeps a plain DEMO title card.
+ * - Every lesson without a quiz gets a short DEMO quiz (DemoLessonQuiz): built only from what its DEMO notes say;
+ *   Quran lessons get questions on how the lesson works only.
  *
- * Every text starts with "DEMO CONTENT". Only placeholder text and empty or demo video links are replaced, so
- * anything an admin has written is kept. Refuses to run in production. Use --dry-run to see the plan first.
+ * - With --publish-phrases: each demo phrase also gets an audio clip read by the Windows Arabic voice, and is
+ *   published by an admin with the credential "DEMO", so the phrase practice section shows on the lesson page.
+ *   An owner decision of 2026-12-10 for local testing only; real phrases still need a qualified reviewer.
+ *
+ * Every text starts with "DEMO CONTENT". Only placeholder text and empty or demo video links are replaced, and a
+ * lesson that already has a quiz keeps it, so anything an admin has written is kept. Refuses to run in production.
+ * Use --dry-run to see the plan first.
  */
 class SeedLessonDemo extends Command
 {
@@ -54,9 +70,10 @@ class SeedLessonDemo extends Command
     protected $signature = 'lisan:seed-lesson-demo
         {--dry-run : Show what would change without writing anything}
         {--ffmpeg=ffmpeg : Path to the ffmpeg executable used for the demo videos}
-        {--fresh-videos : Make the narrated lesson videos again, even if they exist}';
+        {--fresh-videos : Make the narrated lesson videos again, even if they exist}
+        {--publish-phrases : Give each demo phrase a voice clip and publish it as DEMO so learners can practise it}';
 
-    protected $description = 'Fill demo lessons with DEMO notes, draft phrases (Lisan Pro only) and demo videos. Not for production.';
+    protected $description = 'Fill demo lessons with DEMO notes, draft phrases, demo videos and short demo quizzes. Not for production.';
 
     public function handle(): int
     {
@@ -68,8 +85,9 @@ class SeedLessonDemo extends Command
 
         $dryRun = (bool) $this->option('dry-run');
         $proData = require database_path('seeders/data/lesson-demo-pro.php');
+        $quranData = require database_path('seeders/data/lesson-demo-quran.php');
         $dialects = Dialect::whereIn('code', ['msa', 'gulf'])->pluck('id', 'code');
-        $courses = Course::with(['track', 'modules' => fn ($q) => $q->orderBy('sort'), 'modules.lessons' => fn ($q) => $q->orderBy('sort'), 'modules.lessons.phrases'])
+        $courses = Course::with(['track', 'modules' => fn ($q) => $q->orderBy('sort'), 'modules.lessons' => fn ($q) => $q->orderBy('sort'), 'modules.lessons.phrases', 'modules.lessons.quiz'])
             ->orderBy('id')->get();
 
         $rows = [];
@@ -77,19 +95,21 @@ class SeedLessonDemo extends Command
 
         foreach ($courses as $course) {
             $isQuran = $course->track?->isQuran() ?? false;
-            $courseData = $isQuran ? null : ($proData[$course->slug] ?? null);
+            $courseData = ($isQuran ? $quranData : $proData)[$course->slug] ?? null;
             $card = self::cardLink($course);
-            $counts = ['lessons' => 0, 'notes' => 0, 'kept' => 0, 'videos' => 0, 'phrases' => 0, 'variants' => 0];
+            $counts = ['lessons' => 0, 'notes' => 0, 'kept' => 0, 'videos' => 0, 'phrases' => 0, 'variants' => 0, 'quizzes' => 0];
+            $courseLessons = $courseData === null ? [] : array_merge(...array_values($courseData));
 
             foreach ($course->modules->values() as $m => $module) {
                 foreach ($module->lessons->values() as $l => $lesson) {
                     $counts['lessons']++;
                     $lessonData = $courseData[$m][$l] ?? null;
-                    $change = ['lesson' => $lesson, 'video' => null, 'content' => null, 'phrases' => [], 'narrated' => null];
+                    $change = ['lesson' => $lesson, 'video' => null, 'content' => null, 'transcript' => null, 'phrases' => [], 'narrated' => null, 'quiz' => null];
                     $video = $card;
                     if ($lessonData !== null) {
                         $video = self::narratedLink($lesson);
                         $change['narrated'] = ['data' => $lessonData, 'course' => $course, 'module' => $module, 'number' => $l + 1, 'total' => $module->lessons->count()];
+                        $change['transcript'] = DemoLessonVideoScript::transcript($lessonData);
                     }
 
                     if ($this->isPlaceholder($lesson)) {
@@ -106,7 +126,7 @@ class SeedLessonDemo extends Command
                         $counts['videos'] += $lesson->video_url === $video ? 0 : 1;
                     }
 
-                    foreach (($isQuran ? [] : ($lessonData['phrases'] ?? [])) as $sort => $phrase) {
+                    foreach (($lessonData['phrases'] ?? []) as $sort => $phrase) {
                         if ($lesson->phrases->contains('meaning_en', $phrase['meaning'][0])) {
                             continue;
                         }
@@ -115,15 +135,24 @@ class SeedLessonDemo extends Command
                         $counts['variants'] += isset($phrase['gulf']) ? 2 : 1;
                     }
 
+                    if ($lesson->quiz === null || str_starts_with((string) $lesson->quiz->title_en, 'DEMO')) {
+                        $change['quiz'] = $lessonData !== null
+                            ? DemoLessonQuiz::forLesson($lessonData, $lesson->id)
+                            : ($lessonData === null
+                                ? DemoLessonQuiz::structureOnly($lesson->id)
+                                : DemoLessonQuiz::pro($courseLessons, self::dataIndex($courseData, $m, $l), $lesson->id));
+                        $counts['quizzes']++;
+                    }
+
                     $plan[] = $change;
                 }
             }
 
-            $rows[] = [$course->track?->code, $course->slug, $counts['lessons'], $counts['notes'], $counts['kept'], $counts['videos'], $counts['phrases'], $counts['variants']];
+            $rows[] = [$course->track?->code, $course->slug, $counts['lessons'], $counts['notes'], $counts['kept'], $counts['videos'], $counts['phrases'], $counts['variants'], $counts['quizzes']];
         }
 
-        $this->table(['Track', 'Course', 'Lessons', 'Notes written', 'Notes kept (edited)', 'Video links set', 'Draft phrases', 'Draft variants'], $rows);
-        $this->line('Quran lessons: structure-only notes, no phrases, no religious text. Phrases are drafts until a reviewer publishes them.');
+        $this->table(['Track', 'Course', 'Lessons', 'Notes written', 'Notes kept (edited)', 'Video links set', 'Draft phrases', 'Draft variants', 'Demo quizzes'], $rows);
+        $this->line('Quran lessons: structure-only notes and quizzes; their phrases are the words their narrated DEMO video reads. Phrases are drafts until a reviewer publishes them (or --publish-phrases).');
 
         if ($dryRun) {
             $sample = collect($plan)->first(fn ($c) => $c['content'] !== null);
@@ -145,9 +174,40 @@ class SeedLessonDemo extends Command
                 $attributes = array_filter([
                     'content_en' => $change['content'][0] ?? null,
                     'content_ar' => $change['content'][1] ?? null,
+                    'transcript_en' => $change['transcript'][0] ?? null,
+                    'transcript_ar' => $change['transcript'][1] ?? null,
                     'video_url' => $change['video'],
                 ], fn ($value) => $value !== null);
                 $lesson->forceFill($attributes)->save();
+
+                if ($change['quiz'] !== null) {
+                    $quiz = $lesson->quiz()->first();
+                    $replaceDemoQuiz = $quiz === null || str_starts_with((string) $quiz->title_en, 'DEMO');
+
+                    if ($replaceDemoQuiz && $quiz !== null) {
+                        $quiz->questions()->delete();
+                        $quiz->forceFill([
+                            'title_en' => $change['quiz']['title_en'],
+                            'title_ar' => $change['quiz']['title_ar'],
+                            'pass_percent' => 70,
+                            'points_reward' => 20,
+                            'is_published' => true,
+                        ])->save();
+                    } elseif ($replaceDemoQuiz) {
+                        $quiz = $lesson->quiz()->create([
+                            'title_en' => $change['quiz']['title_en'],
+                            'title_ar' => $change['quiz']['title_ar'],
+                            'pass_percent' => 70,
+                            'points_reward' => 20,
+                            'is_published' => true,
+                        ]);
+                    }
+                    if ($replaceDemoQuiz) {
+                        foreach ($change['quiz']['questions'] as $sort => $question) {
+                            $quiz->questions()->create([...$question, 'sort' => $sort]);
+                        }
+                    }
+                }
 
                 foreach ($change['phrases'] as [$sort, $phrase]) {
                     $row = $lesson->phrases()->create([
@@ -173,9 +233,85 @@ class SeedLessonDemo extends Command
         });
 
         $this->makeVideos($courses, $plan);
+
+        if ($this->option('publish-phrases')) {
+            $this->publishDemoPhrases();
+        }
+
         $this->info('Done. Demo lesson content written.');
 
         return self::SUCCESS;
+    }
+
+    /** Folder on the local disk for the demo phrase clips (the admin's audio upload uses phrase-audio too). */
+    public const PHRASE_AUDIO_DIR = 'phrase-audio';
+
+    /**
+     * Gives every never-reviewed phrase variant on a DEMO lesson a voice clip (Windows Arabic voice, MP3 on the
+     * private local disk) and publishes it with an admin as reviewer and the credential "DEMO". Variants an admin
+     * has reviewed, or on lessons an admin has written, are left alone. A clip that already exists is kept.
+     */
+    private function publishDemoPhrases(): void
+    {
+        $reviewer = User::query()->where('is_active', true)->get()->first(fn (User $user): bool => $user->isAdmin());
+        if ($reviewer === null) {
+            $this->warn('Phrases not published: there is no active admin to act as reviewer.');
+
+            return;
+        }
+        if (! DemoLessonVideoRenderer::canSpeak()) {
+            $this->warn('Phrases not published: the Windows voices are needed for the audio clips.');
+
+            return;
+        }
+
+        $variants = PhraseVariant::query()
+            ->where('status', PhraseVariant::DRAFT)
+            ->whereNull('reviewed_by')
+            ->whereHas('phrase.lesson', fn ($q) => $q->where('content_en', 'like', self::MARKER_EN.'%'))
+            ->get();
+
+        $renderer = new DemoLessonVideoRenderer((string) $this->option('ffmpeg'), self::VOICES);
+        $work = sys_get_temp_dir().'/lisan-phrases-'.bin2hex(random_bytes(6));
+        File::ensureDirectoryExists($work);
+
+        try {
+            $missing = $variants->filter(fn (PhraseVariant $v): bool => ! is_file(Storage::disk('local')->path(self::phraseAudioPath($v))));
+            if ($missing->isNotEmpty()) {
+                $renderer->speakLines($missing->map(fn (PhraseVariant $v): array => [
+                    'text' => $v->text_ar, 'voice' => 'ar', 'rate' => 0.85, 'out' => "{$work}/{$v->id}.wav",
+                ])->values()->all(), $work);
+                foreach ($missing as $variant) {
+                    $renderer->toMp3("{$work}/{$variant->id}.wav", Storage::disk('local')->path(self::phraseAudioPath($variant)));
+                }
+            }
+        } finally {
+            File::deleteDirectory($work);
+        }
+
+        $service = app(PhraseService::class);
+        foreach ($variants as $variant) {
+            $variant->forceFill(['audio_path' => self::phraseAudioPath($variant)])->save();
+            $service->publish($variant, $reviewer, 'DEMO · not a real review', 'تجريبي · ليست مراجعة حقيقية');
+        }
+
+        $this->line("Phrases: {$variants->count()} demo variants given audio ({$missing->count()} new clips) and published as DEMO.");
+    }
+
+    /** Where a demo phrase clip is kept, relative to the local disk. */
+    public static function phraseAudioPath(PhraseVariant $variant): string
+    {
+        return self::PHRASE_AUDIO_DIR."/demo-variant-{$variant->id}.mp3";
+    }
+
+    /**
+     * Where lesson $l of module $m sits in the course's demo data, counting every lesson of the modules before it.
+     *
+     * @param  list<list<array<string, mixed>>>  $courseData
+     */
+    private static function dataIndex(array $courseData, int $m, int $l): int
+    {
+        return array_sum(array_map('count', array_slice($courseData, 0, $m))) + $l;
     }
 
     /** Text the demo seeder or this command wrote; anything else was written by an admin and is kept. */
@@ -227,7 +363,7 @@ class SeedLessonDemo extends Command
         return '/'.self::VIDEO_DIR.'/'.$course->slug.'.mp4';
     }
 
-    /** The narrated demo video of one Lisan Pro lesson. */
+    /** The narrated demo video of one lesson. */
     public static function narratedLink(Lesson $lesson): string
     {
         return '/'.self::VIDEO_DIR.'/lesson-'.$lesson->id.'.mp4';
@@ -235,7 +371,7 @@ class SeedLessonDemo extends Command
 
     /**
      * Makes the video files (generated locally, no third-party footage, not committed to git):
-     * a narrated slide video for each Lisan Pro lesson with demo data, and a title card for every course.
+     * a narrated slide video for each lesson with demo data, and a title card for every course.
      * If a narrated video cannot be made (no Windows voices, say), that lesson falls back to its course's title card.
      *
      * @param  iterable<Course>  $courses
@@ -280,7 +416,7 @@ class SeedLessonDemo extends Command
             $n = $change['narrated'];
             try {
                 $slides = DemoLessonVideoScript::slides($n['data'], $n['course']->title_en, $n['module']->title_en, $n['number'], $n['total']);
-                $renderer->render($slides, $n['course']->title_en, $target);
+                $renderer->render($slides, $n['course']->title_en, $target, $n['course']->track?->isQuran() ? 'LISAN QURAN' : 'LISAN PRO');
             } catch (RuntimeException $e) {
                 $failed[] = [$change, $e->getMessage()];
             }

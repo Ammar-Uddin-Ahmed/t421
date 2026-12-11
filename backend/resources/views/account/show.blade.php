@@ -10,7 +10,7 @@
     <section class="wash-accent border-b border-line">
         <div class="mx-auto flex max-w-[1240px] flex-wrap items-center gap-6 px-4 py-10 sm:px-8 lg:py-14">
             <div class="arch-sm frame-gold relative grid h-28 w-24 flex-none place-items-center overflow-hidden bg-[var(--accent)] text-white">
-                <x-star-pattern class="opacity-40" />
+                <x-star-pattern />
                 <span class="relative text-[28px] font-semibold">{{ $user->initials() }}</span>
             </div>
             <div class="min-w-0 flex-1">
@@ -47,6 +47,13 @@
                             @endforeach
                         </select>
                     </div>
+                    <div class="flex flex-col gap-1.5"><label for="gender" class="text-[14px] font-semibold">{{ __('Gender (optional)') }}</label>
+                        <select id="gender" name="gender" aria-describedby="gender-help" class="{{ $selectClass }}">
+                            <option value="">{{ __('Prefer not to say') }}</option>
+                            @foreach (\App\Enums\Gender::cases() as $gender)<option value="{{ $gender->value }}" @selected($user->studentProfile?->gender === $gender)>{{ $gender->label() }}</option>@endforeach
+                        </select>
+                        <p id="gender-help" class="text-[12.5px] text-ink2">{{ __('Only needed to join a men-only or women-only group. Never shown to other learners.') }}</p>
+                    </div>
                     <div class="flex flex-col gap-1.5"><label for="preferred_track_id" class="text-[14px] font-semibold">{{ __('Preferred track') }}</label>
                         <select id="preferred_track_id" name="preferred_track_id" class="{{ $selectClass }}">
                             @foreach ($tracks as $track)<option value="{{ $track->id }}" @selected($user->studentProfile?->preferred_track_id === $track->id)>{{ $track->tr('name') }}</option>@endforeach
@@ -75,6 +82,19 @@
                         <input type="hidden" name="quiet_mode" value="0">
                         <x-ui.settings-row :label="__('Quiet mode')" :sublabel="__('No confetti, praise or streak reminders.')" icon="bell">
                             <x-slot:trailing><x-ui.switch name="quiet_mode" value="1" :label="__('Quiet mode')" :checked="(bool) old('quiet_mode', $user->studentProfile?->quiet_mode ?? false)" /></x-slot:trailing>
+                        </x-ui.settings-row>
+                    </div>
+                    {{-- F-044 / F-045 reading aids --}}
+                    <div>
+                        <input type="hidden" name="show_transliteration" value="0">
+                        <x-ui.settings-row :label="__('Show transliteration')" :sublabel="__('Latin letters under each Arabic phrase.')" icon="language">
+                            <x-slot:trailing><x-ui.switch name="show_transliteration" value="1" :label="__('Show transliteration')" :checked="(bool) old('show_transliteration', $user->studentProfile?->show_transliteration ?? true)" /></x-slot:trailing>
+                        </x-ui.settings-row>
+                    </div>
+                    <div>
+                        <input type="hidden" name="show_tashkeel" value="0">
+                        <x-ui.settings-row :label="__('Show vowel marks (tashkeel)')" :sublabel="__('Turn off to practise reading without them.')" icon="book">
+                            <x-slot:trailing><x-ui.switch name="show_tashkeel" value="1" :label="__('Show vowel marks (tashkeel)')" :checked="(bool) old('show_tashkeel', $user->studentProfile?->show_tashkeel ?? true)" /></x-slot:trailing>
                         </x-ui.settings-row>
                     </div>
                     <div>

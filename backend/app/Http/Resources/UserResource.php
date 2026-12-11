@@ -36,6 +36,9 @@ class UserResource extends JsonResource
                 'grace_days_enabled' => $this->studentProfile->grace_days_enabled,
                 'teacher_gender_preference' => $this->studentProfile->teacher_gender_preference,
                 'daily_goal' => $this->studentProfile->daily_goal,
+                'show_transliteration' => $this->studentProfile->show_transliteration ?? true,
+                'show_tashkeel' => $this->studentProfile->show_tashkeel ?? true,
+                'gender' => $this->studentProfile->gender?->value,
             ] : null),
         ];
     }

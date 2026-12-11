@@ -2,8 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Scholar\Pages\Dashboard;
 use App\Filament\Support\LisanPanel;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 
@@ -20,6 +20,7 @@ class ScholarPanelProvider extends PanelProvider
             ->path('scholar')
             ->brandName('Lisan · Scholar')
             ->discoverResources(in: app_path('Filament/Scholar/Resources'), for: 'App\Filament\Scholar\Resources')
-            ->pages([Dashboard::class]);
+            ->pages([Dashboard::class])
+            ->discoverWidgets(in: app_path('Filament/Scholar/Widgets'), for: 'App\Filament\Scholar\Widgets');
     }
 }

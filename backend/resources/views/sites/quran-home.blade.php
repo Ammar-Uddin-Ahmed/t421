@@ -4,7 +4,8 @@
          courses, a families section (parent account, consent, progress), FAQ and a closing band.
          No Quran text is typed on this page: verses may only come from the imported Tanzil data. --}}
     <section class="relative overflow-hidden">
-        <div class="mx-auto max-w-[1240px] px-4 pt-16 text-center sm:px-8 lg:pt-20">
+        <x-star-pattern light class="star-pattern--corners" />
+        <div class="relative mx-auto max-w-[1240px] px-4 pt-16 text-center sm:px-8 lg:pt-20">
             <p class="ornament mx-auto text-[13px] font-semibold uppercase tracking-[0.14em]">{{ __('Lisan Quran') }}</p>
             <h1 class="mx-auto mt-5 max-w-[900px] text-[42px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[58px] lg:text-[68px]">{{ __('Understand the Quran') }} <span class="riwaq-hl">{{ __('you recite.') }}</span></h1>
             <p class="mx-auto mt-6 max-w-[640px] text-[18px] leading-[1.7] text-ink2">{{ $track?->tr('description') ?? __('Quranic vocabulary, the fundamentals of grammar and morphology, and guided comprehension, with a qualified tutor.') }}</p>
@@ -21,13 +22,11 @@
                     <p class="text-[17px] font-semibold">{{ __('Vocabulary first') }}</p>
                     <p class="text-[14px] text-ink2">{{ __('Learn the words that appear most often, so recitation starts to make sense.') }}</p>
                 </div>
-                <x-site.arch-art class="mx-auto aspect-[3/4] w-full max-w-[380px]">
-                    <div class="flex h-full flex-col items-center justify-center gap-4 p-10 text-center">
-                        <x-logo-star variant="light" class="h-16 w-16" />
-                        <p lang="ar" class="font-arabic text-[34px] font-semibold">لسان القرآن</p>
-                        <span class="h-px w-16 bg-gold" aria-hidden="true"></span>
-                        <p class="text-[15px] text-white/85">{{ __('Read · Understand · Grow') }}</p>
-                    </div>
+                <x-site.arch-art class="mx-auto w-full max-w-[400px]">
+                    <x-logo-star variant="light" class="seal-logo" />
+                    <p lang="ar" class="seal-title font-arabic">لسان القرآن</p>
+                    <span class="seal-rule" aria-hidden="true"></span>
+                    <p class="seal-text">{{ __('Read · Understand · Grow') }}</p>
                 </x-site.arch-art>
                 <div class="card-lift hidden flex-col gap-2 rounded-[24px] p-6 text-start md:flex md:mb-16">
                     <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-t text-gold-x"><x-ui.icon name="shield-check" class="h-5 w-5" /></span>

@@ -6,7 +6,11 @@ use App\Enums\AgeBand;
 use App\Http\Controllers\Controller;
 use App\Models\ChildProfile;
 use App\Models\ChildProgressEvent;
+use App\Models\QuranAyah;
+use App\Models\QuranSurah;
+use App\Services\ChildReadingService;
 use App\Services\ConsentService;
+use App\Services\FamilyChallengeService;
 use App\Services\Features;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -18,11 +22,15 @@ use Illuminate\Validation\Rule;
 /** Parent portal: child profiles, consent management and progress. Parents only (role middleware) and only their own children (policy). */
 class ParentPortalController extends Controller
 {
+    /** Ayat shown per reader page; the same as the app's reader. */
+    private const READER_PAGE = 20;
+
     public function index(Request $request): View
     {
         return view('parent.index', [
             'children' => $request->user()->children()->orderBy('nickname')->get(),
             'bands' => AgeBand::childBands(),
+            'challenge' => app(FamilyChallengeService::class)->current($request->user()),
         ]);
     }
 
@@ -53,6 +61,70 @@ class ParentPortalController extends Controller
             'events' => $child->progressEvents()->latest('occurred_at')->limit(10)->get(),
             'readerEnabled' => app(Features::class)->enabled('quran_reader'),
         ]);
+    }
+
+    /**
+     * Quran reader for a child, on the web (the same reader the app has). Without a surah it resumes from the last-read
+     * place, or lists the surahs when there is none. Text only, one page of ayat at a time.
+     */
+    public function reader(Request $request, ChildProfile $child): View
+    {
+        Gate::authorize('view', $child);
+
+        $data = $request->validate([
+            'surah' => ['nullable', 'integer', 'between:0,114'], // 0 = show the surah list
+            'from' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $position = $child->readingPosition;
+        if (isset($data['surah'])) {
+            $surah = (int) $data['surah'];
+            $from = (int) ($data['from'] ?? 1);
+        } elseif ($position) {
+            // Resume on the page that holds the last-read ayah.
+            $surah = $position->surah;
+            $from = $position->ayah - (($position->ayah - 1) % self::READER_PAGE);
+        } else {
+            $surah = 0;
+            $from = 1;
+        }
+
+        $current = $surah > 0 ? QuranSurah::query()->where('surah', $surah)->first() : null;
+
+        return view('parent.reader', [
+            'child' => $child,
+            'hasConsent' => $child->hasActiveConsent(),
+            'position' => $position,
+            'surahs' => $surah === 0 ? QuranSurah::query()->orderBy('surah')->get() : collect(),
+            'current' => $current,
+            'from' => $from,
+            'ayat' => $current ? QuranAyah::query()->where('surah', $surah)->whereBetween('ayah', [$from, $from + self::READER_PAGE - 1])->orderBy('ayah')->get() : collect(),
+            'pageSize' => self::READER_PAGE,
+        ]);
+    }
+
+    /** Saves the place the child reached and records the range read on this page. Needs active consent, as in the app. */
+    public function saveReading(Request $request, ChildProfile $child, ChildReadingService $reading): RedirectResponse
+    {
+        Gate::authorize('update', $child);
+
+        $data = $request->validate([
+            'surah' => ['required', 'integer', 'between:1,114'],
+            'ayah' => ['required', 'integer', 'min:1'],
+            'ayah_from' => ['nullable', 'integer', 'min:1', 'lte:ayah'],
+        ]);
+        $back = route('parent.children.reader', ['child' => $child, 'surah' => $data['surah'], 'from' => $data['ayah_from'] ?? $data['ayah']]);
+
+        if (! $child->hasActiveConsent()) {
+            return redirect($back)->withErrors(['reader' => __('A parent must give consent first.')]);
+        }
+
+        if (! $reading->ayahExists($data['surah'], $data['ayah'])) {
+            return redirect($back)->withErrors(['reader' => __('That ayah does not exist.')]);
+        }
+
+        $reading->record($child, $data['surah'], $data['ayah'], $data['ayah_from'] ?? null);
+
+        return redirect($back.'#ayah-'.$data['ayah'])->with('saved_ayah', $data['ayah'])->with('status', __('Reading place saved.'));
     }
 
     public function giveConsent(Request $request, ChildProfile $child, ConsentService $consents): RedirectResponse

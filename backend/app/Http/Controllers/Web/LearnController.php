@@ -10,9 +10,12 @@ use App\Models\Lesson;
 use App\Models\LessonPhrase;
 use App\Models\LiveSession;
 use App\Services\ChatService;
+use App\Services\ClassCompetitionService;
 use App\Services\GamificationService;
+use App\Services\LessonGate;
 use App\Services\LiveSessionService;
 use App\Services\PhraseService;
+use App\Services\WordMatchGame;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -20,23 +23,33 @@ use Illuminate\Http\Request;
 
 class LearnController extends Controller
 {
-    public function show(Request $request, Enrollment $enrollment): View
+    public function show(Request $request, Enrollment $enrollment, LessonGate $gate): View
     {
         $this->authorizeEnrollment($request, $enrollment);
 
-        $enrollment->load(['course.track', 'course.modules.lessons', 'course.materials', 'cohort.tutor.tutorProfile', 'cohort.liveSessions', 'cohort.conversation']);
+        $enrollment->load(['certificate', 'course.track', 'course.modules.lessons', 'course.materials', 'cohort.tutor.tutorProfile', 'cohort.liveSessions', 'cohort.conversation']);
 
         return view('learn.show', [
             'enrollment' => $enrollment,
             'course' => $enrollment->course,
             'completedIds' => $enrollment->completedLessons()->pluck('lessons.id')->all(),
+            'lockedIds' => $gate->states($enrollment)->filter(fn (array $state): bool => $state['locked'])->keys()->all(),
+            'assignments' => $enrollment->cohort->assignments()->published()
+                ->with(['submissions' => fn ($q) => $q->where('user_id', $request->user()->id)])->get(),
+            'competitions' => app(ClassCompetitionService::class)->forLearner($request->user(), $enrollment->cohort_id),
         ]);
     }
 
-    public function lesson(Request $request, Enrollment $enrollment, Lesson $lesson, PhraseService $phrases): View
+    public function lesson(Request $request, Enrollment $enrollment, Lesson $lesson, PhraseService $phrases, LessonGate $gate): View|RedirectResponse
     {
         $this->authorizeEnrollment($request, $enrollment);
         abort_unless($lesson->module->course_id === $enrollment->course_id, 404);
+
+        $state = $gate->states($enrollment)->get($lesson->id);
+        if ($state['locked']) {
+            return redirect()->route('learn.lesson', [$enrollment, $state['blocked_by']])
+                ->with('error', __('Take the quiz in this lesson and submit your answers before you go on.'));
+        }
 
         $enrollment->load('course.track', 'course.modules.lessons');
         $lessons = $enrollment->course->modules->flatMap->lessons->values();
@@ -50,6 +63,8 @@ class LearnController extends Controller
             'next' => $lessons[$index + 1] ?? null,
             'isCompleted' => $enrollment->completedLessons()->whereKey($lesson->id)->exists(),
             'hasQuiz' => $lesson->quiz()->where('is_published', true)->exists(),
+            'quizPending' => $state['quiz_pending'],
+            'hasGame' => app(WordMatchGame::class)->isAvailable($lesson),
             'practice' => $this->phrasePractice($enrollment, $lesson, $request, $phrases),
         ]);
     }
@@ -109,10 +124,15 @@ class LearnController extends Controller
         ];
     }
 
-    public function complete(Request $request, Enrollment $enrollment, Lesson $lesson, GamificationService $gamification): RedirectResponse
+    public function complete(Request $request, Enrollment $enrollment, Lesson $lesson, GamificationService $gamification, LessonGate $gate): RedirectResponse
     {
         $this->authorizeEnrollment($request, $enrollment);
         abort_unless($lesson->module->course_id === $enrollment->course_id, 404);
+
+        if ($block = $gate->completionBlock($enrollment, $lesson)) {
+            return redirect()->route('learn.lesson', [$enrollment, $block === 'quiz_required' ? $lesson : $gate->states($enrollment)[$lesson->id]['blocked_by']])
+                ->with('error', __('Take the quiz in this lesson and submit your answers before you go on.'));
+        }
 
         $enrollment->completedLessons()->syncWithoutDetaching([$lesson->id => ['completed_at' => now()]]);
         $enrollment->recalculateProgress();

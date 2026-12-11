@@ -10,6 +10,7 @@ use App\Models\ContentApproval;
 use App\Models\ContentItem;
 use App\Models\ContentReport;
 use App\Models\ContentSource;
+use App\Models\QuranAyah;
 use App\Models\ScholarProfile;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,8 @@ class ContentReviewService
     /** @param  array<string, mixed>  $data */
     public function create(array $data, User $author): ContentItem
     {
+        $data = $this->normaliseVerseReference($data);
+
         return DB::transaction(function () use ($data, $author): ContentItem {
             $item = ContentItem::query()->create([...$data, 'created_by' => $author->id]);
             $this->snapshot($item, $author, 'Created');
@@ -49,6 +52,8 @@ class ContentReviewService
      */
     public function update(ContentItem $item, array $data, User $editor, string $changeNote): ContentItem
     {
+        $data = $this->normaliseVerseReference([...$item->only(['area', 'source_locator']), ...$data]);
+
         return DB::transaction(function () use ($item, $data, $editor, $changeNote): ContentItem {
             $item->fill($data);
             $item->forceFill([
@@ -71,6 +76,7 @@ class ContentReviewService
         $this->assertStatus($item, [ContentStatus::Draft, ContentStatus::ChangesRequested, ContentStatus::Withdrawn]);
         $this->assertSourceRules($item);
         $this->assertSchoolRules($item);
+        $this->normaliseVerseReference($item->only(['area', 'source_locator']));
 
         $item->forceFill(['status' => ContentStatus::InReview, 'submitted_at' => now()])->save();
         AuditLog::record($actor, 'content.submitted', $item, ['version' => $item->version]);
@@ -248,6 +254,30 @@ class ContentReviewService
         if ($item->area === ContentArea::Hadith && (blank($item->hadith_grade) || blank($item->grading_authority) || blank($item->source_locator))) {
             throw ValidationException::withMessages(['hadith_grade' => __('A hadith needs its collection reference, grade and grading authority.')]);
         }
+    }
+
+    /**
+     * A verse of the day is a reference to one ayah of the imported Tanzil text ("2:255"), never typed text (ground
+     * rule 3): the reference must exist in the import, and the item keeps no body or source of its own.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function normaliseVerseReference(array $data): array
+    {
+        $area = $data['area'] ?? null;
+        $area = $area instanceof ContentArea ? $area : ContentArea::tryFrom((string) $area);
+        if ($area !== ContentArea::VerseOfTheDay) {
+            return $data;
+        }
+
+        $locator = preg_replace('/\s+/', '', (string) ($data['source_locator'] ?? ''));
+        if (! preg_match('/^(\d{1,3}):(\d{1,3})$/', $locator, $m)
+            || ! QuranAyah::query()->where('surah', (int) $m[1])->where('ayah', (int) $m[2])->exists()) {
+            throw ValidationException::withMessages(['source_locator' => __('Give the verse as surah:ayah, for example 2:255, of a verse in the imported Quran text.')]);
+        }
+
+        return [...$data, 'source_locator' => ((int) $m[1]).':'.((int) $m[2]), 'body' => ['en' => '', 'ar' => ''], 'content_source_id' => null];
     }
 
     private function assertSchoolRules(ContentItem $item): void

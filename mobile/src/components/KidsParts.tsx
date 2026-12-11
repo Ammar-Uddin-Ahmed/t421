@@ -76,7 +76,7 @@ export function AdventureCard({ adventure, onPlay }: { adventure: KidsAdventure;
           </Text>
         ) : null}
       </View>
-      <View accessible role="img" accessibilityLabel={t('kids.starsOf', { count: adventure.stars, total })} style={{ flexDirection: 'row', gap: 8 }}>
+      <View accessible role="img" accessibilityLabel={t('kids.starsOf', { count: adventure.stars, total })} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {Array.from({ length: total }, (_, i) => {
           const on = i < adventure.stars;
           return (
@@ -172,16 +172,44 @@ export function KidsComingSoon() {
 }
 
 /** Kid home layout. No adventure means the honest coming-soon state and disabled tiles. */
-export function KidsHome({ name, points, adventure, onPlay, onMatch, onSay, onParent, footerSlot }: { name?: string; points?: number; adventure?: KidsAdventure; onPlay?: () => void; onMatch?: () => void; onSay?: () => void; onParent?: () => void; footerSlot?: ReactNode }) {
+export function KidsHome({
+  name,
+  points,
+  adventure,
+  onPlay,
+  onMatch,
+  onSay,
+  onLetters,
+  onRead,
+  onParent,
+  footerSlot,
+}: {
+  name?: string;
+  points?: number;
+  adventure?: KidsAdventure;
+  onPlay?: () => void;
+  onMatch?: () => void;
+  onSay?: () => void;
+  onLetters?: () => void;
+  onRead?: () => void;
+  onParent?: () => void;
+  footerSlot?: ReactNode;
+}) {
   const { t } = useTranslation();
   return (
     <View style={{ gap: 16 }}>
       <KidsHeader name={name} points={points} />
       {adventure ? <AdventureCard adventure={adventure} onPlay={onPlay} /> : <KidsComingSoon />}
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        <KidsTile icon="grid" tone="em" title={t('kids.matchIt')} sub={t('kids.matchItSub')} onPress={adventure ? onMatch : undefined} />
-        <KidsTile icon="mic" tone="ind" title={t('kids.sayIt')} sub={t('kids.sayItSub')} onPress={adventure ? onSay : undefined} />
+        <KidsTile icon="grid" tone="em" title={t('kids.matchIt')} sub={onMatch ? t('kids.matchItSub') : t('kids.notReady')} onPress={adventure ? onMatch : undefined} />
+        <KidsTile icon="mic" tone="ind" title={t('kids.sayIt')} sub={onSay ? t('kids.sayItSub') : t('kids.notReady')} onPress={adventure ? onSay : undefined} />
       </View>
+      {onLetters || onRead ? (
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          {onLetters ? <KidsTile icon="language" tone="gold" title={t('kids.letters')} sub={t('kids.lettersSub')} onPress={onLetters} /> : null}
+          {onRead ? <KidsTile icon="book" tone="teal" title={t('kids.read')} sub={t('kids.readSub')} onPress={onRead} /> : null}
+        </View>
+      ) : null}
       <TeamUpTile />
       <ConsentBar onParent={onParent} />
       {footerSlot}

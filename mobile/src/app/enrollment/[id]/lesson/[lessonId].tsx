@@ -1,10 +1,10 @@
-import * as WebBrowser from 'expo-web-browser';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useCompleteLesson, useEnrollment } from '@/api/hooks';
 import { MetaLine, TrackLabel } from '@/components/CourseParts';
+import { LessonVideo } from '@/components/LessonVideo';
 import { TwoToneHeading } from '@/components/Riwaq';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
@@ -55,8 +55,28 @@ export default function LessonView() {
 
   if (!lesson) return <EmptyState icon="book" title={t('common.errorTitle')} />;
 
+  const openLesson = (lessonId: number) =>
+    router.replace({ pathname: '/enrollment/[id]/lesson/[lessonId]', params: { id: String(e.id), lessonId: String(lessonId) } });
+
+  // LessonGate (enforced on the server): locked behind an earlier lesson's quiz.
+  if (lesson.locked) {
+    const blockerId = lesson.blocked_by_lesson_id;
+    return (
+      <Screen edges={['bottom']}>
+        <Stack.Screen options={{ title: t('enrollment.lesson') }} />
+        <EmptyState icon="lock" title={t('enrollment.lessonLocked')} body={t('enrollment.lessonLockedBody')} />
+        {blockerId ? <Button label={t('enrollment.goToQuizLesson')} variant="gold" press full icon="clipboard" onPress={() => openLesson(blockerId)} testID="go-to-quiz-lesson" /> : null}
+      </Screen>
+    );
+  }
+
+  // The quiz must be passed before the lesson can be completed or the next one opened.
+  const quizPending = !!lesson.quiz_required && !lesson.completed;
+  const nextBlocked = quizPending || !!next?.locked;
+  const takeQuiz = () => router.push({ pathname: '/quiz/[lessonId]', params: { lessonId: String(lesson.id) } });
+
   const goNext = () => {
-    if (next) router.replace({ pathname: '/enrollment/[id]/lesson/[lessonId]', params: { id: String(e.id), lessonId: String(next.id) } });
+    if (next) openLesson(next.id);
     else router.back();
   };
 
@@ -71,17 +91,19 @@ export default function LessonView() {
             ) : (
               <Button
                 label={t('enrollment.markComplete')}
-                icon="check"
+                icon={quizPending ? 'lock' : 'check'}
                 full
-                variant="gold"
+                variant={quizPending ? 'quiet' : 'gold'}
+                disabled={quizPending}
                 loading={complete.isPending}
                 onPress={() => complete.mutate(lesson.id)}
+                testID="mark-complete"
               />
             )}
           </View>
           {next ? (
             <View style={{ flex: 1 }}>
-              <Button label={t('enrollment.nextLesson')} variant="quiet" press full iconEnd="chevron" onPress={goNext} />
+              <Button label={t('enrollment.nextLesson')} variant="quiet" press full iconEnd={nextBlocked ? 'lock' : 'chevron'} disabled={nextBlocked} onPress={goNext} testID="next-lesson" />
             </View>
           ) : null}
         </View>
@@ -97,29 +119,37 @@ export default function LessonView() {
         </View>
       </View>
 
-      {lesson.video_url ? (
-        <Pressable role="button" accessibilityLabel={t('enrollment.watchVideo')} onPress={() => WebBrowser.openBrowserAsync(lesson.video_url!)}>
-          <HeroPanel tone={quran ? 'em' : 'teal'} padding={0} style={{ aspectRatio: 16 / 9, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: onDark.chip, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="play-fill" size={30} color={c.onBrand} />
-            </View>
-            <Text weight="semibold" color={c.onBrand}>
-              {t('enrollment.watchVideo')}
-            </Text>
-          </HeroPanel>
-        </Pressable>
-      ) : null}
+      <LessonVideo key={lesson.id} videoUrl={lesson.video_url} embedUrl={lesson.video_embed_url} tone={quran ? 'em' : 'teal'} />
 
-      {lesson.content ? (
+      {lesson.transcript ? (
+        <Card>
+          <Text weight="bold" style={{ marginBottom: 8 }}>{t('enrollment.videoTranscript')}</Text>
+          <Text variant="sm" weight="bold" style={{ marginBottom: 8 }}>{t('enrollment.videoTranscriptDescription')}</Text>
+          <Text style={{ lineHeight: 26 }}>{lesson.transcript}</Text>
+        </Card>
+      ) : lesson.content ? (
         <Card>
           <Text style={{ lineHeight: 26 }}>{lesson.content}</Text>
         </Card>
       ) : null}
 
       {lesson.has_phrases ? <PhrasePractice enrollmentId={e.id} lessonId={lesson.id} /> : null}
+      {lesson.has_phrases ? (
+        <Button label={t('listen.title')} icon="speaker" variant="quiet" press testID="listen-link" onPress={() => router.push({ pathname: '/listen/[lessonId]', params: { lessonId: String(lesson.id) } })} />
+      ) : null}
 
-      {lesson.has_quiz ? (
-        <Button label={t('play.takeQuiz')} icon="clipboard" variant="quiet" press onPress={() => router.push({ pathname: '/quiz/[lessonId]', params: { lessonId: String(lesson.id) } })} />
+      {quizPending ? (
+        <Card style={{ gap: 12 }} testID="quiz-gate">
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+            <Icon name="lock" size={18} color={c.ink2} />
+            <Text variant="sm" tone="muted" style={{ flex: 1 }}>
+              {t('enrollment.quizToContinue')}
+            </Text>
+          </View>
+          <Button label={t('play.takeQuiz')} icon="clipboard" variant="gold" press full onPress={takeQuiz} testID="take-quiz" />
+        </Card>
+      ) : lesson.has_quiz ? (
+        <Button label={t('play.takeQuiz')} icon="clipboard" variant="quiet" press onPress={takeQuiz} testID="take-quiz" />
       ) : null}
     </Screen>
   );

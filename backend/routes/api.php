@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AppProfileController;
+use App\Http\Controllers\Api\V1\AssignmentController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\ChatController;
@@ -9,10 +10,16 @@ use App\Http\Controllers\Api\V1\ChildController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DialectController;
+use App\Http\Controllers\Api\V1\EngagementController;
+use App\Http\Controllers\Api\V1\ExpertBookingController;
 use App\Http\Controllers\Api\V1\FeatureController;
+use App\Http\Controllers\Api\V1\FocusController;
+use App\Http\Controllers\Api\V1\InstitutionController;
 use App\Http\Controllers\Api\V1\InvoiceController;
+use App\Http\Controllers\Api\V1\KidsController;
 use App\Http\Controllers\Api\V1\LearningController;
 use App\Http\Controllers\Api\V1\LiveSessionController;
+use App\Http\Controllers\Api\V1\OfflinePackController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PhraseController;
 use App\Http\Controllers\Api\V1\ProgressController;
@@ -20,6 +27,10 @@ use App\Http\Controllers\Api\V1\QuizController;
 use App\Http\Controllers\Api\V1\QuranController;
 use App\Http\Controllers\Api\V1\ReaderController;
 use App\Http\Controllers\Api\V1\ReligiousContentController;
+use App\Http\Controllers\Api\V1\ReviewController;
+use App\Http\Controllers\Api\V1\StructureController;
+use App\Http\Controllers\Api\V1\TranscriptController;
+use App\Http\Controllers\Api\V1\VerseOfTheDayController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
@@ -74,6 +85,27 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         // Quizzes, points and leaderboard
         Route::get('lessons/{lesson}/quiz', [QuizController::class, 'show'])->name('quizzes.show');
         Route::post('lessons/{lesson}/quiz/attempts', [QuizController::class, 'attempt'])->middleware('throttle:30,1')->name('quizzes.attempt');
+        // LMS (F-070 assignments, F-073 exams and transcript)
+        Route::post('lessons/{lesson}/quiz/start', [QuizController::class, 'start'])->middleware('throttle:10,1')->name('quizzes.start');
+        Route::get('enrollments/{enrollment}/assignments', [AssignmentController::class, 'index'])->name('assignments.index');
+        Route::post('assignments/{assignment}/submission', [AssignmentController::class, 'submit'])->middleware('throttle:20,1')->name('assignments.submit');
+        Route::get('me/transcript', TranscriptController::class)->name('transcript');
+        // Engagement (F-080 badges, F-082 family challenge, F-083 class competitions, F-086 word match)
+        Route::get('me/badges', [EngagementController::class, 'badges'])->name('badges.index');
+        // Arabic structure (F-033 alphabet, F-034 placement, F-035 CEFR)
+        Route::get('alphabet', [StructureController::class, 'alphabet'])->name('alphabet');
+        Route::get('placement', [StructureController::class, 'placement'])->name('placement.show');
+        Route::post('placement', [StructureController::class, 'submitPlacement'])->middleware('throttle:10,1')->name('placement.submit');
+        // F-040 spaced repetition
+        Route::get('me/focus', FocusController::class)->name('focus.index');      // F-064
+        Route::get('me/institutions', InstitutionController::class)->name('institutions.index');  // F-072
+        Route::get('me/reviews', [ReviewController::class, 'index'])->name('reviews.index');
+        Route::post('reviews/{item}', [ReviewController::class, 'grade'])->middleware('throttle:120,1')->name('reviews.grade');
+        Route::get('me/competitions', [EngagementController::class, 'competitions'])->name('competitions.index');
+        Route::get('family/challenge', [EngagementController::class, 'familyChallenge'])->name('family-challenge.show');
+        Route::put('family/challenge', [EngagementController::class, 'setFamilyChallenge'])->middleware('throttle:20,1')->name('family-challenge.update');
+        Route::get('lessons/{lesson}/game', [EngagementController::class, 'game'])->name('games.show');
+        Route::post('lessons/{lesson}/game', [EngagementController::class, 'playGame'])->middleware('throttle:30,1')->name('games.play');
         // Speaking phrases (published, reviewed content only)
         Route::get('lessons/{lesson}/phrases', [PhraseController::class, 'index'])->name('phrases.index');
         Route::get('phrases/{phrase}/variants/{dialect:code}', [PhraseController::class, 'variant'])->withoutScopedBindings()->name('phrases.variant');
@@ -87,6 +119,28 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         });
         Route::get('children/{child}/progress', [ReaderController::class, 'progress'])->name('children.progress');
         Route::get('me/progress', [ProgressController::class, 'show'])->name('progress.show');
+        // Expert booking (F-110): free requests that the expert confirms; adults only.
+        Route::middleware(['feature:expert_booking', 'adult'])->group(function (): void {
+            Route::get('experts', [ExpertBookingController::class, 'experts'])->name('experts.index');
+            Route::get('experts/{expert}/slots', [ExpertBookingController::class, 'slots'])->name('experts.slots');
+            Route::post('expert-slots/{slot}/book', [ExpertBookingController::class, 'book'])->middleware('throttle:10,1')->name('expert-slots.book');
+            Route::get('me/expert-bookings', [ExpertBookingController::class, 'mine'])->name('expert-bookings.index');
+            Route::post('expert-bookings/{booking}/cancel', [ExpertBookingController::class, 'cancel'])->name('expert-bookings.cancel');
+            Route::post('expert-bookings/{booking}/join', [ExpertBookingController::class, 'join'])->name('expert-bookings.join');
+        });
+        // Kids mode (F-117, F-010): child accounts only (checked in the service).
+        Route::middleware('feature:kids_mode')->group(function (): void {
+            Route::get('kids/home', [KidsController::class, 'home'])->name('kids.home');
+            Route::get('kids/reader', [KidsController::class, 'ayah'])->name('kids.reader');
+            Route::put('kids/reader', [KidsController::class, 'savePosition'])->middleware('throttle:120,1')->name('kids.reader.save');
+        });
+        // Offline packs (F-096): course packs for the phone and the sync of progress made offline.
+        Route::middleware('feature:offline_packs')->group(function (): void {
+            Route::get('offline/packs', [OfflinePackController::class, 'index'])->name('offline.packs.index');
+            Route::get('offline/packs/{enrollment}', [OfflinePackController::class, 'show'])->middleware('throttle:30,1')->name('offline.packs.show');
+            Route::post('offline/sync', [OfflinePackController::class, 'sync'])->middleware('throttle:30,1')->name('offline.sync');
+        });
+        Route::get('verse-of-the-day', VerseOfTheDayController::class)->middleware('feature:verse_of_the_day')->name('verse-of-the-day');
         Route::get('leaderboard', [ProgressController::class, 'leaderboard'])->name('leaderboard.index');
 
         // Live sessions

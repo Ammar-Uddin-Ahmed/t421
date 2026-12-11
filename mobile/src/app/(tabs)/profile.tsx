@@ -9,10 +9,11 @@ import { useFeature } from '@/lib/useFeature';
 import { Api } from '@/api/endpoints';
 
 import { ApiError } from '@/api/client';
-import { useDialects, useInvoices, useOrders, useProgress, useTracks, useUpdateSettings } from '@/api/hooks';
+import { useDialects, useInstitutions, useInvoices, useOrders, useProgress, useTracks, useUpdateSettings } from '@/api/hooks';
 import type { Invoice, LearnerType, Order } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { useUnreadCount } from '@/components/MessageButton';
+import { useSavedPacks } from '@/hooks/useOffline';
 import { GoalRow, GraceRow, Group, QuietRow, TeacherPrefRow } from '@/components/SettingsRows';
 import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { setLanguage, useDirection, type Language } from '@/i18n';
@@ -61,10 +62,8 @@ function AccountHeader({ chips }: { chips: ReactNode }) {
     return (
       <View style={{ alignItems: 'center', gap: 10, paddingTop: 4 }}>
         <OrnamentEyebrow label={t('riwaq.accountEyebrow')} />
-        <ArchFrame width={104} height={124}>
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 18 }}>
-            <Avatar initials={user?.initials || '·'} size="l" me label={user?.name} />
-          </View>
+        <ArchFrame size={148}>
+          <Avatar initials={user?.initials || '·'} size="l" me label={user?.name} />
         </ArchFrame>
         <Text weight="semibold" align="center" numberOfLines={2} role="heading" style={{ fontSize: 22, lineHeight: 28 }}>
           {user?.name}
@@ -106,6 +105,7 @@ export default function Profile() {
   const orders = useOrders();
   const invoices = useInvoices();
   const progress = useProgress();
+  const institutions = useInstitutions();
   const settings = useUpdateSettings(t('common.errorTitle'), t('common.errorBody'));
   const unread = useUnreadCount();
 
@@ -121,6 +121,10 @@ export default function Profile() {
   const dialectId = user?.profile?.dialect_id ?? null;
   // F-061: Ask a scholar, for adults only, while its server flag is on.
   const askScholar = useFeature('scholar_questions') && !user?.is_minor;
+  const expertsOn = useFeature('expert_booking') && !user?.is_minor;
+  // F-096: shown while the flag is on, and also whenever packs are saved (they open with no network).
+  const savedPacks = useSavedPacks();
+  const offlineOn = useFeature('offline_packs') || Object.keys(savedPacks.data ?? {}).length > 0;
   const showOnLeaderboard = user?.profile?.show_on_leaderboard ?? false; // F-081: opt-in
   const quietMode = user?.profile?.quiet_mode ?? false;
   const graceEnabled = user?.profile?.grace_days_enabled ?? true;
@@ -216,8 +220,17 @@ export default function Profile() {
           sublabel={unread > 0 ? t('profile.unreadCount', { count: unread }) : undefined}
           onPress={() => router.push('/chat')}
         />
+        <SettingsRow icon="award" tone="gold" label={t('engage.badges')} onPress={() => router.push('/badges')} />
+        {expertsOn ? <SettingsRow icon="group" tone="ind" label={t('experts.title')} onPress={() => router.push('/experts')} /> : null}
+        <SettingsRow icon="refresh" tone="teal" label={t('review.title')} onPress={() => router.push('/review')} />
+        <SettingsRow icon="bulb" tone="gold" label={t('focus.title')} onPress={() => router.push('/focus')} />
+        {(institutions.data ?? []).length > 0 ? (
+          <SettingsRow icon="building" tone="teal" label={t('institution.title')} onPress={() => router.push('/institution')} />
+        ) : null}
+        <SettingsRow icon="language" tone="em" label={t('alphabet.title')} onPress={() => router.push('/alphabet')} />
+        <SettingsRow icon="gauge" tone="gold" label={t('placement.title')} onPress={() => router.push('/placement')} />
         <SettingsRow icon="language" label={t('profile.accentRow')} sublabel={dialectName ?? t('play.noAccent')} />
-        {features.offline_packs ? <SettingsRow icon="download" tone="em" label={t('profile.offlinePacks')} onPress={() => {}} /> : null}
+        {offlineOn ? <SettingsRow icon="download" tone="em" label={t('profile.offlinePacks')} onPress={() => router.push('/offline')} /> : null}
       </Group>
 
       {dialects.data && dialects.data.length > 0 ? (
@@ -239,6 +252,17 @@ export default function Profile() {
         {features.daily_goal ? <GoalRow value={dailyGoal} onChange={(v) => settings.mutate({ daily_goal: v })} disabled={saving_} /> : null}
         {features.quiet_mode_settings ? <QuietRow value={quietMode} onChange={(v) => settings.mutate({ quiet_mode: v })} disabled={saving_} /> : null}
         {features.grace_days ? <GraceRow value={graceEnabled} onChange={(v) => settings.mutate({ grace_days_enabled: v })} disabled={saving_} /> : null}
+        {/* F-044 / F-045 reading aids */}
+        <SettingsRow
+          label={t('profile.showTransliteration')}
+          sublabel={t('profile.showTransliterationHint')}
+          trailing={<Switch value={user?.profile?.show_transliteration ?? true} onValueChange={(v) => settings.mutate({ show_transliteration: v })} label={t('profile.showTransliteration')} disabled={saving_} />}
+        />
+        <SettingsRow
+          label={t('profile.showTashkeel')}
+          sublabel={t('profile.showTashkeelHint')}
+          trailing={<Switch value={user?.profile?.show_tashkeel ?? true} onValueChange={(v) => settings.mutate({ show_tashkeel: v })} label={t('profile.showTashkeel')} disabled={saving_} />}
+        />
         <SettingsRow
           label={t('play.showOnBoard')}
           sublabel={t('play.showOnBoardHint')}
@@ -246,12 +270,11 @@ export default function Profile() {
         />
       </Group>
 
-      {features.teacher_preference || features.kids_mode ? (
+      {features.teacher_preference ? (
         <>
           <Cap>{t('profile.liveSessions')}</Cap>
           <Group>
             {features.teacher_preference ? <TeacherPrefRow value={teacherPref} onChange={(v) => settings.mutate({ teacher_gender_preference: v })} disabled={saving_} /> : null}
-            {features.kids_mode ? <SettingsRow label={t('profile.family')} onPress={() => {}} /> : null}
           </Group>
         </>
       ) : null}

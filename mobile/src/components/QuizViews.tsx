@@ -97,7 +97,13 @@ export function QuizResultView({ quiz, result, onContinue, onRetry }: { quiz: Qu
           return (
             <View key={question.id} style={{ gap: 8 }}>
               <Text weight="semibold">{question.prompt}</Text>
-              <RadioOption label={chosen ?? t('play.noAnswer')} selected state={r.is_correct ? 'good' : 'bad'} stateLabel={r.is_correct ? t('play.correct') : t('play.incorrect')} />
+              <RadioOption
+                label={chosen ?? t('play.noAnswer')}
+                sublabel={!r.is_correct ? t('play.yourAnswer') : undefined}
+                selected
+                state={r.is_correct ? 'good' : 'bad'}
+                stateLabel={r.is_correct ? t('play.correct') : t('play.incorrect')}
+              />
               {!r.is_correct && correctText ? <RadioOption label={correctText} sublabel={t('play.correctAnswer')} state="good" stateLabel={t('play.correct')} /> : null}
               {r.explanation ? (
                 <Text variant="sm" tone="muted">

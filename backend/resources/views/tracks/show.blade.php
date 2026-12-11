@@ -31,7 +31,7 @@
         </section>
     @else
         <section class="relative overflow-hidden bg-ink-surface text-white">
-            <x-star-pattern class="opacity-40" />
+            <x-star-pattern />
             <div class="relative mx-auto grid max-w-[1240px] items-center gap-10 px-4 pb-32 pt-14 sm:px-8 lg:grid-cols-12 lg:pb-36 lg:pt-20">
                 <div class="flex flex-col gap-5 lg:col-span-8">
                     <p class="ornament ornament-start text-[13px] font-semibold uppercase tracking-[0.12em] !text-gold">{{ __('Courses') }}</p>
@@ -39,12 +39,10 @@
                     <p class="max-w-[620px] text-[17px] leading-[1.7] text-white/80">{{ $track->tr('description') }}</p>
                 </div>
                 <div class="hidden lg:col-span-4 lg:block">
-                    <x-site.arch-art tone="soft" class="mx-auto aspect-[4/5] w-full max-w-[300px] !text-[var(--accent-x)]">
-                        <div class="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
-                            <x-logo-star class="h-14 w-14" />
-                            <p lang="{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}" class="text-[26px] font-semibold leading-snug {{ app()->getLocale() === 'ar' ? '' : 'font-arabic' }}"><bdi>{{ $otherName }}</bdi></p>
-                            <span class="h-px w-14 bg-gold" aria-hidden="true"></span>
-                        </div>
+                    <x-site.arch-art tone="ink" dark class="mx-auto w-full max-w-[340px]">
+                        <x-logo-star variant="light" class="seal-logo" />
+                        <p lang="{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}" class="seal-title {{ app()->getLocale() === 'ar' ? '' : 'font-arabic' }}"><bdi>{{ $otherName }}</bdi></p>
+                        <span class="seal-rule" aria-hidden="true"></span>
                     </x-site.arch-art>
                 </div>
             </div>

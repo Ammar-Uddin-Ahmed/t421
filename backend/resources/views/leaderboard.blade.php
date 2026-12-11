@@ -17,7 +17,7 @@
          edge, then the rest of the board beside your level card. Entries come from LeaderboardController, which already
          leaves out child profiles and anyone who opted out; names are first name and last initial only. --}}
     <section class="relative overflow-hidden bg-ink-surface text-white">
-        <x-star-pattern class="opacity-40" />
+        <x-star-pattern />
         <div class="relative mx-auto max-w-[1040px] px-4 pt-12 text-center sm:px-8 lg:pt-16">
             <p class="ornament mx-auto text-[13px] font-semibold uppercase tracking-[0.12em] !text-gold">{{ __('Level :level', ['level' => $progress['level']]) }}</p>
             <h1 class="mt-4 text-[40px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[54px]">{{ __('Leaderboard') }}</h1>

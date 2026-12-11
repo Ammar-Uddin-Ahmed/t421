@@ -23,12 +23,10 @@
             @endif
         </section>
         <div class="hidden md:col-span-4 md:block">
-            <x-site.arch-art class="mx-auto aspect-[3/4] w-full max-w-[260px]">
-                <div class="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
-                    <x-logo-star variant="light" class="h-14 w-14" />
-                    <span class="h-px w-14 bg-gold" aria-hidden="true"></span>
-                    <p class="text-[14px] text-white/85"><bdi>{{ config('lisan.seller.name') }}</bdi></p>
-                </div>
+            <x-site.arch-art class="mx-auto w-full max-w-[300px]">
+                <x-logo-star variant="light" class="seal-logo" />
+                <span class="seal-rule" aria-hidden="true"></span>
+                <p class="seal-text"><bdi>{{ config('lisan.seller.name') }}</bdi></p>
             </x-site.arch-art>
         </div>
     </div>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\QuizKind;
 use App\Models\Concerns\HasLocalizedAttributes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,7 +17,17 @@ class Quiz extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['is_published' => 'boolean'];
+        return ['is_published' => 'boolean', 'kind' => QuizKind::class];
+    }
+
+    public function isExam(): bool
+    {
+        return $this->kind === QuizKind::Exam;
+    }
+
+    public function examSessions(): HasMany
+    {
+        return $this->hasMany(ExamSession::class);
     }
 
     public function lesson(): BelongsTo

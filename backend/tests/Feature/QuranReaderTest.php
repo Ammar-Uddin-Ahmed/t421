@@ -73,6 +73,24 @@ class QuranReaderTest extends TestCase
         $this->getJson("/api/v1/children/{$child->id}/progress")->assertOk()->assertJsonPath('data.ayat_read', 2);
     }
 
+    public function test_saving_twice_on_the_same_page_counts_each_ayah_once(): void
+    {
+        config(['lisan.features.quran_reader' => true]);
+        $this->seedAyat();
+        [, $child] = $this->family();
+        $url = "/api/v1/children/{$child->id}/reader/position";
+
+        $this->putJson($url, ['surah' => 1, 'ayah' => 2, 'ayah_from' => 1])->assertOk();
+        $this->putJson($url, ['surah' => 1, 'ayah' => 3, 'ayah_from' => 1])->assertOk();
+        $this->getJson("/api/v1/children/{$child->id}/progress")->assertJsonPath('data.ayat_read', 3);
+        $this->assertSame([[1, 2], [3, 3]], ChildProgressEvent::orderBy('id')->get()->map(fn ($e) => [$e->ayah_from, $e->ayah_to])->all());
+
+        // Going back only moves the place; nothing is counted again.
+        $this->putJson($url, ['surah' => 1, 'ayah' => 1, 'ayah_from' => 1])->assertOk()->assertJsonPath('data.ayah', 1);
+        $this->getJson("/api/v1/children/{$child->id}/progress")->assertJsonPath('data.ayat_read', 3);
+        $this->assertDatabaseCount('child_progress_events', 2);
+    }
+
     public function test_reading_needs_active_consent(): void
     {
         config(['lisan.features.quran_reader' => true]);

@@ -200,9 +200,25 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->hasMany(Enrollment::class);
     }
 
+    /** F-072: institutions whose portal this user can see. */
+    public function institutions(): BelongsToMany
+    {
+        return $this->belongsToMany(Institution::class)->withPivot('role')->withTimestamps();
+    }
+
     public function activeEnrollments(): HasMany
     {
         return $this->enrollments()->whereIn('status', [EnrollmentStatus::Active, EnrollmentStatus::Completed]);
+    }
+
+    public function quizAttempts(): HasMany
+    {
+        return $this->hasMany(QuizAttempt::class);
+    }
+
+    public function assignmentSubmissions(): HasMany
+    {
+        return $this->hasMany(AssignmentSubmission::class);
     }
 
     /** Cohorts this user teaches. */

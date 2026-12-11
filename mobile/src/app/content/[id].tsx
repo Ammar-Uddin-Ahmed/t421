@@ -71,7 +71,10 @@ function ContentScreen() {
       <Card style={{ gap: 4 }}>
         <Text weight="semibold">{t('content.reviewedBy')}</Text>
         {c.reviewed_by.map((r, i) => (
-          <Text key={i}>{[r.name, r.date].filter(Boolean).join(' · ')}</Text>
+          <View key={i} testID="content-reviewer">
+            <Text>{[r.name ?? t('content.verifiedScholar'), r.school, r.date].filter(Boolean).join(' · ')}</Text>
+            {r.qualifications ? <Text variant="sm" tone="muted">{r.qualifications}</Text> : null}
+          </View>
         ))}
       </Card>
       <Card style={{ gap: 4 }}>

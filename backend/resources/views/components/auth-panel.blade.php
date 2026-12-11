@@ -10,14 +10,12 @@
 {{-- Brand panel beside the auth forms (design v5): an arch with the site name, a two-tone line and real features.
      Pro: deep teal surface. Quran: ivory wash with an emerald arch. Hidden on small screens. --}}
 <aside {{ $attributes->class(['relative hidden overflow-hidden rounded-[36px] p-10 lg:flex lg:flex-col lg:justify-between xl:p-12', 'bg-ink-surface text-white' => ! $isQuran, 'wash-accent frame-gold text-ink' => $isQuran]) }}>
-    @unless ($isQuran)<x-star-pattern class="opacity-40" />@endunless
+    @unless ($isQuran)<x-star-pattern />@endunless
     <div class="relative flex justify-center">
-        <x-site.arch-art :tone="$isQuran ? 'accent' : 'soft'" @class(['aspect-[4/5] w-full max-w-[280px]', '!text-[var(--accent-x)]' => ! $isQuran])>
-            <div class="flex h-full flex-col items-center justify-center gap-4 p-8 pt-14 text-center">
-                <x-logo-star :variant="$isQuran ? 'light' : 'teal'" class="h-14 w-14" />
-                <p lang="ar" class="font-arabic text-[30px] font-semibold">{{ $arabicName }}</p>
-                <span class="h-px w-14 bg-gold" aria-hidden="true"></span>
-            </div>
+        <x-site.arch-art :tone="$isQuran ? 'accent' : 'ink'" :dark="! $isQuran" class="w-full max-w-[400px]">
+            <x-logo-star variant="light" class="seal-logo" />
+            <p lang="ar" class="seal-title font-arabic">{{ $arabicName }}</p>
+            <span class="seal-rule" aria-hidden="true"></span>
         </x-site.arch-art>
     </div>
     <div class="relative mt-10">

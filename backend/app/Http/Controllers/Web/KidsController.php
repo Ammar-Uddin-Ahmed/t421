@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Services\KidsService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/** Kids mode on both websites (F-117, F-010): the child home and the one-ayah-per-screen reader. Child accounts only. */
+class KidsController extends Controller
+{
+    public function __construct(private KidsService $kids) {}
+
+    public function home(Request $request): View
+    {
+        return view('kids.home', ['home' => $this->kids->home($request->user())]);
+    }
+
+    public function read(Request $request): View
+    {
+        abort_unless($this->kids->readerAvailable(), 404);
+        $data = $request->validate(['surah' => ['nullable', 'integer', 'between:1,114'], 'ayah' => ['nullable', 'integer', 'min:1']]);
+
+        return view('kids.read', ['ayah' => $this->kids->ayah($request->user(), $data['surah'] ?? null, $data['ayah'] ?? null)]);
+    }
+
+    /** Next or back: saves the new place, then shows it. */
+    public function move(Request $request): RedirectResponse
+    {
+        abort_unless($this->kids->readerAvailable(), 404);
+        $data = $request->validate(['surah' => ['required', 'integer', 'between:1,114'], 'ayah' => ['required', 'integer', 'min:1']]);
+        $this->kids->savePosition($request->user(), $data['surah'], $data['ayah']);
+
+        return redirect()->route('kids.read', ['surah' => $data['surah'], 'ayah' => $data['ayah']]);
+    }
+}

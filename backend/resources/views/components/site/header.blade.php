@@ -21,11 +21,16 @@
     }
     if ($user && $user->isParent()) {
         $links[] = ['label' => __('Parent portal'), 'href' => route('parent.home'), 'active' => request()->routeIs('parent.*')];
+    } elseif ($user && $user->isScholar()) {
+        $links[] = ['label' => __('Scholar portal'), 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard')];
     } elseif ($user && ! $user->isAdmin() && ! $user->isTutor()) {
         $links[] = ['label' => __('My learning'), 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard', 'learn.*')];
         $links[] = ['label' => __('Leaderboard'), 'href' => route('leaderboard'), 'active' => request()->routeIs('leaderboard')];
         if (! $user->isMinor() || app(\App\Services\Features::class)->enabled('chat_for_minors')) {
             $links[] = ['label' => __('Messages'), 'href' => route('chat'), 'active' => request()->routeIs('chat')];
+        }
+        if (! $user->isMinor() && app(\App\Services\Features::class)->enabled('expert_booking')) {
+            $links[] = ['label' => __('Experts'), 'href' => route('experts.index'), 'active' => request()->routeIs('experts.*', 'expert-bookings.*')];
         }
     }
 @endphp
@@ -62,7 +67,7 @@
 
         <div class="ms-auto flex items-center gap-2">
             @auth
-                @if (! $user->isAdmin() && ! $user->isTutor() && ! $user->isParent())
+                @if (! $user->isAdmin() && ! $user->isTutor() && ! $user->isParent() && ! $user->isScholar())
                     @php($headerStats = app(\App\Services\GamificationService::class)->summary($user))
                     {{-- a11y: the chips are visual; screen readers get the full sentence (accessible name matches what it says). --}}
                     <a href="{{ route('leaderboard') }}" class="hidden items-center gap-2 rounded-full no-underline sm:flex {{ $focus }}">
@@ -85,6 +90,8 @@
                         </div>
                         @if ($user->isParent())
                             <a href="{{ route('parent.home') }}" class="flex min-h-[44px] items-center rounded-xl px-3 text-sm no-underline hover:bg-sunk {{ $focus }}">{{ __('Parent portal') }}</a>
+                        @elseif ($user->isScholar())
+                            <a href="{{ route('dashboard') }}" class="flex min-h-[44px] items-center rounded-xl px-3 text-sm no-underline hover:bg-sunk {{ $focus }}">{{ __('Scholar portal') }}</a>
                         @else
                             <a href="{{ route('dashboard') }}" class="flex min-h-[44px] items-center rounded-xl px-3 text-sm no-underline hover:bg-sunk {{ $focus }}">{{ __('My learning') }}</a>
                             <a href="{{ route('account') }}" class="flex min-h-[44px] items-center rounded-xl px-3 text-sm no-underline hover:bg-sunk {{ $focus }}">{{ __('Account & invoices') }}</a>

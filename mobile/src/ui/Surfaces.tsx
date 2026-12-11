@@ -97,7 +97,7 @@ export function HeroPanel({
     <View style={[{ backgroundColor: bg, borderRadius: r.radius.hero, overflow: 'hidden', padding }, style]}>
       {grad ? <GradientFill /> : null}
       {grad ? <GlassSheen /> : null}
-      <StarPattern opacity={r.calm ? 0.1 : 0.08} />
+      <StarPattern />
       {skyline ? <Skyline /> : null}
       <View pointerEvents="none" style={{ position: 'absolute', top: 6, start: 6, end: 6, bottom: 6, borderRadius: Math.max(0, r.radius.hero - 6), borderWidth: 1, borderColor: r.frame }} />
       {children}

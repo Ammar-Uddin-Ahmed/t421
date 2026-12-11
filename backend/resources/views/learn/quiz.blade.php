@@ -22,7 +22,7 @@
         @if ($result)
             <section class="card-lift mt-10 overflow-hidden rounded-[32px] p-8 text-center" role="status">
                 <div @class(['arch-sm frame-gold relative mx-auto flex h-44 w-36 flex-col items-center justify-center overflow-hidden', 'wash-gold' => $result['passed'], 'bg-sunk' => ! $result['passed']])>
-                    <x-star-pattern class="opacity-50" />
+                    <x-star-pattern light />
                     <x-ui.icon :name="$result['passed'] ? 'trophy' : 'refresh'" class="relative h-9 w-9 {{ $result['passed'] ? 'text-gold-x' : 'text-ink2' }}" />
                     <span class="relative mt-2 text-[30px] font-semibold tabular-nums">{{ $result['score_percent'] }}%</span>
                 </div>
@@ -45,6 +45,15 @@
                             <x-ui.chip :tone="$r['is_correct'] ? 'ok' : 'bad'" :icon="$r['is_correct'] ? 'check' : 'x'">{{ $r['is_correct'] ? __('Correct') : __('Not correct') }} · {{ $i + 1 }}</x-ui.chip>
                             <p class="mt-3 font-semibold">{{ $question->tr('prompt') }}</p>
                             @unless ($r['is_correct'])
+                                <x-ui.radio-option
+                                    class="mt-2"
+                                    :name="'review-'.$question->id"
+                                    :value="$r['chosen_index']"
+                                    :label="__('Your answer: ').(collect($question->localizedOptions())->firstWhere('index', $r['chosen_index'])['text'] ?? __('No answer'))"
+                                    state="bad"
+                                    :stateLabel="__('Not correct')"
+                                    checked
+                                />
                                 <x-ui.radio-option class="mt-2" :name="'review-'.$question->id" :value="$r['correct_index']" :label="collect($question->localizedOptions())->firstWhere('index', $r['correct_index'])['text'] ?? ''" state="good" :stateLabel="__('Correct')" checked />
                             @endunless
                             @if ($r['explanation'])<p class="mt-1 text-[14px] text-ink2">{{ $r['explanation'] }}</p>@endif

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ScholarProfiles;
 
 use App\Enums\Madhhab;
+use App\Enums\UserRole;
 use App\Filament\Resources\ScholarProfiles\Pages\ListScholarProfiles;
 use App\Filament\Support\AdminNavigationGroup;
 use App\Models\ScholarProfile;
@@ -103,15 +104,24 @@ class ScholarProfileResource extends Resource
             ]);
     }
 
+    /** @return array<int, string> scholar accounts without a scholar profile yet, by full name */
+    public static function unregisteredScholarAccounts(): array
+    {
+        return User::query()->where('role', UserRole::Scholar)->whereDoesntHave('scholarProfile')
+            ->orderBy('name')->pluck('name', 'id')->all();
+    }
+
     /** Header action on the list page: register an appointed scholar (an existing account becomes a scholar account). */
     public static function registerAction(): Action
     {
         return Action::make('register')
             ->label(__('Register an appointed scholar'))
             ->schema([
-                Select::make('user_id')->label(__('Account (email)'))->required()->searchable()
-                    ->getSearchResultsUsing(fn (string $search): array => User::query()->where('email', 'like', "%{$search}%")->whereDoesntHave('scholarProfile')->limit(20)->pluck('email', 'id')->all())
-                    ->getOptionLabelUsing(fn ($value): ?string => User::query()->whereKey($value)->whereDoesntHave('scholarProfile')->value('email')),
+                // Only scholar accounts (made at /register/scholar) that are not registered yet; learners, parents and staff never appear.
+                Select::make('user_id')->label(__('Scholar account'))->required()
+                    ->options(fn (): array => static::unregisteredScholarAccounts())
+                    ->in(fn (): array => array_keys(static::unregisteredScholarAccounts()))
+                    ->helperText(__('Scholars create their account at /register/scholar first.')),
                 TextInput::make('display_name')->label(__('Name as published'))->required()->maxLength(150),
                 Select::make('madhhab')->label(__('School'))->options(Madhhab::class),
                 CheckboxList::make('specialisations')->label(__('Specialisations'))->options(static::specialisationOptions())->required(),

@@ -10,7 +10,7 @@
     {{-- Tutor cohort report (design v5): a dark band with the class title, a floating four-part figure strip overlapping it,
          then the learner table. Read-only: no export or nudge actions. --}}
     <section class="relative overflow-hidden bg-[var(--accent)] text-white">
-        <x-star-pattern class="opacity-40" />
+        <x-star-pattern />
         <div class="relative mx-auto flex max-w-[1200px] flex-wrap items-end gap-4 px-4 pb-28 pt-10 sm:px-8">
             <div class="min-w-0 flex-1 basis-80">
                 <p class="ornament ornament-start text-[12.5px] font-semibold uppercase tracking-[0.12em] !text-gold">{{ __('Teacher view') }}</p>

@@ -1,6 +1,6 @@
 /**
- * Expert live sessions parts (design v2, mobile-07 expert half). Filters and the expert card are plain-props components;
- * there is no expert data or booking backend yet, so the shipped screen shows an honest empty state and never renders Book.
+ * Expert session parts (design v2, mobile-07 expert half; F-110). The expert card and the empty state are used by the
+ * experts screens; the filter chips are kept for when experts carry accent and gender data (not collected yet).
  */
 import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -62,6 +62,8 @@ export function ExpertFilters({ value, onChange, accents = [] }: { value: Expert
 export type ExpertCardProps = {
   initials: string;
   name: string;
+  /** Shows the Verified mark. Pass it only when the expert's credentials were checked. */
+  verified?: boolean;
   /** One line, for example "Native Gulf speaker, Riyadh". Comes from data. */
   bio: string;
   rating?: number;
@@ -94,16 +96,20 @@ export function ExpertCard(p: ExpertCardProps) {
             <Text weight="semibold" style={{ fontSize: 17, lineHeight: 22 }}>
               {p.name}
             </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-              <Icon name="check" size={14} color={c.ok} />
-              <Text weight="semibold" color={c.ok} style={{ fontSize: 12.5, lineHeight: 16 }}>
-                {t('experts.verified')}
-              </Text>
-            </View>
+            {p.verified ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                <Icon name="check" size={14} color={c.ok} />
+                <Text weight="semibold" color={c.ok} style={{ fontSize: 12.5, lineHeight: 16 }}>
+                  {t('experts.verified')}
+                </Text>
+              </View>
+            ) : null}
           </View>
-          <Text variant="sm" tone="muted">
-            {p.bio}
-          </Text>
+          {p.bio ? (
+            <Text variant="sm" tone="muted">
+              {p.bio}
+            </Text>
+          ) : null}
         </View>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4 }}>
@@ -154,7 +160,7 @@ export function ExpertCard(p: ExpertCardProps) {
   );
 }
 
-/** Honest empty state: no expert data exists yet. */
+/** No expert has free times in this app right now. */
 export function ExpertsEmpty() {
   const { t } = useTranslation();
   return (

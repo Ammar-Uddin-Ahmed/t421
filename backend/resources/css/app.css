@@ -356,13 +356,206 @@
     }
 
     /*
-     * Eight-point star lattice: the logo star, outlined, tiled every 56px, white 1px stroke at 11% opacity.
-     * Put it on an absolutely positioned layer inside a teal, emerald or ink hero panel (see <x-star-pattern />).
+     * Option F ornament ("medallion and dome arch", docs/brand/art/make_ornament.py; assets in public/art). Inside a
+     * `relative overflow-hidden` panel (see <x-star-pattern />): a star-and-cross lattice with a soft gold glow, fading in towards
+     * the inline end, and a glowing gold medallion cropped at that end. In boxes narrower than 460px the medallion is centred.
+     * --light: deep gold for tinted and ivory grounds. --rise: the medallion rises from the bottom edge (covers).
+     * --corners: no lattice, one medallion in each bottom corner (open ivory heroes). The medallion turns once every
+     * three minutes unless the reader asks for reduced motion.
      */
     .star-pattern {
-        opacity: 0.11;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='white' stroke-width='0.7'%3E%3Cpath d='M8 8h24v24H8z'/%3E%3Cpath d='M20 3l17 17-17 17L3 20z'/%3E%3C/g%3E%3C/svg%3E");
-        background-size: 56px 56px;
+        pointer-events: none;
+        overflow: hidden;
+        container-type: size;
+    }
+    .star-pattern > span {
+        position: absolute;
+        display: block;
+        pointer-events: none;
+    }
+    .star-pattern .art-lattice {
+        inset: 0;
+        background: url('/art/lattice.svg') 0 0 / 72px 72px;
+        opacity: 0.34;
+        filter: drop-shadow(0 0 3px rgb(201 162 75 / 0.75));
+        mask-image: linear-gradient(to right, transparent 22%, #000 58%, #000 82%, transparent);
+    }
+    [dir='rtl'] .star-pattern .art-lattice {
+        mask-image: linear-gradient(to left, transparent 22%, #000 58%, #000 82%, transparent);
+    }
+    .star-pattern .art-medallion {
+        --m: min(108cqh, 56cqw);
+        width: var(--m);
+        height: var(--m);
+        top: calc(50% - var(--m) / 2);
+        inset-inline-end: calc(var(--m) * -0.4);
+        background: url('/art/medallion.svg') center / contain no-repeat;
+    }
+    .star-pattern .art-medallion--2,
+    .star-pattern .art-dome-line {
+        display: none;
+    }
+    @container (max-width: 460px) {
+        .star-pattern .art-medallion {
+            --m: max(104cqw, 86cqh);
+            inset-inline-end: calc(50% - var(--m) / 2);
+        }
+        .star-pattern .art-lattice {
+            opacity: 0.26;
+            mask-image: radial-gradient(closest-side, transparent 35%, #000);
+        }
+    }
+    .star-pattern--rise .art-medallion {
+        --m: max(96cqw, 150cqh);
+        top: calc(100% - var(--m) * 0.36);
+        inset-inline-end: calc(50% - var(--m) / 2);
+    }
+    .star-pattern--corners .art-lattice {
+        display: none;
+    }
+    .star-pattern--corners .art-medallion {
+        --m: min(70cqh, 42cqw);
+        top: auto;
+        bottom: calc(var(--m) * -0.45);
+        inset-inline-end: calc(var(--m) * -0.4);
+        opacity: 0.55;
+    }
+    .star-pattern--corners .art-medallion--2 {
+        display: block;
+        inset-inline-end: auto;
+        inset-inline-start: calc(var(--m) * -0.4);
+    }
+    .star-pattern--light .art-lattice {
+        background-image: url('/art/lattice-light.svg');
+        opacity: 0.22;
+        filter: none;
+    }
+    .star-pattern--light .art-medallion {
+        background-image: url('/art/medallion-light.svg');
+        opacity: 0.6;
+    }
+    .star-pattern--light.star-pattern--corners .art-medallion {
+        opacity: 0.4;
+    }
+    /*
+     * Brand seal (<x-site.arch-art>, "A · Seal"): the medallion with a clean disc in its centre, framed by a double gold ring.
+     * Square; everything inside is sized from the seal's own width (cqw), so one markup works from 240px to 420px.
+     */
+    .seal {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        container-type: inline-size;
+    }
+    .seal-art {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: url('/art/medallion-light.svg') center / contain no-repeat;
+    }
+    .seal--dark .seal-art {
+        background-image: url('/art/medallion.svg');
+    }
+    .seal-disc {
+        --disc: var(--accent);
+        box-sizing: border-box;
+        display: flex;
+        width: 58.4%;
+        aspect-ratio: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2.6cqw;
+        padding: 6.5cqw;
+        border-radius: 50%;
+        color: #fff;
+        text-align: center;
+        background: radial-gradient(circle at 50% 38%, color-mix(in oklab, var(--disc), #fff 9%), var(--disc) 72%);
+        box-shadow:
+            inset 0 0 0 2px var(--gold-l),
+            inset 0 0 0 1.6cqw var(--disc),
+            inset 0 0 0 calc(1.6cqw + 1px) var(--gold),
+            0 0 0 1px rgb(201 162 75 / 0.35),
+            0 0 4cqw rgb(201 162 75 / 0.45);
+    }
+    .seal--ink .seal-disc {
+        --disc: var(--ink-surface);
+    }
+    .seal-logo {
+        width: 11cqw;
+        height: 11cqw;
+        filter: drop-shadow(0 0 2.4cqw rgb(228 205 148 / 0.55));
+    }
+    .seal-icon {
+        width: 9cqw;
+        height: 9cqw;
+        color: var(--gold-l);
+        filter: drop-shadow(0 0 2cqw rgb(228 205 148 / 0.5));
+    }
+    .seal-title {
+        font-size: clamp(17px, 6.4cqw, 34px);
+        font-weight: 600;
+        line-height: 1.3;
+        text-shadow: 0 0 4cqw rgb(201 162 75 / 0.45);
+    }
+    .seal-code {
+        font-size: clamp(40px, 15cqw, 64px);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+    }
+    .seal-text {
+        font-size: clamp(12px, 3.6cqw, 15px);
+        line-height: 1.4;
+        color: rgb(255 255 255 / 0.85);
+    }
+    .seal-rule {
+        display: block;
+        flex: none;
+        width: 13cqw;
+        height: 1px;
+        background: var(--gold);
+    }
+    /* A band that holds a seal keeps only its lattice: the seal's medallion is the focal point. */
+    .star-pattern:has(~ * .seal) .art-medallion {
+        display: none;
+    }
+    /* Arches hold names and short labels: keep the medallion's bright centre from competing with them. */
+    :is(.arch, .arch-sm) > .star-pattern .art-medallion {
+        opacity: 0.55;
+    }
+    /* Inside a gold-framed arch the dome outline must sit above the art, so the pattern draws it. */
+    :is(.arch, .arch-sm).frame-gold > .star-pattern .art-dome-line {
+        display: block;
+        inset: 0;
+        background: url('/art/dome-line.svg') top center / 100% auto no-repeat;
+    }
+    /* The medallion on its own, placed by the page (the Pro hero's start column on wide screens). */
+    .art-medallion-solo {
+        display: block;
+        pointer-events: none;
+        background: url('/art/medallion.svg') center / contain no-repeat;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .art-medallion-solo,
+        .seal-art,
+        .star-pattern .art-medallion {
+            animation: art-turn 180s linear infinite;
+        }
+    }
+    @keyframes art-turn {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Double gold dome outline on its own, sized by the element (the line runs down to its bottom edge). */
+    .dome-frame {
+        background: url('/art/dome-line.svg') top center / 100% auto no-repeat;
         pointer-events: none;
     }
 
@@ -420,9 +613,6 @@
         box-shadow:
             inset 0 1px 0 rgb(255 255 255 / 0.28),
             var(--sh-hero);
-    }
-    .hero-gradient .star-pattern {
-        opacity: 0.07;
     }
     /* Glass sheen: a soft diagonal light across the top-start corner, under the content (the panel's children are positioned later). */
     .hero-gradient::before {
@@ -526,12 +716,23 @@
         display: none;
     }
 
-    /* Arch (mihrab) frame: rounded top, square-ish base. */
-    .arch {
-        border-radius: 999px 999px 28px 28px;
-    }
+    /*
+     * Arch (mihrab) frame, Option F: an onion dome cut by a mask (public/art/dome-mask.svg, sized by the width, so it suits frames
+     * taller than they are wide; wide covers use a rounded box with .dome-frame instead). With .frame-gold it also draws the double
+     * gold outline just inside the edge.
+     */
+    .arch,
     .arch-sm {
-        border-radius: 200px 200px 20px 20px;
+        border-radius: 0;
+        mask: url('/art/dome-mask.svg') top center / 100% auto no-repeat;
+    }
+    .arch.frame-gold,
+    .arch-sm.frame-gold {
+        box-shadow: none;
+        background-image: url('/art/dome-line.svg');
+        background-position: top center;
+        background-size: 100% auto;
+        background-repeat: no-repeat;
     }
 
     /* Soft accent wash for section backgrounds. */

@@ -79,6 +79,13 @@ function RootNavigator() {
         <Stack.Screen name="parent/add" options={{ title: t('parent.addChild') }} />
         <Stack.Screen name="parent/[id]" options={{ title: t('parent.childTitle') }} />
         <Stack.Screen name="parent/reader/[id]" options={{ title: t('parent.reader') }} />
+        <Stack.Screen name="experts/index" options={{ headerShown: false }} />
+        <Stack.Screen name="experts/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="kids/index" options={{ headerShown: false }} />
+        <Stack.Screen name="kids/read" options={{ headerShown: false }} />
+        <Stack.Screen name="offline/index" options={{ headerShown: false }} />
+        <Stack.Screen name="offline/[enrollmentId]/index" options={{ headerShown: false }} />
+        <Stack.Screen name="offline/[enrollmentId]/[lessonId]" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />

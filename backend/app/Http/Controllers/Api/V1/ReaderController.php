@@ -5,8 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\ChildProfile;
 use App\Models\ChildProgressEvent;
-use App\Models\ChildReadingPosition;
-use App\Models\QuranAyah;
+use App\Services\ChildReadingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -41,19 +40,10 @@ class ReaderController extends Controller
             return response()->json(['message' => __('A parent must give consent first.'), 'code' => 'consent_required'], 403);
         }
 
-        abort_unless(QuranAyah::query()->where('surah', $data['surah'])->where('ayah', $data['ayah'])->exists(), 422, __('That ayah does not exist.'));
+        $reading = app(ChildReadingService::class);
+        abort_unless($reading->ayahExists($data['surah'], $data['ayah']), 422, __('That ayah does not exist.'));
 
-        DB::transaction(function () use ($child, $data): void {
-            ChildReadingPosition::updateOrCreate(['child_profile_id' => $child->id], ['surah' => $data['surah'], 'ayah' => $data['ayah']]);
-            ChildProgressEvent::create([
-                'child_profile_id' => $child->id,
-                'type' => ChildProgressEvent::TYPE_QURAN_READ,
-                'surah' => $data['surah'],
-                'ayah_from' => $data['ayah_from'] ?? $data['ayah'],
-                'ayah_to' => $data['ayah'],
-                'occurred_at' => now(),
-            ]);
-        });
+        $reading->record($child, $data['surah'], $data['ayah'], $data['ayah_from'] ?? null);
 
         return $this->position($child->refresh());
     }

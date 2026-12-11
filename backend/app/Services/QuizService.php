@@ -12,7 +12,7 @@ class QuizService
 
     /**
      * @param  array<int|string, mixed>  $answers  question id => chosen option index
-     * @return array{score_percent: int, passed: bool, pass_percent: int, points_awarded: int, results: array<int, array<string, mixed>>, gamification: array<string, int>}
+     * @return array{attempt_id: int, score_percent: int, passed: bool, pass_percent: int, points_awarded: int, results: array<int, array<string, mixed>>, gamification: array<string, int>}
      */
     public function attempt(User $user, Quiz $quiz, array $answers): array
     {
@@ -34,7 +34,7 @@ class QuizService
         $score = (int) round($results->where('is_correct', true)->count() / $total * 100);
         $passed = $score >= $quiz->pass_percent;
 
-        $quiz->attempts()->create([
+        $attempt = $quiz->attempts()->create([
             'user_id' => $user->id,
             'score_percent' => $score,
             'passed' => $passed,
@@ -45,6 +45,7 @@ class QuizService
         $pointsAwarded = $passed ? $this->gamification->awardForQuiz($user, $quiz) : 0;
 
         return [
+            'attempt_id' => $attempt->id,
             'score_percent' => $score,
             'passed' => $passed,
             'pass_percent' => $quiz->pass_percent,

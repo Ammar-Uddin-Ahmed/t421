@@ -3,6 +3,7 @@ import { Modal, Pressable, ScrollView, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { Phrase } from "@/api/types";
+import { NORMAL_RATE, SLOW_RATE, usePhraseAudio } from "@/hooks/usePhraseAudio";
 import { features } from "@/lib/features";
 import { layout, useRiwaq, useTheme } from "@/theme";
 
@@ -29,42 +30,55 @@ function textDir(value: string): "rtl" | "ltr" {
   return ar > latin ? "rtl" : "ltr";
 }
 const isolate = (value: string) => `\u2068${value}\u2069`;
+const withNote = (label: string, note: string) => (note ? `${label}. ${note}` : label);
 const MAX_SHOWN = 3;
 
 /**
  * Round action (v2 board M03): 56px on the teal tint, or 92px gold with dark ink and a 10px gold-tint ring when `main`.
- * There is no audio library yet (expo-audio needs approval), so Listen and Slow are always disabled; the note under the row says so.
+ * Disabled (faded, no press) when there is no `onPress`: a phrase without a recording, or the voice-scoring shell.
  */
 function RoundAction({
   icon,
   label,
   main = false,
+  active = false,
+  onPress,
 }: {
   icon: "speaker" | "gauge" | "mic";
   label: string;
   main?: boolean;
+  active?: boolean;
+  onPress?: () => void;
 }) {
   const c = useTheme();
   const size = main ? 92 : 56;
+  const disabled = !onPress;
   return (
-    <View
-      accessible
+    <Pressable
       role="button"
       accessibilityLabel={label}
-      aria-disabled={true}
-      style={{
+      aria-disabled={disabled}
+      aria-pressed={onPress ? active : undefined}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({
         width: size,
         height: size,
         borderRadius: size / 2,
         backgroundColor: main ? c.gold : c.tealT,
-        boxShadow: main ? `0px 0px 0px 10px ${c.goldT}` : undefined,
+        boxShadow: main
+          ? `0px 0px 0px ${active ? 14 : 10}px ${c.goldT}`
+          : active
+            ? `0px 0px 0px 4px ${c.goldT}`
+            : undefined,
         alignItems: "center",
         justifyContent: "center",
-        opacity: 0.6,
-      }}
+        opacity: disabled ? 0.6 : 1,
+        transform: [{ scale: pressed ? 0.94 : 1 }],
+      })}
     >
       <Icon name={icon} size={main ? 36 : 24} color={main ? c.inkSurface : c.tealX} />
-    </View>
+    </Pressable>
   );
 }
 
@@ -286,7 +300,8 @@ function MoreAccentsSheet({
 
 /**
  * The "Say it" step (design mobile-03, listen-and-read). Plain props so it can be previewed with fixtures.
- * Audio playback is not wired (needs expo-audio), so Listen and Slow down are disabled with an honest note.
+ * Listen plays the phrase recording and Slow down plays it at the websites' slow rate; both are disabled, with a note,
+ * when the phrase has no recording.
  * "Hold to speak" exists only behind features.voice_scoring and is then a disabled shell (no recording behind it).
  */
 export function PhraseCard({
@@ -334,9 +349,19 @@ export function PhraseCard({
     ...(overflow ? [{ value: MORE, label: `+${rest.length}` }] : []),
   ];
   const isLast = step.current >= step.total;
-  const audioNote = phrase.audio_url
-    ? t("speaking.audioSoon")
-    : t("speaking.noAudio");
+  const audio = usePhraseAudio(phrase.audio_url);
+  const [rate, setRate] = useState(NORMAL_RATE);
+  const listen = (r: number) => {
+    setRate(r);
+    void audio.play(r);
+  };
+  const onListen = audio.available ? () => listen(NORMAL_RATE) : undefined;
+  const onSlow = audio.available ? () => listen(SLOW_RATE) : undefined;
+  const audioNote = !audio.available
+    ? t("speaking.noAudio")
+    : audio.error
+      ? t("speaking.audioError")
+      : "";
 
   return (
     <View style={{ gap: 14 }}>
@@ -477,17 +502,43 @@ export function PhraseCard({
       >
         {showSpeak ? (
           <>
-            <RoundAction icon="speaker" label={`${t("speaking.listen")}. ${audioNote}`} />
-            <RoundAction main icon="mic" label={`${t("play.holdToSpeak")}. ${audioNote}`} />
+            <RoundAction
+              icon="speaker"
+              label={withNote(t("speaking.listen"), audioNote)}
+              active={audio.playing && rate === NORMAL_RATE}
+              onPress={onListen}
+            />
+            <RoundAction main icon="mic" label={t("play.holdToSpeak")} />
           </>
         ) : (
-          <RoundAction main icon="speaker" label={`${t("speaking.listen")}. ${audioNote}`} />
+          <RoundAction
+            main
+            icon="speaker"
+            label={withNote(t("speaking.listen"), audioNote)}
+            active={audio.playing && rate === NORMAL_RATE}
+            onPress={onListen}
+          />
         )}
-        <RoundAction icon="gauge" label={`${t("speaking.slowDown")}. ${audioNote}`} />
+        <RoundAction
+          icon="gauge"
+          label={withNote(t("speaking.slowDown"), audioNote)}
+          active={audio.playing && rate === SLOW_RATE}
+          onPress={onSlow}
+        />
       </View>
-      <Text variant="sm" tone="muted" align="center" style={{ marginTop: 2 }}>
-        {showSpeak ? `${t("play.holdToSpeak")} · ${audioNote}` : audioNote}
-      </Text>
+      {showSpeak || audioNote ? (
+        <Text
+          variant="sm"
+          tone={audio.error ? "bad" : "muted"}
+          align="center"
+          role={audio.error ? "alert" : undefined}
+          style={{ marginTop: 2 }}
+        >
+          {showSpeak
+            ? [t("play.holdToSpeak"), audioNote].filter(Boolean).join(" · ")
+            : audioNote}
+        </Text>
+      ) : null}
 
       {phrase.tip && !tipsHidden ? (
         <PhraseTip tip={phrase.tip} onSkip={onSkipTips} />
