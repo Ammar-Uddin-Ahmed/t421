@@ -530,6 +530,7 @@ const ar: Shape<Resources> = {
     reported: 'شكرًا لك. سيراجع فريقنا هذه الإجابة.',
     askScholar: 'اسأل عالمًا',
     askScholarOffline: 'يُرجى سؤال عالم مؤهّل.',
+    thinking: 'يكتب إجابة…',
     messageBlocked: 'لم تُرسل هذه الرسالة.',
     personalDataRemoved: 'حُذفت البيانات الشخصية قبل أن يرى الذكاء الاصطناعي هذه الرسالة.',
     rateLimited: 'ترسل الرسائل بسرعة كبيرة. يُرجى الانتظار دقيقة.',

@@ -166,7 +166,12 @@ function Conversation({ id, onBack }: { id: number; onBack: () => void }) {
   const c = useTheme();
   const qc = useQueryClient();
   const key = ['ai-conversation', id];
-  const conversation = useQuery({ queryKey: key, queryFn: () => Api.aiConversation(id) });
+  // Replies are written by a queued job on the server: poll every 2.5 s while one is pending.
+  const conversation = useQuery({
+    queryKey: key,
+    queryFn: () => Api.aiConversation(id),
+    refetchInterval: (query) => (query.state.data?.waiting ? 2500 : false),
+  });
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -180,7 +185,7 @@ function Conversation({ id, onBack }: { id: number; onBack: () => void }) {
     try {
       const res = await Api.aiSend(id, body);
       setText('');
-      qc.setQueryData<AiConversationDetail>(key, (old) => (old ? { ...old, messages: [...old.messages, res.message, res.reply] } : old));
+      qc.setQueryData<AiConversationDetail>(key, (old) => (old ? { ...old, waiting: res.reply.pending, messages: [...old.messages, res.message, res.reply] } : old));
       await qc.invalidateQueries({ queryKey: ['ai-conversations'] });
     } catch (e) {
       setError(e instanceof ApiError && e.status === 429 ? t('ai.rateLimited') : e instanceof ApiError && !e.isNetwork ? (e.field('text') ?? e.message) : t('common.errorBody'));
@@ -212,7 +217,7 @@ function Conversation({ id, onBack }: { id: number; onBack: () => void }) {
       ? {
           id: m.id,
           from: 'ai',
-          text: m.text ?? '',
+          text: m.pending ? t('ai.thinking') : (m.text ?? ''),
           translation: m.translation ?? undefined,
           arabic: arabicMode && m.status === 'answered',
           extra: <AnswerExtra m={m} reported={reported.includes(m.id)} onReport={() => report(m.id)} />,
@@ -242,7 +247,7 @@ function Conversation({ id, onBack }: { id: number; onBack: () => void }) {
         value={text}
         onChangeText={setText}
         onSend={send}
-        sending={sending}
+        sending={sending || !!data?.waiting}
         placeholder={arabicMode ? t('ai.placeholderArabic') : t('ai.placeholderIslamic')}
       />
     </SafeAreaView>

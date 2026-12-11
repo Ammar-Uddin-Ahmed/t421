@@ -27,6 +27,8 @@ return [
     'reported' => 'Thank you. Our team will review this answer.',
     'ask_scholar' => 'Ask a scholar',
     'ask_scholar_offline' => 'Please ask a qualified scholar.',
+    'thinking' => 'Writing an answer…',
+    'refresh' => 'Refresh',
     'message_blocked' => 'This message was not sent.',
     'personal_data_removed' => 'Personal details were removed before the AI saw this message.',
     'empty_conversation' => 'Nothing here yet. Write the first message.',
@@ -63,6 +65,7 @@ return [
         'empty' => 'No words were heard. Please try again or type your reply.',
     ],
     'errors' => [
+        'pending' => 'Please wait for the answer to your last message.',
         'mode' => 'This kind of conversation is not available on this app.',
         'scenario' => 'Choose a scenario.',
         'report' => 'Only an AI answer can be reported.',

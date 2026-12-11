@@ -51,6 +51,7 @@ class AiTutorController extends Controller
     public function show(Request $request, AiConversation $conversation): JsonResponse
     {
         $this->authorizeOwner($request, $conversation);
+        $this->tutor->expireStale($conversation);
 
         return response()->json(['data' => $this->tutor->presentConversation($conversation->load('messages'), true)]);
     }
@@ -59,7 +60,7 @@ class AiTutorController extends Controller
     {
         $this->authorizeOwner($request, $conversation);
         $data = $request->validate(['text' => ['required', 'string', 'min:2', 'max:2000']]);
-        [$mine, $reply] = $this->tutor->send($conversation, $request->user(), $data['text']);
+        [$mine, $reply] = $this->tutor->send($conversation, $data['text']);
 
         return response()->json(['data' => [
             'message' => $this->tutor->presentMessage($mine),
@@ -89,7 +90,7 @@ class AiTutorController extends Controller
             return response()->json(['message' => __('ai.voice.empty'), 'errors' => ['audio' => [__('ai.voice.empty')]]], 422);
         }
 
-        [$mine, $reply] = $this->tutor->send($conversation, $request->user(), mb_substr($transcript, 0, 2000));
+        [$mine, $reply] = $this->tutor->send($conversation, mb_substr($transcript, 0, 2000));
 
         return response()->json(['data' => [
             'message' => $this->tutor->presentMessage($mine),

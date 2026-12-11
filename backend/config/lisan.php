@@ -117,6 +117,11 @@ return [
         // On a safety decline the API re-runs the request on a fallback model (models that support it only).
         'refusal_fallback' => (bool) env('LISAN_AI_REFUSAL_FALLBACK', true),
         'timeout_seconds' => (int) env('LISAN_AI_TIMEOUT', 60),
+        // Replies are written by the queued job App\Jobs\ProcessAiTutorMessage (null = the connection's default queue).
+        // A reply still pending after pending_expiry_seconds (no worker running, or the worker died) becomes the
+        // "unavailable" refusal, so the learner can send again. Keep it above the job timeout (3 x timeout_seconds + 30).
+        'queue' => env('LISAN_AI_QUEUE'),
+        'pending_expiry_seconds' => (int) env('LISAN_AI_PENDING_EXPIRY', 300),
         // Per purpose: effort (output_config.effort) and max_tokens.
         'purposes' => [
             'tutor' => ['effort' => env('LISAN_AI_TUTOR_EFFORT', 'medium'), 'max_tokens' => 16000],

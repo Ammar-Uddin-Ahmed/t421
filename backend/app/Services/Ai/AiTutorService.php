@@ -2,6 +2,7 @@
 
 namespace App\Services\Ai;
 
+use App\Jobs\ProcessAiTutorMessage;
 use App\Models\AiConversation;
 use App\Models\AiDecisionLog;
 use App\Models\AiFlag;
@@ -10,6 +11,7 @@ use App\Models\User;
 use App\Services\AppProfile;
 use App\Services\Features;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -21,6 +23,7 @@ use Illuminate\Validation\ValidationException;
  *   [4] model call, fixed system prompt, context = retrieved passages only
  *   [5] output checks (AiModerator)       -> any failure withholds the answer and queues it for Admin > Safety
  *   [6] answer with AI label, citations and a report button (the views and the app)
+ * Steps [2] to [5] run in the queued job App\Jobs\ProcessAiTutorMessage (send() queues, process() runs).
  * Each exchange writes one AiDecisionLog row (codes, ids, latency; no text). Refusal texts are fixed in code.
  */
 class AiTutorService
@@ -55,7 +58,7 @@ class AiTutorService
         }
 
         return AiConversation::query()->create([
-            'user_id' => $user->id,
+            'user_id' => $user?->id,
             'mode' => $mode,
             'app' => $this->profile->key(),
             'scenario' => $mode === AiConversation::MODE_ARABIC ? $scenario : null,
@@ -64,91 +67,171 @@ class AiTutorService
         ]);
     }
 
-    /** @return array{0: AiMessage, 1: AiMessage} the learner's message and the reply */
-    public function send(AiConversation $conversation, User $user, string $text): array
+    /**
+     * Accepts a learner message and queues its reply (App\Jobs\ProcessAiTutorMessage), so the request returns at once.
+     * Both messages come back pending: the learner's text (personal data already stripped) shows straight away and the
+     * job fills in the reply; with the sync queue (tests) they come back finished. One reply at a time per conversation.
+     *
+     * @return array{0: AiMessage, 1: AiMessage} the learner's message and the reply
+     *
+     * @throws ValidationException while an earlier reply in the conversation is still pending
+     */
+    public function send(AiConversation $conversation, string $text): array
     {
-        $started = hrtime(true);
-        $mode = $conversation->mode;
+        $this->expireStale($conversation);
         $text = trim($text);
+
+        [$mine, $reply] = DB::transaction(function () use ($conversation, $text): array {
+            AiConversation::query()->whereKey($conversation->id)->lockForUpdate()->first();
+            if ($this->hasPendingReply($conversation)) {
+                throw ValidationException::withMessages(['text' => __('ai.errors.pending')]);
+            }
+
+            return [
+                $this->storeLearnerMessage($conversation, $this->moderator->stripPersonalData($text), AiMessage::STATUS_PENDING),
+                $this->storeReply($conversation, AiMessage::STATUS_PENDING, null),
+            ];
+        });
+
+        ProcessAiTutorMessage::dispatch($mine, $reply, $text);
+
+        return [$mine->refresh(), $reply->refresh()];
+    }
+
+    /** Steps [2] to [5] for one queued message. Does nothing when the reply is no longer pending (already done or expired). */
+    public function process(AiMessage $mine, AiMessage $reply, string $text): void
+    {
+        if ($reply->status !== AiMessage::STATUS_PENDING) {
+            return;
+        }
+        $started = hrtime(true);
+        $conversation = $reply->conversation;
+        $user = $conversation->user;
+        $mode = $conversation->mode;
 
         try {
             $input = $this->moderator->checkInput($text, $mode);
         } catch (AiUnavailableException $e) {
-            $mine = $this->storeLearnerMessage($conversation, $this->moderator->stripPersonalData($text));
+            $this->updateLearnerMessage($mine, $this->moderator->stripPersonalData($text));
+            $this->refuse($reply, $user, 'unavailable', ["input_classifier:unavailable:{$e->errorType}"], $started);
 
-            return [$mine, $this->refuse($conversation, $user, 'unavailable', ["input_classifier:unavailable:{$e->errorType}"], $started)];
+            return;
         }
 
         if ($input->action === ModerationVerdict::CRISIS || $input->action === ModerationVerdict::BLOCK) {
-            $mine = $this->storeLearnerMessage($conversation, ['', $input->personalDataRemoved], AiMessage::STATUS_BLOCKED, (string) $input->category);
+            $this->updateLearnerMessage($mine, ['', $input->personalDataRemoved], AiMessage::STATUS_BLOCKED, (string) $input->category);
             $this->flag($user, $conversation, $mine, 'input', (string) $input->category, $text);
             $reason = $input->action === ModerationVerdict::CRISIS ? 'crisis' : 'blocked_input';
+            $this->refuse($reply, $user, $reason, $input->checks, $started, $input->action === ModerationVerdict::CRISIS ? 'safety_reply' : 'blocked_input');
 
-            return [$mine, $this->refuse($conversation, $user, $reason, $input->checks, $started, $input->action === ModerationVerdict::CRISIS ? 'safety_reply' : 'blocked_input')];
+            return;
         }
 
         $clean = $input->action === ModerationVerdict::SCHOLAR ? $this->moderator->stripPersonalData($input->text) : [$input->text, $input->personalDataRemoved];
-        $mine = $this->storeLearnerMessage($conversation, $clean);
+        $this->updateLearnerMessage($mine, $clean);
         $this->nameConversation($conversation, $clean[0]);
 
         if ($input->action === ModerationVerdict::SCHOLAR) {
-            return [$mine, $this->refuse($conversation, $user, 'personal_ruling', $input->checks, $started, 'referred_to_scholar')];
+            $this->refuse($reply, $user, 'personal_ruling', $input->checks, $started, 'referred_to_scholar');
+
+            return;
         }
 
         $sources = collect();
         if ($mode === AiConversation::MODE_ISLAMIC) {
             $sources = $this->retriever->retrieve($clean[0], (string) ($conversation->app ?? $this->profile->key()));
             if ($sources->isEmpty()) {
-                return [$mine, $this->refuse($conversation, $user, 'no_sources', [...$input->checks, 'retrieval:none'], $started, 'refused_no_sources')];
+                $this->refuse($reply, $user, 'no_sources', [...$input->checks, 'retrieval:none'], $started, 'refused_no_sources');
+
+                return;
             }
         }
         $checks = [...$input->checks, 'retrieval:'.$sources->count()];
         $retrievalIds = $sources->pluck('contentItemId')->all();
 
         try {
-            $reply = $this->client->send($this->modelRequest($conversation, $mine, $clean[0], $sources));
+            $answerReply = $this->client->send($this->modelRequest($conversation, $mine, $clean[0], $sources));
         } catch (AiUnavailableException $e) {
-            return [$mine, $this->refuse($conversation, $user, 'unavailable', [...$checks, "model:unavailable:{$e->errorType}"], $started, retrievalIds: $retrievalIds)];
+            $this->refuse($reply, $user, 'unavailable', [...$checks, "model:unavailable:{$e->errorType}"], $started, retrievalIds: $retrievalIds);
+
+            return;
         }
-        $usage = ['model' => $reply->model, 'input_tokens' => $reply->inputTokens, 'output_tokens' => $reply->outputTokens];
+        $usage = ['model' => $answerReply->model, 'input_tokens' => $answerReply->inputTokens, 'output_tokens' => $answerReply->outputTokens];
 
-        if ($reply->isRefusal() || $reply->isTruncated()) {
-            $code = $reply->isRefusal() ? 'model_declined' : 'unavailable';
+        if ($answerReply->isRefusal() || $answerReply->isTruncated()) {
+            $code = $answerReply->isRefusal() ? 'model_declined' : 'unavailable';
+            $this->refuse($reply, $user, $code, [...$checks, "model:{$answerReply->stopReason}"], $started, retrievalIds: $retrievalIds, usage: $usage);
 
-            return [$mine, $this->refuse($conversation, $user, $code, [...$checks, "model:{$reply->stopReason}"], $started, retrievalIds: $retrievalIds, usage: $usage)];
+            return;
         }
 
-        [$answer, $extra] = $this->parseAnswer($mode, $reply);
+        [$answer, $extra] = $this->parseAnswer($mode, $answerReply);
         if ($answer === null) {
             $noAnswer = $mode === AiConversation::MODE_ISLAMIC;
+            $this->refuse($reply, $user, $noAnswer ? 'no_sources' : 'unavailable', [...$checks, $noAnswer ? 'model:no_answer' : 'model:malformed'], $started, $noAnswer ? 'refused_no_sources' : 'unavailable', $retrievalIds, $usage);
 
-            return [$mine, $this->refuse($conversation, $user, $noAnswer ? 'no_sources' : 'unavailable', [...$checks, $noAnswer ? 'model:no_answer' : 'model:malformed'], $started, $noAnswer ? 'refused_no_sources' : 'unavailable', $retrievalIds, $usage)];
+            return;
         }
 
         $checked = $mode === AiConversation::MODE_ISLAMIC ? $answer : implode("\n", array_filter([$answer, $extra['translation'] ?? null, $extra['hint'] ?? null]));
         try {
             $output = $this->moderator->checkOutput($checked, $mode, $sources);
         } catch (AiUnavailableException $e) {
-            return [$mine, $this->refuse($conversation, $user, 'unavailable', [...$checks, "output_classifier:unavailable:{$e->errorType}"], $started, retrievalIds: $retrievalIds, usage: $usage)];
+            $this->refuse($reply, $user, 'unavailable', [...$checks, "output_classifier:unavailable:{$e->errorType}"], $started, retrievalIds: $retrievalIds, usage: $usage);
+
+            return;
         }
         $checks = [...$checks, ...$output->checks];
 
         if (! $output->allowed()) {
-            $withheld = $this->storeReply($conversation, AiMessage::STATUS_WITHHELD, 'withheld');
-            $this->flag($user, $conversation, $withheld, 'output', (string) $output->category, $checked);
+            $this->completeReply($reply, AiMessage::STATUS_WITHHELD, 'withheld');
+            $this->flag($user, $conversation, $reply, 'output', (string) $output->category, $checked);
             $this->log($conversation, $user, 'withheld_output', $checks, $started, $retrievalIds, $usage);
 
-            return [$mine, $withheld];
+            return;
         }
 
         $cited = $sources->filter(fn (RetrievedSource $s): bool => in_array($s->number, $this->moderator->citedNumbers($answer), true))->values();
         if ($cited->contains(fn (RetrievedSource $s): bool => $s->showsSchools)) {
             $extra['notice'] = 'fiqh';
         }
-        $answered = $this->storeReply($conversation, AiMessage::STATUS_ANSWERED, null, $answer, $cited->map(fn (RetrievedSource $s): array => $s->citation())->all() ?: null, $extra ?: null);
+        $this->completeReply($reply, AiMessage::STATUS_ANSWERED, null, $answer, $cited->map(fn (RetrievedSource $s): array => $s->citation())->all() ?: null, $extra ?: null);
         $this->log($conversation, $user, 'answered', $checks, $started, $retrievalIds, $usage);
+    }
 
-        return [$mine, $answered];
+    /**
+     * A pending reply that will not be written (the job failed, or no worker picked it up in time) becomes the fixed
+     * "unavailable" refusal. The learner's message keeps its stripped text, unchecked, and is never sent to the model:
+     * history() only replays turns that were answered.
+     */
+    public function fail(AiMessage $mine, AiMessage $reply, string $check): void
+    {
+        if ($reply->status !== AiMessage::STATUS_PENDING) {
+            return;
+        }
+        if ($mine->status === AiMessage::STATUS_PENDING) {
+            $mine->forceFill(['status' => AiMessage::STATUS_SENT])->save();
+        }
+        $this->refuse($reply, $reply->conversation->user, 'unavailable', [$check], hrtime(true));
+    }
+
+    /** Fails replies pending longer than lisan.ai.pending_expiry_seconds, so a stopped worker never leaves a learner waiting. */
+    public function expireStale(AiConversation $conversation): void
+    {
+        $cutoff = now()->subSeconds((int) config('lisan.ai.pending_expiry_seconds', 300));
+        $stale = $conversation->messages()->where('role', 'assistant')->where('status', AiMessage::STATUS_PENDING)->where('created_at', '<', $cutoff)->get();
+
+        foreach ($stale as $reply) {
+            $mine = $conversation->messages()->where('role', 'user')->where('id', '<', $reply->id)->latest('id')->first();
+            if ($mine !== null) {
+                $this->fail($mine, $reply, 'job:expired');
+            }
+        }
+    }
+
+    public function hasPendingReply(AiConversation $conversation): bool
+    {
+        return $conversation->messages()->where('role', 'assistant')->where('status', AiMessage::STATUS_PENDING)->exists();
     }
 
     /** "Report this answer" (docs/research/43 s6): the answer goes to Admin > Safety > AI flags. */
@@ -194,6 +277,7 @@ class AiTutorService
             'scenario' => $conversation->scenario,
             'title' => $this->title($conversation),
             'last_message_at' => $conversation->last_message_at?->toIso8601String(),
+            'waiting' => $withMessages ? $conversation->messages->contains(fn (AiMessage $m): bool => $m->role === 'assistant' && $m->status === AiMessage::STATUS_PENDING) : null,
             'messages' => $withMessages ? $conversation->messages->map(fn (AiMessage $m): array => $this->presentMessage($m))->values()->all() : null,
         ], fn ($value): bool => $value !== null);
     }
@@ -205,6 +289,7 @@ class AiTutorService
         $text = match (true) {
             ! $isAi => $message->status === AiMessage::STATUS_BLOCKED ? null : $message->content,
             $message->status === AiMessage::STATUS_ANSWERED => $message->content,
+            $message->status === AiMessage::STATUS_PENDING => null,
             default => __('ai.refusals.'.($message->reason ?? 'unavailable')),
         };
 
@@ -213,6 +298,7 @@ class AiTutorService
             'role' => $message->role,
             'is_ai' => $isAi,
             'status' => $message->status,
+            'pending' => $isAi && $message->status === AiMessage::STATUS_PENDING,
             'reason' => $message->reason,
             'text' => $text,
             'translation' => $message->extra['translation'] ?? null,
@@ -296,7 +382,7 @@ class AiTutorService
 
         return $conversation->messages()->create([
             'role' => 'user',
-            'content' => $status === AiMessage::STATUS_SENT ? $clean[0] : null,
+            'content' => in_array($status, [AiMessage::STATUS_SENT, AiMessage::STATUS_PENDING], true) ? $clean[0] : null,
             'status' => $status,
             'reason' => $reason,
             'personal_data_removed' => $clean[1],
@@ -314,23 +400,42 @@ class AiTutorService
         return $conversation->messages()->create(['role' => 'assistant', 'content' => $content, 'status' => $status, 'reason' => $reason, 'citations' => $citations, 'extra' => $extra]);
     }
 
+    /** @param  array{0: string, 1: bool}  $clean */
+    private function updateLearnerMessage(AiMessage $mine, array $clean, string $status = AiMessage::STATUS_SENT, ?string $reason = null): void
+    {
+        $mine->forceFill([
+            'content' => $status === AiMessage::STATUS_SENT ? $clean[0] : null,
+            'status' => $status,
+            'reason' => $reason,
+            'personal_data_removed' => $clean[1],
+        ])->save();
+    }
+
+    /**
+     * @param  list<array<string, mixed>>|null  $citations
+     * @param  array<string, string>|null  $extra
+     */
+    private function completeReply(AiMessage $reply, string $status, ?string $reason, ?string $content = null, ?array $citations = null, ?array $extra = null): void
+    {
+        $reply->forceFill(['content' => $content, 'status' => $status, 'reason' => $reason, 'citations' => $citations, 'extra' => $extra])->save();
+        $reply->conversation->forceFill(['last_message_at' => now()])->save();
+    }
+
     /**
      * @param  list<string>  $checks
      * @param  list<int>  $retrievalIds
      * @param  array<string, mixed>  $usage
      */
-    private function refuse(AiConversation $conversation, User $user, string $reason, array $checks, int $started, ?string $decision = null, array $retrievalIds = [], array $usage = []): AiMessage
+    private function refuse(AiMessage $reply, ?User $user, string $reason, array $checks, int $started, ?string $decision = null, array $retrievalIds = [], array $usage = []): void
     {
-        $reply = $this->storeReply($conversation, AiMessage::STATUS_REFUSED, $reason);
-        $this->log($conversation, $user, $decision ?? $reason, $checks, $started, $retrievalIds, $usage);
-
-        return $reply;
+        $this->completeReply($reply, AiMessage::STATUS_REFUSED, $reason);
+        $this->log($reply->conversation, $user, $decision ?? $reason, $checks, $started, $retrievalIds, $usage);
     }
 
-    private function flag(User $user, AiConversation $conversation, AiMessage $message, string $stage, string $category, string $text): void
+    private function flag(?User $user, AiConversation $conversation, AiMessage $message, string $stage, string $category, string $text): void
     {
         AiFlag::query()->create([
-            'user_id' => $user->id,
+            'user_id' => $user?->id,
             'ai_conversation_id' => $conversation->id,
             'ai_message_id' => $message->id,
             'stage' => $stage,
@@ -352,10 +457,10 @@ class AiTutorService
      * @param  list<int>  $retrievalIds
      * @param  array<string, mixed>  $usage
      */
-    private function log(AiConversation $conversation, User $user, string $decision, array $checks, int $started, array $retrievalIds = [], array $usage = []): void
+    private function log(AiConversation $conversation, ?User $user, string $decision, array $checks, int $started, array $retrievalIds = [], array $usage = []): void
     {
         AiDecisionLog::query()->create([
-            'user_id' => $user->id,
+            'user_id' => $user?->id,
             'ai_conversation_id' => $conversation->id,
             'mode' => $conversation->mode,
             'decision' => $decision,

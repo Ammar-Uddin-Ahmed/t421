@@ -27,7 +27,9 @@
                         <p class="mb-1 text-[12.5px] font-semibold uppercase tracking-[0.08em] text-ink2">
                             @if ($message['is_ai'])<span class="rounded-full bg-gold-t px-2 py-0.5 text-gold-x" data-testid="ai-label">{{ __('ai.label') }}</span>@else{{ __('ai.you') }}@endif
                         </p>
-                        @if ($message['text'] !== null)
+                        @if ($message['pending'])
+                            <p class="text-[15px] italic text-ink2" role="status" data-testid="ai-thinking">{{ __('ai.thinking') }}</p>
+                        @elseif ($message['text'] !== null)
                             <p class="whitespace-pre-line text-[15.5px] leading-[1.7]" dir="auto" @if ($message['is_ai'] && $conversation['mode'] === 'arabic') lang="ar" @endif>{{ $message['text'] }}</p>
                         @else
                             <p class="text-[14.5px] italic text-ink2">{{ __('ai.message_blocked') }}</p>
@@ -89,12 +91,21 @@
             @endforelse
         </ol>
 
-        <form method="POST" action="{{ route('ai-tutor.send', $conversation['id']) }}" class="mt-6 space-y-3">
-            @csrf
-            <label for="text" class="block text-[14px] font-semibold">{{ __('ai.your_message') }}</label>
-            <textarea id="text" name="text" required minlength="2" maxlength="2000" rows="3" dir="auto" placeholder="{{ __('ai.placeholder_'.$conversation['mode']) }}" class="w-full rounded-2xl border-0 bg-card px-4 py-3 text-[15px] shadow-[inset_0_0_0_1.5px_var(--line2)]">{{ old('text') }}</textarea>
-            @error('text')<p class="text-[13.5px] text-bad">{{ $message }}</p>@enderror
-            <button type="submit" class="btn-gold inline-flex min-h-[48px] items-center rounded-full px-6 text-[15px] font-semibold">{{ __('ai.send') }}</button>
-        </form>
+        @if ($conversation['waiting'])
+            {{-- The reply is written by a queued job: reload until it is in. Without JavaScript, the link does the same. --}}
+            <p class="mt-6 text-[14.5px] text-ink2" data-testid="ai-waiting">
+                {{ __('ai.thinking') }}
+                <a href="{{ route('ai-tutor.show', $conversation['id']) }}#latest" class="font-semibold">{{ __('ai.refresh') }}</a>
+            </p>
+            <script>setTimeout(() => window.location.replace(@js(route('ai-tutor.show', $conversation['id']).'#latest')), 2500);</script>
+        @else
+            <form method="POST" action="{{ route('ai-tutor.send', $conversation['id']) }}" class="mt-6 space-y-3">
+                @csrf
+                <label for="text" class="block text-[14px] font-semibold">{{ __('ai.your_message') }}</label>
+                <textarea id="text" name="text" required minlength="2" maxlength="2000" rows="3" dir="auto" placeholder="{{ __('ai.placeholder_'.$conversation['mode']) }}" class="w-full rounded-2xl border-0 bg-card px-4 py-3 text-[15px] shadow-[inset_0_0_0_1.5px_var(--line2)]">{{ old('text') }}</textarea>
+                @error('text')<p class="text-[13.5px] text-bad">{{ $message }}</p>@enderror
+                <button type="submit" class="btn-gold inline-flex min-h-[48px] items-center rounded-full px-6 text-[15px] font-semibold">{{ __('ai.send') }}</button>
+            </form>
+        @endif
     </div>
 </x-layouts.app>

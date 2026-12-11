@@ -43,6 +43,7 @@ class AiTutorController extends Controller
     public function show(Request $request, AiConversation $conversation): View
     {
         $this->authorizeOwner($request, $conversation);
+        $this->tutor->expireStale($conversation);
 
         return view('ai-tutor.show', ['conversation' => $this->tutor->presentConversation($conversation->load('messages'), true)]);
     }
@@ -51,7 +52,7 @@ class AiTutorController extends Controller
     {
         $this->authorizeOwner($request, $conversation);
         $data = $request->validate(['text' => ['required', 'string', 'min:2', 'max:2000']]);
-        $this->tutor->send($conversation, $request->user(), $data['text']);
+        $this->tutor->send($conversation, $data['text']);
 
         return redirect()->to(route('ai-tutor.show', $conversation).'#latest');
     }

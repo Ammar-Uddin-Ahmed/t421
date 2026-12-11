@@ -538,6 +538,7 @@ const ur: DeepPartial<Resources> = {
     reported: 'شکریہ۔ ہماری ٹیم اس جواب کا جائزہ لے گی۔',
     askScholar: 'کسی عالم سے پوچھیں',
     askScholarOffline: 'براہ کرم کسی مستند عالم سے پوچھیں۔',
+    thinking: 'جواب لکھا جا رہا ہے…',
     messageBlocked: 'یہ پیغام نہیں بھیجا گیا۔',
     personalDataRemoved: 'AI کے دیکھنے سے پہلے اس پیغام سے ذاتی تفصیلات ہٹا دی گئیں۔',
     rateLimited: 'آپ بہت تیزی سے پیغامات بھیج رہے ہیں۔ براہ کرم ایک منٹ انتظار کریں۔',

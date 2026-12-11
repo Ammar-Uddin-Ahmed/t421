@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class AiMessage extends Model
 {
+    /** Waiting for the queued job: a learner message not yet checked, or a reply not yet written. */
+    public const STATUS_PENDING = 'pending';
+
     public const STATUS_SENT = 'sent';
 
     public const STATUS_BLOCKED = 'blocked';

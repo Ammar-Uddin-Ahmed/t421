@@ -38,7 +38,7 @@ test('F-060: an adult opens the AI tutor from Me, gets a cited answer and delete
   await page.getByRole('button', { name: 'Send' }).click();
   expect((await sent).status()).toBe(201);
   await expect(page.getByText(`[1] E2E AI ITEM ${AI_TOPIC}`)).toBeVisible();
-  await expect(page.getByLabel('AI').first()).toBeVisible();
+  await expect(page.getByLabel('AI', { exact: true }).first()).toBeVisible();
 
   page.once('dialog', (d) => d.accept());
   await page.getByRole('button', { name: 'Delete', exact: true }).click();

@@ -600,7 +600,9 @@ export type AiChatMessage = {
   id: number;
   role: 'user' | 'assistant';
   is_ai: boolean;
-  status: 'sent' | 'blocked' | 'answered' | 'refused' | 'withheld';
+  status: 'pending' | 'sent' | 'blocked' | 'answered' | 'refused' | 'withheld';
+  /** The reply is still being written by the server's queued job: poll the conversation until it is not. */
+  pending: boolean;
   reason: string | null;
   text: string | null;
   translation: string | null;
@@ -613,7 +615,7 @@ export type AiChatMessage = {
   created_at: string | null;
 };
 export type AiConversationSummary = { id: number; mode: AiMode; scenario: string | null; title: string; last_message_at: string | null };
-export type AiConversationDetail = AiConversationSummary & { messages: AiChatMessage[] };
+export type AiConversationDetail = AiConversationSummary & { messages: AiChatMessage[]; waiting: boolean };
 
 /** F-115 one learner's analytics (own progress page, and a linked child for a parent). */
 export type LearnerAnalytics = {

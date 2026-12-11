@@ -6,6 +6,8 @@
  * 1. Finds the phone (not an emulator). A phone already paired for Wireless debugging is reconnected over mDNS.
  * 2. Forwards Metro (8081, 8082), the API (8421) and Reverb (8080) to it with `adb reverse`.
  * 3. Starts Metro for the app unless it is already running, then opens the app in Expo Go.
+ * 3b. Starts a backend queue worker (`php artisan queue:work`): AI tutor answers are written by a queued job, so without
+ *    a worker they never arrive. Two workers (phone:pro and phone:quran both open) are fine.
  * 4. Keeps running and puts the forwards back if they drop (a Wireless debugging reconnect clears them, and the app
  *    then shows "Can't reach the Lisan server"). Keep the window open while you use the app.
  *
@@ -95,6 +97,16 @@ function keepForwards(serial) {
   console.log('Watching the phone connection. Keep this window open while you use the app.');
 }
 
+function startQueueWorker() {
+  const backend = path.join(SCRIPTS_DIR, '..', '..', 'backend');
+  const worker = spawn('php', ['artisan', 'queue:work', '--sleep=1', '--tries=1'], { cwd: backend, stdio: ['ignore', 'inherit', 'inherit'] });
+  worker.on('error', (e) => console.error(`Could not start the queue worker (${e.message}); AI tutor answers will not arrive.`));
+  const stop = () => worker.kill();
+  process.on('exit', stop);
+  process.on('SIGINT', () => process.exit(0));
+  console.log('Started the backend queue worker (AI tutor answers).');
+}
+
 function openInExpoGo(serial) {
   adb(['-s', serial, 'shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', `exp://127.0.0.1:${app.port}`, 'host.exp.exponent']);
   console.log(`Opened ${app.name} in Expo Go on ${serial}. The first load takes 30-60 seconds.`);
@@ -116,6 +128,7 @@ function openInExpoGo(serial) {
 
   forward(serial);
   console.log(`Forwarded ports ${REVERSE_PORTS.join(', ')} to ${serial}.`);
+  startQueueWorker();
 
   if (await metroIsRunning(app.port)) {
     openInExpoGo(serial);

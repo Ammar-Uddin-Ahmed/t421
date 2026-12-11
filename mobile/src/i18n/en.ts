@@ -527,6 +527,7 @@ const en = {
     reported: 'Thank you. Our team will review this answer.',
     askScholar: 'Ask a scholar',
     askScholarOffline: 'Please ask a qualified scholar.',
+    thinking: 'Writing an answer…',
     messageBlocked: 'This message was not sent.',
     personalDataRemoved: 'Personal details were removed before the AI saw this message.',
     rateLimited: 'You are sending messages too fast. Please wait a minute.',

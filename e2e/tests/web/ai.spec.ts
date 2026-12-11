@@ -38,7 +38,7 @@ test('F-060: an adult gets a cited answer from published content, a refusal with
 
   page.once('dialog', (d) => d.accept());
   await page.getByTestId('ai-delete').click();
-  await expect(page.getByText('Conversation deleted.')).toBeVisible();
+  await expect(page.locator('#main').getByText('Conversation deleted.')).toBeVisible();
   await expect(page.getByTestId('ai-conversation')).toHaveCount(0);
 });
 
