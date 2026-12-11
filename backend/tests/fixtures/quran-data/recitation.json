@@ -1,0 +1,7 @@
+{
+  "edition": {"code": "test-reciter", "name": "PLACEHOLDER TEST RECITER"},
+  "rows": [
+    {"surah": 1, "ayah": 1, "url": "https://audio.example.test/placeholder/001001.mp3", "duration_ms": 4000},
+    {"surah": 1, "ayah": 2, "url": "https://audio.example.test/placeholder/001002.mp3", "duration_ms": 5000}
+  ]
+}

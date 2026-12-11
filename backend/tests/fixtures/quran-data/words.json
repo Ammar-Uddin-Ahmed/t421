@@ -1,0 +1,7 @@
+{
+  "edition": {"code": "test-words", "name": "PLACEHOLDER TEST WORD BY WORD", "language": "en"},
+  "rows": [
+    {"surah": 1, "ayah": 1, "position": 1, "text_ar": "PLACEHOLDER-AR-1", "meaning": "PLACEHOLDER MEANING 1", "root": "TST", "grammar": "PLACEHOLDER NOUN"},
+    {"surah": 1, "ayah": 1, "position": 2, "text_ar": "PLACEHOLDER-AR-2", "meaning": "PLACEHOLDER MEANING 2"}
+  ]
+}

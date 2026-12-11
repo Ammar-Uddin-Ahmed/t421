@@ -30,6 +30,9 @@ enum ContentArea: string implements HasLabel
     /** A verse picked for the verse of the day: a reference only (surah:ayah); the text always comes from the Tanzil import. */
     case VerseOfTheDay = 'verse_of_the_day';
 
+    /** A dua or dhikr (F-023), with a source citation per item (a Quran reference, or a hadith collection and number). */
+    case DuaAdhkar = 'dua_adhkar';
+
     public function getLabel(): string
     {
         return __(match ($this) {
@@ -50,6 +53,7 @@ enum ContentArea: string implements HasLabel
             self::Aqidah => 'Beliefs (aqidah)',
             self::Akhlaq => 'Character (akhlaq)',
             self::VerseOfTheDay => 'Verse of the day',
+            self::DuaAdhkar => 'Dua or dhikr',
         });
     }
 
@@ -77,7 +81,7 @@ enum ContentArea: string implements HasLabel
         return match ($this) {
             self::Translation, self::Tafsir, self::Hifz, self::VerseOfTheDay => 'quran',
             self::Recitation, self::Tajweed => 'tajweed',
-            self::Hadith => 'hadith',
+            self::Hadith, self::DuaAdhkar => 'hadith',
             self::Seerah, self::Khulafa, self::ProphetStory => 'seerah',
             self::Fiqh, self::Worship => 'fiqh',
             self::Aqidah, self::NewMuslim, self::KidsExplanation, self::Akhlaq => 'aqidah',

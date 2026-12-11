@@ -1,0 +1,7 @@
+{
+  "edition": {"code": "test-translation-bad", "name": "PLACEHOLDER BAD FILE", "language": "en"},
+  "rows": [
+    {"surah": 1, "ayah": 9, "text": "PLACEHOLDER: this ayah does not exist in the test data"},
+    {"surah": 1, "ayah": 1, "text": ""}
+  ]
+}

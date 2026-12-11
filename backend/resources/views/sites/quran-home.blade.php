@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('Lisan Quran')">
-    @php($courses = $track?->publishedCourses ?? collect())
+    @php($courses = $siteCourses ?? $track?->publishedCourses ?? collect())
     {{-- Lisan Quran home (design v5). Calm, centred hero with an emerald arch, floating stats, a numbered learning path,
          courses, a families section (parent account, consent, progress), FAQ and a closing band.
          No Quran text is typed on this page: verses may only come from the imported Tanzil data. --}}

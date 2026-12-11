@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ContentSources;
 
+use App\Enums\QuranDataKind;
 use App\Filament\Resources\ContentSources\Pages\ListContentSources;
 use App\Filament\Support\AdminNavigationGroup;
 use App\Models\AuditLog;
@@ -98,7 +99,7 @@ class ContentSourceResource extends Resource
         return Action::make('propose')
             ->label(__('Propose a source'))
             ->schema([
-                Select::make('kind')->label(__('Kind'))->required()->options(['quran_text' => __('Quran text'), 'translation' => __('Translation'), 'tafsir' => __('Tafsir'), 'hadith_collection' => __('Hadith collection'), 'recitation_audio' => __('Recitation audio'), 'book' => __('Book'), 'other' => __('Other')]),
+                Select::make('kind')->label(__('Kind'))->required()->options(['quran_text' => __('Quran text'), 'translation' => __('Translation'), 'tafsir' => __('Tafsir'), 'hadith_collection' => __('Hadith collection'), 'recitation_audio' => __('Recitation audio'), ...QuranDataKind::options(), 'book' => __('Book'), 'other' => __('Other')]),
                 TextInput::make('name')->label(__('Name'))->required()->maxLength(200),
                 TextInput::make('author')->label(__('Author, translator or reciter'))->maxLength(200),
                 TextInput::make('edition')->label(__('Edition or version'))->maxLength(120),
