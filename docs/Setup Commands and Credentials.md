@@ -37,6 +37,7 @@ All demo accounts use the password `password`.
 | student@lisan.test | Websites and mobile apps (an adult learner) |
 | tutor.omar@lisan.test | Tutor panel |
 | admin@lisan.test | Admin panel |
+| scholar1@lisan.test, scholar2@lisan.test | Scholar board panel. Password `Scholar-Test-2026!`. Made by hand through /register/scholar, not by the demo data, so `migrate:fresh --seed` removes them |
 
 ## Feature switches for testing
 
