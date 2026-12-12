@@ -15,6 +15,7 @@ use App\Filament\Scholar\Widgets\LatestQuestions;
 use App\Filament\Scholar\Widgets\ReviewActivityChart;
 use App\Filament\Scholar\Widgets\ScholarStatsOverview;
 use App\Filament\Scholar\Widgets\WaitingForReview;
+use App\Models\AuditLog;
 use App\Models\ContentItem;
 use App\Models\User;
 use App\Services\ContentReviewService;
@@ -22,6 +23,7 @@ use App\Services\ScholarService;
 use Database\Factories\UserFactory;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -91,6 +93,60 @@ class BoardScreensTest extends TestCase
 
         $this->assertTrue($account->fresh()->isScholar());
         $this->assertSame('pending', $account->fresh()->scholarProfile->verification_status);
+    }
+
+    public function test_an_admin_edits_a_registered_scholar_and_the_change_is_audited_with_its_reason(): void
+    {
+        $scholar = $this->scholar()->scholarProfile;
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs($this->admin);
+
+        Livewire::test(ListScholarProfiles::class)
+            ->assertSee(__('Beliefs and character'))
+            ->mountTableAction('edit', $scholar)
+            ->assertTableActionDataSet(['display_name' => $scholar->display_name, 'specialisations' => ['aqidah', 'fiqh']])
+            ->setTableActionData(['specialisations' => ['aqidah', 'fiqh', 'seerah']])
+            ->callMountedTableAction()
+            ->assertHasTableActionErrors(['reason']);
+        $this->assertSame(['aqidah', 'fiqh'], $scholar->fresh()->specialisations);
+
+        Livewire::test(ListScholarProfiles::class)
+            ->callTableAction('edit', $scholar, [
+                'specialisations' => ['aqidah', 'fiqh', 'seerah'], 'madhhab' => 'shafii', 'reason' => 'TEST: seerah ijazah checked, file in HR drive',
+            ])
+            ->assertHasNoTableActionErrors()
+            ->assertNotified(__('Saved and recorded in the audit log.'));
+
+        $scholar->refresh();
+        $this->assertSame(['aqidah', 'fiqh', 'seerah'], $scholar->specialisations);
+        $this->assertSame(Madhhab::Shafii, $scholar->madhhab);
+        $this->assertSame('verified', $scholar->verification_status, 'Editing details does not undo the identity check.');
+        $log = AuditLog::query()->where('action', 'scholar.updated')->sole();
+        $this->assertSame($this->admin->id, $log->actor_id);
+        $this->assertSame('TEST: seerah ijazah checked, file in HR drive', $log->details['reason']);
+        $this->assertSame(['from' => ['aqidah', 'fiqh'], 'to' => ['aqidah', 'fiqh', 'seerah']], $log->details['changes']['specialisations']);
+        $this->assertSame(['from' => 'hanafi', 'to' => 'shafii'], $log->details['changes']['madhhab']);
+        $this->assertArrayNotHasKey('display_name', $log->details['changes']);
+    }
+
+    public function test_only_an_admin_can_change_a_scholars_details_and_a_scholar_keeps_at_least_one_specialisation(): void
+    {
+        $scholar = $this->scholar()->scholarProfile;
+
+        try {
+            app(ScholarService::class)->update($scholar, ['specialisations' => ['quran']], User::factory()->tutor()->create(), 'TEST reason');
+            $this->fail('A tutor changed a scholar.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('admin', $e->errors());
+        }
+        try {
+            app(ScholarService::class)->update($scholar, ['specialisations' => []], $this->admin, 'TEST reason');
+            $this->fail('A scholar was left with no specialisation.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('specialisations', $e->errors());
+        }
+        $this->assertSame(['aqidah', 'fiqh'], $scholar->fresh()->specialisations);
+        $this->assertSame(0, AuditLog::query()->where('action', 'scholar.updated')->count());
     }
 
     public function test_the_scholar_portal_is_for_verified_scholars_only_and_a_scholar_can_approve_there(): void

@@ -18,6 +18,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Component;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -70,7 +71,8 @@ class ScholarProfileResource extends Resource
                 TextColumn::make('display_name')->label(__('Name'))->searchable(),
                 TextColumn::make('user.email')->label(__('Email'))->searchable(),
                 TextColumn::make('madhhab')->label(__('School'))->badge()->placeholder('—'),
-                TextColumn::make('specialisations')->label(__('Specialisations'))->badge(),
+                TextColumn::make('specialisations')->label(__('Specialisations'))->badge()
+                    ->formatStateUsing(fn (string $state): string => static::specialisationOptions()[$state] ?? $state),
                 TextColumn::make('board_role')->label(__('Board'))->placeholder('—'),
                 TextColumn::make('verification_status')->label(__('Check'))->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -79,6 +81,24 @@ class ScholarProfileResource extends Resource
                 IconColumn::make('publish_profile')->label(__('Published'))->boolean(),
             ])
             ->recordActions([
+                Action::make('edit')
+                    ->label(__('Edit'))
+                    ->icon(Heroicon::OutlinedPencilSquare)
+                    ->modalHeading(fn (ScholarProfile $record): string => __('Edit :name', ['name' => $record->display_name]))
+                    ->fillForm(fn (ScholarProfile $record): array => [
+                        ...$record->only(['display_name', 'madhhab', 'specialisations', 'qualifications', 'institution', 'board_role', 'publish_profile']),
+                    ])
+                    ->schema([
+                        ...static::profileFields(),
+                        Textarea::make('reason')->label(__('Reason for the change'))
+                            ->helperText(__('Recorded in the audit log. For a new specialisation, say how the qualification was confirmed.'))
+                            ->required()->minLength(5)->maxLength(1000),
+                    ])
+                    ->action(function (ScholarProfile $record, array $data): void {
+                        $reason = (string) $data['reason'];
+                        unset($data['reason']);
+                        static::run(fn () => app(ScholarService::class)->update($record, $data, auth()->user(), $reason));
+                    }),
                 Action::make('verify')
                     ->label(__('Verify'))
                     ->color('success')
@@ -104,6 +124,20 @@ class ScholarProfileResource extends Resource
             ]);
     }
 
+    /** @return array<int, Component> the scholar's details, shared by Register and Edit */
+    public static function profileFields(): array
+    {
+        return [
+            TextInput::make('display_name')->label(__('Name as published'))->required()->maxLength(150),
+            Select::make('madhhab')->label(__('School'))->options(Madhhab::class),
+            CheckboxList::make('specialisations')->label(__('Specialisations'))->options(static::specialisationOptions())->required(),
+            Textarea::make('qualifications')->label(__('Qualifications'))->required()->maxLength(3000),
+            TextInput::make('institution')->label(__('Institution'))->maxLength(200),
+            Select::make('board_role')->label(__('Board role'))->options(['member' => __('Board member'), 'chair' => __('Independent chair')]),
+            Toggle::make('publish_profile')->label(__('Publish name and qualifications on the websites')),
+        ];
+    }
+
     /** @return array<int, string> scholar accounts without a scholar profile yet, by full name */
     public static function unregisteredScholarAccounts(): array
     {
@@ -122,13 +156,7 @@ class ScholarProfileResource extends Resource
                     ->options(fn (): array => static::unregisteredScholarAccounts())
                     ->in(fn (): array => array_keys(static::unregisteredScholarAccounts()))
                     ->helperText(__('Scholars create their account at /register/scholar first.')),
-                TextInput::make('display_name')->label(__('Name as published'))->required()->maxLength(150),
-                Select::make('madhhab')->label(__('School'))->options(Madhhab::class),
-                CheckboxList::make('specialisations')->label(__('Specialisations'))->options(static::specialisationOptions())->required(),
-                Textarea::make('qualifications')->label(__('Qualifications'))->required()->maxLength(3000),
-                TextInput::make('institution')->label(__('Institution'))->maxLength(200),
-                Select::make('board_role')->label(__('Board role'))->options(['member' => __('Board member'), 'chair' => __('Independent chair')]),
-                Toggle::make('publish_profile')->label(__('Publish name and qualifications on the websites')),
+                ...static::profileFields(),
             ])
             ->action(function (array $data): void {
                 $user = User::query()->findOrFail($data['user_id']);

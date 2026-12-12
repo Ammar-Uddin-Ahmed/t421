@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\ScholarProfile;
 use App\Models\ScholarQuestion;
 use App\Models\User;
+use BackedEnum;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -29,6 +30,49 @@ class ScholarService
 
             return $scholar;
         });
+    }
+
+    /**
+     * Change a registered scholar's details (name, school, specialisations, qualifications, board role, publishing). The
+     * reason and every changed field, old and new, go in the audit log. The verification status stays as it is: the
+     * identity check does not change, and the reason should say how any new specialisation was confirmed.
+     *
+     * @param  array<string, mixed>  $profile
+     */
+    public function update(ScholarProfile $scholar, array $profile, User $admin, string $reason): ScholarProfile
+    {
+        $this->assertAdmin($admin);
+        if (mb_strlen(trim($reason)) < 5) {
+            throw ValidationException::withMessages(['reason' => __('Say why the details are changing.')]);
+        }
+        if (array_key_exists('specialisations', $profile) && array_values(array_filter((array) $profile['specialisations'])) === []) {
+            throw ValidationException::withMessages(['specialisations' => __('Choose at least one specialisation.')]);
+        }
+
+        $editable = ['display_name', 'madhhab', 'specialisations', 'qualifications', 'institution', 'board_role', 'publish_profile'];
+
+        return DB::transaction(function () use ($scholar, $profile, $admin, $reason, $editable): ScholarProfile {
+            $before = collect($editable)->mapWithKeys(fn (string $field): array => [$field => $this->auditValue($scholar->{$field})])->all();
+            $scholar->fill(array_intersect_key($profile, array_flip($editable)))->save();
+            $after = collect($editable)->mapWithKeys(fn (string $field): array => [$field => $this->auditValue($scholar->{$field})])->all();
+
+            $changes = collect($editable)
+                ->filter(fn (string $field): bool => $before[$field] !== $after[$field])
+                ->mapWithKeys(fn (string $field): array => [$field => ['from' => $before[$field], 'to' => $after[$field]]])
+                ->all();
+            AuditLog::record($admin, 'scholar.updated', $scholar, ['reason' => trim($reason), 'changes' => $changes]);
+
+            return $scholar;
+        });
+    }
+
+    private function auditValue(mixed $value): mixed
+    {
+        return match (true) {
+            $value instanceof BackedEnum => $value->value,
+            is_array($value) => collect($value)->sort()->values()->all(),
+            default => $value,
+        };
     }
 
     /** Record the identity and qualification check. The evidence location is required; the documents stay off-system. */
