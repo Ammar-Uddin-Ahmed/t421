@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ContentItems\Pages;
 
+use App\Filament\Resources\ContentImports\ContentImportResource;
 use App\Filament\Resources\ContentItems\ContentItemResource;
 use Filament\Resources\Pages\ListRecords;
 
@@ -11,6 +12,6 @@ class ListContentItems extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [ContentItemResource::draftWithAiAction(), ContentItemResource::createAction()];
+        return [ContentImportResource::importAction(), ContentItemResource::draftWithAiAction(), ContentItemResource::createAction()];
     }
 }

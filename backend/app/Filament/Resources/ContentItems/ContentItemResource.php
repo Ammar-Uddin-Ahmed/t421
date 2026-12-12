@@ -8,6 +8,7 @@ use App\Enums\Madhhab;
 use App\Filament\Resources\ContentItems\Pages\ListContentItems;
 use App\Filament\Support\AdminNavigationGroup;
 use App\Filament\Support\AiDraftEntries;
+use App\Models\ContentDraftRequest;
 use App\Models\ContentItem;
 use App\Models\ContentSource;
 use App\Services\Ai\ContentDrafter;
@@ -27,6 +28,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
@@ -186,28 +188,53 @@ class ContentItemResource extends Resource
             ->modalSubmitActionLabel(__('ai_drafts.start'))
             ->disabled(fn (): bool => ! $drafter->isAvailable())
             ->tooltip(fn (): ?string => $drafter->isAvailable() ? null : __('ai_drafts.unavailable'))
-            ->schema([
-                Select::make('kind')->label(__('ai_drafts.kind'))->options(__('ai_drafts.kinds'))->default('explanation')->required(),
-                Select::make('area')->label(__('ai_drafts.area'))
-                    ->options(collect(ContentDrafter::AREAS)->mapWithKeys(fn (ContentArea $area): array => [$area->value => $area->getLabel()])->all())
-                    ->required(),
-                TextInput::make('topic')->label(__('ai_drafts.topic'))->helperText(__('ai_drafts.topic_help'))->required()->maxLength(200),
-                Select::make('based_on')->label(__('ai_drafts.based_on'))->helperText(__('ai_drafts.based_on_help'))
-                    ->multiple()->searchable()->options(fn (): array => $drafter->sourceOptions())->required(),
-                Toggle::make('one_per_text')->label(__('ai_drafts.one_per_text'))->helperText(__('ai_drafts.one_per_text_help')),
-                Select::make('audience')->label(__('ai_drafts.audience'))->options(['all' => __('Everyone'), 'kids' => __('Children'), 'teens' => __('Teenagers'), 'adults' => __('Adults')])->default('all')->required(),
-                Select::make('app')->label(__('ai_drafts.app'))->options(['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')])->placeholder(__('Both apps')),
-                CheckboxList::make('languages')->label(__('ai_drafts.languages'))
-                    ->options(['en' => 'English', 'ar' => 'العربية', 'ur' => 'اردو'])->default(['en'])->columns(3)->required(),
-            ])
-            ->action(function (array $data) use ($drafter): void {
-                try {
-                    $requests = $drafter->request(auth()->user(), $data, (bool) ($data['one_per_text'] ?? false));
-                    Notification::make()->success()->title(__('ai_drafts.queued', ['count' => $requests->count()]))->send();
-                } catch (ValidationException $e) {
-                    Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
-                }
-            });
+            ->schema(static::draftSchema())
+            ->action(fn (array $data) => static::startDraft($data));
+    }
+
+    /**
+     * The Draft with AI form, shared with the gap report (which fills in the topic from a learner's question).
+     *
+     * @return array<int, Component>
+     */
+    public static function draftSchema(): array
+    {
+        $drafter = app(ContentDrafter::class);
+
+        return [
+            Select::make('kind')->label(__('ai_drafts.kind'))->options(__('ai_drafts.kinds'))->default('explanation')->required(),
+            Select::make('area')->label(__('ai_drafts.area'))
+                ->options(collect(ContentDrafter::AREAS)->mapWithKeys(fn (ContentArea $area): array => [$area->value => $area->getLabel()])->all())
+                ->required(),
+            TextInput::make('topic')->label(__('ai_drafts.topic'))->helperText(__('ai_drafts.topic_help'))->required()->maxLength(200),
+            Select::make('based_on')->label(__('ai_drafts.based_on'))->helperText(__('ai_drafts.based_on_help'))
+                ->multiple()->searchable()->options(fn (): array => $drafter->sourceOptions())->required(),
+            Toggle::make('one_per_text')->label(__('ai_drafts.one_per_text'))->helperText(__('ai_drafts.one_per_text_help')),
+            Select::make('audience')->label(__('ai_drafts.audience'))->options(['all' => __('Everyone'), 'kids' => __('Children'), 'teens' => __('Teenagers'), 'adults' => __('Adults')])->default('all')->required(),
+            Select::make('app')->label(__('ai_drafts.app'))->options(['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')])->placeholder(__('Both apps')),
+            CheckboxList::make('languages')->label(__('ai_drafts.languages'))
+                ->options(['en' => 'English', 'ar' => 'العربية', 'ur' => 'اردو'])->default(['en'])->columns(3)->required(),
+        ];
+    }
+
+    /**
+     * Queue the drafts and tell the admin; null (with an error shown) when the request is refused.
+     *
+     * @param  array<string, mixed>  $data
+     * @return Collection<int, ContentDraftRequest>|null
+     */
+    public static function startDraft(array $data): ?Collection
+    {
+        try {
+            $requests = app(ContentDrafter::class)->request(auth()->user(), $data, (bool) ($data['one_per_text'] ?? false));
+            Notification::make()->success()->title(__('ai_drafts.queued', ['count' => $requests->count()]))->send();
+
+            return $requests;
+        } catch (ValidationException $e) {
+            Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
+
+            return null;
+        }
     }
 
     public static function createAction(): Action

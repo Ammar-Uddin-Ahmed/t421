@@ -76,6 +76,8 @@ For a click-by-click version on both websites and both apps, see [Walkthrough - 
 | Quran study | Qaida, makharij, memorisation tracker, spaced review | These work now |
 | Quran texts | Reader, translations, tafsir, audio | **Empty**, as expected until licensed data is imported |
 | Draft with AI | Admin > Religious content > Draft with AI. Choose Character (akhlaq), a topic, and a published item to base it on | A draft labelled "AI draft" within seconds, with its AI checks; Admin > AI draft requests shows it as Drafted. Send it for review, and two scholars with the area's specialisation approve it in the scholar panel |
+| Hadith import | Admin > Content Sources: a hadith collection with board approval and confirmed licence. Then Religious content > Import hadith, upload a CSV (columns: reference, grade, grading_authority, text_ar and/or text_en; optional title_en, title_ar, text_ur) | Admin > Hadith imports shows rows added, already imported and with problems; each hadith is in the scholars' review queue |
+| Gap report | As a learner, ask the AI tutor something no published item covers | Admin > Unanswered questions lists it (no learner name), with a count if asked again; Draft with AI opens with the question as the topic |
 | LMS | Teacher ratings, missions, prerequisites (locked lessons), analytics, lesson player | Each shows on its page |
 | Urdu | Add `?lang=ur` to any page | Urdu text, right to left |
 | Child rules | Make a child account; try the AI tutor and voice | Refused |

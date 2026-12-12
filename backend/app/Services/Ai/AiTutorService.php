@@ -9,6 +9,7 @@ use App\Models\AiFlag;
 use App\Models\AiMessage;
 use App\Models\User;
 use App\Services\AppProfile;
+use App\Services\ContentGaps;
 use App\Services\Features;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +40,7 @@ class AiTutorService
         private SmallTalk $smallTalk,
         private Features $features,
         private AppProfile $profile,
+        private ContentGaps $gaps,
     ) {}
 
     /** Islamic teacher on both apps (F-060); Arabic roleplay on Lisan Pro and the combined site (F-037). @return list<string> */
@@ -150,6 +152,7 @@ class AiTutorService
 
                     return;
                 }
+                $this->gaps->record($clean[0], $conversation->app);
                 $this->refuse($reply, $user, 'no_sources', [...$input->checks, 'retrieval:none'], $started, 'refused_no_sources', extra: ['topics' => $topics]);
 
                 return;
@@ -177,6 +180,9 @@ class AiTutorService
         [$answer, $extra] = $this->parseAnswer($mode, $answerReply);
         if ($answer === null) {
             $noAnswer = $mode === AiConversation::MODE_ISLAMIC;
+            if ($noAnswer) {
+                $this->gaps->record($clean[0], $conversation->app);
+            }
             $this->refuse($reply, $user, $noAnswer ? 'no_sources' : 'unavailable', [...$checks, $noAnswer ? 'model:no_answer' : 'model:malformed'], $started, $noAnswer ? 'refused_no_sources' : 'unavailable', $retrievalIds, $usage);
 
             return;

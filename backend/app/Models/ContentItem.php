@@ -18,7 +18,7 @@ class ContentItem extends Model
     /** Mirrors the column defaults so a new item is complete without a refresh. */
     protected $attributes = ['status' => 'draft', 'version' => 1, 'audience' => 'all', 'depicts' => 'none', 'is_demo' => false];
 
-    protected $guarded = ['id', 'status', 'version', 'published_by', 'published_at', 'submitted_at', 'withdrawn_at', 'withdrawn_reason', 'ai_draft', 'ai_checks'];
+    protected $guarded = ['id', 'status', 'version', 'published_by', 'published_at', 'submitted_at', 'withdrawn_at', 'withdrawn_reason', 'ai_draft', 'ai_checks', 'content_import_id'];
 
     protected function casts(): array
     {
