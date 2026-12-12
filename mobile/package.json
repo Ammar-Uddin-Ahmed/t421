@@ -58,6 +58,8 @@
     "start:quran": "node scripts/variant.cjs quran start --localhost --port 8082",
     "adb:pro": "npm run adb:reverse && npm run start:pro",
     "adb:quran": "npm run adb:reverse && npm run start:quran",
+    "phone:pro": "node scripts/phone.cjs pro",
+    "phone:quran": "node scripts/phone.cjs quran",
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
