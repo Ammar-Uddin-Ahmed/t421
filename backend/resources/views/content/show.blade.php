@@ -19,9 +19,9 @@
             @if ($item['source'])
                 <div class="rounded-2xl border border-line p-5">
                     <h2 class="text-[15px] font-semibold">{{ __('Source') }}</h2>
-                    <p class="mt-1 text-[14.5px]">{{ $item['source']['name'] }} @if ($item['source']['edition']) · {{ $item['source']['edition'] }} @endif @if ($item['source']['reference']) · {{ $item['source']['reference'] }} @endif</p>
-                    <p class="mt-1 text-[13.5px] text-ink2">{{ $item['source']['attribution'] }}</p>
-                    @if ($item['hadith'])<p class="mt-2 text-[14px]">{{ __('Grade') }}: <strong>{{ $item['hadith']['grade'] }}</strong> ({{ $item['hadith']['grading_authority'] }})</p>@endif
+                    <p class="mt-1 text-[14.5px]" dir="auto">{{ $item['source']['name'] }} @if ($item['source']['edition']) · {{ $item['source']['edition'] }} @endif @if ($item['source']['reference']) · {{ $item['source']['reference'] }} @endif</p>
+                    <p class="mt-1 text-[13.5px] text-ink2" dir="auto">{{ $item['source']['attribution'] }}</p>
+                    @if ($item['hadith'])<p class="mt-2 text-[14px]">{{ __('Grade') }}: <bdi><strong>{{ $item['hadith']['grade'] }}</strong> ({{ $item['hadith']['grading_authority'] }})</bdi></p>@endif
                 </div>
             @endif
             <div class="rounded-2xl border border-line p-5">
