@@ -22,6 +22,9 @@ class AiMessage extends Model
 
     public const STATUS_REFUSED = 'refused';
 
+    /** A fixed reply to small talk or a question about the tutor (App\Services\Ai\SmallTalk): no model call. */
+    public const STATUS_INFO = 'info';
+
     public const STATUS_WITHHELD = 'withheld';
 
     protected $fillable = ['ai_conversation_id', 'role', 'content', 'status', 'reason', 'citations', 'extra', 'personal_data_removed'];

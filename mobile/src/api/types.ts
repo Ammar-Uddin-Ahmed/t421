@@ -600,7 +600,7 @@ export type AiChatMessage = {
   id: number;
   role: 'user' | 'assistant';
   is_ai: boolean;
-  status: 'pending' | 'sent' | 'blocked' | 'answered' | 'refused' | 'withheld';
+  status: 'pending' | 'sent' | 'blocked' | 'answered' | 'refused' | 'withheld' | 'info';
   /** The reply is still being written by the server's queued job: poll the conversation until it is not. */
   pending: boolean;
   reason: string | null;
@@ -609,6 +609,8 @@ export type AiChatMessage = {
   hint: string | null;
   notice: string | null;
   citations: AiCitation[];
+  /** Approved topics the tutor can explain, under a small-talk reply or a "nothing approved" refusal. */
+  topics: { content_item_id: number; title: string }[];
   ask_scholar: boolean;
   can_report: boolean;
   personal_data_removed: boolean;

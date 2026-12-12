@@ -51,6 +51,13 @@ class AiTutorConversation extends Component
         $this->dispatch('ai-tutor-updated');
     }
 
+    /** A topic button under a reply: asks "Tell me about <title>" like a typed message. */
+    public function askAbout(string $title, AiTutorService $tutor): void
+    {
+        $this->text = __('ai.ask_about', ['title' => mb_substr(trim($title), 0, 200)]);
+        $this->send($tutor);
+    }
+
     public function render(AiTutorService $tutor): View
     {
         $conversation = $this->conversation();

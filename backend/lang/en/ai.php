@@ -64,6 +64,15 @@ return [
         'failed' => 'Your voice reply could not be understood right now. Please type it instead.',
         'empty' => 'No words were heard. Please try again or type your reply.',
     ],
+    'fixed' => [
+        'help' => 'I am an AI teacher. I explain only lessons that Lisan\'s scholars have approved, and I show the source for every answer. I cannot give fatwas or rulings about your own situation: for those, please ask a scholar.',
+        'salam' => 'Wa alaykum as-salam! I am an AI teacher for the lessons our scholars have approved.',
+        'greeting' => 'Hello! I am an AI teacher for the lessons our scholars have approved.',
+        'thanks' => 'You are welcome.',
+    ],
+    'topics_intro' => 'You can ask me about:',
+    'no_topics' => 'Nothing has been approved for this app yet, so I cannot answer questions about Islam here yet.',
+    'ask_about' => 'Tell me about :title',
     'errors' => [
         'rate_limited' => 'You are sending messages too fast. Please wait a minute.',
         'pending' => 'Please wait for the answer to your last message.',

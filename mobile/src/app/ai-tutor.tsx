@@ -114,7 +114,7 @@ function AiHome({ onOpen }: { onOpen: (id: number) => void }) {
 }
 
 /** Extra lines under an AI answer: hint, fiqh notice, numbered sources, "ask a scholar", report. */
-function AnswerExtra({ m, onReport, reported }: { m: AiChatMessage; onReport: () => void; reported: boolean }) {
+function AnswerExtra({ m, onReport, reported, onAsk }: { m: AiChatMessage; onReport: () => void; reported: boolean; onAsk?: (title: string) => void }) {
   const { t } = useTranslation();
   const c = useTheme();
   return (
@@ -139,6 +139,18 @@ function AnswerExtra({ m, onReport, reported }: { m: AiChatMessage; onReport: ()
               {s.reference ? ` ${s.reference}` : ''}
             </Text>
           ))}
+        </View>
+      ) : null}
+      {/* What the tutor can explain (approved titles). On the latest reply only, each one asks about it. */}
+      {m.status === 'info' && m.topics.length === 0 ? <Text variant="sm" tone="muted">{t('ai.noTopics')}</Text> : null}
+      {m.topics.length > 0 && onAsk ? (
+        <View style={{ gap: 6, borderTopWidth: 1, borderTopColor: c.line, paddingTop: 6 }} testID="ai-topics">
+          <Text variant="sm" weight="semibold">{t('ai.topicsIntro')}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {m.topics.map((topic) => (
+              <Chip key={topic.content_item_id} label={topic.title} tone="teal" onPress={() => onAsk(topic.title)} />
+            ))}
+          </View>
         </View>
       ) : null}
       {m.reason === 'personal_ruling' || m.reason === 'no_sources' ? (
@@ -177,8 +189,8 @@ function Conversation({ id, onBack }: { id: number; onBack: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [reported, setReported] = useState<number[]>([]);
 
-  const send = async () => {
-    const body = text.trim();
+  const send = async (override?: string) => {
+    const body = (override ?? text).trim();
     if (body.length < 2 || sending) return;
     setSending(true);
     setError(null);
@@ -212,6 +224,7 @@ function Conversation({ id, onBack }: { id: number; onBack: () => void }) {
 
   const data = conversation.data;
   const arabicMode = data?.mode === 'arabic';
+  const lastId = data?.messages[data.messages.length - 1]?.id;
   const messages: AiMessage[] = (data?.messages ?? []).map((m) =>
     m.is_ai
       ? {
@@ -220,7 +233,14 @@ function Conversation({ id, onBack }: { id: number; onBack: () => void }) {
           text: m.pending ? t('ai.thinking') : (m.text ?? ''),
           translation: m.translation ?? undefined,
           arabic: arabicMode && m.status === 'answered',
-          extra: <AnswerExtra m={m} reported={reported.includes(m.id)} onReport={() => report(m.id)} />,
+          extra: (
+            <AnswerExtra
+              m={m}
+              reported={reported.includes(m.id)}
+              onReport={() => report(m.id)}
+              onAsk={m.id === lastId && !data?.waiting && !sending ? (title) => send(t('ai.askAbout', { title })) : undefined}
+            />
+          ),
         }
       : {
           id: m.id,
@@ -246,7 +266,7 @@ function Conversation({ id, onBack }: { id: number; onBack: () => void }) {
         footer={error ? <Text role="alert" weight="semibold">{error}</Text> : null}
         value={text}
         onChangeText={setText}
-        onSend={send}
+        onSend={() => send()}
         sending={sending || !!data?.waiting}
         placeholder={arabicMode ? t('ai.placeholderArabic') : t('ai.placeholderIslamic')}
       />

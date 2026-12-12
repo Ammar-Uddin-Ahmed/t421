@@ -54,6 +54,19 @@
                                 @endif
                             </p>
                         @endif
+                        {{-- What the tutor can explain (approved titles). On the latest reply only, each one asks about it. --}}
+                        @if ($message['status'] === 'info' && $message['topics'] === [])
+                            <p class="mt-3 text-[14.5px] text-ink2">{{ __('ai.no_topics') }}</p>
+                        @elseif ($message['topics'] !== [] && $loop->last && ! $conversation['waiting'])
+                            <div class="mt-3 border-t border-line pt-3" data-testid="ai-topics">
+                                <p class="text-[13.5px] font-semibold">{{ __('ai.topics_intro') }}</p>
+                                <ul class="mt-2 flex flex-wrap gap-2">
+                                    @foreach ($message['topics'] as $topic)
+                                        <li><button type="button" wire:click="askAbout(@js($topic['title']))" wire:loading.attr="disabled" class="btn-outline inline-flex min-h-[40px] items-center rounded-full bg-card px-4 text-start text-[14px] font-semibold disabled:opacity-60" dir="auto" data-testid="ai-topic">{{ $topic['title'] }}</button></li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                         @if (! $message['is_ai'] && $message['personal_data_removed'])
                             <p class="mt-2 text-[13px] text-ink2">{{ __('ai.personal_data_removed') }}</p>
                         @endif

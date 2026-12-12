@@ -53,6 +53,29 @@ class SourceRetriever
             ->map(fn (array $hit, int $i): RetrievedSource => RetrievedSource::fromItem($hit['item'], $i + 1, $hit['score']));
     }
 
+    /**
+     * What the tutor can explain now, for the help reply and the "nothing approved" refusal: the titles of usable,
+     * published items in this app's scope, newest first. Titles only, exactly as the board published them.
+     *
+     * @return list<array{content_item_id: int, title: string}>
+     */
+    public function topics(string $app, int $limit = 6): array
+    {
+        $arabic = app()->getLocale() === 'ar';
+
+        return $this->candidates($app)
+            ->filter(fn (ContentItem $item): bool => $this->usable($item))
+            ->sortByDesc(fn (ContentItem $item): array => [$item->published_at?->getTimestamp() ?? 0, $item->id])
+            ->take($limit)
+            ->map(fn (ContentItem $item): array => [
+                'content_item_id' => $item->id,
+                'title' => (string) ($arabic && filled($item->title_ar) ? $item->title_ar : ($item->title_en ?: $item->title_ar)),
+            ])
+            ->filter(fn (array $topic): bool => $topic['title'] !== '')
+            ->values()
+            ->all();
+    }
+
     /** @return list<string> normalised words of the question, without stop words */
     public function terms(string $text): array
     {

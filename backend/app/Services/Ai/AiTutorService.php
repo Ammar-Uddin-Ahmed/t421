@@ -36,6 +36,7 @@ class AiTutorService
         private AiModerator $moderator,
         private SourceRetriever $retriever,
         private RoleplayScenarios $scenarios,
+        private SmallTalk $smallTalk,
         private Features $features,
         private AppProfile $profile,
     ) {}
@@ -141,7 +142,15 @@ class AiTutorService
         if ($mode === AiConversation::MODE_ISLAMIC) {
             $sources = $this->retriever->retrieve($clean[0], (string) ($conversation->app ?? $this->profile->key()));
             if ($sources->isEmpty()) {
-                $this->refuse($reply, $user, 'no_sources', [...$input->checks, 'retrieval:none'], $started, 'refused_no_sources');
+                $topics = $this->retriever->topics((string) ($conversation->app ?? $this->profile->key()));
+                $smallTalk = $this->smallTalk->detect($clean[0]);
+                if ($smallTalk !== null) {
+                    $this->completeReply($reply, AiMessage::STATUS_INFO, $smallTalk, extra: ['topics' => $topics]);
+                    $this->log($conversation, $user, 'small_talk', [...$input->checks, 'retrieval:none', "small_talk:{$smallTalk}"], $started);
+
+                    return;
+                }
+                $this->refuse($reply, $user, 'no_sources', [...$input->checks, 'retrieval:none'], $started, 'refused_no_sources', extra: ['topics' => $topics]);
 
                 return;
             }
@@ -290,6 +299,7 @@ class AiTutorService
             ! $isAi => $message->status === AiMessage::STATUS_BLOCKED ? null : $message->content,
             $message->status === AiMessage::STATUS_ANSWERED => $message->content,
             $message->status === AiMessage::STATUS_PENDING => null,
+            $message->status === AiMessage::STATUS_INFO => __('ai.fixed.'.$message->reason),
             default => __('ai.refusals.'.($message->reason ?? 'unavailable')),
         };
 
@@ -305,6 +315,7 @@ class AiTutorService
             'hint' => $message->extra['hint'] ?? null,
             'notice' => isset($message->extra['notice']) ? __('ai.notices.'.$message->extra['notice']) : null,
             'citations' => $message->citations ?? [],
+            'topics' => $message->extra['topics'] ?? [],
             'ask_scholar' => $isAi && in_array($message->reason, self::SCHOLAR_REASONS, true) && $this->features->enabled('scholar_questions'),
             'can_report' => $isAi && $message->status === AiMessage::STATUS_ANSWERED,
             'personal_data_removed' => $message->personal_data_removed,
@@ -413,7 +424,7 @@ class AiTutorService
 
     /**
      * @param  list<array<string, mixed>>|null  $citations
-     * @param  array<string, string>|null  $extra
+     * @param  array<string, mixed>|null  $extra
      */
     private function completeReply(AiMessage $reply, string $status, ?string $reason, ?string $content = null, ?array $citations = null, ?array $extra = null): void
     {
@@ -425,10 +436,11 @@ class AiTutorService
      * @param  list<string>  $checks
      * @param  list<int>  $retrievalIds
      * @param  array<string, mixed>  $usage
+     * @param  array<string, mixed>|null  $extra
      */
-    private function refuse(AiMessage $reply, ?User $user, string $reason, array $checks, int $started, ?string $decision = null, array $retrievalIds = [], array $usage = []): void
+    private function refuse(AiMessage $reply, ?User $user, string $reason, array $checks, int $started, ?string $decision = null, array $retrievalIds = [], array $usage = [], ?array $extra = null): void
     {
-        $this->completeReply($reply, AiMessage::STATUS_REFUSED, $reason);
+        $this->completeReply($reply, AiMessage::STATUS_REFUSED, $reason, extra: $extra);
         $this->log($reply->conversation, $user, $decision ?? $reason, $checks, $started, $retrievalIds, $usage);
     }
 
