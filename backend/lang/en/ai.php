@@ -65,6 +65,7 @@ return [
         'empty' => 'No words were heard. Please try again or type your reply.',
     ],
     'errors' => [
+        'rate_limited' => 'You are sending messages too fast. Please wait a minute.',
         'pending' => 'Please wait for the answer to your last message.',
         'mode' => 'This kind of conversation is not available on this app.',
         'scenario' => 'Choose a scenario.',

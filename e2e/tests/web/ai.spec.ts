@@ -24,10 +24,14 @@ test('F-060: an adult gets a cited answer from published content, a refusal with
 
   await page.getByTestId('ai-start-islamic').getByRole('button', { name: 'Start' }).click();
   await page.getByLabel('Your message').fill(`What is ${AI_TOPIC}?`);
-  await page.getByRole('button', { name: 'Send' }).click();
+  // Sending must not reload the page: a marker set on this page survives only if it stays loaded.
+  await page.evaluate(() => ((window as unknown as { aiNoReload: boolean }).aiNoReload = true));
+  await page.getByLabel('Your message').press('Enter');
 
   const answer = page.getByTestId('ai-reply').last();
   await expect(answer).toHaveAttribute('data-status', 'answered');
+  expect(await page.evaluate(() => (window as unknown as { aiNoReload?: boolean }).aiNoReload)).toBe(true);
+  await expect(page.getByLabel('Your message')).toHaveValue('');
   await expect(answer.getByTestId('ai-label')).toBeVisible();
   await expect(answer.getByTestId('ai-citation')).toContainText(`E2E AI ITEM ${AI_TOPIC}`);
 
