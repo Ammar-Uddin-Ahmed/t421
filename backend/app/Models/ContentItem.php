@@ -18,7 +18,7 @@ class ContentItem extends Model
     /** Mirrors the column defaults so a new item is complete without a refresh. */
     protected $attributes = ['status' => 'draft', 'version' => 1, 'audience' => 'all', 'depicts' => 'none', 'is_demo' => false];
 
-    protected $guarded = ['id', 'status', 'version', 'published_by', 'published_at', 'submitted_at', 'withdrawn_at', 'withdrawn_reason'];
+    protected $guarded = ['id', 'status', 'version', 'published_by', 'published_at', 'submitted_at', 'withdrawn_at', 'withdrawn_reason', 'ai_draft', 'ai_checks'];
 
     protected function casts(): array
     {
@@ -28,6 +28,8 @@ class ContentItem extends Model
             'body' => 'array',
             'schools' => 'array',
             'is_demo' => 'boolean',
+            'ai_draft' => 'array',
+            'ai_checks' => 'array',
             'submitted_at' => 'datetime',
             'published_at' => 'datetime',
             'withdrawn_at' => 'datetime',
@@ -58,6 +60,12 @@ class ContentItem extends Model
     public function currentApprovals(): HasMany
     {
         return $this->approvals()->where('version', $this->version)->where('decision', 'approve');
+    }
+
+    /** Written as a first draft by the AI ("Draft with AI", F-063); scholars review it like any other item. */
+    public function isAiDraft(): bool
+    {
+        return $this->ai_draft !== null;
     }
 
     public function scopePublished(Builder $query): Builder

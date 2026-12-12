@@ -5,6 +5,7 @@ namespace App\Filament\Scholar\Resources\ReviewQueue;
 use App\Enums\ContentStatus;
 use App\Enums\Madhhab;
 use App\Filament\Scholar\Resources\ReviewQueue\Pages\ListReviewQueue;
+use App\Filament\Support\AiDraftEntries;
 use App\Models\ContentApproval;
 use App\Models\ContentItem;
 use App\Services\ContentReviewService;
@@ -61,6 +62,10 @@ class ReviewQueueResource extends Resource
                 TextColumn::make('area')->label(__('Area'))->badge(),
                 TextColumn::make('title_en')->label(__('Title'))->searchable()->wrap(),
                 TextColumn::make('version')->label(__('Version')),
+                // F-063: AI drafts are labelled so the scholar knows to compare them with the approved texts.
+                TextColumn::make('written_by')->label(__('ai_drafts.written_by'))->badge()
+                    ->state(fn (ContentItem $record): string => $record->isAiDraft() ? __('ai_drafts.ai_draft') : __('ai_drafts.person'))
+                    ->color(fn (ContentItem $record): string => $record->isAiDraft() ? 'warning' : 'gray'),
                 TextColumn::make('source.name')->label(__('Source'))->placeholder('—'),
                 TextColumn::make('status')->label(__('Status'))->badge(),
                 TextColumn::make('approvals_progress')
@@ -72,12 +77,22 @@ class ReviewQueueResource extends Resource
                     ->label(__('Read'))
                     ->modalSubmitAction(false)
                     ->schema(fn (ContentItem $record): array => [
+                        ...($record->isAiDraft() ? [
+                            TextEntry::make('ai_notice')->hiddenLabel()->state(__('ai_drafts.scholar_notice'))->color('warning'),
+                            AiDraftEntries::drafted($record),
+                        ] : []),
                         TextEntry::make('t')->label(__('Title'))->state($record->title_en),
                         TextEntry::make('b')->label(__('Text (English)'))->state($record->body['en'] ?? '—'),
                         TextEntry::make('a')->label(__('Text (Arabic)'))->state($record->body['ar'] ?? '—'),
+                        ...(filled($record->body['ur'] ?? null) ? [TextEntry::make('u')->label(__('ai_drafts.text_ur'))->state($record->body['ur'])->extraAttributes(['dir' => 'rtl'])] : []),
                         TextEntry::make('s')->label(__('Source'))->state(trim(($record->source?->name ?? '—').' '.($record->source_locator ?? ''))),
                         TextEntry::make('g')->label(__('Grade'))->state($record->hadith_grade ? "{$record->hadith_grade} ({$record->grading_authority})" : '—'),
                         TextEntry::make('m')->label(__('Schools shown'))->state(implode(', ', (array) $record->schools) ?: '—'),
+                        ...($record->isAiDraft() ? [
+                            ...AiDraftEntries::quiz($record),
+                            ...AiDraftEntries::checks($record),
+                            ...AiDraftEntries::basedOn($record),
+                        ] : []),
                     ]),
                 Action::make('reviewed')
                     ->label(fn (ContentItem $record): string => match (static::myDecision($record)?->decision) {

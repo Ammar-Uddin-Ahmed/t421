@@ -127,11 +127,19 @@ return [
             'tutor' => ['effort' => env('LISAN_AI_TUTOR_EFFORT', 'medium'), 'max_tokens' => 16000],
             'roleplay' => ['effort' => env('LISAN_AI_ROLEPLAY_EFFORT', 'low'), 'max_tokens' => 4000],
             'moderation' => ['effort' => 'low', 'max_tokens' => 2000],
+            // Drafts are long (lesson, story, quiz in up to three languages): more tokens and a longer wait than a chat answer.
+            // Keep timeout_seconds under the queue's retry_after (300).
+            'drafting' => ['effort' => env('LISAN_AI_DRAFTING_EFFORT', 'high'), 'max_tokens' => 32000, 'timeout_seconds' => 240],
         ],
         // Per-user limits on messages sent to the AI tutor.
         'rate_limit' => [
             'per_minute' => (int) env('LISAN_AI_PER_MINUTE', 6),
             'per_day' => (int) env('LISAN_AI_PER_DAY', 100),
+        ],
+        // "Draft with AI" (F-063): readability limits for children's drafts (English), checked by ContentDraftChecker.
+        'drafting' => [
+            'kids_words_per_sentence' => 16,
+            'kids_letters_per_word' => 5.5,
         ],
         // Source retrieval from published board content: at most max_sources items, each scoring at least min_score.
         'retrieval' => [
@@ -184,6 +192,9 @@ return [
         'approval_per_school' => true,
         // Depictions of prophets or companions: never published (no consensus found; file 04). The board may change it.
         'allow_depiction_of' => [],
+        // Publish an item automatically once its current version has every approval it needs (every publishing rule is
+        // still checked). Off: an admin clicks Publish.
+        'auto_publish' => (bool) env('LISAN_BOARD_AUTO_PUBLISH', false),
     ],
 
     'consent' => [

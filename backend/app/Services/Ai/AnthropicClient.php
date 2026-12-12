@@ -59,7 +59,7 @@ class AnthropicClient implements AiClient
                 ->withHeaders([...$headers, 'x-api-key' => (string) $config['api_key']])
                 ->acceptJson()
                 ->asJson()
-                ->timeout((int) ($config['timeout_seconds'] ?? 60))
+                ->timeout((int) ($purpose['timeout_seconds'] ?? $config['timeout_seconds'] ?? 60))
                 ->retry(3, fn (int $attempt, Throwable $e): int => $this->backoff($attempt, $e), fn (Throwable $e): bool => $this->shouldRetry($e), throw: false)
                 ->post('/v1/messages', $payload);
         } catch (ConnectionException) {

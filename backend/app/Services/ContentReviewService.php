@@ -13,6 +13,7 @@ use App\Models\ContentSource;
 use App\Models\QuranAyah;
 use App\Models\ScholarProfile;
 use App\Models\User;
+use App\Services\Ai\ContentDrafter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -53,6 +54,10 @@ class ContentReviewService
     public function update(ContentItem $item, array $data, User $editor, string $changeNote): ContentItem
     {
         $data = $this->normaliseVerseReference([...$item->only(['area', 'source_locator']), ...$data]);
+        // The edit form holds only the texts; keep the rest of the body (Urdu, quiz, references of an AI draft).
+        if (isset($data['body']) && is_array($data['body']) && is_array($item->body)) {
+            $data['body'] = [...$item->body, ...$data['body']];
+        }
 
         return DB::transaction(function () use ($item, $data, $editor, $changeNote): ContentItem {
             $item->fill($data);
@@ -77,6 +82,7 @@ class ContentReviewService
         $this->assertSourceRules($item);
         $this->assertSchoolRules($item);
         $this->normaliseVerseReference($item->only(['area', 'source_locator']));
+        $this->assertAiChecks($item);
 
         $item->forceFill(['status' => ContentStatus::InReview, 'submitted_at' => now()])->save();
         AuditLog::record($actor, 'content.submitted', $item, ['version' => $item->version]);
@@ -112,7 +118,7 @@ class ContentReviewService
             throw ValidationException::withMessages(['school' => __('A scholar can only speak for their own school.')]);
         }
 
-        return DB::transaction(function () use ($item, $scholar, $scholarUser, $decision, $note, $school): ContentApproval {
+        $approval = DB::transaction(function () use ($item, $scholar, $scholarUser, $decision, $note, $school): ContentApproval {
             $approval = ContentApproval::query()->create([
                 'content_item_id' => $item->id,
                 'version' => $item->version,
@@ -132,6 +138,36 @@ class ContentReviewService
 
             return $approval;
         });
+
+        // lisan.board.auto_publish: the last approval publishes it. publish() checks every rule again; if one fails the
+        // item stays approved for an admin to deal with.
+        if ($item->status === ContentStatus::Approved && config('lisan.board.auto_publish')) {
+            try {
+                $this->publish($item, $scholarUser);
+            } catch (ValidationException) {
+                // Left approved: an admin sees why when they try to publish.
+            }
+        }
+
+        return $approval;
+    }
+
+    /**
+     * An AI draft (F-063) goes to the scholars only when its automatic checks pass on the current text. They run again
+     * here because a person may have edited it since it was drafted.
+     */
+    private function assertAiChecks(ContentItem $item): void
+    {
+        if (! $item->isAiDraft()) {
+            return;
+        }
+
+        $report = app(ContentDrafter::class)->recheck($item);
+        if (! $report['passed']) {
+            $failed = collect($report['results'])->reject(fn (array $r): bool => $r['passed'])->map(fn (array $r): string => __("ai_drafts.checks.{$r['key']}"))->implode(', ');
+
+            throw ValidationException::withMessages(['ai_checks' => __('ai_drafts.errors.checks_failed', ['checks' => $failed])]);
+        }
     }
 
     /** Whether the current version has every approval the rules require. */

@@ -7,8 +7,10 @@ use App\Enums\ContentStatus;
 use App\Enums\Madhhab;
 use App\Filament\Resources\ContentItems\Pages\ListContentItems;
 use App\Filament\Support\AdminNavigationGroup;
+use App\Filament\Support\AiDraftEntries;
 use App\Models\ContentItem;
 use App\Models\ContentSource;
+use App\Services\Ai\ContentDrafter;
 use App\Services\ContentReviewService;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -29,9 +31,10 @@ use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
 /**
- * Religious content (all areas of brief 5.1). Written by qualified people or loaded from approved sources, never by
- * the software or AI. Every edit is a new version; nothing is published without the scholar approvals and the source,
- * school and depiction rules in ContentReviewService.
+ * Religious content (all areas of brief 5.1). Written by qualified people or loaded from approved sources; "Draft with
+ * AI" (F-063) may write a first draft from approved texts only, labelled as an AI draft, which cannot go to the scholars
+ * until its automatic checks pass. Every edit is a new version; nothing is published without the scholar approvals and
+ * the source, school and depiction rules in ContentReviewService.
  */
 class ContentItemResource extends Resource
 {
@@ -71,6 +74,8 @@ class ContentItemResource extends Resource
                 ->hidden(fn (Get $get): bool => static::isVerse($get)),
             Textarea::make('body.ar')->label(__('Text (Arabic)'))->rows(6)->extraInputAttributes(['dir' => 'rtl'])
                 ->hidden(fn (Get $get): bool => static::isVerse($get)),
+            Textarea::make('body.ur')->label(__('ai_drafts.text_ur'))->rows(6)->extraInputAttributes(['dir' => 'rtl'])
+                ->hidden(fn (Get $get): bool => static::isVerse($get)),
             Select::make('content_source_id')->label(__('Approved source'))
                 ->options(fn (): array => ContentSource::query()->get()->filter->isUsable()->pluck('name', 'id')->all())
                 ->helperText(__('Only sources approved by a board resolution with a written licence are listed.')),
@@ -95,6 +100,14 @@ class ContentItemResource extends Resource
                 TextColumn::make('area')->label(__('Area'))->badge(),
                 TextColumn::make('title_en')->label(__('Title'))->searchable()->wrap(),
                 TextColumn::make('version')->label(__('Version')),
+                // F-063: AI drafts are labelled, with the result of their automatic checks.
+                TextColumn::make('written_by')->label(__('ai_drafts.written_by'))->badge()
+                    ->state(fn (ContentItem $record): string => $record->isAiDraft() ? __('ai_drafts.ai_draft') : __('ai_drafts.person'))
+                    ->color(fn (ContentItem $record): string => $record->isAiDraft() ? 'warning' : 'gray'),
+                TextColumn::make('ai_checks_state')->label(__('ai_drafts.checks_title'))->badge()
+                    ->state(fn (ContentItem $record): ?string => $record->isAiDraft() ? (($record->ai_checks['passed'] ?? false) ? __('ai_drafts.checks_passed') : __('ai_drafts.checks_failed')) : null)
+                    ->color(fn (ContentItem $record): string => ($record->ai_checks['passed'] ?? false) ? 'success' : 'danger')
+                    ->placeholder('—'),
                 // F-104: the app that shows the item (empty = both apps).
                 TextColumn::make('app')->label(__('Shown in'))->badge()
                     ->formatStateUsing(fn (?string $state): string => ['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')][$state] ?? __('Both apps'))
@@ -108,6 +121,22 @@ class ContentItemResource extends Resource
                 SelectFilter::make('app')->label(__('Shown in'))->options(['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')]),
             ])
             ->recordActions([
+                Action::make('ai_checks')
+                    ->label(__('ai_drafts.checks_title'))
+                    ->color('warning')
+                    ->visible(fn (ContentItem $record): bool => $record->isAiDraft())
+                    ->modalHeading(fn (ContentItem $record): string => $record->title_en)
+                    ->modalSubmitActionLabel(__('ai_drafts.recheck'))
+                    ->schema(fn (ContentItem $record): array => [
+                        AiDraftEntries::drafted($record),
+                        ...AiDraftEntries::checks($record),
+                        ...AiDraftEntries::quiz($record),
+                        ...AiDraftEntries::basedOn($record),
+                    ])
+                    ->action(function (ContentItem $record): void {
+                        app(ContentDrafter::class)->recheck($record);
+                        Notification::make()->success()->title(__('ai_drafts.rechecked'))->send();
+                    }),
                 Action::make('edit')
                     ->label(__('Edit (new version)'))
                     ->fillForm(fn (ContentItem $record): array => $record->only(['area', 'app', 'title_en', 'title_ar', 'body', 'content_source_id', 'source_locator', 'hadith_grade', 'grading_authority', 'schools', 'audience', 'depicts', 'is_demo']))
@@ -142,6 +171,43 @@ class ContentItemResource extends Resource
         $area = $get('area');
 
         return ($area instanceof ContentArea ? $area : ContentArea::tryFrom((string) $area)) === ContentArea::VerseOfTheDay;
+    }
+
+    /** F-063: the AI writes first drafts from published items only; they arrive here as drafts for scholar review. */
+    public static function draftWithAiAction(): Action
+    {
+        $drafter = app(ContentDrafter::class);
+
+        return Action::make('draft_with_ai')
+            ->label(__('ai_drafts.action'))
+            ->icon(Heroicon::OutlinedSparkles)
+            ->color('warning')
+            ->modalDescription(__('ai_drafts.action_help'))
+            ->modalSubmitActionLabel(__('ai_drafts.start'))
+            ->disabled(fn (): bool => ! $drafter->isAvailable())
+            ->tooltip(fn (): ?string => $drafter->isAvailable() ? null : __('ai_drafts.unavailable'))
+            ->schema([
+                Select::make('kind')->label(__('ai_drafts.kind'))->options(__('ai_drafts.kinds'))->default('explanation')->required(),
+                Select::make('area')->label(__('ai_drafts.area'))
+                    ->options(collect(ContentDrafter::AREAS)->mapWithKeys(fn (ContentArea $area): array => [$area->value => $area->getLabel()])->all())
+                    ->required(),
+                TextInput::make('topic')->label(__('ai_drafts.topic'))->helperText(__('ai_drafts.topic_help'))->required()->maxLength(200),
+                Select::make('based_on')->label(__('ai_drafts.based_on'))->helperText(__('ai_drafts.based_on_help'))
+                    ->multiple()->searchable()->options(fn (): array => $drafter->sourceOptions())->required(),
+                Toggle::make('one_per_text')->label(__('ai_drafts.one_per_text'))->helperText(__('ai_drafts.one_per_text_help')),
+                Select::make('audience')->label(__('ai_drafts.audience'))->options(['all' => __('Everyone'), 'kids' => __('Children'), 'teens' => __('Teenagers'), 'adults' => __('Adults')])->default('all')->required(),
+                Select::make('app')->label(__('ai_drafts.app'))->options(['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')])->placeholder(__('Both apps')),
+                CheckboxList::make('languages')->label(__('ai_drafts.languages'))
+                    ->options(['en' => 'English', 'ar' => 'العربية', 'ur' => 'اردو'])->default(['en'])->columns(3)->required(),
+            ])
+            ->action(function (array $data) use ($drafter): void {
+                try {
+                    $requests = $drafter->request(auth()->user(), $data, (bool) ($data['one_per_text'] ?? false));
+                    Notification::make()->success()->title(__('ai_drafts.queued', ['count' => $requests->count()]))->send();
+                } catch (ValidationException $e) {
+                    Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
+                }
+            });
     }
 
     public static function createAction(): Action

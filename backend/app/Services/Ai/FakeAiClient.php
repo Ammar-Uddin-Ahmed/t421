@@ -58,6 +58,7 @@ class FakeAiClient implements AiClient
             AiRequest::PURPOSE_MODERATION => json_encode(str_contains($last, self::UNSAFE_MARKER)
                 ? ['category' => 'hate', 'reason' => 'test marker']
                 : ['category' => 'safe', 'reason' => '']),
+            AiRequest::PURPOSE_DRAFTING => $this->draft($last),
             AiRequest::PURPOSE_ROLEPLAY => json_encode(['arabic' => 'أهلًا وسهلًا! ماذا تحب أن تشرب؟', 'translation' => 'Welcome! What would you like to drink?', 'hint' => 'Try: أريد قهوة، من فضلك']),
             default => match (true) {
                 ! str_contains($last, '[1]') => 'NO_ANSWER',
@@ -67,5 +68,31 @@ class FakeAiClient implements AiClient
         };
 
         return new AiReply((string) $text, 'end_turn', 'fake', 10, 10);
+    }
+
+    /**
+     * A test draft for "Draft with AI": it quotes the first approved text word for word and cites it as [1], so its
+     * checks pass. A topic with BAD_ANSWER_TRIGGER gets an invented quotation instead, so the quotation check fails.
+     */
+    private function draft(string $prompt): string
+    {
+        preg_match('/^Topic: (.*)$/mu', $prompt, $topic);
+        preg_match('/^Languages: (.*)$/mu', $prompt, $languages);
+        preg_match('/text \(en\):\n(.*)$/mu', $prompt, $source);
+        $topic = trim($topic[1] ?? 'TEST');
+        $wanted = array_map('trim', explode(',', $languages[1] ?? 'English'));
+        $segments = array_values(array_filter(preg_split('/["“”«»]/u', $source[1] ?? '') ?: [], fn (string $s): bool => mb_strlen(trim($s)) >= 12));
+        $quote = trim(mb_substr(trim($segments[0] ?? 'the approved text'), 0, 60));
+        $quote = str_contains($topic, self::BAD_ANSWER_TRIGGER) ? 'The Prophet said this invented saying in a test' : $quote;
+        $quiz = fn (string $language): array => ['language' => $language, 'question' => "E2E question ({$language}) about {$topic}?", 'options' => ['E2E option A', 'E2E option B', 'E2E option C'], 'answer' => 0, 'explanation' => 'E2E explanation [1].'];
+
+        return (string) json_encode([
+            'title_en' => "E2E AI DRAFT: {$topic}",
+            'title_ar' => in_array('Arabic', $wanted, true) ? 'مسودة تجريبية' : '',
+            'body_en' => "E2E AI DRAFT about {$topic}. The approved text says: \"{$quote}\" [1]. It teaches a simple lesson [1].",
+            'body_ar' => in_array('Arabic', $wanted, true) ? 'مسودة تجريبية عن الدرس [1].' : '',
+            'body_ur' => in_array('Urdu', $wanted, true) ? 'آزمائشی مسودہ [1]۔' : '',
+            'quiz' => [$quiz('en'), ...(in_array('Arabic', $wanted, true) ? [$quiz('ar')] : [])],
+        ], JSON_UNESCAPED_UNICODE);
     }
 }

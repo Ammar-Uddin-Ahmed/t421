@@ -169,8 +169,12 @@ class AiModerator
         return false;
     }
 
-    /** @throws AiUnavailableException */
-    private function classify(string $text, string $kind, string $mode): string
+    /**
+     * The safety classifier's category for a text ("safe" or a problem category). Fails closed.
+     *
+     * @throws AiUnavailableException
+     */
+    public function classify(string $text, string $kind, string $mode): string
     {
         $reply = $this->client->send(new AiRequest(
             purpose: AiRequest::PURPOSE_MODERATION,

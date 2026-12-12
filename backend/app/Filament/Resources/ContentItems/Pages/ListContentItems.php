@@ -11,6 +11,6 @@ class ListContentItems extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [ContentItemResource::createAction()];
+        return [ContentItemResource::draftWithAiAction(), ContentItemResource::createAction()];
     }
 }

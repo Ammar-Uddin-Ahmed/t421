@@ -13,6 +13,9 @@ final class AiRequest
 
     public const PURPOSE_MODERATION = 'moderation';
 
+    /** "Draft with AI" (F-063): a first draft of religious content from approved texts, for scholar review. */
+    public const PURPOSE_DRAFTING = 'drafting';
+
     /**
      * @param  list<array{role: 'user'|'assistant', content: string}>  $messages
      * @param  array<string, mixed>|null  $schema  JSON schema for structured output (output_config.format)
