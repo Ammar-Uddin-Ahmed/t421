@@ -67,6 +67,8 @@ The browser tests start their own servers on ports 8431, 8432, 8441 and 8442 wit
 
 ## Hands-on checklist
 
+For a click-by-click version on both websites and both apps, see [Walkthrough - Testing as a Learner.md](Walkthrough%20-%20Testing%20as%20a%20Learner.md).
+
 | Area | What to try | What you should see |
 |---|---|---|
 | AI tutor | Dashboard, then AI tutor. Start an Islamic conversation and ask a question | "Writing an answer…", then an answer with numbered sources, or a "nothing approved covers this" refusal if no content is published |
