@@ -69,6 +69,7 @@ class ReligiousContentController extends Controller
     public static function present(ContentItem $item): array
     {
         $item->loadMissing('source', 'versions');
+        $pick = fn (?array $byLanguage): mixed => $byLanguage ? ($byLanguage[app()->getLocale()] ?? $byLanguage['en'] ?? $byLanguage['ar'] ?? null) : null;
         $reviewers = ContentApproval::query()->with('scholar')->where('content_item_id', $item->id)->where('version', $item->version)->where('decision', 'approve')->get();
 
         return [
@@ -76,6 +77,11 @@ class ReligiousContentController extends Controller
             'area' => $item->area->value,
             'title' => app()->getLocale() === 'ar' && $item->title_ar ? $item->title_ar : $item->title_en,
             'text' => ($item->body[app()->getLocale()] ?? null) ?: ($item->body['en'] ?? ''),
+            // From the source itself (HadeethEnc hadith): its explanation and lessons, and the detailed references.
+            'explanation' => $pick($item->body['explanation'] ?? null),
+            'lessons' => $pick($item->body['hints'] ?? null) ?: [],
+            'reference_detail' => $item->body['reference_detail'] ?? null,
+            'source_url' => $item->body['hadeethenc']['url'] ?? null,
             'schools' => $item->schools,
             'hadith' => $item->hadith_grade ? ['reference' => $item->source_locator, 'grade' => $item->hadith_grade, 'grading_authority' => $item->grading_authority] : null,
             'source' => $item->source ? ['name' => $item->source->name, 'edition' => $item->source->edition, 'attribution' => $item->source->attribution, 'reference' => $item->source_locator] : null,

@@ -112,7 +112,7 @@ class HadithImportTest extends TestCase
             ."TEST 3;;Sahih;TEST authority\n"
             ."TEST 4;نص;;TEST authority\n"
             ."TEST 5;نص;Sahih;\n"
-            .'TEST 6;نص;'.str_repeat('x', 41).";TEST authority\n";
+            .'TEST 6;نص;'.str_repeat('x', 256).";TEST authority\n";
 
         $import = $this->import($this->collection(), $csv);
 

@@ -85,8 +85,8 @@ class ContentItemResource extends Resource
                 ->helperText(fn (Get $get): ?string => static::isVerse($get)
                     ? __('Verse of the day: give surah:ayah, for example 2:255. The text is taken from the imported Quran, never typed here.')
                     : null),
-            TextInput::make('hadith_grade')->label(__('Hadith grade'))->maxLength(40),
-            TextInput::make('grading_authority')->label(__('Grading authority'))->maxLength(150),
+            TextInput::make('hadith_grade')->label(__('Hadith grade'))->maxLength(255),
+            TextInput::make('grading_authority')->label(__('Grading authority'))->maxLength(500),
             CheckboxList::make('schools')->label(__('Schools shown'))->options(Madhhab::class)->columns(5),
             Select::make('audience')->label(__('Audience'))->options(['all' => __('Everyone'), 'kids' => __('Children'), 'teens' => __('Teenagers'), 'adults' => __('Adults')])->default('all')->required(),
             Select::make('depicts')->label(__('Does it depict a person?'))->options(['none' => __('No'), 'prophet' => __('A prophet'), 'companion' => __('A companion'), 'other_person' => __('Another person')])->default('none')->required(),

@@ -14,6 +14,13 @@ return [
     |
     */
 
+    // HadeethEnc (hadeethenc.com): translated hadith with grade, references and explanation, used by the hadith import.
+    // Free, no key; content must be shown unchanged and credited to HadeethEnc.com.
+    'hadeethenc' => [
+        'base_url' => env('HADEETHENC_BASE_URL', 'https://hadeethenc.com/api/v1'),
+        'timeout' => (int) env('HADEETHENC_TIMEOUT', 20),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

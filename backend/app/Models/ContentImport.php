@@ -18,11 +18,15 @@ class ContentImport extends Model
 
     public const STATUS_FAILED = 'failed';
 
-    protected $fillable = ['content_source_id', 'uploaded_by', 'app', 'file_name', 'file_path', 'submit_for_review'];
+    public const ORIGIN_FILE = 'file';
+
+    public const ORIGIN_HADEETHENC = 'hadeethenc';
+
+    protected $fillable = ['content_source_id', 'uploaded_by', 'origin', 'options', 'app', 'file_name', 'file_path', 'submit_for_review'];
 
     protected function casts(): array
     {
-        return ['submit_for_review' => 'boolean', 'row_errors' => 'array'];
+        return ['submit_for_review' => 'boolean', 'row_errors' => 'array', 'options' => 'array'];
     }
 
     public function source(): BelongsTo

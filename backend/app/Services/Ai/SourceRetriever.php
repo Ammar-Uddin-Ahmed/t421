@@ -133,7 +133,10 @@ class SourceRetriever
     private function score(ContentItem $item, array $terms): int
     {
         $title = $this->normalise($item->title_en.' '.$item->title_ar);
-        $body = $this->normalise(implode(' ', array_filter([(string) ($item->body['en'] ?? ''), (string) ($item->body['ar'] ?? '')])));
+        $body = $this->normalise(implode(' ', array_filter([
+            (string) ($item->body['en'] ?? ''), (string) ($item->body['ar'] ?? ''),
+            (string) ($item->body['explanation']['en'] ?? ''), (string) ($item->body['explanation']['ar'] ?? ''),
+        ])));
         $score = 0;
         foreach ($terms as $term) {
             if (str_contains($title, $term)) {

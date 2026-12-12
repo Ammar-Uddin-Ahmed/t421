@@ -11,6 +11,6 @@ class ListContentImports extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [ContentImportResource::importAction()];
+        return [ContentImportResource::fetchAction(), ContentImportResource::importAction()];
     }
 }

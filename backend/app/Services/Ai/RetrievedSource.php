@@ -37,7 +37,14 @@ final class RetrievedSource
             showsSchools: $item->area->showsSchools(),
             titleEn: $item->title_en,
             titleAr: $item->title_ar,
-            texts: array_filter(['en' => (string) ($item->body['en'] ?? ''), 'ar' => (string) ($item->body['ar'] ?? '')]),
+            // The approved text, and the source's own explanation when it has one (HadeethEnc hadith), so the tutor can explain
+            // as well as quote; quotations are checked against both.
+            texts: array_filter([
+                'en' => (string) ($item->body['en'] ?? ''),
+                'ar' => (string) ($item->body['ar'] ?? ''),
+                'explanation en' => (string) ($item->body['explanation']['en'] ?? ''),
+                'explanation ar' => (string) ($item->body['explanation']['ar'] ?? ''),
+            ]),
             schools: $item->schools ? array_values((array) $item->schools) : null,
             sourceName: $item->source?->name,
             locator: $item->source_locator,

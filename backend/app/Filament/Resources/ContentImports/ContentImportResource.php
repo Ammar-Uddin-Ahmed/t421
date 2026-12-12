@@ -5,11 +5,13 @@ namespace App\Filament\Resources\ContentImports;
 use App\Filament\Resources\ContentImports\Pages\ListContentImports;
 use App\Filament\Support\AdminNavigationGroup;
 use App\Models\ContentImport;
+use App\Services\HadeethEncClient;
 use App\Services\HadithImporter;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
@@ -18,6 +20,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 use UnitEnum;
 
 /**
@@ -120,6 +123,48 @@ class ContentImportResource extends Resource
                 try {
                     $importer->start(auth()->user(), (int) $data['content_source_id'], (string) $data['file'], (string) ($data['file_name'] ?? basename((string) $data['file'])), $data['app'] ?? null, (bool) ($data['submit_for_review'] ?? true));
                     Notification::make()->success()->title(__('content_imports.queued'))->send();
+                } catch (ValidationException $e) {
+                    Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
+                }
+            });
+    }
+
+    /** Header action on this list: bring hadith straight from the HadeethEnc API, one category at a time. */
+    public static function fetchAction(): Action
+    {
+        $importer = app(HadithImporter::class);
+
+        return Action::make('fetch_hadeethenc')
+            ->label(__('content_imports.fetch_action'))
+            ->icon(Heroicon::OutlinedCloudArrowDown)
+            ->color('warning')
+            ->modalDescription(__('content_imports.fetch_help'))
+            ->modalSubmitActionLabel(__('content_imports.fetch_start'))
+            ->schema([
+                Select::make('content_source_id')->label(__('content_imports.fetch_source'))
+                    ->options(fn (): array => $importer->sourceOptions())
+                    ->helperText(fn (): string => $importer->sourceOptions() === [] ? __('content_imports.no_sources') : __('content_imports.fetch_source_help'))
+                    ->required(),
+                Select::make('category_id')->label(__('content_imports.category'))
+                    ->options(function (): array {
+                        try {
+                            return app(HadeethEncClient::class)->categories();
+                        } catch (RuntimeException) {
+                            return [];
+                        }
+                    })
+                    ->searchable()
+                    ->helperText(__('content_imports.category_help'))
+                    ->required(),
+                TextInput::make('limit')->label(__('content_imports.limit'))->numeric()->integer()->minValue(1)->maxValue(HadithImporter::MAX_FETCH)->default(20)->required()
+                    ->helperText(__('content_imports.limit_help', ['max' => HadithImporter::MAX_FETCH])),
+                Select::make('app')->label(__('content_imports.app'))->options(['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')])->placeholder(__('Both apps')),
+                Toggle::make('submit_for_review')->label(__('content_imports.submit_for_review'))->default(true),
+            ])
+            ->action(function (array $data) use ($importer): void {
+                try {
+                    $importer->startFetch(auth()->user(), (int) $data['content_source_id'], (int) $data['category_id'], (int) $data['limit'], $data['app'] ?? null, (bool) ($data['submit_for_review'] ?? true));
+                    Notification::make()->success()->title(__('content_imports.fetch_queued'))->send();
                 } catch (ValidationException $e) {
                     Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
                 }

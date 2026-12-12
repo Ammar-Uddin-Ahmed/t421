@@ -15,6 +15,21 @@
             <div class="whitespace-pre-line text-[17px] leading-[1.8]" dir="auto">{{ $item['text'] }}</div>
         </article>
 
+        @if ($item['explanation'] ?? null)
+            <section class="mt-6 rounded-2xl border border-line p-5" data-testid="content-explanation">
+                <h2 class="text-[15px] font-semibold">{{ __('Explanation') }}</h2>
+                <div class="mt-2 whitespace-pre-line text-[15.5px] leading-[1.8]" dir="auto">{{ $item['explanation'] }}</div>
+                @if ($item['lessons'] ?? [])
+                    <h3 class="mt-4 text-[14.5px] font-semibold">{{ __('Lessons from this hadith') }}</h3>
+                    <ul class="mt-1 list-disc space-y-1 ps-5 text-[15px] leading-[1.7]">
+                        @foreach ($item['lessons'] as $lesson)
+                            <li dir="auto">{{ $lesson }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
+        @endif
+
         <section class="mt-6 grid gap-4 sm:grid-cols-2" aria-label="{{ __('About this content') }}">
             @if ($item['source'])
                 <div class="rounded-2xl border border-line p-5">
@@ -22,6 +37,15 @@
                     <p class="mt-1 text-[14.5px]" dir="auto">{{ $item['source']['name'] }} @if ($item['source']['edition']) · {{ $item['source']['edition'] }} @endif @if ($item['source']['reference']) · {{ $item['source']['reference'] }} @endif</p>
                     <p class="mt-1 text-[13.5px] text-ink2" dir="auto">{{ $item['source']['attribution'] }}</p>
                     @if ($item['hadith'])<p class="mt-2 text-[14px]">{{ __('Grade') }}: <bdi><strong>{{ $item['hadith']['grade'] }}</strong> ({{ $item['hadith']['grading_authority'] }})</bdi></p>@endif
+                    @if ($item['reference_detail'] ?? null)
+                        <details class="mt-2 text-[13.5px]">
+                            <summary class="cursor-pointer text-ink2">{{ __('References') }}</summary>
+                            <p class="mt-1 whitespace-pre-line" dir="auto">{{ $item['reference_detail'] }}</p>
+                        </details>
+                    @endif
+                    @if ($item['source_url'] ?? null)
+                        <p class="mt-2 text-[13.5px]"><a class="underline" href="{{ $item['source_url'] }}" target="_blank" rel="noopener">{{ __('View on HadeethEnc.com') }}</a></p>
+                    @endif
                 </div>
             @endif
             <div class="rounded-2xl border border-line p-5">

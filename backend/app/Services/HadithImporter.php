@@ -27,11 +27,14 @@ class HadithImporter
     /** Columns a file may have. reference, grade, grading_authority and text_ar or text_en are required. */
     public const COLUMNS = ['reference', 'title_en', 'title_ar', 'text_ar', 'text_en', 'text_ur', 'grade', 'grading_authority'];
 
-    private const LIMITS = ['reference' => 200, 'title_en' => 200, 'title_ar' => 200, 'grade' => 40, 'grading_authority' => 150, 'text_ar' => 20000, 'text_en' => 20000, 'text_ur' => 20000];
+    private const LIMITS = ['reference' => 200, 'title_en' => 200, 'title_ar' => 200, 'grade' => 255, 'grading_authority' => 500, 'text_ar' => 20000, 'text_en' => 20000, 'text_ur' => 20000];
 
     private const DISK = 'local';
 
-    public function __construct(private ContentReviewService $reviews) {}
+    /** Most hadith one HadeethEnc fetch may bring in (each needs three API calls, all within one queued job). */
+    public const MAX_FETCH = 200;
+
+    public function __construct(private ContentReviewService $reviews, private HadeethEncClient $hadeethEnc) {}
 
     /** @return array<int, string> hadith collections that can be imported from now, id => name */
     public function sourceOptions(): array
@@ -68,6 +71,46 @@ class HadithImporter
         return $import->refresh();
     }
 
+    /**
+     * Queue a fetch of up to $limit hadith in one HadeethEnc category. $sourceId is the content source the board approved
+     * for HadeethEnc, so its terms and attribution are on record.
+     */
+    public function startFetch(User $admin, int $sourceId, int $categoryId, int $limit, ?string $app, bool $submitForReview): ContentImport
+    {
+        $errors = array_filter([
+            'admin' => $admin->isAdmin() ? null : __('content_imports.errors.admin'),
+            'content_source_id' => array_key_exists($sourceId, $this->sourceOptions()) ? null : __('content_imports.errors.source'),
+            'limit' => $limit >= 1 && $limit <= self::MAX_FETCH ? null : __('content_imports.errors.limit', ['max' => self::MAX_FETCH]),
+            'app' => in_array($app, [null, 'quran', 'pro'], true) ? null : __('ai_drafts.errors.app'),
+        ]);
+        if ($errors === []) {
+            try {
+                $category = $this->hadeethEnc->categories()[$categoryId] ?? null;
+            } catch (RuntimeException) {
+                throw ValidationException::withMessages(['category_id' => __('content_imports.errors.hadeethenc_unavailable')]);
+            }
+            if ($category === null) {
+                $errors['category_id'] = __('content_imports.errors.category');
+            }
+        }
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        $import = ContentImport::query()->create([
+            'content_source_id' => $sourceId,
+            'uploaded_by' => $admin->id,
+            'origin' => ContentImport::ORIGIN_HADEETHENC,
+            'options' => ['category_id' => $categoryId, 'limit' => $limit],
+            'app' => $app,
+            'file_name' => mb_substr('HadeethEnc: '.$category, 0, 255),
+            'submit_for_review' => $submitForReview,
+        ]);
+        ImportHadith::dispatch($import);
+
+        return $import->refresh();
+    }
+
     /** Read the file and make the items (run by ImportHadith). Does nothing unless the import is still queued. */
     public function run(ContentImport $import): void
     {
@@ -87,8 +130,11 @@ class HadithImporter
             return;
         }
 
+        $rowErrors = [];
         try {
-            $rows = $this->read((string) $import->file_path);
+            $rows = $import->origin === ContentImport::ORIGIN_HADEETHENC
+                ? $this->fetch($import, $rowErrors)
+                : $this->read((string) $import->file_path);
         } catch (RuntimeException $e) {
             $this->fail($import, $e->getMessage());
 
@@ -98,7 +144,7 @@ class HadithImporter
         $seen = ContentItem::query()->where('content_source_id', $source->id)->whereNotNull('source_locator')
             ->pluck('source_locator')->mapWithKeys(fn (string $locator): array => [$this->key($locator) => true])->all();
         $created = $skipped = 0;
-        $rowErrors = [];
+        $fetchErrors = count($rowErrors);
 
         foreach ($rows as $index => $row) {
             $line = $index + 2; // the first line of a file is the header, and people count from 1
@@ -121,7 +167,10 @@ class HadithImporter
                         'app' => $import->app,
                         'title_en' => $row['title_en'] !== '' ? $row['title_en'] : mb_substr("{$source->name} {$row['reference']}", 0, 200),
                         'title_ar' => $row['title_ar'] !== '' ? $row['title_ar'] : null,
-                        'body' => array_filter(['ar' => $row['text_ar'], 'en' => $row['text_en'], 'ur' => $row['text_ur']], fn (string $text): bool => $text !== ''),
+                        'body' => [
+                            ...array_filter(['ar' => $row['text_ar'], 'en' => $row['text_en'], 'ur' => $row['text_ur']], fn (string $text): bool => $text !== ''),
+                            ...($row['extra'] ?? []),
+                        ],
                         'content_source_id' => $source->id,
                         'source_locator' => $row['reference'],
                         'hadith_grade' => $row['grade'],
@@ -142,7 +191,7 @@ class HadithImporter
         $this->deleteFile($import);
         $import->forceFill([
             'status' => ContentImport::STATUS_DONE,
-            'total_rows' => count($rows),
+            'total_rows' => count($rows) + $fetchErrors,
             'created_count' => $created,
             'skipped_count' => $skipped,
             'failed_count' => count($rowErrors),
@@ -158,6 +207,63 @@ class HadithImporter
         }
         $this->deleteFile($import);
         $import->forceFill(['status' => ContentImport::STATUS_FAILED, 'error' => mb_substr($error, 0, 300), 'file_path' => null])->save();
+    }
+
+    /**
+     * HadeethEnc hadith as import rows. The texts, grade and attribution are HadeethEnc's, unchanged; their explanation,
+     * lessons and detailed references go in the item's body so the content page and the AI tutor can use them.
+     *
+     * @param  list<array{row: int, reference: string, code: string}>  $rowErrors  hadith that could not be fetched
+     * @return list<array<string, mixed>>
+     */
+    private function fetch(ContentImport $import, array &$rowErrors): array
+    {
+        $options = (array) $import->options;
+        $ids = $this->hadeethEnc->hadithIds((int) ($options['category_id'] ?? 0), min(self::MAX_FETCH, (int) ($options['limit'] ?? 0)));
+        if ($ids === []) {
+            throw new RuntimeException('no_rows');
+        }
+
+        $rows = [];
+        foreach ($ids as $index => $id) {
+            try {
+                $records = $this->hadeethEnc->hadith($id);
+            } catch (RuntimeException) {
+                $rowErrors[] = ['row' => $index + 1, 'reference' => "HadeethEnc {$id}", 'code' => 'unavailable'];
+
+                continue;
+            }
+            $ar = $records['ar'];
+            $en = $records['en'] ?? [];
+            $text = fn (array $record, string $field): string => trim(str_replace(["\r\n", "\r"], "\n", (string) ($record[$field] ?? '')));
+            $perLanguage = fn (string $field): array => array_filter(collect($records)->map(fn (array $record): string => $text($record, $field))->all(), fn (string $value): bool => $value !== '');
+            $hints = array_filter(collect($records)->map(fn (array $record): array => array_values(array_filter(array_map(fn ($hint): string => trim(str_replace(["\r\n", "\r"], "\n", (string) $hint)), (array) ($record['hints'] ?? [])))))->all());
+
+            $rows[] = [
+                'reference' => "HadeethEnc {$id}",
+                'title_en' => $this->label($text($en, 'title')),
+                'title_ar' => $this->label($text($ar, 'title')),
+                'text_ar' => $text($ar, 'hadeeth'),
+                'text_en' => $text($en, 'hadeeth'),
+                'text_ur' => $text($records['ur'] ?? [], 'hadeeth'),
+                'grade' => $text($en, 'grade') ?: $text($ar, 'grade'),
+                'grading_authority' => implode(' · ', array_filter(['HadeethEnc.com', $text($en, 'attribution') ?: $text($ar, 'attribution')])),
+                'extra' => array_filter([
+                    'explanation' => $perLanguage('explanation'),
+                    'hints' => $hints,
+                    'reference_detail' => $text($ar, 'reference'),
+                    'hadeethenc' => ['id' => $id, 'url' => "https://hadeethenc.com/en/browse/hadith/{$id}"],
+                ]),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /** Titles are labels; a very long one is shortened to fit, never the hadith text itself. */
+    private function label(string $title): string
+    {
+        return mb_strlen($title) > 200 ? mb_substr($title, 0, 199).'…' : $title;
     }
 
     /**
