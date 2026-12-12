@@ -4,20 +4,18 @@ Two apps (Lisan Pro for Arabic, Lisan Quran), each with a website and a mobile a
 
 ## Start everything
 
-PostgreSQL starts on its own as a Windows service. Run each command in its own terminal.
+PostgreSQL starts on its own as a Windows service. One command per terminal:
 
 | What | Folder | Command |
 |---|---|---|
-| Lisan Pro website | `backend` | `php artisan serve --port=8421` |
-| Lisan Quran website | `backend` | `php artisan serve --port=8422` |
-| Background worker (AI tutor answers need it) | `backend` | `php artisan queue:work` |
+| Both websites and the background worker | `backend` | `npm run sites` |
 | Lisan Pro app on your phone | `mobile` | `npm run phone:pro` |
 | Lisan Quran app on your phone | `mobile` | `npm run phone:quran` |
-| Optional: instant chat (otherwise it refreshes every few seconds) | `backend` | `php artisan reverb:start` |
 
-- **Phone commands:** they forward the ports to the phone and start their own background worker, so the worker terminal is only needed for the websites.
+- **`npm run sites`** applies any new database changes, clears cached settings, then runs Lisan Pro (port 8421), Lisan Quran (port 8422) and the background worker in one window. The worker writes AI tutor answers and AI drafts. Press Ctrl+C to stop all three, and run it again after pulling or changing code so the worker picks up the new code.
+- **Phone commands:** they forward the ports to the phone and start their own background worker.
+- **Optional instant chat:** `php artisan reverb:start` in `backend` (otherwise chat refreshes every few seconds).
 - **Clean demo data:** run `php artisan migrate:fresh --seed` in `backend` to reset everything.
-- **After changing `backend/.env`:** run `php artisan config:clear`.
 - **After pulling new code:** run `npm run build` in `backend` so new website styling appears.
 
 ## Addresses
@@ -77,6 +75,7 @@ For a click-by-click version on both websites and both apps, see [Walkthrough - 
 | Speech | Me, then voice settings, give consent, then the Recite or Pronounce screens | A score and transcript; the tutor sees the recording in their voice submissions inbox |
 | Quran study | Qaida, makharij, memorisation tracker, spaced review | These work now |
 | Quran texts | Reader, translations, tafsir, audio | **Empty**, as expected until licensed data is imported |
+| Draft with AI | Admin > Religious content > Draft with AI. Choose Character (akhlaq), a topic, and a published item to base it on | A draft labelled "AI draft" within seconds, with its AI checks; Admin > AI draft requests shows it as Drafted. Send it for review, and two scholars with the area's specialisation approve it in the scholar panel |
 | LMS | Teacher ratings, missions, prerequisites (locked lessons), analytics, lesson player | Each shows on its page |
 | Urdu | Add `?lang=ur` to any page | Urdu text, right to left |
 | Child rules | Make a child account; try the AI tutor and voice | Refused |

@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "sites": "php artisan migrate --force && php artisan config:clear && concurrently -n pro,quran,worker -c blue,green,yellow \"php artisan serve --port=8421\" \"php artisan serve --port=8422\" \"php artisan queue:work --tries=1\""
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
