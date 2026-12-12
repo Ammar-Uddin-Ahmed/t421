@@ -95,9 +95,11 @@
             {{-- The reply is written by a queued job: reload until it is in. Without JavaScript, the link does the same. --}}
             <p class="mt-6 text-[14.5px] text-ink2" data-testid="ai-waiting">
                 {{ __('ai.thinking') }}
-                <a href="{{ route('ai-tutor.show', $conversation['id']) }}#latest" class="font-semibold">{{ __('ai.refresh') }}</a>
+                <a href="{{ route('ai-tutor.show', $conversation['id']) }}" class="font-semibold">{{ __('ai.refresh') }}</a>
             </p>
-            <script>setTimeout(() => window.location.replace(@js(route('ai-tutor.show', $conversation['id']).'#latest')), 2500);</script>
+            {{-- reload(), not a link to the same address: the page is already at …#latest, and going to the same address
+                 with only a #fragment just scrolls without loading the page again. --}}
+            <script>setTimeout(() => window.location.reload(), 2500);</script>
         @else
             <form method="POST" action="{{ route('ai-tutor.send', $conversation['id']) }}" class="mt-6 space-y-3">
                 @csrf
