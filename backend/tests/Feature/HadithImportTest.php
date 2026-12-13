@@ -134,6 +134,13 @@ class HadithImportTest extends TestCase
         $this->assertSame(3, ContentItem::query()->where('content_source_id', $source->id)->count());
     }
 
+    public function test_a_file_can_be_filed_under_another_area(): void
+    {
+        $import = $this->importer()->start($this->admin, $this->collection()->id, $this->file(self::CSV), 'duas.csv', null, true, ContentArea::DuaAdhkar)->fresh();
+
+        $this->assertSame(2, ContentItem::query()->where('content_import_id', $import->id)->where('area', ContentArea::DuaAdhkar)->count());
+    }
+
     public function test_a_json_file_works_like_a_csv(): void
     {
         $json = json_encode([

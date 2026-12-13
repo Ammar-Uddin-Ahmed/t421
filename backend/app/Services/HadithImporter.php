@@ -31,6 +31,13 @@ class HadithImporter
 
     private const DISK = 'local';
 
+    /**
+     * Where imported hadith can be filed. They stay hadith (text, grade and references from the source); the area decides
+     * where they appear (the Duas section, Seerah, Character, Beliefs) and which scholars review them. Fiqh and worship are
+     * left out: they need each school's position approved by a scholar of that school.
+     */
+    public const AREAS = [ContentArea::Hadith, ContentArea::DuaAdhkar, ContentArea::Seerah, ContentArea::Akhlaq, ContentArea::Aqidah];
+
     /** Most hadith one HadeethEnc fetch may bring in (each needs three API calls, all within one queued job). */
     public const MAX_FETCH = 200;
 
@@ -46,9 +53,11 @@ class HadithImporter
     }
 
     /** Record the upload and queue the import. $path is the file's path on the private disk. */
-    public function start(User $admin, int $sourceId, string $path, string $fileName, ?string $app, bool $submitForReview): ContentImport
+    public function start(User $admin, int $sourceId, string $path, string $fileName, ?string $app, bool $submitForReview, ContentArea|string $area = ContentArea::Hadith): ContentImport
     {
+        $area = $this->area($area);
         $errors = array_filter([
+            'area' => $area !== null ? null : __('content_imports.errors.area'),
             'admin' => $admin->isAdmin() ? null : __('content_imports.errors.admin'),
             'content_source_id' => array_key_exists($sourceId, $this->sourceOptions()) ? null : __('content_imports.errors.source'),
             'app' => in_array($app, [null, 'quran', 'pro'], true) ? null : __('ai_drafts.errors.app'),
@@ -64,6 +73,7 @@ class HadithImporter
             'app' => $app,
             'file_name' => mb_substr($fileName, 0, 255),
             'file_path' => $path,
+            'options' => ['area' => $area?->value],
             'submit_for_review' => $submitForReview,
         ]);
         ImportHadith::dispatch($import);
@@ -75,9 +85,11 @@ class HadithImporter
      * Queue a fetch of up to $limit hadith in one HadeethEnc category. $sourceId is the content source the board approved
      * for HadeethEnc, so its terms and attribution are on record.
      */
-    public function startFetch(User $admin, int $sourceId, int $categoryId, int $limit, ?string $app, bool $submitForReview): ContentImport
+    public function startFetch(User $admin, int $sourceId, int $categoryId, int $limit, ?string $app, bool $submitForReview, ContentArea|string $area = ContentArea::Hadith): ContentImport
     {
+        $area = $this->area($area);
         $errors = array_filter([
+            'area' => $area !== null ? null : __('content_imports.errors.area'),
             'admin' => $admin->isAdmin() ? null : __('content_imports.errors.admin'),
             'content_source_id' => array_key_exists($sourceId, $this->sourceOptions()) ? null : __('content_imports.errors.source'),
             'limit' => $limit >= 1 && $limit <= self::MAX_FETCH ? null : __('content_imports.errors.limit', ['max' => self::MAX_FETCH]),
@@ -101,7 +113,7 @@ class HadithImporter
             'content_source_id' => $sourceId,
             'uploaded_by' => $admin->id,
             'origin' => ContentImport::ORIGIN_HADEETHENC,
-            'options' => ['category_id' => $categoryId, 'limit' => $limit],
+            'options' => ['category_id' => $categoryId, 'limit' => $limit, 'area' => $area?->value],
             'app' => $app,
             'file_name' => mb_substr('HadeethEnc: '.$category, 0, 255),
             'submit_for_review' => $submitForReview,
@@ -118,6 +130,7 @@ class HadithImporter
             return;
         }
         $source = $import->source;
+        $area = $this->area((string) ($import->options['area'] ?? ContentArea::Hadith->value)) ?? ContentArea::Hadith;
         $admin = $import->uploader;
         if ($source === null || ! $source->isUsable() || $source->kind !== 'hadith_collection') {
             $this->fail($import, 'source_unusable');
@@ -161,9 +174,9 @@ class HadithImporter
             }
 
             try {
-                DB::transaction(function () use ($row, $source, $import, $admin): void {
+                DB::transaction(function () use ($row, $source, $import, $admin, $area): void {
                     $item = $this->reviews->create([
-                        'area' => ContentArea::Hadith,
+                        'area' => $area,
                         'app' => $import->app,
                         'title_en' => $row['title_en'] !== '' ? $row['title_en'] : mb_substr("{$source->name} {$row['reference']}", 0, 200),
                         'title_ar' => $row['title_ar'] !== '' ? $row['title_ar'] : null,
@@ -258,6 +271,13 @@ class HadithImporter
         }
 
         return $rows;
+    }
+
+    private function area(ContentArea|string $area): ?ContentArea
+    {
+        $area = $area instanceof ContentArea ? $area : ContentArea::tryFrom($area);
+
+        return in_array($area, self::AREAS, true) ? $area : null;
     }
 
     /** Titles are labels; a very long one is shortened to fit, never the hadith text itself. */

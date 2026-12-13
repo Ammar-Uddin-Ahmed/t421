@@ -23,6 +23,8 @@ return [
     'limit_help' => '1 to :max at a time. Hadith already fetched are skipped, so fetch again for more.',
     'fetch_start' => 'Start fetching',
     'fetch_queued' => 'Fetching started. The results appear here in a minute or two.',
+    'area' => 'Area',
+    'area_help' => 'Where they appear and which scholars review them. They stay hadith, with grade and references. Choose "Dua or dhikr" for the Duas section.',
     'label' => 'Hadith import',
     'plural' => 'Hadith imports',
     'uploaded' => 'Uploaded',
@@ -63,6 +65,7 @@ return [
         'limit' => 'Choose between 1 and :max hadith.',
         'category' => 'Choose a HadeethEnc category.',
         'hadeethenc_unavailable' => 'HadeethEnc could not be reached. Try again in a minute.',
+        'area' => 'Choose an area: hadith, dua or dhikr, seerah, character or beliefs.',
         'job:failed' => 'The import stopped unexpectedly. Upload the file again; hadith already added are skipped.',
     ],
 ];

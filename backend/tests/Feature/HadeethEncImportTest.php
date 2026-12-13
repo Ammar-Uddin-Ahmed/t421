@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\Ai\RetrievedSource;
 use App\Services\Ai\SourceRetriever;
 use App\Services\HadithImporter;
+use App\Services\QuranStudyService;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -185,6 +186,40 @@ class HadeethEncImportTest extends TestCase
         $this->assertSame('TEST explanation about steadfastness, gratitude and forbearance 101 (en)', $sources->first(fn (RetrievedSource $s): bool => $s->locator === 'HadeethEnc 101')->texts['explanation en']);
     }
 
+    public function test_hadith_fetched_as_duas_appear_in_the_duas_section_with_their_grade(): void
+    {
+        $this->fakeHadeethEnc();
+        config(['lisan.features.religious_content' => true]);
+
+        $import = app(HadithImporter::class)->startFetch($this->admin, $this->source->id, 318, 10, null, true, ContentArea::DuaAdhkar)->fresh();
+
+        $this->assertSame([2, 'dua_adhkar'], [$import->created_count, $import->options['area']]);
+        $item = ContentItem::query()->where('source_locator', 'HadeethEnc 101')->sole();
+        $this->assertSame([ContentArea::DuaAdhkar, 'TEST Authentic', ContentStatus::InReview], [$item->area, $item->hadith_grade, $item->status]);
+        ContentItem::query()->update(['status' => 'published', 'published_at' => now()]);
+
+        $duas = collect(app(QuranStudyService::class)->adhkar(null))->keyBy('citation');
+        $this->assertSame("TEST hadith text 101 (ar)\nsecond line", $duas['HadeethEnc 101']['arabic']);
+        $this->assertSame("TEST hadith text 101 (en)\nsecond line", $duas['HadeethEnc 101']['meaning']);
+    }
+
+    public function test_hadith_can_be_filed_under_seerah_character_or_beliefs_but_not_fiqh_or_worship(): void
+    {
+        $this->fakeHadeethEnc();
+
+        foreach ([ContentArea::Seerah, ContentArea::Akhlaq, ContentArea::Aqidah] as $area) {
+            $this->assertSame($area->value, app(HadithImporter::class)->startFetch($this->admin, $this->source->id, 318, 1, null, false, $area)->options['area']);
+        }
+        foreach ([ContentArea::Fiqh, ContentArea::Worship, ContentArea::Translation] as $area) {
+            try {
+                app(HadithImporter::class)->startFetch($this->admin, $this->source->id, 318, 1, null, false, $area);
+                $this->fail("{$area->value} was accepted.");
+            } catch (ValidationException $e) {
+                $this->assertArrayHasKey('area', $e->errors());
+            }
+        }
+    }
+
     public function test_admin_fetches_from_the_hadith_imports_page(): void
     {
         $this->fakeHadeethEnc();
@@ -192,11 +227,12 @@ class HadeethEncImportTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
         Livewire::test(ListContentImports::class)
-            ->callAction('fetch_hadeethenc', ['content_source_id' => $this->source->id, 'category_id' => 318, 'limit' => 5, 'app' => null, 'submit_for_review' => true])
+            ->callAction('fetch_hadeethenc', ['content_source_id' => $this->source->id, 'category_id' => 318, 'limit' => 5, 'area' => 'seerah', 'app' => null, 'submit_for_review' => true])
             ->assertHasNoActionErrors()
             ->assertNotified(__('content_imports.fetch_queued'));
 
         $this->assertSame(2, ContentImport::query()->sole()->created_count);
+        $this->assertSame(2, ContentItem::query()->where('area', ContentArea::Seerah)->count());
         Livewire::test(ListContentImports::class)->assertSee('HadeethEnc: TEST Manners › TEST Patience (2)');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ContentImports;
 
+use App\Enums\ContentArea;
 use App\Filament\Resources\ContentImports\Pages\ListContentImports;
 use App\Filament\Support\AdminNavigationGroup;
 use App\Models\ContentImport;
@@ -63,6 +64,9 @@ class ContentImportResource extends Resource
                 TextColumn::make('uploader.name')->label(__('content_imports.uploaded_by'))->placeholder('—'),
                 TextColumn::make('source.name')->label(__('content_imports.source')),
                 TextColumn::make('file_name')->label(__('content_imports.file_name'))->wrap(),
+                TextColumn::make('options.area')->label(__('content_imports.area'))->badge()
+                    ->formatStateUsing(fn (?string $state): string => ContentArea::tryFrom((string) $state)?->getLabel() ?? ContentArea::Hadith->getLabel())
+                    ->placeholder(ContentArea::Hadith->getLabel()),
                 TextColumn::make('status')->label(__('content_imports.status'))->badge()
                     ->formatStateUsing(fn (string $state): string => __("content_imports.statuses.{$state}"))
                     ->color(fn (string $state): string => match ($state) {
@@ -116,12 +120,16 @@ class ContentImportResource extends Resource
                     ->acceptedFileTypes(['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel', 'application/json'])
                     ->maxSize(20480)
                     ->required(),
+                Select::make('area')->label(__('content_imports.area'))
+                    ->options(collect(HadithImporter::AREAS)->mapWithKeys(fn (ContentArea $area): array => [$area->value => $area->getLabel()])->all())
+                    ->default(ContentArea::Hadith->value)->required()
+                    ->helperText(__('content_imports.area_help')),
                 Select::make('app')->label(__('content_imports.app'))->options(['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')])->placeholder(__('Both apps')),
                 Toggle::make('submit_for_review')->label(__('content_imports.submit_for_review'))->default(true),
             ])
             ->action(function (array $data) use ($importer): void {
                 try {
-                    $importer->start(auth()->user(), (int) $data['content_source_id'], (string) $data['file'], (string) ($data['file_name'] ?? basename((string) $data['file'])), $data['app'] ?? null, (bool) ($data['submit_for_review'] ?? true));
+                    $importer->start(auth()->user(), (int) $data['content_source_id'], (string) $data['file'], (string) ($data['file_name'] ?? basename((string) $data['file'])), $data['app'] ?? null, (bool) ($data['submit_for_review'] ?? true), (string) ($data['area'] ?? ContentArea::Hadith->value));
                     Notification::make()->success()->title(__('content_imports.queued'))->send();
                 } catch (ValidationException $e) {
                     Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
@@ -158,12 +166,16 @@ class ContentImportResource extends Resource
                     ->required(),
                 TextInput::make('limit')->label(__('content_imports.limit'))->numeric()->integer()->minValue(1)->maxValue(HadithImporter::MAX_FETCH)->default(20)->required()
                     ->helperText(__('content_imports.limit_help', ['max' => HadithImporter::MAX_FETCH])),
+                Select::make('area')->label(__('content_imports.area'))
+                    ->options(collect(HadithImporter::AREAS)->mapWithKeys(fn (ContentArea $area): array => [$area->value => $area->getLabel()])->all())
+                    ->default(ContentArea::Hadith->value)->required()
+                    ->helperText(__('content_imports.area_help')),
                 Select::make('app')->label(__('content_imports.app'))->options(['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')])->placeholder(__('Both apps')),
                 Toggle::make('submit_for_review')->label(__('content_imports.submit_for_review'))->default(true),
             ])
             ->action(function (array $data) use ($importer): void {
                 try {
-                    $importer->startFetch(auth()->user(), (int) $data['content_source_id'], (int) $data['category_id'], (int) $data['limit'], $data['app'] ?? null, (bool) ($data['submit_for_review'] ?? true));
+                    $importer->startFetch(auth()->user(), (int) $data['content_source_id'], (int) $data['category_id'], (int) $data['limit'], $data['app'] ?? null, (bool) ($data['submit_for_review'] ?? true), (string) ($data['area'] ?? ContentArea::Hadith->value));
                     Notification::make()->success()->title(__('content_imports.fetch_queued'))->send();
                 } catch (ValidationException $e) {
                     Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
