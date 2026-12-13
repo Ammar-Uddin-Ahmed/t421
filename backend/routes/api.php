@@ -220,6 +220,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         // Religious content and questions for a scholar (board tooling). Off until the board exists and approves.
         Route::middleware('feature:religious_content')->group(function (): void {
+            Route::get('content', [ReligiousContentController::class, 'index'])->name('content.index');
             Route::get('content/{item}', [ReligiousContentController::class, 'show'])->name('content.show');
             Route::post('content/{item}/report', [ReligiousContentController::class, 'report'])->middleware('throttle:10,1')->name('content.report');
         });

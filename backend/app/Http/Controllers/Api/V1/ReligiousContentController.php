@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\ContentArea;
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ContentApproval;
@@ -10,6 +11,7 @@ use App\Models\ScholarQuestion;
 use App\Services\AppProfile;
 use App\Services\ContentReviewService;
 use App\Services\ScholarService;
+use App\Support\ContentCard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -21,6 +23,43 @@ use Illuminate\Validation\Rule;
  */
 class ReligiousContentController extends Controller
 {
+    /** Most items a list returns; the newest come first. */
+    private const LIST_LIMIT = 500;
+
+    /**
+     * Published religious content for the list screen, newest first, in the reader's language: the same items as the web
+     * content page (no verse of the day, nothing for the other app, no DEMO items in production).
+     */
+    public function index(AppProfile $profile): JsonResponse
+    {
+        $locale = app()->getLocale();
+        $items = ContentItem::query()
+            ->published()
+            ->with('source')
+            ->where('area', '!=', ContentArea::VerseOfTheDay->value)
+            ->visibleIn($profile->key())
+            ->when(app()->isProduction(), fn ($query) => $query->where('is_demo', false))
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit(self::LIST_LIMIT)
+            ->get();
+
+        return response()->json(['data' => $items->map(fn (ContentItem $item): array => [
+            'id' => $item->id,
+            'group' => ContentCard::group($item->area),
+            'area' => $item->area->value,
+            'area_label' => $item->area->getLabel(),
+            'title' => $locale === 'ar' && $item->title_ar ? $item->title_ar : $item->title_en,
+            'text' => trim((string) (($item->body[$locale] ?? null) ?: ($item->body['en'] ?? ''))),
+            // The Arabic original under the translation; not repeated when the reader's language is Arabic.
+            'arabic' => $locale === 'ar' ? null : (trim((string) ($item->body['ar'] ?? '')) ?: null),
+            'collection' => ContentCard::collection($item),
+            'grade' => $item->hadith_grade,
+            'published_at' => $item->published_at?->toIso8601String(),
+            'is_demo' => $item->is_demo,
+        ])->values()]);
+    }
+
     public function show(ContentItem $item): JsonResponse
     {
         abort_unless(self::isVisible($item), 404);

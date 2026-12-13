@@ -11,6 +11,8 @@ import { TwoToneHeading } from '@/components/Riwaq';
 import { QuranGate } from '@/components/QuranStudyParts';
 import { V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { useQuranFlag } from '@/lib/quranStudy';
+import '@/lib/religiousContent';
+import { useFeature } from '@/lib/useFeature';
 import { useRiwaq, useTheme } from '@/theme';
 import { Button, Text } from '@/ui';
 
@@ -30,6 +32,7 @@ function QuranHome() {
   const hifz = useQuranFlag('hifz_tools') === 'on';
   const qaida = useQuranFlag('qaida') === 'on';
   const duas = useQuranFlag('duas_adhkar') === 'on';
+  const religious = useFeature('religious_content');
   const tools: { label: string; href: string; on: boolean }[] = [
     { label: t('quranStudy.bookmarks'), href: '/quran/bookmarks', on: true },
     { label: t('quranStudy.hifz'), href: '/quran/hifz', on: hifz },
@@ -37,6 +40,7 @@ function QuranHome() {
     { label: t('quranStudy.makharij'), href: '/quran/makharij', on: qaida },
     { label: t('quranStudy.tajweed'), href: '/quran/tajweed', on: true },
     { label: t('quranStudy.duas'), href: '/quran/duas', on: duas },
+    { label: t('religiousContent.title'), href: '/content', on: religious },
     { label: t('quranStudy.mushaf'), href: '/quran/page', on: true },
     { label: t('quranStudy.sources'), href: '/quran/sources', on: true },
   ];

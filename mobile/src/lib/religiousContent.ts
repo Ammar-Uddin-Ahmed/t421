@@ -1,0 +1,111 @@
+/**
+ * Religious content list (board tooling, both apps): the API call, types and the English, Arabic and Urdu strings, kept
+ * in one module so the shared API and i18n files stay untouched. Every item comes from the server, published only after
+ * verified scholars approved it; nothing religious is typed here.
+ */
+import { useQuery } from '@tanstack/react-query';
+
+import { get } from '@/api/client';
+import type { ReligiousContent } from '@/api/types';
+import i18n from '@/i18n';
+
+export type ContentGroup = 'hadith' | 'quran' | 'dua' | 'reminder';
+export const CONTENT_GROUPS: readonly ('all' | ContentGroup)[] = ['all', 'hadith', 'quran', 'dua', 'reminder'];
+
+/** One card in the list (GET content). */
+export type ContentCardItem = {
+  id: number;
+  group: ContentGroup;
+  area: string;
+  area_label: string;
+  title: string;
+  text: string;
+  arabic: string | null;
+  collection: string | null;
+  grade: string | null;
+  published_at: string | null;
+  is_demo: boolean;
+};
+
+/** The single item (GET content/{id}) with what HadeethEnc hadith carry: explanation, lessons, references, link. */
+export type ReligiousContentDetail = ReligiousContent & {
+  explanation?: string | null;
+  lessons?: string[];
+  reference_detail?: string | null;
+  source_url?: string | null;
+};
+
+type Env<T> = { data: T };
+
+export const ContentApi = {
+  list: () => get<Env<ContentCardItem[]>>('content').then((r) => r.data),
+};
+
+export const useContentList = () => useQuery({ queryKey: ['content-list', i18n.language], queryFn: ContentApi.list, staleTime: 60_000 });
+
+/** Cards that match the tab and the search words (title, text, Arabic, collection and category). */
+export function filterContent(items: ContentCardItem[], tab: 'all' | ContentGroup, query: string): ContentCardItem[] {
+  const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  return items.filter((x) => {
+    if (tab !== 'all' && x.group !== tab) return false;
+    const haystack = [x.title, x.text, x.arabic, x.collection, x.area_label].filter(Boolean).join(' ').toLocaleLowerCase();
+    return words.every((w) => haystack.includes(w));
+  });
+}
+
+const en = {
+  title: 'Religious content',
+  intro: 'Every item here was approved by verified scholars before it was published.',
+  verified: 'Verified Scholars Approved',
+  search: 'Search hadith and content',
+  tabs: { all: 'All content', hadith: 'Hadith', quran: 'Quranic insights', dua: 'Supplications (Dua)', reminder: 'Daily reminders' },
+  empty: 'Nothing has been published yet.',
+  noMatch: 'No content matches your search.',
+  readMore: 'Read full context and commentary',
+  loadMore: 'Load more content',
+  count: '{{count}} items',
+  explanation: 'Explanation',
+  lessons: 'Lessons from this hadith',
+  references: 'References',
+  viewSource: 'View on HadeethEnc.com',
+};
+
+type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
+
+const ar: Shape<typeof en> = {
+  title: 'المحتوى الديني',
+  intro: 'كل ما هنا اعتمده علماء موثَّقون قبل نشره.',
+  verified: 'معتمد من علماء موثَّقين',
+  search: 'ابحث في الأحاديث والمحتوى',
+  tabs: { all: 'كل المحتوى', hadith: 'الحديث', quran: 'تأملات قرآنية', dua: 'الأدعية', reminder: 'تذكيرات يومية' },
+  empty: 'لم يُنشر شيء بعد.',
+  noMatch: 'لا يوجد محتوى يطابق بحثك.',
+  readMore: 'اقرأ السياق والشرح كاملًا',
+  loadMore: 'عرض المزيد',
+  count: '{{count}} عنصرًا',
+  explanation: 'الشرح',
+  lessons: 'من فوائد الحديث',
+  references: 'المراجع',
+  viewSource: 'عرض في موسوعة الأحاديث HadeethEnc.com',
+};
+
+const ur: Shape<typeof en> = {
+  title: 'دینی مواد',
+  intro: 'یہاں ہر چیز شائع ہونے سے پہلے تصدیق شدہ علماء نے منظور کی ہے۔',
+  verified: 'تصدیق شدہ علماء کی منظوری',
+  search: 'احادیث اور مواد میں تلاش کریں',
+  tabs: { all: 'تمام مواد', hadith: 'حدیث', quran: 'قرآنی بصیرت', dua: 'دعائیں', reminder: 'روزانہ یاد دہانیاں' },
+  empty: 'ابھی کچھ شائع نہیں ہوا۔',
+  noMatch: 'آپ کی تلاش سے کوئی مواد نہیں ملا۔',
+  readMore: 'مکمل سیاق اور شرح پڑھیں',
+  loadMore: 'مزید مواد',
+  count: '{{count}} آئٹمز',
+  explanation: 'شرح',
+  lessons: 'اس حدیث کے اسباق',
+  references: 'حوالہ جات',
+  viewSource: 'HadeethEnc.com پر دیکھیں',
+};
+
+i18n.addResourceBundle('en', 'translation', { religiousContent: en }, true, false);
+i18n.addResourceBundle('ar', 'translation', { religiousContent: ar }, true, false);
+i18n.addResourceBundle('ur', 'translation', { religiousContent: ur }, true, false);
