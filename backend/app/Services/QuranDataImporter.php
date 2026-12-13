@@ -16,13 +16,14 @@ use Illuminate\Support\Facades\DB;
  * import pins it). Every row is checked against the imported Tanzil text before anything is written; then the edition
  * and its rows are written in one transaction, replacing an earlier import of the same edition.
  *
- * File format (JSON): {"edition": {"code", "name", "language"?, "riwaya"?, "script"?}, "rows": [...]}.
+ * File format (JSON): {"edition": {"code", "name", "language"?, "riwaya"?, "script"?}, "rows": [...]}. A translation row may
+ * carry the translator's footnotes ("footnotes"), which the [n] markers in its text refer to.
  */
 class QuranDataImporter
 {
     /** @var array<string, array<string, string>> per kind: field => rule (int | text | ?text | url | level | rule) */
     private const FIELDS = [
-        'translation' => ['surah' => 'int', 'ayah' => 'int', 'text' => 'text'],
+        'translation' => ['surah' => 'int', 'ayah' => 'int', 'text' => 'text', 'footnotes' => '?text'],
         'tafsir' => ['surah' => 'int', 'ayah_from' => 'int', 'ayah_to' => 'int', 'level' => 'level', 'text' => 'text'],
         'word_by_word' => ['surah' => 'int', 'ayah' => 'int', 'position' => 'int', 'text_ar' => 'text', 'meaning' => 'text', 'transliteration' => '?text', 'root' => '?text', 'lemma' => '?text', 'grammar' => '?text'],
         'recitation_audio' => ['surah' => 'int', 'ayah' => 'int', 'url' => 'url', 'duration_ms' => '?int', 'checksum' => '?text'],

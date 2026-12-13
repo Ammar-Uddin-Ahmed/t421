@@ -21,6 +21,7 @@ export type StudyVerse = {
   text: string;
   bismillah: string | null;
   translation: string | null;
+  translation_footnotes?: string | null;
   words: { position: number; text_ar: string; transliteration: string | null; meaning: string; root: string | null; lemma: string | null; grammar: string | null }[];
   tajweed: TajweedPiece[] | null;
   bookmarked: boolean;

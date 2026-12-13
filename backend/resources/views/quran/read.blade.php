@@ -63,6 +63,9 @@
                     </div>
                     @if ($v['translation'])
                         <p class="mt-2 text-[15.5px] text-ink" dir="auto" data-testid="ayah-translation"><span class="sr-only">{{ __('quran_study.translation') }}: </span>{{ $v['translation'] }}</p>
+                        @if ($v['translation_footnotes'] ?? null)
+                            <p class="mt-1 whitespace-pre-line text-[13px] text-ink2" dir="auto" data-testid="ayah-footnotes">{{ $v['translation_footnotes'] }}</p>
+                        @endif
                     @endif
                     @if ($v['words'])
                         <ul class="mt-2 flex flex-wrap gap-2" dir="rtl" aria-label="{{ __('quran_study.words') }}">

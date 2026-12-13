@@ -8,6 +8,7 @@ use App\Filament\Support\AdminNavigationGroup;
 use App\Models\ContentImport;
 use App\Services\HadeethEncClient;
 use App\Services\HadithImporter;
+use App\Services\QuranTranslationFetcher;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -25,8 +26,9 @@ use RuntimeException;
 use UnitEnum;
 
 /**
- * Bulk hadith import (F-063, ground rule 3): the list of uploaded files with what each added, skipped and could not use.
- * The import itself is HadithImporter; scholars still approve every hadith it adds.
+ * Content imports (F-063, ground rule 3): hadith files, HadeethEnc fetches and QuranEnc Quran translations, with what each
+ * added, skipped and could not use. Hadith go through HadithImporter and scholars approve each one; Quran translations go
+ * through QuranTranslationFetcher and are checked ayah by ayah against the Tanzil text.
  */
 class ContentImportResource extends Resource
 {
@@ -64,9 +66,10 @@ class ContentImportResource extends Resource
                 TextColumn::make('uploader.name')->label(__('content_imports.uploaded_by'))->placeholder('—'),
                 TextColumn::make('source.name')->label(__('content_imports.source')),
                 TextColumn::make('file_name')->label(__('content_imports.file_name'))->wrap(),
-                TextColumn::make('options.area')->label(__('content_imports.area'))->badge()
-                    ->formatStateUsing(fn (?string $state): string => ContentArea::tryFrom((string) $state)?->getLabel() ?? ContentArea::Hadith->getLabel())
-                    ->placeholder(ContentArea::Hadith->getLabel()),
+                TextColumn::make('area')->label(__('content_imports.area'))->badge()
+                    ->state(fn (ContentImport $record): string => $record->origin === ContentImport::ORIGIN_QURANENC
+                        ? __('content_imports.quran_translation')
+                        : (ContentArea::tryFrom((string) ($record->options['area'] ?? ''))?->getLabel() ?? ContentArea::Hadith->getLabel())),
                 TextColumn::make('status')->label(__('content_imports.status'))->badge()
                     ->formatStateUsing(fn (string $state): string => __("content_imports.statuses.{$state}"))
                     ->color(fn (string $state): string => match ($state) {
@@ -177,6 +180,44 @@ class ContentImportResource extends Resource
                 try {
                     $importer->startFetch(auth()->user(), (int) $data['content_source_id'], (int) $data['category_id'], (int) $data['limit'], $data['app'] ?? null, (bool) ($data['submit_for_review'] ?? true), (string) ($data['area'] ?? ContentArea::Hadith->value));
                     Notification::make()->success()->title(__('content_imports.fetch_queued'))->send();
+                } catch (ValidationException $e) {
+                    Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
+                }
+            });
+    }
+
+    /** Header action on this list: a whole Quran translation from QuranEnc.com, into the Quran reader. */
+    public static function quranEncAction(): Action
+    {
+        $fetcher = app(QuranTranslationFetcher::class);
+
+        return Action::make('fetch_quranenc')
+            ->label(__('content_imports.quranenc_action'))
+            ->icon(Heroicon::OutlinedBookOpen)
+            ->color('success')
+            ->modalDescription(__('content_imports.quranenc_help'))
+            ->modalSubmitActionLabel(__('content_imports.quranenc_start'))
+            ->schema([
+                Select::make('content_source_id')->label(__('content_imports.quranenc_source'))
+                    ->options(fn (): array => $fetcher->sourceOptions())
+                    ->helperText(fn (): string => $fetcher->sourceOptions() === [] ? __('content_imports.quranenc_no_sources') : __('content_imports.quranenc_source_help'))
+                    ->required(),
+                Select::make('key')->label(__('content_imports.quranenc_translation'))
+                    ->options(function () use ($fetcher): array {
+                        try {
+                            return $fetcher->translationOptions();
+                        } catch (RuntimeException) {
+                            return [];
+                        }
+                    })
+                    ->searchable()
+                    ->helperText(__('content_imports.quranenc_translation_help'))
+                    ->required(),
+            ])
+            ->action(function (array $data) use ($fetcher): void {
+                try {
+                    $fetcher->start(auth()->user(), (int) $data['content_source_id'], (string) $data['key']);
+                    Notification::make()->success()->title(__('content_imports.quranenc_queued'))->send();
                 } catch (ValidationException $e) {
                     Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
                 }

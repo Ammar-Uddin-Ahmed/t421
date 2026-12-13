@@ -21,6 +21,12 @@ return [
         'timeout' => (int) env('HADEETHENC_TIMEOUT', 20),
     ],
 
+    // QuranEnc (quranenc.com): translations of the meanings of the Quran, used by the Quran translation import. Free, no key.
+    'quranenc' => [
+        'base_url' => env('QURANENC_BASE_URL', 'https://quranenc.com/api/v1'),
+        'timeout' => (int) env('QURANENC_TIMEOUT', 30),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

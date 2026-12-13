@@ -86,6 +86,7 @@ function Reader() {
                   <Text tone="gold" weight="semibold" accessibilityLabel={t('quranStudy.ayahN', { n: v.ayah })}>{v.ayah}</Text>
                 </View>
                 {v.translation ? <Text testID="ayah-translation">{v.translation}</Text> : null}
+                {v.translation_footnotes ? <Text variant="cap" tone="muted" testID="ayah-footnotes">{v.translation_footnotes}</Text> : null}
                 {v.words.length ? (
                   <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                     {v.words.map((w) => (

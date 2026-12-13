@@ -90,7 +90,7 @@ class QuranStudyService
         $riwayaText = $riwaya ? DB::table('quran_riwaya_ayat')->where('quran_edition_id', $riwaya->id)->where('surah', $surah)->whereBetween('ayah', [$from, $to])->pluck('text', 'ayah') : collect();
 
         $translation = $this->edition(QuranDataKind::Translation, $options['translation'] ?? null);
-        $translated = $translation ? DB::table('quran_translations')->where('quran_edition_id', $translation->id)->where('surah', $surah)->whereBetween('ayah', [$from, $to])->pluck('text', 'ayah') : collect();
+        $translated = $translation ? DB::table('quran_translations')->where('quran_edition_id', $translation->id)->where('surah', $surah)->whereBetween('ayah', [$from, $to])->get(['ayah', 'text', 'footnotes'])->keyBy('ayah') : collect();
 
         $wordEdition = ($options['words'] ?? false) ? $this->edition(QuranDataKind::WordByWord, null) : null;
         $words = $wordEdition ? DB::table('quran_words')->where('quran_edition_id', $wordEdition->id)->where('surah', $surah)->whereBetween('ayah', [$from, $to])->orderBy('position')->get()->groupBy('ayah') : collect();
@@ -109,7 +109,8 @@ class QuranStudyService
                 'ayah' => $a->ayah,
                 'text' => $riwayaText[$a->ayah] ?? $a->text,
                 'bismillah' => $riwaya ? null : $a->bismillah,
-                'translation' => $translated[$a->ayah] ?? null,
+                'translation' => $translated[$a->ayah]->text ?? null,
+                'translation_footnotes' => $translated[$a->ayah]->footnotes ?? null,
                 'words' => ($words[$a->ayah] ?? collect())->map(fn ($w): array => ['position' => (int) $w->position, 'text_ar' => $w->text_ar, 'transliteration' => $w->transliteration, 'meaning' => $w->meaning, 'root' => $w->root, 'lemma' => $w->lemma, 'grammar' => $w->grammar])->values()->all(),
                 'tajweed' => $colours["{$a->surah}:{$a->ayah}"] ?? null,
                 'bookmarked' => in_array($a->ayah, $bookmarks, true),
