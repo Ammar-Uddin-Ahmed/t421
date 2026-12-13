@@ -18,6 +18,8 @@ type AuthState = {
   logout: () => Promise<void>;
   updateProfile: (input: Parameters<typeof Api.updateMe>[0]) => Promise<User>;
   refreshUser: () => Promise<void>;
+  /** Kids hand-over: this device switches to another account the server just issued a token for. */
+  switchAccount: (token: string, user: User) => Promise<void>;
   /** Replaces the cached user (optimistic settings updates and rollbacks). */
   setUserLocal: (user: User) => void;
 };
@@ -121,8 +123,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ status, user, login, register, registerParent, logout, updateProfile, refreshUser, setUserLocal: setUser }),
-    [status, user, login, register, registerParent, logout, updateProfile, refreshUser],
+    () => ({ status, user, login, register, registerParent, logout, updateProfile, refreshUser, switchAccount: acceptToken, setUserLocal: setUser }),
+    [status, user, login, register, registerParent, logout, updateProfile, refreshUser, acceptToken],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

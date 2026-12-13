@@ -44,6 +44,9 @@
                 @endif
                 <div class="{{ $off }} col-span-2" aria-disabled="true"><x-ui.icon name="lock" class="h-8 w-8" /><span><span class="block text-[19px] font-semibold">{{ __('Team up') }}</span><span class="block text-[14.5px]">{{ __('Needs a grown-up’s okay') }}</span></span></div>
             </div>
+            @if ($home['parent_gate'])
+                <p class="mt-8 text-center"><a href="{{ route('kids.grown-ups') }}" data-testid="kids-grown-ups" class="inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-ink2 no-underline hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"><x-ui.icon name="lock" class="h-4 w-4" />{{ __('For grown-ups') }}</a></p>
+            @endif
         </div>
     </div>
 </x-layouts.learner>

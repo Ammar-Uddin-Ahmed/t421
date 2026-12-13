@@ -29,6 +29,14 @@
                 <h2 class="flex items-center gap-3 text-[19px] font-semibold"><span class="grid h-10 w-10 place-items-center rounded-xl bg-[var(--accent-t)] text-[var(--accent-ink)]"><x-ui.icon name="shield" class="h-5 w-5" /></span>{{ __('Consent') }}</h2>
                 @if ($consent['has_consent'])
                     <p class="text-[15px] leading-relaxed">{{ __('Consent given on :date (policy :version).', ['date' => \Illuminate\Support\Carbon::parse($consent['consented_at'])->toFormattedDateString(), 'version' => $consent['current_version']]) }}</p>
+                    @if (app(\App\Services\Features::class)->enabled('kids_mode') && app(\App\Services\Features::class)->enabled('kids_handover'))
+                        {{-- Kids hand-over: this browser switches to the child; leaving needs your password. --}}
+                        <form method="POST" action="{{ route('parent.children.kids', $child) }}" class="rounded-2xl bg-[var(--accent-t)] p-4">
+                            @csrf
+                            <p class="text-[14.5px] leading-relaxed">{{ __('Hand this device to :name. Kids mode opens for them; you need your password to come back.', ['name' => $child->nickname]) }}</p>
+                            <button type="submit" data-testid="open-kids-mode" class="btn-gold mt-3 inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full px-6 text-[14.5px] font-semibold {{ $focus }}"><x-ui.icon name="star-fill" class="h-5 w-5" />{{ __('Open kids mode') }}</button>
+                        </form>
+                    @endif
                     <form method="POST" action="{{ route('parent.children.consent.withdraw', $child) }}">@csrf @method('DELETE')<button type="submit" class="btn-outline inline-flex min-h-[48px] cursor-pointer items-center rounded-full px-6 text-[14.5px] font-semibold {{ $focus }}">{{ __('Withdraw consent') }}</button></form>
                 @else
                     <p class="text-[15px] leading-relaxed text-ink2">{{ $consent['withdrawn_at'] ? __('Consent was withdrawn. Your child cannot use the app until you give it again.') : __('Your child cannot use the app until you give consent.') }}</p>

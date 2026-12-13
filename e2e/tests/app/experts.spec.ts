@@ -6,7 +6,7 @@ import { cleanUpExperts, confirmRequest, expertWithTime, verifiedAdult } from '.
 async function appLogin(page: Page, email: string): Promise<void> {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill('e2e-pass-123');
+  await page.getByRole('textbox', { name: 'Password', exact: true }).fill('e2e-pass-123');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 20_000 });
 }

@@ -87,6 +87,7 @@
     "Just me, for personal growth": "صرف میں، ذاتی ترقی کے لیے",
     "Key phrases": "اہم جملے",
     "Kids": "بچے",
+    "Kids mode": "بچوں کا موڈ",
     "Language": "زبان",
     "Learn at your pace": "اپنی رفتار سے سیکھیں",
     "Learners worldwide": "دنیا بھر کے طلبہ",
@@ -1590,5 +1591,15 @@
     "No classrooms in this year yet.": "اس سال میں ابھی کوئی کلاس روم نہیں۔",
     "No academic years yet. Our team sets them up with you.": "ابھی کوئی تعلیمی سال نہیں۔ ہماری ٹیم انہیں آپ کے ساتھ ترتیب دیتی ہے۔",
     "Before you start, complete:": "شروع کرنے سے پہلے مکمل کریں:",
-    "In this lesson you will:": "اس سبق میں آپ:"
+    "In this lesson you will:": "اس سبق میں آپ:",
+    "For grown-ups": "بڑوں کے لیے",
+    "Back to kids mode": "بچوں کے موڈ پر واپس جائیں",
+    "Enter your parent account password to leave kids mode.": "بچوں کے موڈ سے نکلنے کے لیے اپنے والدین کے اکاؤنٹ کا پاس ورڈ درج کریں۔",
+    "Parent password": "والدین کا پاس ورڈ",
+    "Leave kids mode": "بچوں کے موڈ سے نکلیں",
+    "Open kids mode": "بچوں کا موڈ کھولیں",
+    "Hand this device to :name. Kids mode opens for them; you need your password to come back.": "یہ ڈیوائس :name کو دیں۔ ان کے لیے بچوں کا موڈ کھل جائے گا؛ واپس آنے کے لیے آپ کو اپنا پاس ورڈ درکار ہوگا۔",
+    "That password is not right.": "یہ پاس ورڈ درست نہیں ہے۔",
+    "A parent needs to give consent again.": "والدین کو دوبارہ اجازت دینی ہوگی۔",
+    "Give consent for this child first.": "پہلے اس بچے کے لیے اجازت دیں۔"
 }

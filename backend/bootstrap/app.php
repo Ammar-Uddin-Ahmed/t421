@@ -3,7 +3,9 @@
 use App\Http\Middleware\EnsureAdultAccount;
 use App\Http\Middleware\EnsureChildFeatureAllowed;
 use App\Http\Middleware\EnsureFeatureEnabled;
+use App\Http\Middleware\EnsureGuardianConsent;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\KeepChildInKidsMode;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -25,9 +27,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             SetLocale::class,
+            EnsureGuardianConsent::class,
+            KeepChildInKidsMode::class,
         ]);
         $middleware->api(append: [
             SetLocale::class,
+            EnsureGuardianConsent::class,
         ]);
         $middleware->alias([
             'role' => EnsureRole::class,

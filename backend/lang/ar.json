@@ -87,6 +87,7 @@
     "Just me, for personal growth": "أنا، للتطوير الشخصي",
     "Key phrases": "عبارات أساسية",
     "Kids": "الأطفال",
+    "Kids mode": "وضع الأطفال",
     "Language": "اللغة",
     "Learn at your pace": "تعلّم بالسرعة التي تناسبك",
     "Learners worldwide": "متعلمون حول العالم",
@@ -1590,5 +1591,15 @@
     "No classrooms in this year yet.": "لا صفوف في هذا العام بعد.",
     "No academic years yet. Our team sets them up with you.": "لا أعوام دراسية بعد. يُعدّها فريقنا معك.",
     "Before you start, complete:": "قبل أن تبدأ، أكمل:",
-    "In this lesson you will:": "في هذا الدرس ستتمكّن من:"
+    "In this lesson you will:": "في هذا الدرس ستتمكّن من:",
+    "For grown-ups": "للكبار",
+    "Back to kids mode": "العودة إلى وضع الأطفال",
+    "Enter your parent account password to leave kids mode.": "أدخل كلمة مرور حساب ولي الأمر للخروج من وضع الأطفال.",
+    "Parent password": "كلمة مرور ولي الأمر",
+    "Leave kids mode": "اخرج من وضع الأطفال",
+    "Open kids mode": "افتح وضع الأطفال",
+    "Hand this device to :name. Kids mode opens for them; you need your password to come back.": "سلّم هذا الجهاز إلى :name. يُفتح وضع الأطفال له، وتحتاج إلى كلمة مرورك للعودة.",
+    "That password is not right.": "كلمة المرور غير صحيحة.",
+    "A parent needs to give consent again.": "يحتاج ولي الأمر إلى إعطاء الموافقة مرة أخرى.",
+    "Give consent for this child first.": "أعطِ الموافقة لهذا الطفل أولًا."
 }

@@ -3,14 +3,12 @@ import { cleanUpKids, kidLearner } from '../features-fixtures';
 
 /** Kids mode in both apps (web builds): the Home tab is the kids home for a child, and the kid reader moves on. */
 
-// Both app test builds call the Lisan Pro test site (scripts/build-apps.mjs), and the server picks the app from the host
-// before the X-Lisan-App hint, so only Pro-track courses show there. The course data is Pro in both projects.
-const appTrack = () => 'pro';
+const appTrack = () => ((test.info().project.use.baseURL ?? '').includes(':8442') ? 'quran' : 'pro');
 
 async function appLogin(page: Page, email: string): Promise<void> {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill('e2e-pass-123');
+  await page.getByRole('textbox', { name: 'Password', exact: true }).fill('e2e-pass-123');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 20_000 });
 }

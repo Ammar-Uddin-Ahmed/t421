@@ -19,6 +19,7 @@ use App\Http\Controllers\Web\EngagementController;
 use App\Http\Controllers\Web\ExpertController;
 use App\Http\Controllers\Web\InstitutionController;
 use App\Http\Controllers\Web\KidsController;
+use App\Http\Controllers\Web\KidsHandoverController;
 use App\Http\Controllers\Web\LeaderboardController;
 use App\Http\Controllers\Web\LearnController;
 use App\Http\Controllers\Web\LessonPositionController;
@@ -120,6 +121,8 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('/children/{child}', [ParentPortalController::class, 'destroy'])->name('children.destroy');
         Route::post('/children/{child}/consent', [ParentPortalController::class, 'giveConsent'])->name('children.consent.give');
         Route::delete('/children/{child}/consent', [ParentPortalController::class, 'withdrawConsent'])->name('children.consent.withdraw');
+        // Kids hand-over: this browser switches to the child (needs consent; kids_mode and kids_handover).
+        Route::post('/children/{child}/kids', [KidsHandoverController::class, 'start'])->middleware(['feature:kids_mode', 'feature:kids_handover', 'throttle:10,1'])->name('children.kids');
         Route::middleware('feature:quran_reader')->group(function (): void {
             Route::get('/children/{child}/reader', [ParentPortalController::class, 'reader'])->name('children.reader');
             Route::post('/children/{child}/reader', [ParentPortalController::class, 'saveReading'])->middleware('throttle:60,1')->name('children.reader.save');
@@ -205,6 +208,11 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/kids', [KidsController::class, 'home'])->name('kids.home');
         Route::get('/kids/read', [KidsController::class, 'read'])->name('kids.read');
         Route::post('/kids/read', [KidsController::class, 'move'])->middleware('throttle:120,1')->name('kids.read.move');
+        // Kids hand-over: back to the parent with the parent's password.
+        Route::middleware('feature:kids_handover')->group(function (): void {
+            Route::get('/kids/grown-ups', [KidsHandoverController::class, 'showExit'])->name('kids.grown-ups');
+            Route::post('/kids/grown-ups', [KidsHandoverController::class, 'exit'])->middleware('throttle:5,1')->name('kids.grown-ups.exit');
+        });
     });
     // F-110 expert booking: free requests the expert confirms; adults only.
     Route::middleware(['feature:expert_booking', 'adult'])->group(function (): void {

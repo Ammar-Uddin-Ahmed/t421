@@ -45,6 +45,8 @@ class ConsentService
     public function withdraw(ChildProfile $child): void
     {
         $child->consents()->whereNull('withdrawn_at')->update(['withdrawn_at' => now()]);
+        // Kids hand-over: the child's app sessions end at once (web sessions end on their next request).
+        $child->learner?->tokens()->delete();
     }
 
     /** @return array<string, mixed> */

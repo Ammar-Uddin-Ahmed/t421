@@ -2,6 +2,8 @@
 @php
     $isRtl = in_array(app()->getLocale(), config('lisan.rtl_locales'), true);
     $brand = config('lisan.brand');
+    // Kids hand-over: a child on a parent's device sees only the kids header, with no way into the rest of the site.
+    $kidsLocked = auth()->check() && app(\App\Services\KidsHandoverService::class)->isHandedOver(auth()->user());
 @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}" data-app="{{ app(\App\Services\AppProfile::class)->dataApp() }}">
@@ -20,9 +22,11 @@
 <body class="min-h-screen flex flex-col">
     {{-- F-095: first stop for keyboard users, hidden until it has focus. --}}
     <a href="#main" class="skip-link" data-testid="skip-link">{{ __('Skip to main content') }}</a>
-@unless($bare)
+@if ($kidsLocked)
+    <x-site.kids-header />
+@elseif (! $bare)
     <x-site.header />
-@endunless
+@endif
 
     @if (session('status') || session('error'))
         <div class="mx-auto mt-4 w-full max-w-[1200px] px-4 sm:px-8">
@@ -37,7 +41,7 @@
         {{ $slot }}
     </main>
 
-@unless($bare)
+@unless($bare || $kidsLocked)
     <x-site.footer />
 @endunless
     @livewireScripts

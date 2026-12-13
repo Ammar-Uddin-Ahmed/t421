@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\V1\HifzController;
 use App\Http\Controllers\Api\V1\InstitutionController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KidsController;
+use App\Http\Controllers\Api\V1\KidsHandoverController;
 use App\Http\Controllers\Api\V1\LearningController;
 use App\Http\Controllers\Api\V1\LessonPlayerController;
 use App\Http\Controllers\Api\V1\LiveSessionController;
@@ -182,6 +183,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('kids/home', [KidsController::class, 'home'])->name('kids.home');
             Route::get('kids/reader', [KidsController::class, 'ayah'])->name('kids.reader');
             Route::put('kids/reader', [KidsController::class, 'savePosition'])->middleware('throttle:120,1')->name('kids.reader.save');
+            // Kids hand-over: the parent's device switches to the child and back (parent's password).
+            Route::middleware('feature:kids_handover')->group(function (): void {
+                Route::post('children/{child}/kids-session', [KidsHandoverController::class, 'start'])->middleware('throttle:10,1')->name('children.kids-session');
+                Route::post('kids/exit', [KidsHandoverController::class, 'exit'])->middleware('throttle:5,1')->name('kids.exit');
+            });
         });
         // Offline packs (F-096): course packs for the phone and the sync of progress made offline.
         Route::middleware('feature:offline_packs')->group(function (): void {

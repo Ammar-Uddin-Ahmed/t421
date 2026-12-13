@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ChildProfile;
 use App\Models\Enrollment;
 use App\Models\KidReaderPosition;
 use App\Models\QuranAyah;
@@ -27,7 +28,7 @@ class KidsService
     ) {}
 
     /**
-     * @return array{name: string, stars: int, adventure: ?array{enrollment_id: int, lesson_id: int, title: string, course: string, stars: int, total: int, has_phrases: bool, has_game: bool}, reader: bool}
+     * @return array{name: string, stars: int, adventure: ?array{enrollment_id: int, lesson_id: int, title: string, course: string, stars: int, total: int, has_phrases: bool, has_game: bool}, reader: bool, parent_gate: bool}
      */
     public function home(User $child): array
     {
@@ -64,6 +65,8 @@ class KidsService
             'stars' => $doneLessons,
             'adventure' => $adventure,
             'reader' => $this->readerAvailable(),
+            // Opened by a parent (kids hand-over): the parent button leads back to the parent with their password.
+            'parent_gate' => $this->features->enabled('kids_handover') && ChildProfile::query()->where('learner_id', $child->id)->exists(),
         ];
     }
 

@@ -531,6 +531,8 @@ export type KidsHomeData = {
     has_game: boolean;
   } | null;
   reader: boolean;
+  /** Opened by a parent (kids hand-over): the Parent button goes back with the parent's password. */
+  parent_gate: boolean;
 };
 
 /** Kid reader (F-010): one ayah, verbatim from the Tanzil import. */

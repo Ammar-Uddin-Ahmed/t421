@@ -114,3 +114,28 @@ export function offlineEventResult(email: string): string {
   const out = tinker(`echo 'OUT:'.App\\Models\\OfflineEvent::whereHas('user',fn($q)=>$q->where('email','${email}'))->latest('id')->value('result');`);
   return out.match(/OUT:(\w*)/)?.[1] ?? '';
 }
+
+/**
+ * Kids hand-over: a verified parent (password e2e-pass-123) with one child profile and active consent, and the flags on.
+ * Returns the parent's email, the child profile id and the child's nickname.
+ */
+export function parentWithChild(): { email: string; childId: number; nickname: string } {
+  setFlag('kids_mode', true);
+  setFlag('kids_handover', true);
+  const email = uniqueEmail('handover-parent');
+  const nickname = `Kiddo${Date.now().toString(36).slice(-4)}`;
+  const out = tinker(
+    `$p=App\\Models\\User::create(['name'=>'E2E Parent','email'=>'${email}','password'=>'e2e-pass-123','role'=>'parent','email_verified_at'=>now()]);` +
+      `$c=new App\\Models\\ChildProfile(['nickname'=>'${nickname}','age_band'=>'9-12','locale'=>'en']);$c->guardian_id=$p->id;$c->save();` +
+      `app(App\\Services\\ConsentService::class)->give($c,$p,config('lisan.consent.version'));` +
+      `echo 'OUT:'.$c->id;`,
+  );
+  const m = out.match(/OUT:(\d+)/);
+  if (!m) throw new Error(`parentWithChild: ${out}`);
+  return { email, childId: Number(m[1]), nickname };
+}
+
+export function cleanUpHandover(): void {
+  setFlag('kids_handover', false);
+  setFlag('kids_mode', false);
+}

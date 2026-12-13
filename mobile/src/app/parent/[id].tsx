@@ -4,6 +4,8 @@ import { Alert, Platform, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
+import { Api } from '@/api/endpoints';
+import { useAuth } from '@/auth/AuthProvider';
 import { useChild, useChildAnalytics, useChildProgress, useConsent, useDeleteChild, useGiveConsent, useQuranSurahs, useResendEmail, useWithdrawConsent } from '@/api/hooks';
 import { LearnerAnalyticsView } from '@/components/AnalyticsParts';
 import { V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
@@ -34,6 +36,12 @@ export default function ChildDetail() {
   const progress = useChildProgress(id);
   const readerOn = useFeature('quran_reader');
   const hifzOn = useQuranFlag('hifz_tools') === 'on'; // F-021: the child's memorisation tracker
+  // Kids hand-over: this device switches to the child; coming back needs the parent's password.
+  const kidsOn = useFeature('kids_mode');
+  const handoverFlag = useFeature('kids_handover');
+  const handoverOn = kidsOn && handoverFlag;
+  const { switchAccount } = useAuth();
+  const [handingOver, setHandingOver] = useState(false);
   const probe = useQuranSurahs();
   const give = useGiveConsent(id);
   const withdraw = useWithdrawConsent(id);
@@ -176,6 +184,32 @@ export default function ChildDetail() {
       </Card>
 
       <ChildLearning childId={id} />
+
+      {handoverOn && active ? (
+        <Card style={{ gap: 10 }}>
+          <Text tone="muted">{t('kids.handoverHint', { name: child.data.nickname })}</Text>
+          <Button
+            label={t('kids.openKidsMode')}
+            icon="star"
+            variant="gold"
+            full
+            loading={handingOver}
+            testID="open-kids-mode"
+            onPress={async () => {
+              setHandingOver(true);
+              try {
+                const res = await Api.kidsHandover(id);
+                await switchAccount(res.token, res.user);
+                router.replace('/');
+              } catch (e) {
+                Alert.alert(t('common.errorTitle'), e instanceof ApiError ? e.message : t('common.errorBody'));
+              } finally {
+                setHandingOver(false);
+              }
+            }}
+          />
+        </Card>
+      ) : null}
 
       {readerOn && probe.isSuccess ? (
         <Button

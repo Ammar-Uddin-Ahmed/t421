@@ -202,6 +202,9 @@ export const Api = {
   offlinePack: (enrollmentId: number) => unwrap(get<Envelope<OfflinePack>>(`offline/packs/${enrollmentId}`)),
   offlineSync: (events: unknown[]) => unwrap(post<Envelope<OfflineEventResult[]>>('offline/sync', { events })),
   kidsHome: () => unwrap(get<Envelope<KidsHomeData>>('kids/home')),
+  /** Kids hand-over: this device switches to the child (parent token revoked), and back with the parent's password. */
+  kidsHandover: (childId: number) => post<AuthResponse>(`children/${childId}/kids-session`),
+  kidsExit: (password: string) => post<AuthResponse>('kids/exit', { password }),
   kidsAyah: (surah?: number, ayah?: number) => unwrap(get<Envelope<KidsAyah>>('kids/reader', surah && ayah ? { surah, ayah } : undefined)),
   kidsSavePosition: (surah: number, ayah: number) => unwrap(put<Envelope<{ surah: number; ayah: number; ayat_read: number }>>('kids/reader', { surah, ayah })),
   experts: () => unwrap(get<Envelope<Expert[]>>('experts')),

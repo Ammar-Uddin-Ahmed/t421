@@ -211,6 +211,9 @@ return [
         // Verse of the day on the home page and dashboard. OFF until the scholarly board approves a verse list.
         'verse_of_the_day' => (bool) env('LISAN_FEATURE_VERSE_OF_THE_DAY', false),
         'kids_mode' => (bool) env('LISAN_FEATURE_KIDS_MODE', false),
+        // A parent opens kids mode for a child profile they gave consent for; leaving needs the parent's password.
+        // OFF until counsel approves child sign-in through the parent (plan 20 s13 item 2, gap G-2).
+        'kids_handover' => (bool) env('LISAN_FEATURE_KIDS_HANDOVER', false),
         // Live video sessions on every surface. OFF until a provider is chosen and counsel has reviewed its data
         // agreement (plan 20 s12 item 3, gap G-1). Child accounts can never join, whatever this flag says.
         'live_sessions' => (bool) env('LISAN_FEATURE_LIVE_SESSIONS', false),
@@ -251,9 +254,10 @@ return [
         'verse_of_the_day' => ['label' => 'Verse of the day', 'description' => 'Needs a board-approved verse list.', 'safety_gate' => true, 'child_facing' => true],
         'ai_tutor' => ['label' => 'AI tutor', 'description' => 'Source-grounded AI teacher and Arabic roleplay (Anthropic Claude) with input and output moderation. Needs ANTHROPIC_API_KEY. Never for child accounts.', 'safety_gate' => true, 'child_facing' => true],
         'voice_scoring' => ['label' => 'Voice practice', 'description' => 'Record and check recitation and phrases, teacher inbox (F-016, F-017, F-036). Audio goes to OpenAI Whisper only for adults who opt in; children never.', 'safety_gate' => true, 'child_facing' => true],
-        'kids_mode' => ['label' => 'Kids mode', 'description' => 'Child screens. Shell only.', 'safety_gate' => true, 'child_facing' => true],
-        'expert_booking' => ['label' => 'Expert booking', 'description' => 'Shell only, no backend.', 'safety_gate' => false, 'child_facing' => false],
-        'offline_packs' => ['label' => 'Offline packs', 'description' => 'Shell only, no backend.', 'safety_gate' => false, 'child_facing' => false],
+        'kids_mode' => ['label' => 'Kids mode', 'description' => 'The kids home and the one-verse kid reader for child accounts (F-117, F-010).', 'safety_gate' => true, 'child_facing' => true],
+        'kids_handover' => ['label' => 'Kids mode from the parent', 'description' => 'A parent with active consent opens kids mode for a child profile on their device; leaving needs the parent\'s password. Needs kids_mode.', 'safety_gate' => true, 'child_facing' => true],
+        'expert_booking' => ['label' => 'Expert booking', 'description' => 'Adults request a free one-to-one time a teacher offers; the teacher confirms or declines (F-110).', 'safety_gate' => false, 'child_facing' => false],
+        'offline_packs' => ['label' => 'Offline packs', 'description' => 'Course text and reviewed phrases saved in the apps, with progress synced later (F-096).', 'safety_gate' => false, 'child_facing' => false],
         'voice_commands' => ['label' => 'Voice commands and voice search', 'description' => 'Spoken commands and verse search by voice (F-065, F-022). Audio goes to OpenAI Whisper; adults who opt in only.', 'safety_gate' => true, 'child_facing' => false],
         'tajweed_colours' => ['label' => 'Tajweed colours', 'description' => 'Colour-coded tajweed (F-004). Shown only from an approved annotation source or a board-approved rule engine version.', 'safety_gate' => true, 'child_facing' => true],
         'hifz_tools' => ['label' => 'Memorisation tools', 'description' => 'Hidden-verse and random-start tests and the per-surah memorisation tracker (F-019, F-021). Needs quran_reader.', 'safety_gate' => true, 'child_facing' => true],
