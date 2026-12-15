@@ -1,4 +1,5 @@
 <x-layouts.learner :title="__('Qaida with me')">
+    <style>@keyframes wobble { 0%, 100% { transform: translateX(0) } 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }</style>
     @php
         $focus = 'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2';
         $s = $session;
@@ -13,7 +14,7 @@
         <div class="mx-auto max-w-[860px] px-4 pb-20 pt-8 sm:px-8"
              x-data="{
                 items: @js($s['items']), step: {{ $s['step'] }}, item: {{ $s['item'] }}, stepCount: {{ $s['step_count'] }},
-                roundSize: {{ $s['round_size'] }}, done: 0, rep: 0, repeats: 2, phase: 'ready', timer: null, player: null,
+                roundSize: {{ $s['round_size'] }}, checkSize: {{ $s['check_size'] }}, done: 0, seen: [], qs: [], q: 0, misses: 0, picked: null, reveal: false, rep: 0, repeats: 2, phase: 'ready', timer: null, player: null,
                 wait(ms, then) { clearTimeout(this.timer); this.timer = setTimeout(then, ms); },
                 start() { this.rep = 0; this.say(); },
                 say() {
@@ -29,10 +30,41 @@
                     const res = await fetch(@js(route('kids.qaida.move')), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()) }, body: JSON.stringify(to) });
                     if (! res.ok) { this.phase = 'paused'; return; }
                     this.done++;
-                    if (last) { this.phase = 'well'; return; }
+                    if (! this.seen.includes(this.item)) { this.seen.push(this.item); }
+                    if (last || this.done >= this.roundSize) { this.startCheck(); return; }
                     this.item = to.item; this.rep = 0;
-                    this.done >= this.roundSize ? (this.phase = 'well') : this.say();
+                    this.say();
                 },
+                {{-- Recognition: "which one is this?" on items from this round; the wrong cards come from the same step. --}}
+                shuffle(a) { return a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((p) => p[1]); },
+                startCheck() {
+                    const pool = this.shuffle(this.seen).slice(0, this.checkSize);
+                    if (this.items.length < 2 || ! pool.length) { this.phase = 'well'; return; }
+                    this.qs = pool.map((t) => ({ t, opts: this.shuffle([t, ...this.shuffle(this.items.map((_, i) => i).filter((i) => i !== t)).slice(0, 2)]) }));
+                    this.q = 0; this.ask();
+                },
+                ask() {
+                    this.misses = 0; this.picked = null; this.reveal = false; this.phase = 'check';
+                    this.hear();
+                },
+                hear() {
+                    const url = this.items[this.qs[this.q].t]?.audio_url;
+                    if (url) { this.player?.pause(); this.player = new Audio(url); this.player.play().catch(() => {}); }
+                },
+                answer(i) {
+                    if (this.picked !== null || this.reveal) { return; }
+                    const t = this.qs[this.q].t, right = i === t;
+                    fetch(@js(route('kids.qaida.answer')), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()) }, body: JSON.stringify({ item_key: this.items[t].key, correct: right }) });
+                    this.picked = i;
+                    if (right) { this.wait(1200, () => this.nextQ()); return; }
+                    this.misses++;
+                    this.wait(700, () => {
+                        this.picked = null;
+                        if (this.misses >= 2) { this.reveal = true; this.hear(); this.wait(2200, () => this.nextQ()); }
+                        else { this.hear(); }
+                    });
+                },
+                nextQ() { this.q++; this.q < this.qs.length ? this.ask() : (this.phase = 'well'); },
                 pause() { clearTimeout(this.timer); this.player?.pause(); this.phase = 'paused'; },
              }"
              @keydown.escape.window="pause()">
@@ -46,7 +78,7 @@
             @else
                 <p class="mt-2 text-[17px] font-semibold text-ink2" data-testid="kids-qaida-step"><bdi>{{ __('Step :n of :total', ['n' => $s['step'] + 1, 'total' => $s['step_count']]) }}</bdi> · {{ $s['step_title'] }}</p>
 
-                <section class="mt-4 rounded-[32px] bg-card px-6 py-12 text-center shadow-[0_6px_0_var(--kids-shadow)]" aria-live="polite">
+                <section x-show="phase !== 'check'" class="mt-4 rounded-[32px] bg-card px-6 py-12 text-center shadow-[0_6px_0_var(--kids-shadow)]" aria-live="polite">
                     <p lang="ar" dir="rtl" class="font-quran text-[72px] leading-[1.6] text-ink transition-transform duration-500 sm:text-[96px]"
                        :class="phase === 'listen' ? 'scale-110' : 'scale-100'" x-text="items[item]?.text" data-testid="kids-qaida-item">{{ $s['items'][$s['item']]['text'] ?? '' }}</p>
                     <p class="mt-4 min-h-[32px] text-[22px] font-semibold">
@@ -56,7 +88,35 @@
                 </section>
 
                 @if ($s['audio_pending'])
-                    <p class="mt-4 inline-flex w-full items-center justify-center gap-2 text-center text-[14px] text-ink2" data-testid="kids-qaida-audio-pending"><x-ui.icon name="speaker" class="h-5 w-5 opacity-50" />{{ __('Sounds are waiting for scholar approval. Say each one with a grown-up for now.') }}</p>
+                    <section x-show="phase === 'check'" x-cloak class="mt-6 rounded-[32px] bg-card px-6 py-8 text-center shadow-[0_6px_0_var(--kids-shadow)]" data-testid="kids-qaida-check">
+                    <template x-if="phase === 'check' && qs[q]">
+                        <div>
+                            <p class="text-[22px] font-semibold">{{ __('Which one is this?') }}</p>
+                            {{-- With an approved sound the child listens; without one they match the shape shown here. --}}
+                            <template x-if="items[qs[q].t].audio_url">
+                                <button type="button" @click="hear()" class="mt-3 inline-flex min-h-[56px] items-center gap-2 rounded-full bg-card px-6 text-[18px] font-semibold shadow-[0_4px_0_var(--kids-shadow)] {{ $focus }}"><x-ui.icon name="speaker" class="h-6 w-6" />{{ __('Listen again') }}</button>
+                            </template>
+                            <template x-if="! items[qs[q].t].audio_url">
+                                <p lang="ar" dir="rtl" class="font-quran mt-2 text-[56px] leading-[1.6]" x-text="items[qs[q].t].text"></p>
+                            </template>
+                            <div class="mt-6 grid grid-cols-3 gap-3 sm:gap-5" dir="rtl">
+                                <template x-for="i in qs[q].opts" :key="i">
+                                    <button type="button" @click="answer(i)" lang="ar" data-testid="kids-qaida-option"
+                                            class="font-quran min-h-[112px] rounded-[24px] border-4 bg-card px-2 text-[40px] leading-[1.6] shadow-[0_4px_0_var(--kids-shadow)] transition sm:text-[52px] {{ $focus }}"
+                                            :class="(picked === i && i === qs[q].t) || (reveal && i === qs[q].t) ? 'border-ok scale-105' : (picked === i ? 'border-bad animate-[wobble_0.5s]' : 'border-transparent')"
+                                            x-text="items[i].text"></button>
+                                </template>
+                            </div>
+                            <p class="mt-4 min-h-[28px] text-[20px] font-semibold">
+                                <span x-show="picked !== null && picked === qs[q].t" class="inline-flex items-center gap-2 text-ok"><x-ui.icon name="star-fill" class="h-6 w-6 text-gold" />{{ __('Yes!') }}</span>
+                                <span x-show="picked !== null && picked !== qs[q].t">{{ __('Try again') }}</span>
+                                <span x-show="reveal">{{ __('This one!') }}</span>
+                            </p>
+                        </div>
+                    </template>
+                </section>
+
+                <p class="mt-4 inline-flex w-full items-center justify-center gap-2 text-center text-[14px] text-ink2" data-testid="kids-qaida-audio-pending"><x-ui.icon name="speaker" class="h-5 w-5 opacity-50" />{{ __('Sounds are waiting for scholar approval. Say each one with a grown-up for now.') }}</p>
                 @else
                     <p class="mt-4 text-center text-[13px] text-ink2" data-testid="kids-qaida-audio-credit">{{ $s['audio_credit'] }}</p>
                 @endif

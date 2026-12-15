@@ -56,10 +56,10 @@ class QaidaRecordingTest extends TestCase
         $this->travel(2)->seconds();
         $service->save($tutor, 'letters.02', $this->clip()); // record again replaces it
         Storage::disk('local')->assertMissing($first);
-        $this->assertSame(2, QaidaRecording::query()->count());
+        $this->assertSame(4, QaidaRecording::query()->count()); // two letters, and their forms
 
         $submission = $service->submit($tutor);
-        $this->assertSame(2, $submission->item_count);
+        $this->assertSame(4, $submission->item_count);
         $this->assertSame('proposed', $submission->source->status);
         $this->assertSame('qaida_audio', $submission->source->kind);
         Storage::disk('local')->assertExists($submission->clips['letters.01']);
@@ -75,7 +75,7 @@ class QaidaRecordingTest extends TestCase
         $this->approve($submission->source);
         $service->publish($submission->fresh());
         $this->assertNotNull($submission->fresh()->published_at);
-        $this->assertSame(2, DB::table('qaida_audio_files')->count());
+        $this->assertSame(4, DB::table('qaida_audio_files')->count());
 
         $res = $this->getJson('/api/v1/kids/qaida')->assertOk()->assertJsonPath('data.audio_pending', false);
         $this->assertStringContainsString('letters.01.webm', (string) $res->json('data.items.0.audio_url'));
@@ -141,5 +141,99 @@ class QaidaRecordingTest extends TestCase
         $rec = app(QaidaRecordingService::class)->save($tutor, 'letters.01', $make('sine=frequency=440:sample_rate=48000'));
         $this->assertStringEndsWith('.mp3', $rec->path);
         Storage::disk('local')->assertExists($rec->path);
+    }
+
+    public function test_a_letter_recording_also_becomes_its_forms_recording(): void
+    {
+        $tutor = User::factory()->tutor()->create();
+        app(QaidaRecordingService::class)->save($tutor, 'letters.02', $this->clip());
+
+        $recordings = app(QaidaRecordingService::class)->recordings($tutor);
+        $this->assertSame(['forms.02', 'letters.02'], collect(array_keys($recordings))->sort()->values()->all());
+        $this->assertNotSame($recordings['letters.02']->path, $recordings['forms.02']->path);
+        Storage::disk('local')->assertExists($recordings['forms.02']->path);
+    }
+
+    public function test_a_whole_step_take_needs_ffmpeg_and_a_recordable_step(): void
+    {
+        $tutor = User::factory()->tutor()->create();
+        config(['lisan.ffmpeg' => null]);
+        $this->assertTakeRefused(fn () => app(QaidaRecordingService::class)->saveTake($tutor, 'letters', $this->clip()));
+
+        config(['lisan.ffmpeg' => 'ffmpeg']);
+        $this->assertTakeRefused(fn () => app(QaidaRecordingService::class)->saveTake($tutor, 'forms', $this->clip()));
+        $this->assertTakeRefused(fn () => app(QaidaRecordingService::class)->saveTake($tutor, 'nope', $this->clip()));
+        $this->assertSame(0, QaidaRecording::query()->count());
+
+        $this->expectException(HttpException::class);
+        app(QaidaRecordingService::class)->saveTake(User::factory()->create(), 'letters', $this->clip());
+    }
+
+    public function test_with_ffmpeg_a_whole_step_is_cut_at_the_pauses_one_clip_per_item(): void
+    {
+        $ffmpeg = $this->ffmpeg();
+        Storage::fake('local');
+        config(['lisan.ffmpeg' => $ffmpeg]);
+        $tutor = User::factory()->tutor()->create();
+
+        // 27 sounds for a 28-item step: refused, nothing saved.
+        try {
+            app(QaidaRecordingService::class)->saveTake($tutor, 'letters', $this->tones($ffmpeg, 27));
+            $this->fail('A take with the wrong number of sounds should be refused.');
+        } catch (ValidationException $e) {
+            $this->assertStringContainsString('27', collect($e->errors())->flatten()->first());
+            $this->assertSame(0, QaidaRecording::query()->count());
+        }
+
+        // 28 sounds, each 0.4 s, with 1 s pauses: one clip per letter, in order, and the forms filled from them.
+        $this->assertSame(28, app(QaidaRecordingService::class)->saveTake($tutor, 'letters', $this->tones($ffmpeg, 28)));
+        $recordings = app(QaidaRecordingService::class)->recordings($tutor);
+        $this->assertCount(56, $recordings);
+        foreach (['letters.01', 'letters.28', 'forms.01', 'forms.28'] as $key) {
+            $this->assertStringEndsWith('.mp3', $recordings[$key]->path);
+            Storage::disk('local')->assertExists($recordings[$key]->path);
+            $this->assertGreaterThan(300, $recordings[$key]->duration_ms);
+            $this->assertLessThan(1000, $recordings[$key]->duration_ms);
+        }
+        $this->assertSame([], array_filter(Storage::disk('local')->allDirectories(), fn ($d) => str_contains($d, 'take-')));
+
+        Livewire::actingAs($tutor);
+        Filament::setCurrentPanel(Filament::getPanel('tutor'));
+        Livewire::test(QaidaRecordings::class)
+            ->set('take', UploadedFile::fake()->createWithContent('short.webm', (string) file_get_contents($this->tones($ffmpeg, 27)->getRealPath()))->mimeType('audio/webm'))
+            ->call('saveTake', 'short_vowels')
+            ->assertNotified();
+        $this->assertSame(27 + 56, QaidaRecording::query()->where('tutor_id', $tutor->id)->count());
+    }
+
+    private function assertTakeRefused(callable $call): void
+    {
+        try {
+            $call();
+            $this->fail('The take should be refused.');
+        } catch (ValidationException) {
+            $this->addToAssertionCount(1);
+        }
+    }
+
+    private function ffmpeg(): string
+    {
+        $ffmpeg = (string) (getenv('LISAN_FFMPEG_TEST') ?: trim((string) shell_exec('where ffmpeg 2>NUL') ?: (string) shell_exec('command -v ffmpeg 2>/dev/null')));
+        $ffmpeg = strtok($ffmpeg, "\r\n") ?: '';
+        if ($ffmpeg === '' || ! is_file($ffmpeg)) {
+            $this->markTestSkipped('ffmpeg is not installed.');
+        }
+
+        return $ffmpeg;
+    }
+
+    /** A take of $count tones (0.4 s each) separated by 1 s pauses, as the browser records it. */
+    private function tones(string $ffmpeg, int $count): UploadedFile
+    {
+        $file = tempnam(sys_get_temp_dir(), 'qt').'.webm';
+        $expr = 'if(lt(mod(t-0.5\\,1.4)\\,0.4)*gt(t\\,0.5)\\,0.5*sin(2*PI*440*t)\\,0)';
+        exec(escapeshellarg($ffmpeg).' -hide_banner -loglevel error -y -f lavfi -i "aevalsrc='.$expr.':s=48000" -t '.(0.5 + $count * 1.4).' -c:a libopus '.escapeshellarg($file));
+
+        return new UploadedFile($file, 'take.webm', 'audio/webm', null, true);
     }
 }

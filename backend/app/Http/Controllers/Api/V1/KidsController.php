@@ -51,4 +51,14 @@ class KidsController extends Controller
 
         return response()->json(['data' => ['step' => $position->step, 'item' => $position->item, 'items_seen' => $position->items_seen]]);
     }
+
+    /** A recognition answer from the Qaida player ("which one is this?"). */
+    public function qaidaAnswer(Request $request): JsonResponse
+    {
+        abort_unless($this->qaida->available(), 404);
+        $data = $request->validate(['item_key' => ['required', 'string', 'max:40'], 'correct' => ['required', 'boolean']]);
+        $this->qaida->answer($request->user(), $data['item_key'], (bool) $data['correct']);
+
+        return response()->json(['data' => ['saved' => true]]);
+    }
 }

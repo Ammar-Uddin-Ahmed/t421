@@ -211,6 +211,7 @@ export const Api = {
   childCourses: (childId: number) => unwrap(get<Envelope<ChildCourses>>(`children/${childId}/courses`)),
   kidsAyah: (surah?: number, ayah?: number) => unwrap(get<Envelope<KidsAyah>>('kids/reader', surah && ayah ? { surah, ayah } : undefined)),
   kidsQaida: () => unwrap(get<Envelope<KidsQaida>>('kids/qaida')),
+  kidsQaidaAnswer: (itemKey: string, correct: boolean) => unwrap(post<Envelope<{ saved: boolean }>>('kids/qaida/answer', { item_key: itemKey, correct })),
   kidsQaidaMove: (step: number, item: number) => unwrap(put<Envelope<{ step: number; item: number; items_seen: number }>>('kids/qaida', { step, item })),
   kidsSavePosition: (surah: number, ayah: number) => unwrap(put<Envelope<{ surah: number; ayah: number; ayat_read: number }>>('kids/reader', { surah, ayah })),
   experts: () => unwrap(get<Envelope<Expert[]>>('experts')),

@@ -628,6 +628,11 @@ const ur: DeepPartial<Resources> = {
     quizOnline: 'اس سبق میں کوئز ہے۔ سبق مکمل کرنے کے لیے اسے آن لائن دیں۔',
   },
   kids: {
+    whichOne: 'یہ کون سا ہے؟',
+    listenAgain: 'دوبارہ سنیں',
+    yes: 'جی ہاں!',
+    tryAgain: 'دوبارہ کوشش کریں',
+    thisOne: 'یہ والا!',
     qaida: 'میرے ساتھ قاعدہ',
     qaidaSub: 'حروف اور آوازیں، قدم بہ قدم',
     stepOf: 'مرحلہ {{n}} از {{total}}',

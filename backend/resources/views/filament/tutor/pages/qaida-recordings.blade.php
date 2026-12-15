@@ -8,7 +8,8 @@
     <x-filament::section>
         <div class="space-y-2 text-sm">
             <p>{{ __('Record each Qaida item in order, as you would teach it to a young child: clearly, at a calm pace, with correct makhraj. For an item with three sounds, say all three in one recording.') }}</p>
-            <p>{{ __('Press Record, say the item, press Stop. Play it back and record again if needed. When you are happy, send the set to the scholar board. Children hear it only after the board approves it.') }}</p>
+            <p>{{ __('Fastest: press Record whole step and read the step\'s items in order, with a pause of about one second after each. The recording is cut at the pauses into one clip per item. You can also upload a recording of a step made on your phone. Letter forms use the Letters sounds, so they need no recording.') }}</p>
+            <p>{{ __('To fix one item, press Record, say the item, press Stop. Play it back and record again if needed. When you are happy, send the set to the scholar board. Children hear it only after the board approves it.') }}</p>
             <p class="font-semibold" data-testid="qaida-recorded-count">{{ __(':done of :total recorded', ['done' => count($clips), 'total' => $total]) }}</p>
         </div>
         <div class="mt-4 flex flex-wrap items-center gap-3">
@@ -37,6 +38,73 @@
 
     @foreach ($this->steps as $n => $step)
         <x-filament::section collapsible :collapsed="$n > 0" :heading="__('Step :n: :title', ['n' => $n + 1, 'title' => $step['title']])" :description="$step['intro']">
+            @if ($step['key'] === 'forms')
+                <p class="mb-2 text-sm font-semibold" data-testid="qaida-forms-note">{{ __('These use the Letters recordings: each letter sounds the same in every position.') }}</p>
+            @else
+                <div class="mb-4 rounded-lg border border-gray-200 p-4 dark:border-white/10" data-testid="qaida-take-{{ $step['key'] }}"
+                     x-data="{
+                        items: @js(array_column($step['items'], 'text')),
+                        rec: null, busy: false, error: '', level: 0, peak: 0, meter: null, ctx: null, at: 0, quietSince: 0, speaking: false,
+                        async start() {
+                            this.error = ''; this.peak = 0; this.level = 0; this.at = 0; this.speaking = false; this.quietSince = Date.now();
+                            try { this.rec = await window.LisanVoice.start(); } catch (e) {
+                                this.error = e && e.name === 'NotFoundError' ? @js(__('No microphone was found. Connect one and try again.'))
+                                    : (e && e.name === 'NotReadableError' ? @js(__('The microphone is in use by another app. Close it and try again.'))
+                                    : @js(__('Allow the microphone to record: click the icon at the left of the address bar, allow the microphone, then reload the page.')));
+                                return;
+                            }
+                            this.ctx = new AudioContext();
+                            const analyser = this.ctx.createAnalyser(); analyser.fftSize = 1024;
+                            this.ctx.createMediaStreamSource(this.rec.stream).connect(analyser);
+                            const data = new Uint8Array(analyser.fftSize);
+                            this.meter = setInterval(() => {
+                                analyser.getByteTimeDomainData(data);
+                                let max = 0; for (const v of data) { max = Math.max(max, Math.abs(v - 128)); }
+                                this.level = Math.min(100, Math.round(max / 128 * 300)); this.peak = Math.max(this.peak, this.level);
+                                // Follow the reader: after a sound and then about half a second of quiet, move to the next item.
+                                const loud = this.level > Math.max(6, this.peak * 0.25);
+                                if (loud) { this.speaking = true; this.quietSince = Date.now(); }
+                                else if (this.speaking && Date.now() - this.quietSince > 500) { this.speaking = false; this.at = Math.min(this.at + 1, this.items.length); }
+                            }, 50);
+                        },
+                        async stop() {
+                            clearInterval(this.meter); this.ctx?.close();
+                            const r = await this.rec.stop(); this.rec = null; this.level = 0;
+                            if (this.peak < 4) { this.error = @js(__('We heard nothing. Check that the right microphone is chosen and not muted (Windows sound settings, and the microphone icon in the address bar), then record again.')); return; }
+                            this.busy = true;
+                            const file = new File([r.blob], 'take.' + window.LisanVoice.extension(r.type), { type: r.type });
+                            $wire.upload('take', file,
+                                () => $wire.saveTake(@js($step['key'])).finally(() => { this.busy = false; }),
+                                () => { this.busy = false; this.error = @js(__('The upload failed. Try again.')); });
+                        },
+                     }">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <x-filament::button x-show="! rec" x-bind:disabled="busy" x-on:click="start()" icon="heroicon-o-microphone">
+                            {{ __('Record whole step') }}
+                        </x-filament::button>
+                        <x-filament::button x-show="rec" x-cloak x-on:click="stop()" color="danger" icon="heroicon-o-stop">
+                            {{ __('Stop and cut') }}
+                        </x-filament::button>
+                        <span x-show="rec" x-cloak class="inline-block h-2 w-32 overflow-hidden rounded bg-gray-200 dark:bg-white/10" role="meter" aria-label="{{ __('Microphone level') }}" :aria-valuenow="level">
+                            <span class="block h-full bg-success-500 transition-[width] duration-75" :style="`width: ${level}%`"></span>
+                        </span>
+                        <span x-show="! rec" class="text-sm text-gray-500">{{ __('or upload a recording of this step:') }}</span>
+                        <input x-show="! rec" type="file" accept="audio/*" wire:model="take" x-on:change="$wire.set('takeStep', @js($step['key']), false)" class="text-sm" aria-label="{{ __('Upload a recording of this step') }}" />
+                        @if ($take && $takeStep === $step['key'])
+                            <x-filament::button size="sm" wire:click="saveTake('{{ $step['key'] }}')" icon="heroicon-o-scissors">{{ __('Cut and save') }}</x-filament::button>
+                        @endif
+                        <span x-show="busy" x-cloak class="text-sm text-gray-500">{{ __('Cutting…') }}</span>
+                        <span wire:loading wire:target="saveTake" class="text-sm text-gray-500">{{ __('Cutting…') }}</span>
+                    </div>
+                    <div x-show="rec" x-cloak class="mt-4 flex flex-wrap items-baseline gap-4">
+                        <span class="text-sm text-gray-500" x-text="at < items.length ? @js(__('Say now:')) + ' ' + (at + 1) + ' / ' + items.length : @js(__('All read. Press Stop and cut.'))"></span>
+                        <span lang="ar" dir="rtl" class="text-6xl leading-relaxed text-primary-600" x-text="items[at] ?? ''"></span>
+                        <span lang="ar" dir="rtl" class="text-3xl leading-relaxed text-gray-400" x-text="items[at + 1] ?? ''"></span>
+                    </div>
+                    <p x-show="rec" x-cloak class="mt-2 text-xs text-gray-500">{{ __('The highlight follows your pauses; if it gets ahead or behind, just keep reading in order. Only the recording counts.') }}</p>
+                    <span x-show="error" x-cloak x-text="error" class="mt-2 block text-sm text-danger-600"></span>
+                </div>
+            @endif
             <div class="divide-y divide-gray-100 dark:divide-white/10">
                 @foreach ($step['items'] as $item)
                     @php $url = $clips[$item['key']] ?? null; @endphp

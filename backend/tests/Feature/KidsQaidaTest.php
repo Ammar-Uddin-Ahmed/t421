@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\KidQaidaCheck;
 use App\Models\KidQaidaPosition;
 use App\Models\User;
 use App\Services\QuranDataImporter;
@@ -178,5 +179,26 @@ class KidsQaidaTest extends TestCase
         }
         $this->assertSame(0, \DB::table('qaida_audio_files')->count());
         $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public function test_recognition_answers_are_counted_per_item_only_for_items_reached(): void
+    {
+        $child = $this->child();
+        $this->actingAs($child, 'sanctum')->getJson('/api/v1/kids/qaida')->assertJsonPath('data.items.0.key', 'letters.01')->assertJsonPath('data.check_size', 3);
+
+        $this->postJson('/api/v1/kids/qaida/answer', ['item_key' => 'letters.01', 'correct' => true])->assertOk();
+        $this->postJson('/api/v1/kids/qaida/answer', ['item_key' => 'letters.01', 'correct' => false])->assertOk();
+        $this->postJson('/api/v1/kids/qaida/answer', ['item_key' => 'letters.01', 'correct' => true])->assertOk();
+        $check = KidQaidaCheck::query()->where('user_id', $child->id)->where('item_key', 'letters.01')->first();
+        $this->assertSame([2, 1], [$check->correct, $check->wrong]);
+
+        // Not reached yet, or not a Qaida item: refused.
+        $this->postJson('/api/v1/kids/qaida/answer', ['item_key' => 'letters.05', 'correct' => true])->assertStatus(422);
+        $this->postJson('/api/v1/kids/qaida/answer', ['item_key' => 'nope.01', 'correct' => true])->assertStatus(422);
+
+        // The website player sends answers the same way.
+        $this->actingAs($child)->postJson('/kids/qaida/answer', ['item_key' => 'letters.01', 'correct' => false])->assertOk();
+        $this->assertSame(2, $check->fresh()->wrong);
+        $this->get('/kids/qaida')->assertOk()->assertSee('kids-qaida-check', false);
     }
 }

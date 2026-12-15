@@ -26,6 +26,9 @@ class QaidaRecordingService
     public const DIR = 'qaida-recordings';
 
     /** Formats browsers record in (MediaRecorder): webm/opus in Chrome, Edge and Firefox; mp4 (m4a) in Safari. */
+    /** Letter forms sound like the letter itself: they use the Letters recordings, never a take of their own. */
+    public const FORMS = 'forms';
+
     public const EXTENSIONS = ['webm', 'm4a', 'mp3', 'ogg', 'wav'];
 
     public function save(User $tutor, string $key, UploadedFile $clip, ?int $durationMs = null): QaidaRecording
@@ -39,9 +42,128 @@ class QaidaRecordingService
             throw ValidationException::withMessages(['clip' => __('The recording is empty or too long. Keep each clip under a minute.')]);
         }
 
-        $existing = QaidaRecording::query()->where('tutor_id', $tutor->id)->where('item_key', $key)->first();
-        $path = $clip->storeAs(self::DIR."/{$tutor->id}", "{$key}-".now()->format('YmdHis').".{$ext}", 'local');
+        $path = $clip->storeAs(self::DIR."/{$tutor->id}", "{$key}-upload-".uniqid().".{$ext}", 'local');
         $path = $this->toMp3($path);
+
+        return $this->store($tutor, $key, $path, $durationMs);
+    }
+
+    /**
+     * One take for a whole step: the tutor reads the step's items in order with a clear pause after each, and the take is
+     * cut at the pauses into one clip per item. Refused (nothing saved) when the number of sounds heard does not match
+     * the step, so a clip is never filed under the wrong item. Needs ffmpeg. Letters also fill the letter forms.
+     *
+     * @return int the number of items saved
+     */
+    public function saveTake(User $tutor, string $step, UploadedFile $take): int
+    {
+        $this->assertTutor($tutor);
+        $ffmpeg = config('lisan.ffmpeg');
+        if (blank($ffmpeg)) {
+            throw ValidationException::withMessages(['take' => __('Recording a whole step needs ffmpeg on the server. Record item by item instead.')]);
+        }
+        $lesson = collect(Qaida::lessons())->firstWhere('key', $step);
+        if (! $lesson || $step === self::FORMS) {
+            throw ValidationException::withMessages(['take' => __('That Qaida step cannot be recorded in one take.')]);
+        }
+        $this->extension($take);
+        if ($take->getSize() > 50 * 1024 * 1024 || $take->getSize() < 1000) {
+            throw ValidationException::withMessages(['take' => __('The recording is empty or too long. Keep one step under ten minutes.')]);
+        }
+
+        $disk = Storage::disk('local');
+        $work = self::DIR."/{$tutor->id}/take-".uniqid();
+        $disk->makeDirectory($work);
+        try {
+            $wav = $disk->path("{$work}/take.wav");
+            $convert = Process::timeout(120)->run([$ffmpeg, '-hide_banner', '-y', '-i', $take->getRealPath(), '-vn', '-ac', '1', '-ar', '44100', '-c:a', 'pcm_s16le', $wav]);
+            if (! $convert->successful() || ! is_file($wav)) {
+                throw ValidationException::withMessages(['take' => __('That is not an audio recording.')]);
+            }
+            $segments = $this->speechSegments($ffmpeg, $wav);
+            $items = $lesson['items'];
+            if (count($segments) !== count($items)) {
+                throw ValidationException::withMessages(['take' => count($segments) === 0
+                    ? __('We heard nothing. Check that the right microphone is chosen and not muted (Windows sound settings, and the microphone icon in the address bar), then record again.')
+                    : __('We heard :heard sounds, but this step has :count items. Record again with a clear pause (about one second) after each item, and nothing else in between.', ['heard' => count($segments), 'count' => count($items)])]);
+            }
+
+            foreach ($items as $i => $item) {
+                [$from, $to] = $segments[$i];
+                $clip = "{$work}/{$item['key']}.mp3";
+                $cut = Process::timeout(60)->run([$ffmpeg, '-hide_banner', '-y', '-i', $wav, '-ss', sprintf('%.3f', $from), '-to', sprintf('%.3f', $to),
+                    '-ac', '1', '-ar', '44100', '-b:a', '96k', $disk->path($clip)]);
+                if (! $cut->successful() || ! $disk->exists($clip)) {
+                    throw ValidationException::withMessages(['take' => __('The recording could not be cut. Try again.')]);
+                }
+                $this->store($tutor, $item['key'], $clip, (int) round(($to - $from) * 1000));
+            }
+
+            return count($items);
+        } finally {
+            $disk->deleteDirectory($work);
+        }
+    }
+
+    /**
+     * Speech between pauses: silence is anything 30 dB under the loudest sound (and never louder than -30 dB) lasting at
+     * least half a second. Each sound gets a little padding so no consonant is clipped; blips under 0.12 s are ignored.
+     *
+     * @return list<array{0: float, 1: float}> [start, end] in seconds
+     */
+    private function speechSegments(string $ffmpeg, string $wav): array
+    {
+        $duration = max(0, (filesize($wav) - 44) / (44100 * 2));
+        $probe = Process::timeout(60)->run([$ffmpeg, '-hide_banner', '-i', $wav, '-af', 'volumedetect', '-f', 'null', '-']);
+        if (! preg_match('/max_volume:\s*(-?[\d.]+) dB/', $probe->errorOutput(), $m) || (float) $m[1] < -50) {
+            return [];
+        }
+        $noise = min(-30.0, max((float) $m[1] - 30, -60.0));
+        $detect = Process::timeout(60)->run([$ffmpeg, '-hide_banner', '-i', $wav, '-af', "silencedetect=noise={$noise}dB:d=0.5", '-f', 'null', '-']);
+        preg_match_all('/silence_(start|end): (-?[\d.]+)/', $detect->errorOutput(), $all, PREG_SET_ORDER);
+
+        $segments = [];
+        $speechFrom = 0.0;
+        foreach ($all as [, $kind, $at]) {
+            $at = max(0.0, (float) $at);
+            if ($kind === 'start') {
+                $segments[] = [$speechFrom, $at];
+            } else {
+                $speechFrom = $at;
+            }
+        }
+        if (($all === [] || end($all)[1] === 'end') && $duration - $speechFrom > 0) {
+            $segments[] = [$speechFrom, $duration];
+        }
+
+        $segments = array_values(array_filter($segments, fn (array $s): bool => $s[1] - $s[0] >= 0.12));
+
+        return array_map(fn (array $s): array => [max(0.0, $s[0] - 0.15), min($duration, $s[1] + 0.2)], $segments);
+    }
+
+    /** Keep a clip as the tutor's recording of an item, replacing the old one; a letter also becomes its forms item. */
+    private function store(User $tutor, string $key, string $path, ?int $durationMs): QaidaRecording
+    {
+        $disk = Storage::disk('local');
+        $final = self::DIR."/{$tutor->id}/{$key}-".now()->format('YmdHis').'-'.substr(uniqid(), -5).'.'.pathinfo($path, PATHINFO_EXTENSION);
+        $disk->move($path, $final);
+        $rec = $this->keep($tutor, $key, $final, $durationMs);
+
+        if (str_starts_with($key, 'letters.')) {
+            $form = self::FORMS.substr($key, strlen('letters'));
+            if (in_array($form, Qaida::itemKeys(), true)) {
+                $copy = preg_replace('/^(.*\/)letters\./', '$1'.self::FORMS.'.', $final);
+                $disk->copy($final, $copy);
+                $this->keep($tutor, $form, $copy, $durationMs);
+            }
+        }
+
+        return $rec;
+    }
+
+    private function keep(User $tutor, string $key, string $path, ?int $durationMs): QaidaRecording
+    {
+        $existing = QaidaRecording::query()->where('tutor_id', $tutor->id)->where('item_key', $key)->first();
         if ($existing && $existing->path !== $path) {
             Storage::disk('local')->delete($existing->path);
         }

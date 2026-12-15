@@ -612,6 +612,11 @@ const en = {
     quizOnline: 'This lesson has a quiz. Take it online to finish the lesson.',
   },
   kids: {
+    whichOne: 'Which one is this?',
+    listenAgain: 'Listen again',
+    yes: 'Yes!',
+    tryAgain: 'Try again',
+    thisOne: 'This one!',
     qaida: 'Qaida with me',
     qaidaSub: 'Letters and sounds, step by step',
     stepOf: 'Step {{n}} of {{total}}',

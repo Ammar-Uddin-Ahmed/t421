@@ -615,6 +615,11 @@ const ar: Shape<Resources> = {
     quizOnline: 'في هذا الدرس اختبار. أجرِه متصلًا لإنهاء الدرس.',
   },
   kids: {
+    whichOne: 'أيّها هذا؟',
+    listenAgain: 'استمع مرة أخرى',
+    yes: 'أحسنت!',
+    tryAgain: 'حاول مرة أخرى',
+    thisOne: 'هذا هو!',
     qaida: 'القاعدة معي',
     qaidaSub: 'الحروف والأصوات خطوة بخطوة',
     stepOf: 'الخطوة {{n}} من {{total}}',

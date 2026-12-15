@@ -566,10 +566,12 @@ export type KidsQaida = {
   step_title: string | null;
   item: number;
   /** Arabic only. audio_url is null until an approved recitation source exists. */
-  items: { text: string; audio_url: string | null }[];
+  items: { key: string; text: string; audio_url: string | null }[];
   items_seen: number;
   finished: boolean;
   round_size: number;
+  /** Recognition questions after each round. */
+  check_size: number;
   audio_pending: boolean;
   /** Who recorded the approved Qaida audio, when there is one. */
   audio_credit: string | null;

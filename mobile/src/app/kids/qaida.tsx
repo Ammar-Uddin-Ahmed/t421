@@ -8,7 +8,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Redirect, router, Stack } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -27,7 +27,7 @@ const TURN_MS = 3000;
 /** Each item is said this many times before moving on. */
 const REPEATS = 2;
 
-type Phase = 'ready' | 'listen' | 'turn' | 'paused' | 'well';
+type Phase = 'ready' | 'listen' | 'turn' | 'paused' | 'check' | 'well';
 
 export default function GuardedKidQaida() {
   const { user } = useAuth();
@@ -76,6 +76,8 @@ function Player({ session }: { session: KidsQaida }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rep = useRef(0);
   const done = useRef(0);
+  const seen = useRef<number[]>([]);
+  const [checkItems, setCheckItems] = useState<number[]>([]);
   const turnRef = useRef<() => void>(() => {});
 
   const url = session.items[item]?.audio_url ?? null;
@@ -100,8 +102,10 @@ function Player({ session }: { session: KidsQaida }) {
     }
     done.current += 1;
     rep.current = 0;
+    if (!seen.current.includes(item)) seen.current.push(item);
     if (last || done.current >= session.round_size) {
-      setPhase('well');
+      setCheckItems([...seen.current]);
+      setPhase('check');
       return;
     }
     setItem(to.item);
@@ -135,6 +139,10 @@ function Player({ session }: { session: KidsQaida }) {
   };
 
   const more = () => void qc.invalidateQueries({ queryKey: ['kids-qaida'] });
+
+  if (phase === 'check') {
+    return <QaidaCheck items={session.items} seen={checkItems} size={session.check_size} onDone={() => setPhase('well')} />;
+  }
 
   return (
     <View style={{ gap: 16 }}>
@@ -192,5 +200,127 @@ function Player({ session }: { session: KidsQaida }) {
         <Button label={t('kids.pause')} icon="pause" size="lg" variant="quiet" full testID="kids-qaida-pause" onPress={pause} />
       )}
     </View>
+  );
+}
+
+function shuffle<T>(a: T[]): T[] {
+  return a.map((v) => [Math.random(), v] as const).sort((x, y) => x[0] - y[0]).map((p) => p[1]);
+}
+
+/**
+ * Recognition after a round: "which one is this?" for items the child just saw. With an approved sound the child
+ * listens; without one they match the shape shown. Wrong cards come from the same step. Two misses show the answer.
+ */
+function QaidaCheck({ items, seen, size, onDone }: { items: KidsQaida['items']; seen: number[]; size: number; onDone: () => void }) {
+  const c = useTheme();
+  const { t } = useTranslation();
+  const [qs] = useState(() =>
+    items.length < 2
+      ? []
+      : shuffle(seen).slice(0, size).map((target) => ({
+          target,
+          opts: shuffle([target, ...shuffle(items.map((_, i) => i).filter((i) => i !== target)).slice(0, 2)]),
+        })),
+  );
+  const [q, setQ] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [reveal, setReveal] = useState(false);
+  const misses = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cur = qs[q];
+  const audio = usePhraseAudio(cur ? items[cur.target].audio_url : null);
+
+  useEffect(() => {
+    if (!cur) onDone();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cur]);
+  useEffect(() => {
+    if (cur && audio.available) void audio.play();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, audio.available]);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  if (!cur) return null;
+
+  const later = (ms: number, then: () => void) => {
+    timer.current = setTimeout(then, ms);
+  };
+  const nextQ = () => {
+    misses.current = 0;
+    setPicked(null);
+    setReveal(false);
+    setQ((n) => n + 1);
+  };
+  const answer = (i: number) => {
+    if (picked !== null || reveal) return;
+    const right = i === cur.target;
+    void Api.kidsQaidaAnswer(items[cur.target].key, right).catch(() => {});
+    setPicked(i);
+    if (right) {
+      later(1200, nextQ);
+      return;
+    }
+    misses.current += 1;
+    later(700, () => {
+      setPicked(null);
+      if (audio.available) void audio.play();
+      if (misses.current >= 2) {
+        setReveal(true);
+        later(2200, nextQ);
+      }
+    });
+  };
+
+  return (
+    <Card padding={24} style={{ borderRadius: 32, alignItems: 'center', gap: 16 }} testID="kids-qaida-check">
+      <Text weight="semibold" align="center" style={{ fontSize: 22, lineHeight: 30 }}>{t('kids.whichOne')}</Text>
+      {audio.available ? (
+        <Button label={t('kids.listenAgain')} icon="speaker" size="lg" variant="quiet" onPress={() => void audio.play()} />
+      ) : (
+        <Text arabic align="center" style={{ fontSize: 56, lineHeight: 96 }}>{items[cur.target].text}</Text>
+      )}
+      <View style={{ flexDirection: 'row-reverse', gap: 12, alignSelf: 'stretch' }}>
+        {cur.opts.map((i) => {
+          const good = (picked === i && i === cur.target) || (reveal && i === cur.target);
+          const bad = picked === i && i !== cur.target;
+          return (
+            <Pressable
+              key={i}
+              testID="kids-qaida-option"
+              accessibilityRole="button"
+              accessibilityLabel={items[i].text}
+              onPress={() => answer(i)}
+              style={{
+                flex: 1,
+                minHeight: 112,
+                borderRadius: 24,
+                borderWidth: 4,
+                borderColor: good ? c.ok : bad ? c.bad : 'transparent',
+                backgroundColor: c.card,
+                alignItems: 'center',
+                justifyContent: 'center',
+                transform: [{ scale: good ? 1.05 : 1 }],
+              }}
+            >
+              <Text arabic align="center" style={{ fontSize: 40, lineHeight: 72 }}>{items[i].text}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={{ minHeight: 28, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        {picked !== null && picked === cur.target ? (
+          <>
+            <Icon name="star-fill" size={22} color={c.gold} />
+            <Text weight="semibold" style={{ fontSize: 20, color: c.ok }}>{t('kids.yes')}</Text>
+          </>
+        ) : picked !== null ? (
+          <Text weight="semibold" style={{ fontSize: 20 }}>{t('kids.tryAgain')}</Text>
+        ) : reveal ? (
+          <Text weight="semibold" style={{ fontSize: 20 }}>{t('kids.thisOne')}</Text>
+        ) : null}
+      </View>
+    </Card>
   );
 }
