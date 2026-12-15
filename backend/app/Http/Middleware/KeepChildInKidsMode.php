@@ -34,6 +34,8 @@ class KeepChildInKidsMode
         'learn.quiz.attempt',
         'learn.exam.start',
         'livewire.*',
+        // Signed links to private files: Qaida clips and lesson phrase recordings. The signature still decides access.
+        'storage.local',
     ];
 
     public function __construct(private KidsHandoverService $handover, private Features $features) {}

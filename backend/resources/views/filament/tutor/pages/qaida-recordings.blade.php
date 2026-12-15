@@ -1,0 +1,103 @@
+<x-filament-panels::page>
+    <x-speech.script />
+    @php
+        $clips = $this->clips;
+        $total = collect($this->steps)->sum(fn ($s) => count($s['items']));
+    @endphp
+
+    <x-filament::section>
+        <div class="space-y-2 text-sm">
+            <p>{{ __('Record each Qaida item in order, as you would teach it to a young child: clearly, at a calm pace, with correct makhraj. For an item with three sounds, say all three in one recording.') }}</p>
+            <p>{{ __('Press Record, say the item, press Stop. Play it back and record again if needed. When you are happy, send the set to the scholar board. Children hear it only after the board approves it.') }}</p>
+            <p class="font-semibold" data-testid="qaida-recorded-count">{{ __(':done of :total recorded', ['done' => count($clips), 'total' => $total]) }}</p>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+            <x-filament::button wire:click="submit" wire:confirm="{{ __('Send these recordings to the scholar board for review? Later changes need a new submission.') }}" :disabled="count($clips) === 0" icon="heroicon-o-paper-airplane">
+                {{ __('Send to the scholar board') }}
+            </x-filament::button>
+            @if (count($clips) < $total)
+                <span class="text-sm text-gray-500">{{ __('Items without a recording stay silent for children.') }}</span>
+            @endif
+        </div>
+        @foreach ($this->submissions as $s)
+            <p class="mt-3 text-sm text-gray-600">
+                {{ __('Sent :date: :count recordings', ['date' => $s->created_at->toDateString(), 'count' => $s->item_count]) }} ·
+                @if ($s->published_at) <span class="font-semibold text-success-600">{{ __('Approved and live for children') }}</span>
+                @elseif ($s->source->status === 'approved') <span class="font-semibold">{{ __('Approved by the board, waiting to be published') }}</span>
+                @elseif ($s->source->status === 'withdrawn') <span>{{ __('Not approved') }}</span>
+                @else <span>{{ __('Waiting for the scholar board') }}</span>
+                @endif
+            </p>
+        @endforeach
+    </x-filament::section>
+
+    <div x-data x-init="if (! window.LisanVoice.supported()) { $el.querySelector('[data-unsupported]').hidden = false }">
+        <p data-unsupported hidden class="text-sm font-semibold text-danger-600">{{ __('This browser cannot record audio. Use a recent Chrome, Edge, Firefox or Safari, and allow the microphone.') }}</p>
+    </div>
+
+    @foreach ($this->steps as $n => $step)
+        <x-filament::section collapsible :collapsed="$n > 0" :heading="__('Step :n: :title', ['n' => $n + 1, 'title' => $step['title']])" :description="$step['intro']">
+            <div class="divide-y divide-gray-100 dark:divide-white/10">
+                @foreach ($step['items'] as $item)
+                    @php $url = $clips[$item['key']] ?? null; @endphp
+                    <div wire:key="qaida-{{ $item['key'] }}" class="flex flex-wrap items-center gap-4 py-3" data-testid="qaida-row-{{ $item['key'] }}"
+                         x-data="{
+                            rec: null, busy: false, error: '', level: 0, peak: 0, meter: null, ctx: null,
+                            async start() {
+                                this.error = ''; this.peak = 0; this.level = 0;
+                                try { this.rec = await window.LisanVoice.start(); } catch (e) {
+                                    this.error = e && e.name === 'NotFoundError' ? @js(__('No microphone was found. Connect one and try again.'))
+                                        : (e && e.name === 'NotReadableError' ? @js(__('The microphone is in use by another app. Close it and try again.'))
+                                        : @js(__('Allow the microphone to record: click the icon at the left of the address bar, allow the microphone, then reload the page.')));
+                                    return;
+                                }
+                                // Live level, so a muted or wrong microphone shows at once.
+                                this.ctx = new AudioContext();
+                                const analyser = this.ctx.createAnalyser(); analyser.fftSize = 1024;
+                                this.ctx.createMediaStreamSource(this.rec.stream).connect(analyser);
+                                const data = new Uint8Array(analyser.fftSize);
+                                this.meter = setInterval(() => {
+                                    analyser.getByteTimeDomainData(data);
+                                    let max = 0; for (const v of data) { max = Math.max(max, Math.abs(v - 128)); }
+                                    this.level = Math.min(100, Math.round(max / 128 * 300)); this.peak = Math.max(this.peak, this.level);
+                                }, 80);
+                            },
+                            async stop() {
+                                clearInterval(this.meter); this.ctx?.close();
+                                const r = await this.rec.stop(); this.rec = null; this.level = 0;
+                                if (this.peak < 4) { this.error = @js(__('We heard nothing. Check that the right microphone is chosen and not muted (Windows sound settings, and the microphone icon in the address bar), then record again.')); return; }
+                                this.busy = true;
+                                const file = new File([r.blob], 'clip.' + window.LisanVoice.extension(r.type), { type: r.type });
+                                $wire.upload('clip', file,
+                                    () => $wire.saveClip(@js($item['key']), r.ms).finally(() => { this.busy = false; }),
+                                    () => { this.busy = false; this.error = @js(__('The upload failed. Try again.')); });
+                            },
+                         }">
+                        <span class="w-28 text-xs text-gray-500" dir="ltr">{{ $item['key'] }}</span>
+                        <span lang="ar" dir="rtl" class="min-w-40 text-3xl leading-relaxed">{{ $item['text'] }}</span>
+                        <span class="w-28 text-sm text-gray-500">{{ $item['label'] }}</span>
+                        <div class="ms-auto flex flex-wrap items-center gap-2">
+                            @if ($url)
+                                <audio controls preload="none" src="{{ $url }}" class="h-9"></audio>
+                            @endif
+                            <x-filament::button size="sm" x-show="! rec" x-bind:disabled="busy" x-on:click="start()" :color="$url ? 'gray' : 'primary'" icon="heroicon-o-microphone">
+                                {{ $url ? __('Record again') : __('Record') }}
+                            </x-filament::button>
+                            <span x-show="rec" x-cloak class="inline-block h-2 w-24 overflow-hidden rounded bg-gray-200 dark:bg-white/10" role="meter" aria-label="{{ __('Microphone level') }}" :aria-valuenow="level">
+                                <span class="block h-full bg-success-500 transition-[width] duration-75" :style="`width: ${level}%`"></span>
+                            </span>
+                            <x-filament::button size="sm" x-show="rec" x-cloak x-on:click="stop()" color="danger" icon="heroicon-o-stop">
+                                {{ __('Stop') }}
+                            </x-filament::button>
+                            @if ($url)
+                                <x-filament::icon-button icon="heroicon-o-trash" color="gray" :label="__('Delete')" wire:click="deleteClip('{{ $item['key'] }}')" wire:confirm="{{ __('Delete this recording?') }}" />
+                            @endif
+                            <span x-show="busy" x-cloak class="text-sm text-gray-500">{{ __('Saving…') }}</span>
+                            <span x-show="error" x-cloak x-text="error" class="text-sm text-danger-600"></span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </x-filament::section>
+    @endforeach
+</x-filament-panels::page>

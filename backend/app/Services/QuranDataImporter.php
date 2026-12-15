@@ -9,7 +9,9 @@ use App\Models\QuranAyah;
 use App\Models\QuranEdition;
 use App\Models\User;
 use App\Services\Tajweed\TajweedEngine;
+use App\Support\Qaida;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Imports one Quran data file (owner decision 6): refused unless its content source is approved by board resolution
@@ -23,6 +25,9 @@ use Illuminate\Support\Facades\DB;
 class QuranDataImporter
 {
     /** @var array<string, array<string, string>> per kind: field => rule (int | text | ?text | url | level | rule) */
+    /** Private-disk folder for Qaida clips uploaded in the admin panel. */
+    public const QAIDA_AUDIO_DIR = 'qaida-audio';
+
     private const FIELDS = [
         'translation' => ['surah' => 'int', 'ayah' => 'int', 'text' => 'text', 'footnotes' => '?text'],
         'tafsir' => ['surah' => 'int', 'ayah_from' => 'int', 'ayah_to' => 'int', 'level' => 'level', 'text' => 'text'],
@@ -31,6 +36,7 @@ class QuranDataImporter
         'mushaf_layout' => ['page' => 'int', 'surah' => 'int', 'ayah_from' => 'int', 'ayah_to' => 'int'],
         'tajweed_annotation' => ['surah' => 'int', 'ayah' => 'int', 'start' => 'int', 'length' => 'int', 'rule' => 'rule'],
         'riwaya_text' => ['surah' => 'int', 'ayah' => 'int', 'text' => 'text'],
+        'qaida_audio' => ['item_key' => 'text', 'url' => 'audio', 'duration_ms' => '?int', 'checksum' => '?text'],
     ];
 
     /**
@@ -65,6 +71,90 @@ class QuranDataImporter
         file_put_contents($path, json_encode(['edition' => ['code' => $code, 'name' => $name], 'rows' => $rows], JSON_UNESCAPED_SLASHES));
 
         return $this->import(QuranDataKind::Recitation, $source, $path, $actor, $dryRun);
+    }
+
+    /**
+     * Qaida audio uploaded in the admin panel: each file is named after its Qaida item key ("letters.02.mp3", as in
+     * php artisan qaida:audio-list). Every check runs first (names, then the usual import checks as a dry run); only
+     * then are the clips moved to the private disk and imported. Nothing is kept when a check fails.
+     *
+     * @param  array<string, string>  $uploads  stored temporary path (local disk) => original file name
+     * @return array{edition: QuranEdition, rows: int, checksum: string}
+     *
+     * @throws QuranImportRefused
+     */
+    public function importQaidaUploads(ContentSource $source, string $code, string $name, array $uploads, ?User $actor = null, bool $dryRun = false): array
+    {
+        $disk = Storage::disk('local');
+        $keys = array_flip(Qaida::itemKeys());
+        $problems = [];
+        $rows = [];
+        $moves = [];
+        if (! preg_match('/^[a-z0-9][a-z0-9._-]{1,59}$/', $code)) {
+            $problems[] = 'The edition code must be 2-60 lower-case letters, digits, dots, dashes or underscores.';
+        }
+        foreach ($uploads as $tmp => $original) {
+            $ext = strtolower(pathinfo($original, PATHINFO_EXTENSION));
+            $key = strtolower(pathinfo($original, PATHINFO_FILENAME));
+            if (! isset($keys[$key])) {
+                $problems[] = "{$original}: not a Qaida item name (php artisan qaida:audio-list gives the names, for example letters.02.mp3).";
+
+                continue;
+            }
+            if (! in_array($ext, ['mp3', 'm4a', 'wav', 'ogg', 'webm'], true)) {
+                $problems[] = "{$original}: use mp3, m4a, wav, ogg or webm.";
+
+                continue;
+            }
+            if (isset($rows[$key])) {
+                $problems[] = "{$original}: {$key} was uploaded twice.";
+
+                continue;
+            }
+            $target = self::QAIDA_AUDIO_DIR."/{$code}/{$key}.{$ext}";
+            $moves[$tmp] = $target;
+            $rows[$key] = ['item_key' => $key, 'url' => "local:{$target}", 'checksum' => hash_file('sha256', $disk->path($tmp))];
+        }
+        if ($uploads === []) {
+            $problems[] = 'Upload at least one clip.';
+        }
+        if ($problems !== []) {
+            $this->discard(array_keys($uploads));
+            throw new QuranImportRefused($problems);
+        }
+
+        // Ordered as the Qaida is, so the same set of clips always gives the same manifest and checksum.
+        uksort($rows, fn (string $a, string $b): int => $keys[$a] <=> $keys[$b]);
+        $path = storage_path('app/private/quran-imports/qaida-audio-'.$source->id.'-'.now()->format('YmdHis').'.json');
+        if (! is_dir(dirname($path))) {
+            mkdir(dirname($path), 0755, true);
+        }
+        file_put_contents($path, json_encode(['edition' => ['code' => $code, 'name' => $name], 'rows' => array_values($rows)], JSON_UNESCAPED_SLASHES));
+
+        try {
+            $checked = $this->import(QuranDataKind::QaidaAudio, $source, $path, $actor, true);
+        } catch (QuranImportRefused $refused) {
+            $this->discard(array_keys($uploads));
+            throw $refused;
+        }
+        if ($dryRun) {
+            $this->discard(array_keys($uploads));
+
+            return $checked;
+        }
+
+        $disk->deleteDirectory(self::QAIDA_AUDIO_DIR."/{$code}");
+        foreach ($moves as $tmp => $target) {
+            $disk->move($tmp, $target);
+        }
+
+        return $this->import(QuranDataKind::QaidaAudio, $source, $path, $actor);
+    }
+
+    /** @param  list<string>  $paths */
+    private function discard(array $paths): void
+    {
+        Storage::disk('local')->delete($paths);
     }
 
     public function import(QuranDataKind $kind, ContentSource $source, string $path, ?User $actor = null, bool $dryRun = false): array
@@ -157,7 +247,10 @@ class QuranDataImporter
             $problems[] = 'The file has no rows.';
         }
 
-        $counts = DB::table('quran_surahs')->pluck('ayah_count', 'surah')->map(fn ($n): int => (int) $n)->all();
+        // Qaida audio is matched to Qaida items, not to the Quran text, so it needs no Tanzil import.
+        $qaida = $kind === QuranDataKind::QaidaAudio;
+        $qaidaKeys = $qaida ? array_flip(Qaida::itemKeys()) : [];
+        $counts = $qaida ? [0 => 0] : DB::table('quran_surahs')->pluck('ayah_count', 'surah')->map(fn ($n): int => (int) $n)->all();
         if ($counts === []) {
             $problems[] = 'Import the Tanzil Quran text first (php artisan quran:import): rows are checked against it.';
         }
@@ -178,10 +271,14 @@ class QuranDataImporter
             if ($rowProblems !== [] || $counts === []) {
                 continue;
             }
-            foreach ($this->referenceProblems($kind, $values, $counts) as $p) {
+            $refProblems = $qaida
+                ? (isset($qaidaKeys[$values['item_key']]) ? [] : ["item_key \"{$values['item_key']}\" is not a Qaida item (php artisan qaida:audio-list shows them)."])
+                : $this->referenceProblems($kind, $values, $counts);
+            foreach ($refProblems as $p) {
                 $problems[] = "{$where}: {$p}";
             }
             $key = match ($kind) {
+                QuranDataKind::QaidaAudio => $values['item_key'],
                 QuranDataKind::WordByWord => "{$values['surah']}:{$values['ayah']}:{$values['position']}",
                 QuranDataKind::Tafsir, QuranDataKind::MushafLayout, QuranDataKind::TajweedAnnotation => null,
                 default => "{$values['surah']}:{$values['ayah']}",
@@ -229,6 +326,9 @@ class QuranDataImporter
                 'int' => is_int($value) && $value >= ($field === 'start' ? 0 : 1),
                 'text' => is_string($value) && trim($value) !== '',
                 'url' => is_string($value) && str_starts_with($value, 'https://') && filter_var($value, FILTER_VALIDATE_URL) !== false,
+                // Qaida audio: an https link, or a clip uploaded in the admin panel (private disk, "local:<path>").
+                'audio' => is_string($value) && ((str_starts_with($value, 'https://') && filter_var($value, FILTER_VALIDATE_URL) !== false)
+                    || preg_match('#^local:'.preg_quote(self::QAIDA_AUDIO_DIR, '#').'/[a-z0-9._-]+/[a-z_]+\.\d{2}\.(mp3|m4a|wav|ogg|webm)$#', $value) === 1),
                 'level' => in_array($value, ['short', 'detailed'], true),
                 'rule' => in_array($value, TajweedEngine::RULES, true),
             };

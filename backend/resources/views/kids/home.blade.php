@@ -43,6 +43,9 @@
                     <div class="{{ $off }}" aria-disabled="true"><x-ui.icon name="grid" class="h-8 w-8" /><span><span class="block text-[19px] font-semibold">{{ __('Match it') }}</span><span class="block text-[14.5px]">{{ __('Not ready for this lesson') }}</span></span></div>
                 @endif
                 <a href="{{ route('alphabet') }}" class="{{ $tile }}"><x-ui.icon name="language" class="h-8 w-8 text-ind" /><span><span class="block text-[19px] font-semibold">{{ __('Letters') }}</span><span class="block text-[14.5px] text-ink2">{{ __('Shapes and sounds') }}</span></span></a>
+                @if ($home['qaida'])
+                    <a href="{{ route('kids.qaida') }}" class="{{ $tile }} col-span-2" data-testid="kids-qaida-tile"><x-ui.icon name="play" class="h-8 w-8 text-gold-d" /><span><span class="block text-[19px] font-semibold">{{ __('Qaida with me') }}</span><span class="block text-[14.5px] text-ink2">{{ __('Letters and sounds, step by step') }}</span></span></a>
+                @endif
                 @if ($home['reader'])
                     <a href="{{ route('kids.read') }}" class="{{ $tile }} col-span-2" data-testid="kids-reader-tile"><x-ui.icon name="book" class="h-8 w-8 text-[var(--accent)]" /><span><span class="block text-[19px] font-semibold">{{ __('Read with me') }}</span><span class="block text-[14.5px] text-ink2">{{ __('One verse at a time') }}</span></span></a>
                 @endif

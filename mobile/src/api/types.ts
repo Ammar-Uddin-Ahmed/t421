@@ -549,11 +549,30 @@ export type KidsHomeData = {
     has_game: boolean;
   } | null;
   reader: boolean;
+  /** Guided Qaida (needs the qaida server flag). */
+  qaida: boolean;
   /** Opened by a parent (kids hand-over): the Parent button goes back with the parent's password. */
   parent_gate: boolean;
   /** The child profile behind a handed-over account, and whether the parent can add a course for it now. */
   child_id: number | null;
   add_course: boolean;
+};
+
+/** Guided Qaida in kids mode (F-013): the child's current step of the existing Qaida and their place in it. */
+export type KidsQaida = {
+  step: number;
+  step_count: number;
+  step_key: string | null;
+  step_title: string | null;
+  item: number;
+  /** Arabic only. audio_url is null until an approved recitation source exists. */
+  items: { text: string; audio_url: string | null }[];
+  items_seen: number;
+  finished: boolean;
+  round_size: number;
+  audio_pending: boolean;
+  /** Who recorded the approved Qaida audio, when there is one. */
+  audio_credit: string | null;
 };
 
 /** Kid reader (F-010): one ayah, verbatim from the Tanzil import. */

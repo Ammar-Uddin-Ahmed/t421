@@ -15,6 +15,7 @@ window.LisanVoice = window.LisanVoice || {
         recorder.start();
         const started = Date.now();
         return {
+            stream,
             stop: () => new Promise((resolve) => {
                 recorder.onstop = () => {
                     stream.getTracks().forEach((t) => t.stop());

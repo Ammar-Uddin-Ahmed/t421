@@ -85,6 +85,7 @@ function RootNavigator() {
         <Stack.Screen name="experts/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="kids/index" options={{ headerShown: false }} />
         <Stack.Screen name="kids/read" options={{ headerShown: false }} />
+        <Stack.Screen name="kids/qaida" options={{ headerShown: false }} />
         <Stack.Screen name="kids/grown-ups" options={{ headerShown: false }} />
         <Stack.Screen name="offline/index" options={{ headerShown: false }} />
         <Stack.Screen name="offline/[enrollmentId]/index" options={{ headerShown: false }} />

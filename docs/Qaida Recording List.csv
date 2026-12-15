@@ -1,0 +1,192 @@
+﻿item_key,step,text,letter,"file name"
+letters.01,"Step 1: The letters",ا,"alif · ألف",letters.01.mp3
+letters.02,"Step 1: The letters",ب,"bā’ · باء",letters.02.mp3
+letters.03,"Step 1: The letters",ت,"tā’ · تاء",letters.03.mp3
+letters.04,"Step 1: The letters",ث,"thā’ · ثاء",letters.04.mp3
+letters.05,"Step 1: The letters",ج,"jīm · جيم",letters.05.mp3
+letters.06,"Step 1: The letters",ح,"ḥā’ · حاء",letters.06.mp3
+letters.07,"Step 1: The letters",خ,"khā’ · خاء",letters.07.mp3
+letters.08,"Step 1: The letters",د,"dāl · دال",letters.08.mp3
+letters.09,"Step 1: The letters",ذ,"dhāl · ذال",letters.09.mp3
+letters.10,"Step 1: The letters",ر,"rā’ · راء",letters.10.mp3
+letters.11,"Step 1: The letters",ز,"zāy · زاي",letters.11.mp3
+letters.12,"Step 1: The letters",س,"sīn · سين",letters.12.mp3
+letters.13,"Step 1: The letters",ش,"shīn · شين",letters.13.mp3
+letters.14,"Step 1: The letters",ص,"ṣād · صاد",letters.14.mp3
+letters.15,"Step 1: The letters",ض,"ḍād · ضاد",letters.15.mp3
+letters.16,"Step 1: The letters",ط,"ṭā’ · طاء",letters.16.mp3
+letters.17,"Step 1: The letters",ظ,"ẓā’ · ظاء",letters.17.mp3
+letters.18,"Step 1: The letters",ع,"‘ayn · عين",letters.18.mp3
+letters.19,"Step 1: The letters",غ,"ghayn · غين",letters.19.mp3
+letters.20,"Step 1: The letters",ف,"fā’ · فاء",letters.20.mp3
+letters.21,"Step 1: The letters",ق,"qāf · قاف",letters.21.mp3
+letters.22,"Step 1: The letters",ك,"kāf · كاف",letters.22.mp3
+letters.23,"Step 1: The letters",ل,"lām · لام",letters.23.mp3
+letters.24,"Step 1: The letters",م,"mīm · ميم",letters.24.mp3
+letters.25,"Step 1: The letters",ن,"nūn · نون",letters.25.mp3
+letters.26,"Step 1: The letters",ه,"hā’ · هاء",letters.26.mp3
+letters.27,"Step 1: The letters",و,"wāw · واو",letters.27.mp3
+letters.28,"Step 1: The letters",ي,"yā’ · ياء",letters.28.mp3
+forms.01,"Step 2: Letter shapes","ا ا ـا ـا",alif,forms.01.mp3
+forms.02,"Step 2: Letter shapes","ب بـ ـبـ ـب",bā’,forms.02.mp3
+forms.03,"Step 2: Letter shapes","ت تـ ـتـ ـت",tā’,forms.03.mp3
+forms.04,"Step 2: Letter shapes","ث ثـ ـثـ ـث",thā’,forms.04.mp3
+forms.05,"Step 2: Letter shapes","ج جـ ـجـ ـج",jīm,forms.05.mp3
+forms.06,"Step 2: Letter shapes","ح حـ ـحـ ـح",ḥā’,forms.06.mp3
+forms.07,"Step 2: Letter shapes","خ خـ ـخـ ـخ",khā’,forms.07.mp3
+forms.08,"Step 2: Letter shapes","د د ـد ـد",dāl,forms.08.mp3
+forms.09,"Step 2: Letter shapes","ذ ذ ـذ ـذ",dhāl,forms.09.mp3
+forms.10,"Step 2: Letter shapes","ر ر ـر ـر",rā’,forms.10.mp3
+forms.11,"Step 2: Letter shapes","ز ز ـز ـز",zāy,forms.11.mp3
+forms.12,"Step 2: Letter shapes","س سـ ـسـ ـس",sīn,forms.12.mp3
+forms.13,"Step 2: Letter shapes","ش شـ ـشـ ـش",shīn,forms.13.mp3
+forms.14,"Step 2: Letter shapes","ص صـ ـصـ ـص",ṣād,forms.14.mp3
+forms.15,"Step 2: Letter shapes","ض ضـ ـضـ ـض",ḍād,forms.15.mp3
+forms.16,"Step 2: Letter shapes","ط طـ ـطـ ـط",ṭā’,forms.16.mp3
+forms.17,"Step 2: Letter shapes","ظ ظـ ـظـ ـظ",ẓā’,forms.17.mp3
+forms.18,"Step 2: Letter shapes","ع عـ ـعـ ـع",‘ayn,forms.18.mp3
+forms.19,"Step 2: Letter shapes","غ غـ ـغـ ـغ",ghayn,forms.19.mp3
+forms.20,"Step 2: Letter shapes","ف فـ ـفـ ـف",fā’,forms.20.mp3
+forms.21,"Step 2: Letter shapes","ق قـ ـقـ ـق",qāf,forms.21.mp3
+forms.22,"Step 2: Letter shapes","ك كـ ـكـ ـك",kāf,forms.22.mp3
+forms.23,"Step 2: Letter shapes","ل لـ ـلـ ـل",lām,forms.23.mp3
+forms.24,"Step 2: Letter shapes","م مـ ـمـ ـم",mīm,forms.24.mp3
+forms.25,"Step 2: Letter shapes","ن نـ ـنـ ـن",nūn,forms.25.mp3
+forms.26,"Step 2: Letter shapes","ه هـ ـهـ ـه",hā’,forms.26.mp3
+forms.27,"Step 2: Letter shapes","و و ـو ـو",wāw,forms.27.mp3
+forms.28,"Step 2: Letter shapes","ي يـ ـيـ ـي",yā’,forms.28.mp3
+short_vowels.01,"Step 3: Short vowels","بَ بِ بُ",bā’,short_vowels.01.mp3
+short_vowels.02,"Step 3: Short vowels","تَ تِ تُ",tā’,short_vowels.02.mp3
+short_vowels.03,"Step 3: Short vowels","ثَ ثِ ثُ",thā’,short_vowels.03.mp3
+short_vowels.04,"Step 3: Short vowels","جَ جِ جُ",jīm,short_vowels.04.mp3
+short_vowels.05,"Step 3: Short vowels","حَ حِ حُ",ḥā’,short_vowels.05.mp3
+short_vowels.06,"Step 3: Short vowels","خَ خِ خُ",khā’,short_vowels.06.mp3
+short_vowels.07,"Step 3: Short vowels","دَ دِ دُ",dāl,short_vowels.07.mp3
+short_vowels.08,"Step 3: Short vowels","ذَ ذِ ذُ",dhāl,short_vowels.08.mp3
+short_vowels.09,"Step 3: Short vowels","رَ رِ رُ",rā’,short_vowels.09.mp3
+short_vowels.10,"Step 3: Short vowels","زَ زِ زُ",zāy,short_vowels.10.mp3
+short_vowels.11,"Step 3: Short vowels","سَ سِ سُ",sīn,short_vowels.11.mp3
+short_vowels.12,"Step 3: Short vowels","شَ شِ شُ",shīn,short_vowels.12.mp3
+short_vowels.13,"Step 3: Short vowels","صَ صِ صُ",ṣād,short_vowels.13.mp3
+short_vowels.14,"Step 3: Short vowels","ضَ ضِ ضُ",ḍād,short_vowels.14.mp3
+short_vowels.15,"Step 3: Short vowels","طَ طِ طُ",ṭā’,short_vowels.15.mp3
+short_vowels.16,"Step 3: Short vowels","ظَ ظِ ظُ",ẓā’,short_vowels.16.mp3
+short_vowels.17,"Step 3: Short vowels","عَ عِ عُ",‘ayn,short_vowels.17.mp3
+short_vowels.18,"Step 3: Short vowels","غَ غِ غُ",ghayn,short_vowels.18.mp3
+short_vowels.19,"Step 3: Short vowels","فَ فِ فُ",fā’,short_vowels.19.mp3
+short_vowels.20,"Step 3: Short vowels","قَ قِ قُ",qāf,short_vowels.20.mp3
+short_vowels.21,"Step 3: Short vowels","كَ كِ كُ",kāf,short_vowels.21.mp3
+short_vowels.22,"Step 3: Short vowels","لَ لِ لُ",lām,short_vowels.22.mp3
+short_vowels.23,"Step 3: Short vowels","مَ مِ مُ",mīm,short_vowels.23.mp3
+short_vowels.24,"Step 3: Short vowels","نَ نِ نُ",nūn,short_vowels.24.mp3
+short_vowels.25,"Step 3: Short vowels","هَ هِ هُ",hā’,short_vowels.25.mp3
+short_vowels.26,"Step 3: Short vowels","وَ وِ وُ",wāw,short_vowels.26.mp3
+short_vowels.27,"Step 3: Short vowels","يَ يِ يُ",yā’,short_vowels.27.mp3
+tanween.01,"Step 4: Tanween","بً بٍ بٌ",bā’,tanween.01.mp3
+tanween.02,"Step 4: Tanween","تً تٍ تٌ",tā’,tanween.02.mp3
+tanween.03,"Step 4: Tanween","ثً ثٍ ثٌ",thā’,tanween.03.mp3
+tanween.04,"Step 4: Tanween","جً جٍ جٌ",jīm,tanween.04.mp3
+tanween.05,"Step 4: Tanween","حً حٍ حٌ",ḥā’,tanween.05.mp3
+tanween.06,"Step 4: Tanween","خً خٍ خٌ",khā’,tanween.06.mp3
+tanween.07,"Step 4: Tanween","دً دٍ دٌ",dāl,tanween.07.mp3
+tanween.08,"Step 4: Tanween","ذً ذٍ ذٌ",dhāl,tanween.08.mp3
+tanween.09,"Step 4: Tanween","رً رٍ رٌ",rā’,tanween.09.mp3
+tanween.10,"Step 4: Tanween","زً زٍ زٌ",zāy,tanween.10.mp3
+tanween.11,"Step 4: Tanween","سً سٍ سٌ",sīn,tanween.11.mp3
+tanween.12,"Step 4: Tanween","شً شٍ شٌ",shīn,tanween.12.mp3
+tanween.13,"Step 4: Tanween","صً صٍ صٌ",ṣād,tanween.13.mp3
+tanween.14,"Step 4: Tanween","ضً ضٍ ضٌ",ḍād,tanween.14.mp3
+tanween.15,"Step 4: Tanween","طً طٍ طٌ",ṭā’,tanween.15.mp3
+tanween.16,"Step 4: Tanween","ظً ظٍ ظٌ",ẓā’,tanween.16.mp3
+tanween.17,"Step 4: Tanween","عً عٍ عٌ",‘ayn,tanween.17.mp3
+tanween.18,"Step 4: Tanween","غً غٍ غٌ",ghayn,tanween.18.mp3
+tanween.19,"Step 4: Tanween","فً فٍ فٌ",fā’,tanween.19.mp3
+tanween.20,"Step 4: Tanween","قً قٍ قٌ",qāf,tanween.20.mp3
+tanween.21,"Step 4: Tanween","كً كٍ كٌ",kāf,tanween.21.mp3
+tanween.22,"Step 4: Tanween","لً لٍ لٌ",lām,tanween.22.mp3
+tanween.23,"Step 4: Tanween","مً مٍ مٌ",mīm,tanween.23.mp3
+tanween.24,"Step 4: Tanween","نً نٍ نٌ",nūn,tanween.24.mp3
+tanween.25,"Step 4: Tanween","هً هٍ هٌ",hā’,tanween.25.mp3
+tanween.26,"Step 4: Tanween","وً وٍ وٌ",wāw,tanween.26.mp3
+tanween.27,"Step 4: Tanween","يً يٍ يٌ",yā’,tanween.27.mp3
+sukun.01,"Step 5: Sukun","أَبْ إِبْ أُبْ",bā’,sukun.01.mp3
+sukun.02,"Step 5: Sukun","أَتْ إِتْ أُتْ",tā’,sukun.02.mp3
+sukun.03,"Step 5: Sukun","أَثْ إِثْ أُثْ",thā’,sukun.03.mp3
+sukun.04,"Step 5: Sukun","أَجْ إِجْ أُجْ",jīm,sukun.04.mp3
+sukun.05,"Step 5: Sukun","أَحْ إِحْ أُحْ",ḥā’,sukun.05.mp3
+sukun.06,"Step 5: Sukun","أَخْ إِخْ أُخْ",khā’,sukun.06.mp3
+sukun.07,"Step 5: Sukun","أَدْ إِدْ أُدْ",dāl,sukun.07.mp3
+sukun.08,"Step 5: Sukun","أَذْ إِذْ أُذْ",dhāl,sukun.08.mp3
+sukun.09,"Step 5: Sukun","أَرْ إِرْ أُرْ",rā’,sukun.09.mp3
+sukun.10,"Step 5: Sukun","أَزْ إِزْ أُزْ",zāy,sukun.10.mp3
+sukun.11,"Step 5: Sukun","أَسْ إِسْ أُسْ",sīn,sukun.11.mp3
+sukun.12,"Step 5: Sukun","أَشْ إِشْ أُشْ",shīn,sukun.12.mp3
+sukun.13,"Step 5: Sukun","أَصْ إِصْ أُصْ",ṣād,sukun.13.mp3
+sukun.14,"Step 5: Sukun","أَضْ إِضْ أُضْ",ḍād,sukun.14.mp3
+sukun.15,"Step 5: Sukun","أَطْ إِطْ أُطْ",ṭā’,sukun.15.mp3
+sukun.16,"Step 5: Sukun","أَظْ إِظْ أُظْ",ẓā’,sukun.16.mp3
+sukun.17,"Step 5: Sukun","أَعْ إِعْ أُعْ",‘ayn,sukun.17.mp3
+sukun.18,"Step 5: Sukun","أَغْ إِغْ أُغْ",ghayn,sukun.18.mp3
+sukun.19,"Step 5: Sukun","أَفْ إِفْ أُفْ",fā’,sukun.19.mp3
+sukun.20,"Step 5: Sukun","أَقْ إِقْ أُقْ",qāf,sukun.20.mp3
+sukun.21,"Step 5: Sukun","أَكْ إِكْ أُكْ",kāf,sukun.21.mp3
+sukun.22,"Step 5: Sukun","أَلْ إِلْ أُلْ",lām,sukun.22.mp3
+sukun.23,"Step 5: Sukun","أَمْ إِمْ أُمْ",mīm,sukun.23.mp3
+sukun.24,"Step 5: Sukun","أَنْ إِنْ أُنْ",nūn,sukun.24.mp3
+sukun.25,"Step 5: Sukun","أَهْ إِهْ أُهْ",hā’,sukun.25.mp3
+sukun.26,"Step 5: Sukun","أَوْ إِوْ أُوْ",wāw,sukun.26.mp3
+sukun.27,"Step 5: Sukun","أَيْ إِيْ أُيْ",yā’,sukun.27.mp3
+shadda.01,"Step 6: Shadda","أَبَّ إِبِّ أُبُّ",bā’,shadda.01.mp3
+shadda.02,"Step 6: Shadda","أَتَّ إِتِّ أُتُّ",tā’,shadda.02.mp3
+shadda.03,"Step 6: Shadda","أَثَّ إِثِّ أُثُّ",thā’,shadda.03.mp3
+shadda.04,"Step 6: Shadda","أَجَّ إِجِّ أُجُّ",jīm,shadda.04.mp3
+shadda.05,"Step 6: Shadda","أَحَّ إِحِّ أُحُّ",ḥā’,shadda.05.mp3
+shadda.06,"Step 6: Shadda","أَخَّ إِخِّ أُخُّ",khā’,shadda.06.mp3
+shadda.07,"Step 6: Shadda","أَدَّ إِدِّ أُدُّ",dāl,shadda.07.mp3
+shadda.08,"Step 6: Shadda","أَذَّ إِذِّ أُذُّ",dhāl,shadda.08.mp3
+shadda.09,"Step 6: Shadda","أَرَّ إِرِّ أُرُّ",rā’,shadda.09.mp3
+shadda.10,"Step 6: Shadda","أَزَّ إِزِّ أُزُّ",zāy,shadda.10.mp3
+shadda.11,"Step 6: Shadda","أَسَّ إِسِّ أُسُّ",sīn,shadda.11.mp3
+shadda.12,"Step 6: Shadda","أَشَّ إِشِّ أُشُّ",shīn,shadda.12.mp3
+shadda.13,"Step 6: Shadda","أَصَّ إِصِّ أُصُّ",ṣād,shadda.13.mp3
+shadda.14,"Step 6: Shadda","أَضَّ إِضِّ أُضُّ",ḍād,shadda.14.mp3
+shadda.15,"Step 6: Shadda","أَطَّ إِطِّ أُطُّ",ṭā’,shadda.15.mp3
+shadda.16,"Step 6: Shadda","أَظَّ إِظِّ أُظُّ",ẓā’,shadda.16.mp3
+shadda.17,"Step 6: Shadda","أَعَّ إِعِّ أُعُّ",‘ayn,shadda.17.mp3
+shadda.18,"Step 6: Shadda","أَغَّ إِغِّ أُغُّ",ghayn,shadda.18.mp3
+shadda.19,"Step 6: Shadda","أَفَّ إِفِّ أُفُّ",fā’,shadda.19.mp3
+shadda.20,"Step 6: Shadda","أَقَّ إِقِّ أُقُّ",qāf,shadda.20.mp3
+shadda.21,"Step 6: Shadda","أَكَّ إِكِّ أُكُّ",kāf,shadda.21.mp3
+shadda.22,"Step 6: Shadda","أَلَّ إِلِّ أُلُّ",lām,shadda.22.mp3
+shadda.23,"Step 6: Shadda","أَمَّ إِمِّ أُمُّ",mīm,shadda.23.mp3
+shadda.24,"Step 6: Shadda","أَنَّ إِنِّ أُنُّ",nūn,shadda.24.mp3
+shadda.25,"Step 6: Shadda","أَهَّ إِهِّ أُهُّ",hā’,shadda.25.mp3
+shadda.26,"Step 6: Shadda","أَوَّ إِوِّ أُوُّ",wāw,shadda.26.mp3
+shadda.27,"Step 6: Shadda","أَيَّ إِيِّ أُيُّ",yā’,shadda.27.mp3
+madd.01,"Step 7: Long vowels","بَا بِي بُو",bā’,madd.01.mp3
+madd.02,"Step 7: Long vowels","تَا تِي تُو",tā’,madd.02.mp3
+madd.03,"Step 7: Long vowels","ثَا ثِي ثُو",thā’,madd.03.mp3
+madd.04,"Step 7: Long vowels","جَا جِي جُو",jīm,madd.04.mp3
+madd.05,"Step 7: Long vowels","حَا حِي حُو",ḥā’,madd.05.mp3
+madd.06,"Step 7: Long vowels","خَا خِي خُو",khā’,madd.06.mp3
+madd.07,"Step 7: Long vowels","دَا دِي دُو",dāl,madd.07.mp3
+madd.08,"Step 7: Long vowels","ذَا ذِي ذُو",dhāl,madd.08.mp3
+madd.09,"Step 7: Long vowels","رَا رِي رُو",rā’,madd.09.mp3
+madd.10,"Step 7: Long vowels","زَا زِي زُو",zāy,madd.10.mp3
+madd.11,"Step 7: Long vowels","سَا سِي سُو",sīn,madd.11.mp3
+madd.12,"Step 7: Long vowels","شَا شِي شُو",shīn,madd.12.mp3
+madd.13,"Step 7: Long vowels","صَا صِي صُو",ṣād,madd.13.mp3
+madd.14,"Step 7: Long vowels","ضَا ضِي ضُو",ḍād,madd.14.mp3
+madd.15,"Step 7: Long vowels","طَا طِي طُو",ṭā’,madd.15.mp3
+madd.16,"Step 7: Long vowels","ظَا ظِي ظُو",ẓā’,madd.16.mp3
+madd.17,"Step 7: Long vowels","عَا عِي عُو",‘ayn,madd.17.mp3
+madd.18,"Step 7: Long vowels","غَا غِي غُو",ghayn,madd.18.mp3
+madd.19,"Step 7: Long vowels","فَا فِي فُو",fā’,madd.19.mp3
+madd.20,"Step 7: Long vowels","قَا قِي قُو",qāf,madd.20.mp3
+madd.21,"Step 7: Long vowels","كَا كِي كُو",kāf,madd.21.mp3
+madd.22,"Step 7: Long vowels","لَا لِي لُو",lām,madd.22.mp3
+madd.23,"Step 7: Long vowels","مَا مِي مُو",mīm,madd.23.mp3
+madd.24,"Step 7: Long vowels","نَا نِي نُو",nūn,madd.24.mp3
+madd.25,"Step 7: Long vowels","هَا هِي هُو",hā’,madd.25.mp3
+madd.26,"Step 7: Long vowels","وَا وِي وُو",wāw,madd.26.mp3
+madd.27,"Step 7: Long vowels","يَا يِي يُو",yā’,madd.27.mp3

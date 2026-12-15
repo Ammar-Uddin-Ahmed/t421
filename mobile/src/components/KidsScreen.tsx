@@ -27,6 +27,7 @@ export function KidsHomeLive() {
       onSay={a?.has_phrases ? () => router.push({ pathname: '/practice/[lessonId]', params: { lessonId: String(a.lesson_id), enrollmentId: String(a.enrollment_id) } }) : undefined}
       onLetters={() => router.push('/alphabet')}
       onRead={d.reader ? () => router.push('/kids/read') : undefined}
+      onQaida={d.qaida ? () => router.push('/kids/qaida') : undefined}
       onParent={d.parent_gate ? () => router.push('/kids/grown-ups') : undefined}
       onAddCourse={d.add_course && d.child_id ? () => router.push({ pathname: '/kids/grown-ups', params: { then: 'add-course', childId: String(d.child_id) } }) : undefined}
       footerSlot={null}

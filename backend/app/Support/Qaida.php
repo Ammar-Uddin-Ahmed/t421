@@ -16,9 +16,26 @@ final class Qaida
     private const DAMMA = "\u{064F}";
 
     /**
-     * @return list<array{key: string, title: string, intro: string, items: list<array{text: string, label: string}>}>
+     * Each item has a stable key, "<step>.<nn>" (1-based, in the established order), that approved audio is matched to.
+     *
+     * @return list<array{key: string, title: string, intro: string, items: list<array{key: string, text: string, label: string}>}>
      */
     public static function lessons(): array
+    {
+        return array_map(fn (array $lesson): array => [
+            ...$lesson,
+            'items' => array_map(fn (array $item, int $i): array => ['key' => sprintf('%s.%02d', $lesson['key'], $i + 1), ...$item], $lesson['items'], array_keys($lesson['items'])),
+        ], self::steps());
+    }
+
+    /** Every item key, in order. @return list<string> */
+    public static function itemKeys(): array
+    {
+        return array_merge(...array_map(fn (array $l): array => array_column($l['items'], 'key'), self::lessons()));
+    }
+
+    /** @return list<array{key: string, title: string, intro: string, items: list<array{text: string, label: string}>}> */
+    private static function steps(): array
     {
         $letters = ArabicAlphabet::letters();
         // Alif carries no vowel of its own, so the syllable steps start at ba.

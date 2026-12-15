@@ -16,6 +16,9 @@ enum QuranDataKind: string
     case TajweedAnnotation = 'tajweed_annotation';
     case RiwayaText = 'riwaya_text';
 
+    /** One approved recording per Qaida item (F-013), matched by the item's key in App\Support\Qaida. */
+    case QaidaAudio = 'qaida_audio';
+
     /** A version of the Lisan tajweed rule engine, approved by the board before its colours are shown (F-004). */
     case TajweedEngine = 'tajweed_engine';
 
@@ -29,6 +32,7 @@ enum QuranDataKind: string
             self::MushafLayout => 'Mushaf page layout',
             self::TajweedAnnotation => 'Tajweed annotation',
             self::RiwayaText => 'Riwaya text',
+            self::QaidaAudio => 'Qaida letter audio',
             self::TajweedEngine => 'Tajweed rule engine version',
         };
     }
@@ -50,6 +54,7 @@ enum QuranDataKind: string
             self::MushafLayout => 'quran_mushaf_pages',
             self::TajweedAnnotation => 'quran_tajweed_marks',
             self::RiwayaText => 'quran_riwaya_ayat',
+            self::QaidaAudio => 'qaida_audio_files',
             self::TajweedEngine => throw new \LogicException('The tajweed engine has no data table.'),
         };
     }

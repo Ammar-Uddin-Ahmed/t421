@@ -28,7 +28,7 @@ class KidsService
     ) {}
 
     /**
-     * @return array{name: string, stars: int, adventure: ?array{enrollment_id: int, lesson_id: int, title: string, course: string, stars: int, total: int, has_phrases: bool, has_game: bool}, reader: bool, parent_gate: bool, child_id: ?int, add_course: bool}
+     * @return array{name: string, stars: int, adventure: ?array{enrollment_id: int, lesson_id: int, title: string, course: string, stars: int, total: int, has_phrases: bool, has_game: bool}, reader: bool, qaida: bool, parent_gate: bool, child_id: ?int, add_course: bool}
      */
     public function home(User $child): array
     {
@@ -69,6 +69,7 @@ class KidsService
             'stars' => $doneLessons,
             'adventure' => $adventure,
             'reader' => $this->readerAvailable(),
+            'qaida' => $this->features->enabled('qaida'),
             'parent_gate' => $profile !== null,
             'child_id' => $profile?->id,
             'add_course' => $profile !== null && app(ChildCourseService::class)->canAdd($profile),

@@ -25,6 +25,7 @@
         <env name="LISAN_FEATURE_PARENT_REGISTRATION" value="false" force="true"/>
         <env name="LISAN_FEATURE_QURAN_READER" value="false" force="true"/>
         <env name="LISAN_FEATURE_KIDS_MODE" value="false" force="true"/>
+        <env name="LISAN_FFMPEG" value="" force="true"/>
         <env name="LISAN_FEATURE_KIDS_HANDOVER" value="false" force="true"/>
         <env name="LISAN_FEATURE_AI_TUTOR" value="false" force="true"/>
         <env name="LISAN_FEATURE_VOICE_SCORING" value="false" force="true"/>

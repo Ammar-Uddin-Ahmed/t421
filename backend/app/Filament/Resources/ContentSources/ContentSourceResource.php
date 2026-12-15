@@ -8,8 +8,10 @@ use App\Filament\Support\AdminNavigationGroup;
 use App\Models\AuditLog;
 use App\Models\BoardResolution;
 use App\Models\ContentSource;
+use App\Services\QaidaRecordingService;
 use App\Services\QuranDataImporter;
 use App\Services\QuranImportRefused;
+use App\Support\Qaida;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -114,6 +116,43 @@ class ContentSourceResource extends Resource
                     ])
                     ->action(fn (ContentSource $record, array $data) => self::runImport($record, (bool) ($data['dry_run'] ?? false),
                         fn (QuranDataImporter $importer, bool $dry): array => $importer->importRecitationPattern($record, (string) $data['code'], (string) $data['name'], (string) $data['pattern'], auth()->user(), $dry))),
+                // Qaida recordings made by a tutor in the tutor panel: the board listens here, then they are published.
+                Action::make('listenQaidaRecordings')
+                    ->label(__('Listen to the recordings'))
+                    ->icon(Heroicon::OutlinedPlay)
+                    ->visible(fn (ContentSource $record): bool => $record->qaidaSubmission !== null)
+                    ->modalHeading(fn (ContentSource $record): string => $record->name)
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel(__('Close'))
+                    ->modalContent(fn (ContentSource $record) => view('filament.admin.qaida-submission', [
+                        'steps' => Qaida::lessons(),
+                        'clips' => collect($record->qaidaSubmission->clips)->map(fn (string $p): string => Storage::disk('local')->temporaryUrl($p, now()->addHours(2)))->all(),
+                    ])),
+                Action::make('publishQaidaRecordings')
+                    ->label(__('Publish to kids Qaida'))
+                    ->icon(Heroicon::OutlinedCheckBadge)
+                    ->visible(fn (ContentSource $record): bool => $record->isUsable() && $record->qaidaSubmission !== null && $record->qaidaSubmission->published_at === null)
+                    ->schema([Toggle::make('dry_run')->label(__('Check only, write nothing'))])
+                    ->action(fn (ContentSource $record, array $data) => self::runImport($record, (bool) ($data['dry_run'] ?? false),
+                        fn (QuranDataImporter $importer, bool $dry): array => app(QaidaRecordingService::class)->publish($record->qaidaSubmission, auth()->user(), $dry))),
+                // Qaida clips straight from the teacher (no outside hosting): each file named after its item key.
+                Action::make('uploadQaidaAudio')
+                    ->label(__('Upload Qaida audio'))
+                    ->icon(Heroicon::OutlinedMusicalNote)
+                    ->visible(fn (ContentSource $record): bool => $record->isUsable() && $record->kind === QuranDataKind::QaidaAudio->value)
+                    ->schema([
+                        TextInput::make('code')->label(__('Edition code'))->required()->maxLength(60)->alphaDash()->placeholder('qaida-teacher-2026'),
+                        TextInput::make('name')->label(__('Teacher and recording name'))->required()->maxLength(200),
+                        FileUpload::make('clips')->label(__('Audio clips'))->multiple()->maxFiles(250)->maxSize(5120)
+                            ->disk('local')->directory('qaida-audio-uploads')->visibility('private')->preserveFilenames(false)->storeFileNamesIn('clip_names')
+                            ->acceptedFileTypes(['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/wav', 'audio/x-wav', 'audio/ogg'])
+                            ->required()
+                            ->helperText(__('Name each file after its Qaida item, for example letters.02.mp3 (see docs/Qaida Recording List.csv). Upload the whole set at once: it replaces any earlier upload of this edition, and items without a clip stay silent.')),
+                        Toggle::make('dry_run')->label(__('Check only, write nothing')),
+                    ])
+                    ->action(fn (ContentSource $record, array $data) => self::runImport($record, (bool) ($data['dry_run'] ?? false),
+                        fn (QuranDataImporter $importer, bool $dry): array => $importer->importQaidaUploads($record, (string) $data['code'], (string) $data['name'],
+                            collect((array) $data['clips'])->mapWithKeys(fn (string $p): array => [$p => (string) ($data['clip_names'][$p] ?? basename($p))])->all(), auth()->user(), $dry))),
                 Action::make('withdraw')
                     ->label(__('Withdraw'))
                     ->color('danger')

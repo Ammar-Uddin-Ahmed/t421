@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Services\KidsQaidaService;
 use App\Services\KidsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -10,7 +11,7 @@ use Illuminate\Http\Request;
 /** Kids mode for the apps (F-117, F-010): child accounts only, behind the kids_mode flag; the reader also needs quran_reader. */
 class KidsController extends Controller
 {
-    public function __construct(private KidsService $kids) {}
+    public function __construct(private KidsService $kids, private KidsQaidaService $qaida) {}
 
     public function home(Request $request): JsonResponse
     {
@@ -32,5 +33,22 @@ class KidsController extends Controller
         $position = $this->kids->savePosition($request->user(), $data['surah'], $data['ayah']);
 
         return response()->json(['data' => ['surah' => $position->surah, 'ayah' => $position->ayah, 'ayat_read' => $position->ayat_read]]);
+    }
+
+    /** Guided Qaida (F-013): the child's current step and place. */
+    public function qaida(Request $request): JsonResponse
+    {
+        abort_unless($this->qaida->available(), 404);
+
+        return response()->json(['data' => $this->qaida->session($request->user())]);
+    }
+
+    public function qaidaMove(Request $request): JsonResponse
+    {
+        abort_unless($this->qaida->available(), 404);
+        $data = $request->validate(['step' => ['required', 'integer', 'min:0'], 'item' => ['required', 'integer', 'min:0']]);
+        $position = $this->qaida->move($request->user(), $data['step'], $data['item']);
+
+        return response()->json(['data' => ['step' => $position->step, 'item' => $position->item, 'items_seen' => $position->items_seen]]);
     }
 }

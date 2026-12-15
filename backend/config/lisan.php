@@ -274,6 +274,12 @@ return [
         'duas_adhkar' => ['label' => 'Duas and adhkar', 'description' => 'Scholar-approved duas and adhkar (F-023). Needs quran_reader and published board content.', 'safety_gate' => true, 'child_facing' => true],
     ],
 
+    /*
+     * Optional ffmpeg (path to the program). When set, tutor Qaida recordings are checked for silence and converted to
+     * mp3, which every phone plays (browsers record webm, which iPhones may not play). Unset: clips are kept as recorded.
+     */
+    'ffmpeg' => env('LISAN_FFMPEG'),
+
     'currency' => 'SAR',
 
     'vat_rate' => (float) env('LISAN_VAT_RATE', 15),

@@ -183,6 +183,7 @@ export function KidsHome({
   onSay,
   onLetters,
   onRead,
+  onQaida,
   onParent,
   onAddCourse,
   footerSlot,
@@ -195,6 +196,7 @@ export function KidsHome({
   onSay?: () => void;
   onLetters?: () => void;
   onRead?: () => void;
+  onQaida?: () => void;
   onParent?: () => void;
   onAddCourse?: () => void;
   footerSlot?: ReactNode;
@@ -212,6 +214,11 @@ export function KidsHome({
         <View style={{ flexDirection: 'row', gap: 12 }}>
           {onLetters ? <KidsTile icon="language" tone="gold" title={t('kids.letters')} sub={t('kids.lettersSub')} onPress={onLetters} /> : null}
           {onRead ? <KidsTile icon="book" tone="teal" title={t('kids.read')} sub={t('kids.readSub')} onPress={onRead} /> : null}
+        </View>
+      ) : null}
+      {onQaida ? (
+        <View style={{ flexDirection: 'row' }}>
+          <KidsTile icon="play" tone="flame" title={t('kids.qaida')} sub={t('kids.qaidaSub')} onPress={onQaida} />
         </View>
       ) : null}
       <TeamUpTile />

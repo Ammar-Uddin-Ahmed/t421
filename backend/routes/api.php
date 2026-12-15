@@ -184,6 +184,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('kids/home', [KidsController::class, 'home'])->name('kids.home');
             Route::get('kids/reader', [KidsController::class, 'ayah'])->name('kids.reader');
             Route::put('kids/reader', [KidsController::class, 'savePosition'])->middleware('throttle:120,1')->name('kids.reader.save');
+            Route::get('kids/qaida', [KidsController::class, 'qaida'])->name('kids.qaida');
+            Route::put('kids/qaida', [KidsController::class, 'qaidaMove'])->middleware('throttle:240,1')->name('kids.qaida.save');
             // Kids hand-over: the parent's device switches to the child and back (parent's password).
             Route::middleware('feature:kids_handover')->group(function (): void {
                 Route::post('children/{child}/kids-session', [KidsHandoverController::class, 'start'])->middleware('throttle:10,1')->name('children.kids-session');
