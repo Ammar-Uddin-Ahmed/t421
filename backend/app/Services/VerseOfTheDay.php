@@ -3,9 +3,12 @@
 namespace App\Services;
 
 use App\Enums\ContentArea;
+use App\Enums\QuranDataKind;
 use App\Models\ContentItem;
 use App\Models\QuranAyah;
+use App\Models\QuranEdition;
 use App\Models\QuranSurah;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -19,7 +22,7 @@ class VerseOfTheDay
     public function __construct(private AppProfile $profile) {}
 
     /**
-     * @return array{text: string, surah: int, ayah: int, surah_name: ?string, surah_name_ar: ?string, credit: string, content_item_id: int}|null
+     * @return array{text: string, surah: int, ayah: int, surah_name: ?string, surah_name_ar: ?string, credit: string, content_item_id: int, translations: array<string, array{text: string, name: string, credit: string}>}|null
      */
     public function today(?string $app = null): ?array
     {
@@ -56,6 +59,31 @@ class VerseOfTheDay
             'surah_name_ar' => $surah?->name_ar,
             'credit' => (string) config('quran.credit_line'),
             'content_item_id' => $pick->id,
+            'translations' => $this->translations($ayah->surah, $ayah->ayah),
         ];
+    }
+
+    /**
+     * English and Urdu translation of one verse, from the imported, board-approved translation set for each language
+     * (config lisan.verse_translations, else the first approved one). A language without an imported translation is left out.
+     *
+     * @return array<string, array{text: string, name: string, credit: string}>
+     */
+    public function translations(int $surah, int $ayah): array
+    {
+        $translations = [];
+        foreach ((array) config('lisan.verse_translations') as $language => $code) {
+            $edition = QuranEdition::query()->usable(QuranDataKind::Translation)->with('source')
+                ->where('language', $language)
+                ->when($code, fn ($query) => $query->where('code', $code))
+                ->orderBy('name')
+                ->first();
+            $text = $edition ? DB::table('quran_translations')->where('quran_edition_id', $edition->id)->where('surah', $surah)->where('ayah', $ayah)->value('text') : null;
+            if ($edition && filled($text)) {
+                $translations[$language] = ['text' => (string) $text, 'name' => $edition->name, 'credit' => $edition->source->attribution];
+            }
+        }
+
+        return $translations;
     }
 }

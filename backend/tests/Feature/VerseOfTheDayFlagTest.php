@@ -5,14 +5,19 @@ namespace Tests\Feature;
 use App\Enums\ContentArea;
 use App\Enums\ContentStatus;
 use App\Enums\Madhhab;
+use App\Filament\Resources\ContentItems\Pages\ListContentItems;
 use App\Models\ContentItem;
 use App\Models\User;
 use App\Services\ContentReviewService;
 use App\Services\ScholarService;
 use App\Services\VerseOfTheDay;
+use Filament\Actions\Testing\TestAction;
+use Filament\Facades\Filament;
+use Filament\Infolists\Components\TextEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
@@ -126,6 +131,125 @@ class VerseOfTheDayFlagTest extends TestCase
         ], $this->admin);
         $this->assertSame('1:3', $item->source_locator);
         $this->assertSame('', $item->body['en'], 'A verse pick keeps no typed text.');
+    }
+
+    public function test_an_admin_picks_the_verse_by_surah_name_and_opening_words_without_typing_numbers(): void
+    {
+        $this->addTestSurah();
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs($this->admin);
+
+        Livewire::test(ListContentItems::class)
+            ->mountAction('create')
+            ->fillForm(['area' => ContentArea::VerseOfTheDay->value, 'title_en' => 'TEST VERSE PICK', 'verse_surah' => 1])
+            ->fillForm(['verse_ayah' => 2])
+            ->assertSchemaStateSet(['source_locator' => '1:2'])
+            ->callMountedAction()
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('1:2', ContentItem::query()->where('area', ContentArea::VerseOfTheDay)->sole()->source_locator);
+    }
+
+    public function test_editing_a_verse_opens_with_its_surah_and_verse_chosen(): void
+    {
+        $this->addTestSurah();
+        $item = $this->proposeVerse('1:3');
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs($this->admin);
+
+        Livewire::test(ListContentItems::class)
+            ->mountAction(TestAction::make('edit')->table($item))
+            ->assertSchemaStateSet(['verse_surah' => 1, 'verse_ayah' => 3, 'source_locator' => '1:3']);
+    }
+
+    public function test_the_verse_carries_its_english_and_urdu_translation_from_the_approved_imports(): void
+    {
+        $this->switchOn();
+        $this->addTestTranslation('en', 'TEST English Translator');
+        $this->addTestTranslation('ur', 'TEST Urdu Translator');
+        $this->approvedVerse('1:2');
+
+        $translations = app(VerseOfTheDay::class)->today()['translations'];
+        $this->assertSame('placeholder en translation 1:2', $translations['en']['text']);
+        $this->assertSame('TEST English Translator', $translations['en']['name']);
+        $this->assertSame('placeholder ur translation 1:2', $translations['ur']['text']);
+
+        $this->actingAs(User::factory()->create())->getJson('/api/v1/verse-of-the-day')
+            ->assertOk()->assertJsonPath('data.translations.ur.text', 'placeholder ur translation 1:2');
+    }
+
+    public function test_the_web_dashboard_shows_the_translation_for_the_page_language(): void
+    {
+        $this->switchOn();
+        $this->addTestTranslation('en', 'TEST English Translator');
+        $this->addTestTranslation('ur', 'TEST Urdu Translator');
+        $this->approvedVerse('1:2');
+        $learner = User::factory()->student()->create();
+
+        $this->actingAs($learner)->get(route('dashboard'))->assertOk()
+            ->assertSee('placeholder en translation 1:2')->assertDontSee('placeholder ur translation 1:2');
+        $this->actingAs($learner)->get(route('dashboard', ['lang' => 'ur']))->assertOk()
+            ->assertSee('placeholder ur translation 1:2');
+        $this->actingAs($learner)->get(route('dashboard', ['lang' => 'ar']))->assertOk()
+            ->assertSee('test ayah 1:2')->assertDontSee('placeholder en translation 1:2');
+    }
+
+    public function test_a_language_without_an_approved_translation_is_left_out(): void
+    {
+        $this->switchOn();
+        $this->addTestTranslation('en', 'TEST English Translator');
+        $this->addTestTranslation('ur', 'TEST Urdu Translator', approved: false);
+        $this->approvedVerse('1:2');
+
+        $this->assertSame(['en'], array_keys(app(VerseOfTheDay::class)->today()['translations']));
+    }
+
+    public function test_the_admin_form_previews_the_translations_of_the_chosen_verse(): void
+    {
+        $this->addTestSurah();
+        $this->addTestTranslation('en', 'TEST English Translator');
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs($this->admin);
+
+        Livewire::test(ListContentItems::class)
+            ->mountAction('create')
+            ->fillForm(['area' => ContentArea::VerseOfTheDay->value, 'title_en' => 'TEST VERSE PICK', 'verse_surah' => 1])
+            ->fillForm(['verse_ayah' => 3])
+            ->assertSchemaComponentVisible('verse_preview_en')
+            ->assertSchemaComponentExists('verse_preview_ar', checkComponentUsing: fn (TextEntry $entry): bool => $entry->getState() === 'test ayah 1:3')
+            ->assertSchemaComponentExists('verse_preview_en', checkComponentUsing: fn (TextEntry $entry): bool => $entry->getState() === 'placeholder en translation 1:3 — TEST English Translator')
+            ->assertSchemaComponentExists('verse_preview_ur', checkComponentUsing: fn (TextEntry $entry): bool => str_starts_with((string) $entry->getState(), 'No approved translation in this language is imported yet.'));
+    }
+
+    /** An imported translation edition with placeholder text (never real translation wording) for verses 1:1 to 1:3. */
+    private function addTestTranslation(string $language, string $name, bool $approved = true): void
+    {
+        $resolution = DB::table('board_resolutions')->insertGetId([
+            'reference' => "TEST-RES-{$language}", 'kind' => 'source_approval', 'title' => 'TEST', 'summary' => 'TEST', 'decided_on' => now()->toDateString(),
+            'votes' => 'TEST', 'minutes_reference' => 'TEST', 'recorded_by' => $this->admin->id, 'created_at' => now(),
+        ]);
+        $source = DB::table('content_sources')->insertGetId([
+            'kind' => 'translation', 'name' => "TEST SOURCE {$language}", 'attribution' => "TEST attribution {$language}", 'language' => $language,
+            'status' => $approved ? 'approved' : 'proposed', 'board_resolution_id' => $approved ? $resolution : null,
+            'licence_confirmed_at' => $approved ? now() : null, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $edition = DB::table('quran_editions')->insertGetId([
+            'content_source_id' => $source, 'kind' => 'translation', 'code' => "test-{$language}", 'name' => $name, 'language' => $language,
+            'file_checksum' => str_repeat('b', 64), 'row_count' => 3, 'imported_by' => $this->admin->id, 'imported_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        foreach ([1, 2, 3] as $ayah) {
+            DB::table('quran_translations')->insert(['quran_edition_id' => $edition, 'surah' => 1, 'ayah' => $ayah, 'text' => "placeholder {$language} translation 1:{$ayah}"]);
+        }
+    }
+
+    /** Test surah row for the picker; the name is test text, not the Tanzil metadata. */
+    private function addTestSurah(): void
+    {
+        DB::table('quran_surahs')->insert([
+            'surah' => 1, 'ayah_count' => 3, 'name_ar' => 'test name ar', 'name_transliteration' => 'Test-Surah', 'name_en' => 'Test Surah',
+            'revelation_type' => 'Meccan', 'revelation_order' => 1, 'rukus' => 1, 'source' => 'Tanzil Project', 'source_version' => '9.9',
+            'file_checksum' => str_repeat('a', 64), 'imported_at' => now(),
+        ]);
     }
 
     public function test_a_withdrawn_verse_leaves_the_list_and_each_site_sees_only_its_own_and_shared_verses(): void

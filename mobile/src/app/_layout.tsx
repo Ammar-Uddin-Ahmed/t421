@@ -71,6 +71,7 @@ function RootNavigator() {
         <Stack.Screen name="enrollment/[id]/lesson/[lessonId]" options={{ title: t('enrollment.lesson') }} />
         <Stack.Screen name="conversation/[id]" options={{ title: t('chat.title') }} />
         <Stack.Screen name="practice/[lessonId]" options={{ headerShown: false }} />
+        <Stack.Screen name="listen/[lessonId]" options={{ title: t('speaking.listen') }} />
         <Stack.Screen name="quiz/[lessonId]" options={{ title: t('play.quizTitle') }} />
         <Stack.Screen name="leaderboard" options={{ headerShown: false }} />
         <Stack.Screen name="parent/index" options={{ headerShown: false }} />
@@ -79,6 +80,7 @@ function RootNavigator() {
         <Stack.Screen name="parent/add" options={{ title: t('parent.addChild') }} />
         <Stack.Screen name="parent/[id]" options={{ title: t('parent.childTitle') }} />
         <Stack.Screen name="parent/reader/[id]" options={{ title: t('parent.reader') }} />
+        <Stack.Screen name="parent/courses/[id]" options={{ title: t('parent.addCourse') }} />
         <Stack.Screen name="experts/index" options={{ headerShown: false }} />
         <Stack.Screen name="experts/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="kids/index" options={{ headerShown: false }} />

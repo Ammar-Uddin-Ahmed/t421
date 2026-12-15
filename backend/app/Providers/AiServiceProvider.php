@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\Ai\AiClient;
 use App\Services\Ai\AnthropicClient;
+use App\Services\Ai\ClaudeCodeClient;
 use App\Services\Ai\FakeAiClient;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -13,6 +14,7 @@ use Illuminate\Support\ServiceProvider;
 /**
  * AI tutor wiring (F-060, F-037, F-093). The model client is chosen by lisan.ai.driver; the fake (no network) is only
  * ever used in local, testing and e2e environments, and PHPUnit uses it unless a test binds something else.
+ * "claude_code" (this computer's Claude login) works only in the local environment.
  */
 class AiServiceProvider extends ServiceProvider
 {
@@ -22,7 +24,13 @@ class AiServiceProvider extends ServiceProvider
             $fakeAllowed = $app->environment(['local', 'testing', 'e2e']);
             $useFake = $fakeAllowed && ($app->runningUnitTests() || config('lisan.ai.driver') === 'fake');
 
-            return $useFake ? new FakeAiClient : new AnthropicClient;
+            if ($useFake) {
+                return new FakeAiClient;
+            }
+
+            return $app->environment('local') && config('lisan.ai.driver') === 'claude_code'
+                ? new ClaudeCodeClient
+                : new AnthropicClient;
         });
     }
 

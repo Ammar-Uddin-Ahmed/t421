@@ -14,13 +14,16 @@ import { Button, Text } from '@/ui';
  */
 export function VerseCard() {
   const { t } = useTranslation();
-  const { isArabic } = useDirection();
+  const { isArabic, lang } = useDirection();
   const verse = useVerseOfTheDay();
   const contentOn = useFeature('religious_content');
   const v = verse.data;
   if (!v) return null;
 
   const name = (isArabic ? v.surah_name_ar : v.surah_name) ?? v.surah_name;
+  // Urdu readers get the Urdu translation, everyone else English; Arabic readers see the verse alone.
+  const translationLang: 'en' | 'ur' | null = isArabic ? null : lang === 'ur' && v.translations?.ur ? 'ur' : v.translations?.en ? 'en' : null;
+  const translation = translationLang ? v.translations?.[translationLang] : undefined;
   return (
     <LiftCard style={{ gap: 12 }}>
       <View testID="verse-of-the-day" style={{ gap: 12 }}>
@@ -28,6 +31,16 @@ export function VerseCard() {
         <Text quran variant="h2" align="center" accessibilityLanguage="ar" testID="verse-text">
           {v.text}
         </Text>
+        {translation ? (
+          <View style={{ gap: 4 }}>
+            <Text align="center" accessibilityLanguage={translationLang ?? undefined} testID="verse-translation">
+              {translation.text}
+            </Text>
+            <Text variant="sm" align="center" tone="muted">
+              {t('verse.translation', { name: translation.name })} · {translation.credit}
+            </Text>
+          </View>
+        ) : null}
         <Text variant="sm" weight="semibold" align="center" tone="muted">
           {t('verse.reference', { surah: name ?? String(v.surah), number: v.surah, ayah: v.ayah })}
         </Text>

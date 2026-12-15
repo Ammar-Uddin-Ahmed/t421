@@ -16,7 +16,7 @@ const MAX_ATTEMPTS = 30; // ~1 minute
 export default function PaymentResult() {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const params = useLocalSearchParams<{ paymentId?: string; order?: string; status?: string; cohortId?: string; slug?: string }>();
+  const params = useLocalSearchParams<{ paymentId?: string; order?: string; status?: string; cohortId?: string; slug?: string; childId?: string }>();
   const orderNumber = params.order;
   const paymentId = params.paymentId ? Number(params.paymentId) : orderNumber ? paymentFlow.paymentsByOrder[orderNumber] : undefined;
 
@@ -35,6 +35,7 @@ export default function PaymentResult() {
         void qc.invalidateQueries({ queryKey: ['live'] });
         void qc.invalidateQueries({ queryKey: ['conversations'] });
         void qc.invalidateQueries({ queryKey: ['course'] });
+        void qc.invalidateQueries({ queryKey: ['child-courses'] });
       }
     },
     [qc],
@@ -89,7 +90,11 @@ export default function PaymentResult() {
     setRound((r) => r + 1);
   };
 
+  // A parent's order for their child: back to the child's page (the child opens the course in kids mode).
+  const childId = order?.child?.id ?? (params.childId ? Number(params.childId) : undefined);
+
   const goToCourse = async () => {
+    if (childId) return router.replace({ pathname: '/parent/[id]', params: { id: String(childId) } });
     const cohortId = order?.cohort?.id ?? (params.cohortId ? Number(params.cohortId) : undefined);
     try {
       const list = await Api.enrollments();
@@ -103,7 +108,7 @@ export default function PaymentResult() {
 
   const retry = () => {
     const cohortId = params.cohortId || (order?.cohort?.id ? String(order.cohort.id) : undefined);
-    if (cohortId) router.replace({ pathname: '/checkout', params: { cohortId, slug: params.slug || order?.course?.slug || '' } });
+    if (cohortId) router.replace({ pathname: '/checkout', params: { cohortId, slug: params.slug || order?.course?.slug || '', childId: childId ? String(childId) : '' } });
     else router.replace('/courses');
   };
 
@@ -113,6 +118,7 @@ export default function PaymentResult() {
       order={order}
       payment={payment}
       onGoToCourse={goToCourse}
+      goToLabel={childId ? t('payment.backToChild', { name: order?.child?.nickname ?? '' }) : undefined}
       onRetry={retry}
       onCheckAgain={checkAgain}
       onHome={() => router.replace('/')}

@@ -142,6 +142,12 @@
                     <div class="relative">
                         <p class="ornament mx-auto text-[12.5px] font-semibold uppercase tracking-[0.12em]">{{ __('Verse of the day') }} · {{ $surahName ? $surahName.' ' : '' }}<bdi>{{ $verse['surah'] }}:{{ $verse['ayah'] }}</bdi></p>
                         <p lang="ar" dir="rtl" class="font-quran mx-auto my-5 max-w-[760px] text-[30px] leading-[1.9] text-ink sm:text-[38px]" data-testid="verse-text">{{ $verse['text'] }}</p>
+                        @php($verseTranslation = app()->getLocale() === 'ar' ? null : ($verse['translations'][app()->getLocale()] ?? $verse['translations']['en'] ?? null))
+                        @if ($verseTranslation)
+                            @php($translationLanguage = isset($verse['translations'][app()->getLocale()]) ? app()->getLocale() : 'en')
+                            <p lang="{{ $translationLanguage }}" dir="{{ $translationLanguage === 'ur' ? 'rtl' : 'ltr' }}" class="mx-auto mb-2 max-w-[680px] text-[17px] leading-[1.7] text-ink" data-testid="verse-translation">{{ $verseTranslation['text'] }}</p>
+                            <p class="mb-3 text-[12.5px] text-ink2">{{ __('Translation: :name', ['name' => $verseTranslation['name']]) }} · {{ $verseTranslation['credit'] }}</p>
+                        @endif
                         <p class="text-[12.5px] text-ink2">{{ $verse['credit'] }}</p>
                         @feature('religious_content')
                             <p class="mt-4"><a href="{{ route('content.show', $verse['content_item_id']) }}" class="inline-flex min-h-[44px] items-center gap-2 text-[14px] font-semibold text-ink">{{ __('Chosen and reviewed by scholars') }}</a></p>

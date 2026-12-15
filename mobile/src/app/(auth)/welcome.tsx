@@ -13,7 +13,7 @@ import { useFeature } from '@/lib/useFeature';
 import { prefsStorage } from '@/lib/storage';
 import { LOCKED_TRACK } from '@/lib/variant';
 import { getAppProfile, onDark, useRiwaq, useTheme } from '@/theme';
-import { ArchFrame, TwoToneHeading } from '@/components/Riwaq';
+import { ArchFrame, HeroGlass, TwoToneHeading } from '@/components/Riwaq';
 import { Button, Chip, HeroPanel, Icon, IconButton, LogoMark, Meter, RadioOption, Text } from '@/ui';
 
 const TOTAL = 4;
@@ -113,7 +113,9 @@ export default function Welcome() {
             ) : (
               // Lisan Pro: the deep ink hero with a white headline and a gold second line.
               <HeroPanel padding={22} style={{ gap: 12 }}>
-                <TwoToneHeading eyebrow={getAppProfile().name} title={t('riwaq.proHeroTitle')} highlight={t('riwaq.proHeroHighlight')} lead={t('onboarding.welcomeBody')} size="h1" onDark stacked />
+                <HeroGlass>
+                  <TwoToneHeading eyebrow={getAppProfile().name} title={t('riwaq.proHeroTitle')} highlight={t('riwaq.proHeroHighlight')} lead={t('onboarding.welcomeBody')} size="h1" onDark stacked />
+                </HeroGlass>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   <Chip tone="dark" icon="briefcase" label={t('riwaq.builtForOffice')} />
                   <Chip tone="dark" icon="video" label={t('riwaq.weeklyLive')} />

@@ -74,6 +74,30 @@
             </section>
         </div>
 
+        {{-- A parent adds a course for their child and pays at checkout; the child opens it from kids mode. --}}
+        @if ($canAddCourse || $childCourses !== [])
+            <section class="relative z-10 mt-6 card-lift rounded-[28px] p-6 sm:p-8" aria-labelledby="child-courses-title" data-testid="child-courses">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <h2 id="child-courses-title" class="flex items-center gap-3 text-[19px] font-semibold"><span class="grid h-10 w-10 place-items-center rounded-xl bg-[var(--accent-t)] text-[var(--accent-ink)]"><x-ui.icon name="book" class="h-5 w-5" /></span>{{ __('Courses') }}</h2>
+                    @if ($canAddCourse)
+                        <a href="{{ route('parent.children.courses', $child) }}" data-testid="add-child-course" class="btn-gold inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[14.5px] font-semibold no-underline {{ $focus }}"><x-ui.icon name="plus" class="h-5 w-5" />{{ __('Add a course') }}</a>
+                    @endif
+                </div>
+                @if ($childCourses === [])
+                    <p class="mt-3 text-[14.5px] text-ink2">{{ __(':name has no course yet. Add one, and it opens in kids mode as today\'s adventure.', ['name' => $child->nickname]) }}</p>
+                @else
+                    <ul class="mt-4 divide-y divide-line">
+                        @foreach ($childCourses as $course)
+                            <li class="flex flex-wrap items-center justify-between gap-3 py-3" data-testid="child-course">
+                                <span><span class="block text-[15.5px] font-semibold">{{ $course['course'] }}</span><span class="block text-[13.5px] text-ink2">{{ $course['group'] }}</span></span>
+                                <span class="text-[14px] font-semibold text-ink2">{{ __(':percent% done', ['percent' => $course['progress']]) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
+        @endif
+
         {{-- F-071 / F-115: the child's learning, from the learner account staff linked to this profile; shown only with consent. --}}
         <section class="relative z-10 mt-6 card-lift rounded-[28px] p-6 sm:p-8" aria-labelledby="child-learning-title" data-testid="child-learning">
             <h2 id="child-learning-title" class="text-[19px] font-semibold">{{ __('Learning in the last :days days', ['days' => \App\Services\LearningAnalytics::DEFAULT_DAYS]) }}</h2>

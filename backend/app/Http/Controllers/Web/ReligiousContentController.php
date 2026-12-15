@@ -21,8 +21,10 @@ class ReligiousContentController extends Controller
     /** Published items for this site: its own app's items and items for both apps. Demo items never in production. */
     public function index(AppProfile $profile): View
     {
+        $locale = app()->getLocale();
         $items = ContentItem::query()
             ->published()
+            ->with('source')
             ->where('area', '!=', ContentArea::VerseOfTheDay->value)
             ->visibleIn($profile->key())
             ->when(app()->isProduction(), fn ($query) => $query->where('is_demo', false))
@@ -30,19 +32,67 @@ class ReligiousContentController extends Controller
             ->get()
             ->map(fn (ContentItem $item): array => [
                 'id' => $item->id,
+                'group' => self::group($item->area),
                 'area' => $item->area->getLabel(),
-                'title' => app()->getLocale() === 'ar' && $item->title_ar ? $item->title_ar : $item->title_en,
+                'title' => $locale === 'ar' && $item->title_ar ? $item->title_ar : $item->title_en,
+                'text' => trim((string) (($item->body[$locale] ?? null) ?: ($item->body['en'] ?? ''))),
+                // The Arabic original under the translation; not repeated when the page itself is in Arabic.
+                'arabic' => $locale === 'ar' ? null : (trim((string) ($item->body['ar'] ?? '')) ?: null),
+                'collection' => self::collection($item),
+                'published' => $item->published_at?->getTimestamp() ?? 0,
+                'url' => route('content.show', $item->id),
                 'is_demo' => $item->is_demo,
-            ]);
+            ])
+            ->values();
 
         return view('content.index', ['items' => $items]);
+    }
+
+    /** The filter tab an area belongs to on the content page: hadith, Quran, dua, or a reminder (all other topics). */
+    private static function group(ContentArea $area): string
+    {
+        return match ($area) {
+            ContentArea::Hadith => 'hadith',
+            ContentArea::Translation, ContentArea::Tafsir, ContentArea::Recitation, ContentArea::Tajweed, ContentArea::Hifz => 'quran',
+            ContentArea::DuaAdhkar => 'dua',
+            default => 'reminder',
+        };
+    }
+
+    /**
+     * The collection to show on a card: for a HadeethEnc hadith, the first well-known book in its Arabic reference list
+     * (e.g. Sahih al-Bukhari), otherwise the short name of the approved source.
+     */
+    private static function collection(ContentItem $item): ?string
+    {
+        $books = [
+            'صحيح البخاري' => 'Sahih al-Bukhari',
+            'صحيح مسلم' => 'Sahih Muslim',
+            'سنن أبي داود' => 'Sunan Abi Dawud',
+            'جامع الترمذي' => "Jami' at-Tirmidhi",
+            'سنن الترمذي' => "Jami' at-Tirmidhi",
+            'سنن النسائي' => "Sunan an-Nasa'i",
+            'سنن ابن ماجه' => 'Sunan Ibn Majah',
+            'مسند أحمد' => 'Musnad Ahmad',
+            'موطأ مالك' => 'Muwatta Malik',
+        ];
+        foreach (preg_split('/\R/u', (string) ($item->body['reference_detail'] ?? '')) as $line) {
+            foreach ($books as $arabic => $english) {
+                if (str_starts_with(trim($line), $arabic)) {
+                    return $english;
+                }
+            }
+        }
+
+        // A long source name keeps only its short form on the card ("HadeethEnc – Encyclopedia of ..." shows "HadeethEnc").
+        return $item->source ? trim(explode(' – ', $item->source->name)[0]) : null;
     }
 
     public function show(ContentItem $item): View
     {
         abort_unless(Api::isVisible($item), 404);
 
-        return view('content.show', ['item' => Api::present($item)]);
+        return view('content.show', ['item' => Api::present($item), 'areaLabel' => $item->area->getLabel()]);
     }
 
     public function report(Request $request, ContentItem $item, ContentReviewService $reviews): RedirectResponse

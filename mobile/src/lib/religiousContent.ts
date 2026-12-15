@@ -33,6 +33,7 @@ export type ReligiousContentDetail = ReligiousContent & {
   lessons?: string[];
   reference_detail?: string | null;
   source_url?: string | null;
+  credit?: string | null;
 };
 
 type Env<T> = { data: T };

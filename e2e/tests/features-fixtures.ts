@@ -139,3 +139,19 @@ export function cleanUpHandover(): void {
   setFlag('kids_handover', false);
   setFlag('kids_mode', false);
 }
+
+/**
+ * Child course (apps): the app opens payment in a browser pop-up, so the test pays the parent's latest pending order
+ * for the child through the sandbox gateway on the server, as the hosted page would. Returns the order status.
+ */
+export function payChildOrder(childId: number): string {
+  const out = tinker(
+    `$o=App\\Models\\Order::where('child_profile_id',${childId})->where('status','pending')->latest('id')->firstOrFail();` +
+      `$s=app(App\\Services\\Payments\\PaymentService::class);` +
+      `$p=$s->startCheckout($o,App\\Enums\\PaymentMethod::Visa,'http://127.0.0.1','http://127.0.0.1');` +
+      `$n=app(App\\Services\\Payments\\Gateways\\SandboxGateway::class)->buildNotification($p,true,App\\Enums\\PaymentMethod::Visa);` +
+      `$r=Illuminate\\Http\\Request::create('/webhooks/payments/sandbox','POST',[],[],[],['CONTENT_TYPE'=>'application/json','HTTP_X_SANDBOX_SIGNATURE'=>$n['signature']],json_encode($n['payload']));` +
+      `$s->handleWebhook('sandbox',$r);echo 'OUT:'.$o->fresh()->status->value;`,
+  );
+  return out.match(/OUT:(\w+)/)?.[1] ?? out;
+}

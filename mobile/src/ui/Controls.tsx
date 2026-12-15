@@ -1,4 +1,5 @@
 import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, TextInput, View, type KeyboardTypeOptions, type TextInputProps } from 'react-native';
 
 import { useDirection } from '@/i18n';
@@ -182,12 +183,16 @@ export function RadioOption({
   );
 }
 
-/** Text field, 52px tall, radius 16. The error always shows an icon and text. */
+/**
+ * Text field, 52px tall, radius 16. The error always shows an icon and text. A password field (`secureTextEntry`) gets
+ * an eye button at the end of the input that shows or hides what was typed.
+ */
 export function TextField({
   label,
   helper,
   error,
   inputRef,
+  secureTextEntry,
   ...input
 }: {
   label: string;
@@ -214,30 +219,49 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const r = useRiwaq();
   const glass = useGlassStyle({ strong: true, flat: true });
+  const { t } = useTranslation();
+  const [revealed, setRevealed] = useState(false);
+  const isPassword = !!secureTextEntry;
   return (
     <View style={{ gap: 6 }}>
       <Text variant="sm" weight="semibold">
         {label}
       </Text>
-      <TextInput
-        {...input}
-        ref={inputRef}
-        accessibilityLabel={label}
-        placeholderTextColor={c.ink2}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        style={{
-          minHeight: 52,
-          paddingHorizontal: 16,
-          ...glass,
-          borderRadius: r.radius.field,
-          borderWidth: focused || error ? 2 : 1.5,
-          borderColor: error ? c.bad : focused ? c.teal : c.line2,
-          color: c.ink,
-          fontSize: 15,
-          textAlign: isRTL ? 'right' : 'left',
-        }}
-      />
+      <View style={{ justifyContent: 'center' }}>
+        <TextInput
+          {...input}
+          secureTextEntry={isPassword && !revealed}
+          ref={inputRef}
+          accessibilityLabel={label}
+          placeholderTextColor={c.ink2}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          style={{
+            minHeight: 52,
+            paddingStart: 16,
+            paddingEnd: isPassword ? 56 : 16,
+            ...glass,
+            borderRadius: r.radius.field,
+            borderWidth: focused || error ? 2 : 1.5,
+            borderColor: error ? c.bad : focused ? c.teal : c.line2,
+            color: c.ink,
+            fontSize: 15,
+            textAlign: isRTL ? 'right' : 'left',
+          }}
+        />
+        {isPassword ? (
+          <Pressable
+            onPress={() => setRevealed((v) => !v)}
+            role="button"
+            accessibilityLabel={revealed ? t('auth.hidePassword') : t('auth.showPassword')}
+            aria-pressed={revealed}
+            hitSlop={4}
+            testID={input.testID ? `${input.testID}-toggle` : undefined}
+            style={{ position: 'absolute', end: 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={revealed ? 'eye-off' : 'eye'} size={20} color={c.ink2} />
+          </Pressable>
+        ) : null}
+      </View>
       {error ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name="info" size={16} color={c.bad} />

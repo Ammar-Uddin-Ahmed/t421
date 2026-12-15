@@ -18,6 +18,7 @@ use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
@@ -79,7 +80,7 @@ class BoardResolutionResource extends Resource
         return Action::make('record')
             ->label(__('Record a resolution'))
             ->schema([
-                TextInput::make('reference')->label(__('Reference'))->required()->unique(BoardResolution::class, 'reference')->maxLength(40),
+                TextInput::make('reference')->label(__('Reference'))->default(fn (): string => self::newReference())->readOnly()->required()->unique(BoardResolution::class, 'reference')->maxLength(40),
                 Select::make('kind')->label(__('Kind'))->required()->options(['sources' => __('Approved sources'), 'content_policy' => __('Content policy'), 'charter' => __('Charter'), 'other' => __('Other')]),
                 TextInput::make('title')->label(__('Title'))->required()->maxLength(200),
                 Textarea::make('summary')->label(__('Decision as minuted'))->required()->maxLength(5000),
@@ -98,6 +99,18 @@ class BoardResolutionResource extends Resource
                 AuditLog::record(auth()->user(), 'board.resolution_recorded', $resolution);
                 Notification::make()->success()->title(__('Resolution recorded.'))->send();
             });
+    }
+
+    /**
+     * A five-character uppercase alphanumeric reference not yet used by any resolution.
+     */
+    public static function newReference(): string
+    {
+        do {
+            $reference = strtoupper(Str::random(5));
+        } while (BoardResolution::query()->where('reference', $reference)->exists());
+
+        return $reference;
     }
 
     public static function getPages(): array

@@ -7,6 +7,7 @@ use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ContentApproval;
 use App\Models\ContentItem;
+use App\Models\QuranAyah;
 use App\Models\ScholarQuestion;
 use App\Services\AppProfile;
 use App\Services\ContentReviewService;
@@ -115,7 +116,9 @@ class ReligiousContentController extends Controller
             'id' => $item->id,
             'area' => $item->area->value,
             'title' => app()->getLocale() === 'ar' && $item->title_ar ? $item->title_ar : $item->title_en,
-            'text' => ($item->body[app()->getLocale()] ?? null) ?: ($item->body['en'] ?? ''),
+            'text' => self::verseTextFor($item) ?? (($item->body[app()->getLocale()] ?? null) ?: ($item->body['en'] ?? '')),
+            // A verse of the day carries only a reference; its text is the verbatim Tanzil ayah, credited as the licence requires.
+            'credit' => $item->area->isVerseReference() ? config('quran.credit_line') : null,
             // From the source itself (HadeethEnc hadith): its explanation and lessons, and the detailed references.
             'explanation' => $pick($item->body['explanation'] ?? null),
             'lessons' => $pick($item->body['hints'] ?? null) ?: [],
@@ -136,5 +139,16 @@ class ReligiousContentController extends Controller
             'changes' => $item->versions->sortByDesc('version')->map(fn ($v): array => ['version' => $v->version, 'date' => $v->created_at?->toDateString(), 'note' => $v->change_note])->values(),
             'is_demo' => $item->is_demo,
         ];
+    }
+
+    /** The Tanzil text of a verse-of-the-day reference (surah:ayah in source_locator), or null when it is not imported. */
+    private static function verseTextFor(ContentItem $item): ?string
+    {
+        if (! $item->area->isVerseReference() || ! $item->source_locator) {
+            return null;
+        }
+        [$surahNo, $ayahNo] = array_map('intval', explode(':', $item->source_locator) + [1 => 0]);
+
+        return QuranAyah::query()->where('surah', $surahNo)->where('ayah', $ayahNo)->value('text');
     }
 }

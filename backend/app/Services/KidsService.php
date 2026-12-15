@@ -28,7 +28,7 @@ class KidsService
     ) {}
 
     /**
-     * @return array{name: string, stars: int, adventure: ?array{enrollment_id: int, lesson_id: int, title: string, course: string, stars: int, total: int, has_phrases: bool, has_game: bool}, reader: bool, parent_gate: bool}
+     * @return array{name: string, stars: int, adventure: ?array{enrollment_id: int, lesson_id: int, title: string, course: string, stars: int, total: int, has_phrases: bool, has_game: bool}, reader: bool, parent_gate: bool, child_id: ?int, add_course: bool}
      */
     public function home(User $child): array
     {
@@ -60,13 +60,18 @@ class KidsService
             break;
         }
 
+        // Opened by a parent (kids hand-over): the parent button leads back to the parent with their password, and with
+        // no lesson waiting, "Add a course" goes through the same password to the parent's course picker.
+        $profile = $this->features->enabled('kids_handover') ? ChildProfile::query()->where('learner_id', $child->id)->first() : null;
+
         return [
             'name' => explode(' ', trim($child->name))[0],
             'stars' => $doneLessons,
             'adventure' => $adventure,
             'reader' => $this->readerAvailable(),
-            // Opened by a parent (kids hand-over): the parent button leads back to the parent with their password.
-            'parent_gate' => $this->features->enabled('kids_handover') && ChildProfile::query()->where('learner_id', $child->id)->exists(),
+            'parent_gate' => $profile !== null,
+            'child_id' => $profile?->id,
+            'add_course' => $profile !== null && app(ChildCourseService::class)->canAdd($profile),
         ];
     }
 
@@ -79,7 +84,7 @@ class KidsService
     /**
      * One ayah for the kid reader. Without a surah and ayah it opens where the child left off (or at 1:1).
      *
-     * @return array{surah: int, ayah: int, ayah_count: int, text: string, surah_name: ?string, surah_name_ar: ?string, credit: string, ayat_read: int, has_previous: bool, has_next: bool}
+     * @return array{surah: int, ayah: int, ayah_count: int, text: string, surah_name: ?string, surah_name_ar: ?string, credit: string, ayat_read: int, has_previous: bool, has_next: bool, audio_url: ?string, audio_credit: ?string}
      */
     public function ayah(User $child, ?int $surah = null, ?int $ayah = null): array
     {
@@ -92,6 +97,8 @@ class KidsService
         $text = QuranAyah::query()->where('surah', $surah)->where('ayah', $ayah)->first();
         abort_if($text === null, 404);
         $count = $meta?->ayah_count ?? (int) QuranAyah::query()->where('surah', $surah)->max('ayah');
+        // F-008: recitation only from a board-approved, licensed reciter edition (none: no audio, the reason is shown).
+        $recitation = app(QuranStudyService::class)->recitation($surah, $ayah, $ayah, null, 1);
 
         return [
             'surah' => $surah,
@@ -104,6 +111,8 @@ class KidsService
             'ayat_read' => $position?->ayat_read ?? 0,
             'has_previous' => $ayah > 1,
             'has_next' => $ayah < $count,
+            'audio_url' => $recitation['files'][0]['url'] ?? null,
+            'audio_credit' => $recitation['reciter'] ? trim($recitation['reciter']['name'].' · '.($recitation['reciter']['source']['attribution'] ?? ''), ' ·') : null,
         ];
     }
 

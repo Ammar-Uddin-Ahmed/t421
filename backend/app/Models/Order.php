@@ -43,6 +43,18 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** A parent paying for their child: the order and invoice are the parent's, the seat is the child's. */
+    public function childProfile(): BelongsTo
+    {
+        return $this->belongsTo(ChildProfile::class);
+    }
+
+    /** Who gets the seat: the child's learner account for a child order, otherwise the buyer. */
+    public function learner(): ?User
+    {
+        return $this->child_profile_id !== null ? $this->childProfile?->learner : $this->user;
+    }
+
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);

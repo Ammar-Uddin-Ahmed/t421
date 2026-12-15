@@ -8,7 +8,7 @@
     <section class="wash-accent border-b border-line">
         <div class="mx-auto flex max-w-[1240px] flex-col gap-6 px-4 pb-10 pt-6 sm:px-8 md:flex-row md:items-end md:justify-between">
             <div class="flex flex-col items-start">
-                <a href="{{ route('courses.show', $order->course) }}" class="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] text-ink2 no-underline hover:text-ink"><x-ui.icon name="back" class="h-4 w-4 rtl:rotate-180" />{{ __('Back to course') }}</a>
+                <a href="{{ $order->childProfile ? route('parent.children.courses', $order->childProfile) : route('courses.show', $order->course) }}" class="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] text-ink2 no-underline hover:text-ink"><x-ui.icon name="back" class="h-4 w-4 rtl:rotate-180" />{{ $order->childProfile ? __('Back') : __('Back to course') }}</a>
                 <p class="ornament ornament-start mt-2 text-[13px] font-semibold uppercase tracking-[0.12em]">{{ __('Secure checkout') }}</p>
                 <h1 class="mt-2 text-[36px] font-semibold leading-[1.1] tracking-[-0.025em] sm:text-[42px]">{{ __('Checkout') }}</h1>
             </div>
@@ -80,6 +80,7 @@
                         <div class="mt-3"><x-track-badge :track="$order->course->track" /></div>
                         <h2 class="mt-3 text-[20px] font-semibold leading-snug">{{ $order->course->tr('title') }}</h2>
                         <p class="mt-1 text-[14px] text-ink2">{{ $order->cohort->name }} · {{ $order->cohort->scheduleLabel() }}</p>
+                        @if ($order->childProfile)<p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-t)] px-3 py-1 text-[13px] font-semibold text-[var(--accent-ink)]" data-testid="order-for-child"><x-ui.icon name="user" class="h-4 w-4" />{{ __('For :name', ['name' => $order->childProfile->nickname]) }}</p>@endif
                         @if ($order->cohort->tutor)
                             <p class="mt-3 flex items-center gap-2.5 text-[14px]"><x-ui.avatar :initials="$order->cohort->tutor->initials()" size="s" /><span><span class="text-ink2">{{ __('Tutor') }}:</span> <span class="font-medium">{{ $order->cohort->tutor->name }}</span></span></p>
                         @endif

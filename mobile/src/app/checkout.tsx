@@ -21,7 +21,9 @@ export default function Checkout() {
   const c0 = useTheme();
   const r = useRiwaq();
   const { t } = useTranslation();
-  const { cohortId, slug } = useLocalSearchParams<{ cohortId: string; slug?: string }>();
+  // childId: a parent paying for their child (the seat goes to the child).
+  const { cohortId, slug, childId } = useLocalSearchParams<{ cohortId: string; slug?: string; childId?: string }>();
+  const forChild = childId ? Number(childId) : undefined;
   const course = useCourse(slug);
   // Apple Pay only on iOS (it needs Safari / the system browser with a Merchant ID).
   const methods = METHODS.filter((m) => m.value !== 'applepay' || Platform.OS === 'ios');
@@ -31,7 +33,7 @@ export default function Checkout() {
   const [payError, setPayError] = useState<string | null>(null);
 
   // POST /orders is idempotent for a pending order on the same cohort, so it's safe on every mount.
-  const order = useMutation({ mutationFn: (id: number) => Api.createOrder(id) });
+  const order = useMutation({ mutationFn: (id: number) => Api.createOrder(id, forChild) });
   useEffect(() => {
     if (cohortId) order.mutate(Number(cohortId));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -59,7 +61,7 @@ export default function Checkout() {
       }
       router.replace({
         pathname: '/payment-result',
-        params: { paymentId: String(outcome.payment.id), order: o.number, cohortId: String(cohortId), slug: slug ?? '' },
+        params: { paymentId: String(outcome.payment.id), order: o.number, cohortId: String(cohortId), slug: slug ?? '', childId: childId ?? '' },
       });
     } catch (e) {
       setPayError(e instanceof ApiError ? (e.isNetwork ? t('common.networkError') : e.message) : t('common.errorBody'));
@@ -84,6 +86,14 @@ export default function Checkout() {
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c0.paper }}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 24, paddingBottom: space.xxl }}>
         <OrderSummary order={o} title={c?.title} trackCode={trackCode} cohort={cohort} />
+        {o.child ? (
+          <View testID="order-for-child" style={{ flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: c0.tealT, borderRadius: 16, padding: 14 }}>
+            <Icon name="user" size={20} color={c0.teal} />
+            <Text variant="sm" weight="semibold" style={{ flex: 1 }}>
+              {t('checkout.forChild', { name: o.child.nickname })}
+            </Text>
+          </View>
+        ) : null}
         <MethodList methods={methods} value={method} onChange={setMethod} />
 
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>

@@ -29,6 +29,10 @@
                 @else
                     <h2 class="mt-2 text-[22px] font-semibold">{{ __('No lesson waiting') }}</h2>
                     <p class="text-[16px] text-ink2">{{ __('Ask your grown-up to add a course for you.') }}</p>
+                    @if ($home['add_course'])
+                        {{-- Kids hand-over: adding a course is for the parent, so it goes through the parent's password. --}}
+                        <a href="{{ route('kids.grown-ups', ['then' => 'add-course']) }}" data-testid="kids-add-course" class="btn-gold mt-5 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full px-6 text-[18px] font-semibold no-underline sm:w-auto {{ $focus }}"><x-ui.icon name="plus" class="h-5 w-5" />{{ __('Add a course') }}</a>
+                    @endif
                 @endif
             </section>
 

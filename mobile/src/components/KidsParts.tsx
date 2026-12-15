@@ -156,7 +156,8 @@ export function ConsentBar({ onParent }: { onParent?: () => void }) {
   );
 }
 
-export function KidsComingSoon() {
+/** No lesson waiting. With `onAddCourse` (kids hand-over), a button sends the parent, through their password, to add one. */
+export function KidsComingSoon({ onAddCourse }: { onAddCourse?: () => void } = {}) {
   const { t } = useTranslation();
   return (
     <View style={{ alignItems: 'center', gap: 10, paddingVertical: 24, paddingHorizontal: 8 }}>
@@ -167,6 +168,7 @@ export function KidsComingSoon() {
       <Text variant="sm" tone="muted" align="center">
         {t('kids.comingBody')}
       </Text>
+      {onAddCourse ? <Button label={t('kids.addCourse')} icon="plus" variant="gold" onPress={onAddCourse} testID="kids-add-course" /> : null}
     </View>
   );
 }
@@ -182,6 +184,7 @@ export function KidsHome({
   onLetters,
   onRead,
   onParent,
+  onAddCourse,
   footerSlot,
 }: {
   name?: string;
@@ -193,13 +196,14 @@ export function KidsHome({
   onLetters?: () => void;
   onRead?: () => void;
   onParent?: () => void;
+  onAddCourse?: () => void;
   footerSlot?: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
     <View style={{ gap: 16 }}>
       <KidsHeader name={name} points={points} />
-      {adventure ? <AdventureCard adventure={adventure} onPlay={onPlay} /> : <KidsComingSoon />}
+      {adventure ? <AdventureCard adventure={adventure} onPlay={onPlay} /> : <KidsComingSoon onAddCourse={onAddCourse} />}
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <KidsTile icon="grid" tone="em" title={t('kids.matchIt')} sub={onMatch ? t('kids.matchItSub') : t('kids.notReady')} onPress={adventure ? onMatch : undefined} />
         <KidsTile icon="mic" tone="ind" title={t('kids.sayIt')} sub={onSay ? t('kids.sayItSub') : t('kids.notReady')} onPress={adventure ? onSay : undefined} />

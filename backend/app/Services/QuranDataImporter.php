@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\QuranDataKind;
 use App\Models\AuditLog;
 use App\Models\ContentSource;
+use App\Models\QuranAyah;
 use App\Models\QuranEdition;
 use App\Models\User;
 use App\Services\Tajweed\TajweedEngine;
@@ -37,6 +38,35 @@ class QuranDataImporter
      *
      * @throws QuranImportRefused
      */
+    /**
+     * Recitation from a link pattern (admin panel, no server command): one file per ayah of the imported Tanzil text,
+     * with {surah} and {ayah} replaced by three-digit numbers (001001). Written to a private file, then imported with
+     * every usual check. The pattern must be https.
+     *
+     * @return array{edition: QuranEdition, rows: int, checksum: string}
+     *
+     * @throws QuranImportRefused
+     */
+    public function importRecitationPattern(ContentSource $source, string $code, string $name, string $pattern, ?User $actor = null, bool $dryRun = false): array
+    {
+        if (! str_starts_with($pattern, 'https://') || ! str_contains($pattern, '{surah}') || ! str_contains($pattern, '{ayah}')) {
+            throw new QuranImportRefused(['The link pattern must start with https:// and contain {surah} and {ayah}.']);
+        }
+        $rows = QuranAyah::query()->orderBy('surah')->orderBy('ayah')->get(['surah', 'ayah'])
+            ->map(fn (QuranAyah $a): array => ['surah' => $a->surah, 'ayah' => $a->ayah, 'url' => str_replace(['{surah}', '{ayah}'], [sprintf('%03d', $a->surah), sprintf('%03d', $a->ayah)], $pattern)])
+            ->all();
+        if ($rows === []) {
+            throw new QuranImportRefused(['Import the Quran text first (quran:import).']);
+        }
+        $path = storage_path('app/private/quran-imports/recitation-'.$source->id.'-'.now()->format('YmdHis').'.json');
+        if (! is_dir(dirname($path))) {
+            mkdir(dirname($path), 0755, true);
+        }
+        file_put_contents($path, json_encode(['edition' => ['code' => $code, 'name' => $name], 'rows' => $rows], JSON_UNESCAPED_SLASHES));
+
+        return $this->import(QuranDataKind::Recitation, $source, $path, $actor, $dryRun);
+    }
+
     public function import(QuranDataKind $kind, ContentSource $source, string $path, ?User $actor = null, bool $dryRun = false): array
     {
         if (! $kind->isImportable()) {

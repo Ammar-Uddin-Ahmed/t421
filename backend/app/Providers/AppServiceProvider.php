@@ -6,8 +6,10 @@ use App\Http\Responses\PanelLoginResponse;
 use App\Services\AppProfile;
 use App\Services\Features;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
+use Filament\Tables\Table;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
@@ -37,6 +39,15 @@ class AppServiceProvider extends ServiceProvider
         Blade::if('feature', fn (string $key): bool => app(Features::class)->enabled($key));
         // @chat ... @endchat: chat links only for accounts that may use chat (children need chat_for_minors, F-101).
         Blade::if('chat', fn (): bool => ! auth()->user()?->isMinor() || app(Features::class)->enabled('chat_for_minors'));
+
+        // Every admin table lists the newest rows first, unless the resource sets its own default sort.
+        Table::configureUsing(fn (Table $table): Table => $table->defaultSort(function (Builder $query): Builder {
+            $model = $query->getModel();
+
+            return $model->usesTimestamps()
+                ? $query->orderByDesc($model->qualifyColumn($model->getCreatedAtColumn()))
+                : $query->orderByDesc($model->getQualifiedKeyName());
+        }));
 
         ResetPassword::toMailUsing(fn (object $notifiable, string $token): MailMessage => $this->resetMail($notifiable, $token));
 

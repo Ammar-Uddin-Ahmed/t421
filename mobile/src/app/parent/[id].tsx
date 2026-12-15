@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { Api } from '@/api/endpoints';
 import { useAuth } from '@/auth/AuthProvider';
-import { useChild, useChildAnalytics, useChildProgress, useConsent, useDeleteChild, useGiveConsent, useQuranSurahs, useResendEmail, useWithdrawConsent } from '@/api/hooks';
+import { useChild, useChildAnalytics, useChildCourses, useChildProgress, useConsent, useDeleteChild, useGiveConsent, useQuranSurahs, useResendEmail, useWithdrawConsent } from '@/api/hooks';
 import { LearnerAnalyticsView } from '@/components/AnalyticsParts';
 import { V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { longDate } from '@/lib/format';
@@ -40,6 +40,8 @@ export default function ChildDetail() {
   const kidsOn = useFeature('kids_mode');
   const handoverFlag = useFeature('kids_handover');
   const handoverOn = kidsOn && handoverFlag;
+  // A parent adds a course for their child and pays at checkout; the child opens it in kids mode.
+  const childCourses = useChildCourses(id, handoverOn);
   const { switchAccount } = useAuth();
   const [handingOver, setHandingOver] = useState(false);
   const probe = useQuranSurahs();
@@ -184,6 +186,37 @@ export default function ChildDetail() {
       </Card>
 
       <ChildLearning childId={id} />
+
+      {childCourses.data && (childCourses.data.can_add || childCourses.data.enrolled.length > 0) ? (
+        <>
+          <OrnamentEyebrow label={t('parent.courses')} />
+          <Card style={{ gap: 10 }} testID="child-courses">
+            {childCourses.data.enrolled.length === 0 ? (
+              <Text tone="muted">{t('parent.noCourseYet', { name: child.data.nickname })}</Text>
+            ) : (
+              childCourses.data.enrolled.map((e) => (
+                <View key={e.enrollment_id} testID="child-course" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text weight="semibold">{e.course}</Text>
+                    <Text variant="sm" tone="muted">{e.group}</Text>
+                  </View>
+                  <Text variant="sm" tone="muted">{t('parent.courseDone', { percent: e.progress })}</Text>
+                </View>
+              ))
+            )}
+            {childCourses.data.can_add ? (
+              <Button
+                label={t('parent.addCourse')}
+                icon="plus"
+                variant="gold"
+                full
+                testID="add-child-course"
+                onPress={() => router.push({ pathname: '/parent/courses/[id]', params: { id: String(id) } })}
+              />
+            ) : null}
+          </Card>
+        </>
+      ) : null}
 
       {handoverOn && active ? (
         <Card style={{ gap: 10 }}>

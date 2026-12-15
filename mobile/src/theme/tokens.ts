@@ -149,6 +149,9 @@ export const onDark = {
   /** Smoked glass for chips and controls drawn on the hero gradient (white text stays above 6:1; a white-tinted glass would not pass). */
   glass: 'rgba(10, 26, 22, 0.28)',
   glassBorder: 'rgba(255, 255, 255, 0.35)',
+  /** Smoked panel that holds hero text over the ornament (HeroGlass): darkens the art behind the words only, so the art stays at full strength elsewhere. */
+  panel: 'rgba(5, 34, 28, 0.62)',
+  panelBorder: 'rgba(255, 255, 255, 0.16)',
   text2: '#BCCDD3',
   soft: '#E4F0F1',
 } as const;

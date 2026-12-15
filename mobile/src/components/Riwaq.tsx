@@ -97,6 +97,19 @@ export function TwoToneHeading({
   );
 }
 
+/**
+ * Smoked-glass panel for hero text drawn over the ornament (design option C): the art keeps its full strength around the panel,
+ * while the words sit on a darkened, framed ground so they stay readable. No blur (no native module); the tint alone carries contrast.
+ */
+export function HeroGlass({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const r = useRiwaq();
+  return (
+    <View style={[{ backgroundColor: onDark.panel, borderWidth: 1, borderColor: onDark.panelBorder, borderRadius: r.radius.card + 4, padding: 20 }, style]}>
+      {children}
+    </View>
+  );
+}
+
 /** Section heading row: eyebrow and two-tone title, with an optional link-style action (under the title in Quran, beside it in Pro). */
 export function SectionHeading({ eyebrow, title, highlight, action, onAction }: { eyebrow?: string; title: string; highlight?: string; action?: string; onAction?: () => void }) {
   const r = useRiwaq();

@@ -9,7 +9,7 @@ import { useTopInset } from '@/hooks/useTopInset';
 import { getAppProfile, useRiwaq, useTheme } from '@/theme';
 import { Icon, IconButton, LightStatusBar, LogoMark, StarPattern, Text } from '@/ui';
 
-import { ArchFrame, TwoToneHeading } from './Riwaq';
+import { ArchFrame, HeroGlass, TwoToneHeading } from './Riwaq';
 
 /**
  * Auth page shell (design v5). Lisan Pro: a deep ink band with the light logo, a gold ornament eyebrow and a white title, and the form
@@ -67,7 +67,9 @@ export function AuthShell({ title, highlight, subtitle, children }: { title: str
               <IconButton icon="back" label={t('common.back')} onPress={goBack} />
               <LogoMark size={40} variant="light" />
             </View>
-            <TwoToneHeading eyebrow={appName} title={title} highlight={highlight} lead={subtitle} size="h1" onDark />
+            <HeroGlass>
+              <TwoToneHeading eyebrow={appName} title={title} highlight={highlight} lead={subtitle} size="h1" onDark />
+            </HeroGlass>
           </View>
           <View style={{ marginTop: -40, paddingHorizontal: 20 }}>{card}</View>
         </ScrollView>

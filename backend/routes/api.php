@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\CheckoutController;
 use App\Http\Controllers\Api\V1\ChildController;
+use App\Http\Controllers\Api\V1\ChildCourseController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DialectController;
@@ -187,6 +188,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::middleware('feature:kids_handover')->group(function (): void {
                 Route::post('children/{child}/kids-session', [KidsHandoverController::class, 'start'])->middleware('throttle:10,1')->name('children.kids-session');
                 Route::post('kids/exit', [KidsHandoverController::class, 'exit'])->middleware('throttle:5,1')->name('kids.exit');
+                // A parent adds a course for their child (paid with POST orders and child_id).
+                Route::get('children/{child}/courses', [ChildCourseController::class, 'index'])->name('children.courses');
             });
         });
         // Offline packs (F-096): course packs for the phone and the sync of progress made offline.
@@ -221,8 +224,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         // Religious content and questions for a scholar (board tooling). Off until the board exists and approves.
         Route::middleware('feature:religious_content')->group(function (): void {
             Route::get('content', [ReligiousContentController::class, 'index'])->name('content.index');
-            Route::get('content/{item}', [ReligiousContentController::class, 'show'])->name('content.show');
-            Route::post('content/{item}/report', [ReligiousContentController::class, 'report'])->middleware('throttle:10,1')->name('content.report');
+            Route::get('content/{item}', [ReligiousContentController::class, 'show'])->whereNumber('item')->name('content.show');
+            Route::post('content/{item}/report', [ReligiousContentController::class, 'report'])->whereNumber('item')->middleware('throttle:10,1')->name('content.report');
         });
         Route::middleware(['feature:scholar_questions', 'adult'])->group(function (): void {
             Route::get('scholar-questions', [ReligiousContentController::class, 'questions'])->name('scholar-questions.index');

@@ -74,6 +74,8 @@ const ur: DeepPartial<Resources> = {
     step: 'مرحلہ {{current}} از {{total}}',
   },
   auth: {
+    showPassword: 'پاس ورڈ دکھائیں',
+    hidePassword: 'پاس ورڈ چھپائیں',
     loginTitle: 'خوش آمدید',
     loginSubtitle: 'سیکھنا جاری رکھنے کے لیے سائن اِن کریں۔',
     registerTitle: 'اپنا اکاؤنٹ بنائیں',
@@ -255,6 +257,7 @@ const ur: DeepPartial<Resources> = {
     locked: 'مقفل',
   },
   checkout: {
+    forChild: '{{name}} کے لیے',
     title: 'چیک آؤٹ',
     summary: 'آرڈر کا خلاصہ',
     cohort: 'گروپ',
@@ -275,6 +278,7 @@ const ur: DeepPartial<Resources> = {
     cancelled: 'ادائیگی منسوخ ہو گئی۔ جب آپ تیار ہوں دوبارہ کوشش کر سکتے ہیں۔',
   },
   payment: {
+    backToChild: '{{name}} پر واپس جائیں',
     checking: 'آپ کی ادائیگی کی تصدیق ہو رہی ہے…',
     checkingBody: 'اس میں عموماً چند سیکنڈ لگتے ہیں۔',
     successTitle: 'آپ کا داخلہ ہو گیا!',
@@ -624,6 +628,10 @@ const ur: DeepPartial<Resources> = {
     quizOnline: 'اس سبق میں کوئز ہے۔ سبق مکمل کرنے کے لیے اسے آن لائن دیں۔',
   },
   kids: {
+    listen: 'سنیں',
+    addCourse: 'کورس شامل کریں',
+    addCourseBody: 'صرف بڑوں کے لیے: {{name}} کے لیے کورس منتخب کرنے کے لیے اپنے والدین کے اکاؤنٹ کا پاس ورڈ درج کریں۔',
+    continue: 'جاری رکھیں',
     openKidsMode: 'بچوں کا موڈ کھولیں',
     handoverHint: 'یہ ڈیوائس {{name}} کو دیں۔ ان کے لیے بچوں کا موڈ کھل جائے گا؛ واپس آنے کے لیے آپ کو اپنا پاس ورڈ درکار ہوگا۔',
     grownUps: 'بڑوں کے لیے',
@@ -670,6 +678,19 @@ const ur: DeepPartial<Resources> = {
     ar: 'العربية',
   },
   parent: {
+    courses: 'کورسز',
+    addCourse: 'کورس شامل کریں',
+    addCourseFor: '{{name}} کے لیے کورس شامل کریں',
+    addCourseIntro: 'ایک کورس اور گروپ منتخب کریں۔ آپ چیک آؤٹ پر ادائیگی کریں گے؛ پھر کورس {{name}} کے بچوں کے موڈ میں آج کی مہم کے طور پر کھلے گا۔',
+    noCourseYet: '{{name}} کا ابھی کوئی کورس نہیں۔ ایک کورس شامل کریں، وہ بچوں کے موڈ میں آج کی مہم کے طور پر کھلے گا۔',
+    courseDone: '{{percent}}% مکمل',
+    cannotAddCourse: 'پہلے اس بچے کے لیے اجازت دیں۔',
+    noCourses: 'اس ایپ میں ابھی کوئی کورس دستیاب نہیں۔',
+    noGroups: 'ابھی کوئی ایسا گروپ کھلا نہیں جس میں آپ کا بچہ شامل ہو سکے۔',
+    groupStarts: '{{date}} سے شروع',
+    seatsLeft_one: '{{count}} نشست باقی',
+    seatsLeft_other: '{{count}} نشستیں باقی',
+    chooseAndPay: 'منتخب کریں اور ادائیگی کریں',
     signUpLink: 'والدین ہیں؟ والدین کا اکاؤنٹ بنائیں',
     signUpTitle: 'والدین کا اکاؤنٹ',
     signUpSubtitle: 'اپنے بچوں کی پروفائلز کا انتظام کرنے کے لیے اکاؤنٹ بنائیں۔',
@@ -850,6 +871,7 @@ const ur: DeepPartial<Resources> = {
     title: 'آج کی آیت',
     reference: '{{surah}} {{number}}:{{ayah}}',
     reviewed: 'علما کی منتخب اور جائزہ شدہ',
+    translation: 'ترجمہ: {{name}}',
   },
   engage: {
     badges: 'میرے بیجز',

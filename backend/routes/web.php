@@ -13,6 +13,7 @@ use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CatalogController;
 use App\Http\Controllers\Web\CertificateController;
 use App\Http\Controllers\Web\CheckoutController;
+use App\Http\Controllers\Web\ChildCourseController;
 use App\Http\Controllers\Web\CreditsController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\EngagementController;
@@ -123,6 +124,11 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('/children/{child}/consent', [ParentPortalController::class, 'withdrawConsent'])->name('children.consent.withdraw');
         // Kids hand-over: this browser switches to the child (needs consent; kids_mode and kids_handover).
         Route::post('/children/{child}/kids', [KidsHandoverController::class, 'start'])->middleware(['feature:kids_mode', 'feature:kids_handover', 'throttle:10,1'])->name('children.kids');
+        // A parent adds a course for their child and pays at the usual checkout; the seat goes to the child.
+        Route::middleware(['feature:kids_mode', 'feature:kids_handover'])->group(function (): void {
+            Route::get('/children/{child}/courses', [ChildCourseController::class, 'index'])->name('children.courses');
+            Route::post('/children/{child}/courses', [ChildCourseController::class, 'store'])->middleware('throttle:20,1')->name('children.courses.store');
+        });
         Route::middleware('feature:quran_reader')->group(function (): void {
             Route::get('/children/{child}/reader', [ParentPortalController::class, 'reader'])->name('children.reader');
             Route::post('/children/{child}/reader', [ParentPortalController::class, 'saveReading'])->middleware('throttle:60,1')->name('children.reader.save');
@@ -236,8 +242,8 @@ Route::middleware('auth')->group(function (): void {
     // Religious content and questions for a scholar (board tooling). Off until the board exists and approves.
     Route::middleware('feature:religious_content')->group(function (): void {
         Route::get('/content', [ReligiousContentController::class, 'index'])->name('content.index');
-        Route::get('/content/{item}', [ReligiousContentController::class, 'show'])->name('content.show');
-        Route::post('/content/{item}/report', [ReligiousContentController::class, 'report'])->middleware('throttle:10,1')->name('content.report');
+        Route::get('/content/{item}', [ReligiousContentController::class, 'show'])->whereNumber('item')->name('content.show');
+        Route::post('/content/{item}/report', [ReligiousContentController::class, 'report'])->whereNumber('item')->middleware('throttle:10,1')->name('content.report');
     });
     Route::middleware(['feature:scholar_questions', 'adult'])->group(function (): void {
         Route::get('/ask-a-scholar', [ReligiousContentController::class, 'questions'])->name('scholar-questions.index');

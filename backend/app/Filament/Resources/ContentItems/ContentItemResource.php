@@ -11,8 +11,11 @@ use App\Filament\Support\AiDraftEntries;
 use App\Models\ContentDraftRequest;
 use App\Models\ContentItem;
 use App\Models\ContentSource;
+use App\Models\QuranAyah;
+use App\Models\QuranSurah;
 use App\Services\Ai\ContentDrafter;
 use App\Services\ContentReviewService;
+use App\Services\VerseOfTheDay;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
@@ -20,15 +23,18 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
@@ -81,9 +87,11 @@ class ContentItemResource extends Resource
             Select::make('content_source_id')->label(__('Approved source'))
                 ->options(fn (): array => ContentSource::query()->get()->filter->isUsable()->pluck('name', 'id')->all())
                 ->helperText(__('Only sources approved by a board resolution with a written licence are listed.')),
+            ...static::versePickerFields(),
             TextInput::make('source_locator')->label(__('Reference in the source'))->maxLength(200)
+                ->readOnly(fn (Get $get): bool => static::isVerse($get))
                 ->helperText(fn (Get $get): ?string => static::isVerse($get)
-                    ? __('Verse of the day: give surah:ayah, for example 2:255. The text is taken from the imported Quran, never typed here.')
+                    ? __('Filled in from the surah and verse chosen above. The text is taken from the imported Quran, never typed here.')
                     : null),
             TextInput::make('hadith_grade')->label(__('Hadith grade'))->maxLength(255),
             TextInput::make('grading_authority')->label(__('Grading authority'))->maxLength(500),
@@ -165,6 +173,86 @@ class ContentItemResource extends Resource
                     ->schema([Textarea::make('reason')->label(__('Reason'))->required()])
                     ->action(fn (ContentItem $record, array $data) => static::run(fn () => app(ContentReviewService::class)->withdraw($record, auth()->user(), $data['reason']))),
             ]);
+    }
+
+    /**
+     * Verse of the day picker: a surah searched by number or name, then a verse shown with its opening words from the
+     * imported Quran text. Together they write source_locator as surah:ayah, so nobody has to know the numbers.
+     *
+     * @return array<int, Component>
+     */
+    private static function versePickerFields(): array
+    {
+        return [
+            Select::make('verse_surah')->label(__('Surah'))
+                ->options(fn (): array => QuranSurah::query()->orderBy('surah')->get(['surah', 'name_transliteration', 'name_en', 'name_ar'])
+                    ->mapWithKeys(fn (QuranSurah $surah): array => [$surah->surah => "{$surah->surah}. {$surah->name_transliteration} ({$surah->name_en}) · {$surah->name_ar}"])
+                    ->all())
+                ->searchable()
+                ->optionsLimit(114)
+                ->live()
+                ->dehydrated(false)
+                ->visible(fn (Get $get): bool => static::isVerse($get))
+                ->required(fn (Get $get): bool => static::isVerse($get))
+                ->afterStateHydrated(function (Select $component, Get $get): void {
+                    [$surah] = static::parseVerseLocator($get('source_locator'));
+                    $component->state($surah);
+                })
+                ->afterStateUpdated(function (Set $set): void {
+                    $set('verse_ayah', null);
+                    $set('source_locator', null);
+                }),
+            Select::make('verse_ayah')->label(__('Verse'))
+                ->options(fn (Get $get): array => $get('verse_surah')
+                    ? QuranAyah::query()->where('surah', (int) $get('verse_surah'))->orderBy('ayah')->get(['ayah', 'text'])
+                        ->mapWithKeys(fn (QuranAyah $ayah): array => [$ayah->ayah => "{$ayah->ayah}. ".Str::limit($ayah->text, 70)])
+                        ->all()
+                    : [])
+                ->searchable()
+                ->optionsLimit(286)
+                ->live()
+                ->dehydrated(false)
+                ->disabled(fn (Get $get): bool => blank($get('verse_surah')))
+                ->visible(fn (Get $get): bool => static::isVerse($get))
+                ->required(fn (Get $get): bool => static::isVerse($get))
+                ->helperText(__('Pick the surah first, then the verse by its opening words.'))
+                ->afterStateHydrated(function (Select $component, Get $get): void {
+                    [, $ayah] = static::parseVerseLocator($get('source_locator'));
+                    $component->state($ayah);
+                })
+                ->afterStateUpdated(fn (Set $set, Get $get, ?string $state) => $set('source_locator', $state && $get('verse_surah') ? $get('verse_surah').':'.$state : null)),
+            TextEntry::make('verse_preview_ar')->label(__('Verse (Arabic, from the imported Quran)'))
+                ->state(fn (Get $get): ?string => static::chosenVerse($get) ? QuranAyah::query()->where('surah', static::chosenVerse($get)[0])->where('ayah', static::chosenVerse($get)[1])->value('text') : null)
+                ->extraAttributes(['dir' => 'rtl', 'lang' => 'ar'])
+                ->visible(fn (Get $get): bool => static::isVerse($get) && static::chosenVerse($get) !== null),
+            ...collect(['en' => __('English translation'), 'ur' => __('Urdu translation')])->map(fn (string $label, string $language): TextEntry => TextEntry::make("verse_preview_{$language}")->label($label)
+                ->state(function (Get $get) use ($language): string {
+                    $translation = static::chosenVerse($get) ? app(VerseOfTheDay::class)->translations(...static::chosenVerse($get))[$language] ?? null : null;
+
+                    return $translation
+                        ? $translation['text'].' — '.$translation['name']
+                        : __('No approved translation in this language is imported yet. It appears here and in the apps once one is imported.');
+                })
+                ->extraAttributes($language === 'ur' ? ['dir' => 'rtl', 'lang' => 'ur'] : ['lang' => 'en'])
+                ->helperText(__('Taken from the imported translation, never typed here.'))
+                ->visible(fn (Get $get): bool => static::isVerse($get) && static::chosenVerse($get) !== null))->values()->all(),
+        ];
+    }
+
+    /** @return array{0: int, 1: int}|null the surah and verse picked in the form */
+    private static function chosenVerse(Get $get): ?array
+    {
+        return filled($get('verse_surah')) && filled($get('verse_ayah')) ? [(int) $get('verse_surah'), (int) $get('verse_ayah')] : null;
+    }
+
+    /** @return array{0: int|null, 1: int|null} surah and ayah of a "surah:ayah" reference */
+    private static function parseVerseLocator(mixed $locator): array
+    {
+        if (! is_string($locator) || ! preg_match('/^\s*(\d{1,3})\s*:\s*(\d{1,3})\s*$/', $locator, $match)) {
+            return [null, null];
+        }
+
+        return [(int) $match[1], (int) $match[2]];
     }
 
     /** The form is for a verse of the day: a surah:ayah reference only, no text. */

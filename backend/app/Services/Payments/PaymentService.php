@@ -5,6 +5,7 @@ namespace App\Services\Payments;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Models\ChildProfile;
 use App\Models\Cohort;
 use App\Models\Order;
 use App\Models\Payment;
@@ -12,6 +13,7 @@ use App\Models\PaymentWebhookEvent;
 use App\Models\User;
 use App\Services\EnrollmentService;
 use App\Services\InvoiceService;
+use App\Services\KidsHandoverService;
 use App\Services\Payments\Data\GatewayNotification;
 use App\Services\PrerequisiteService;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -33,13 +35,18 @@ class PaymentService
     ) {}
 
     /**
-     * Create (or reuse) a pending order for the learner and cohort.
+     * Create (or reuse) a pending order for the learner and cohort. With a child profile, the buyer is the parent and
+     * the seat goes to the child's learner account (created the first time; needs active consent).
      *
      * @throws ValidationException
      */
-    public function createOrder(User $user, Cohort $cohort): Order
+    public function createOrder(User $user, Cohort $cohort, ?ChildProfile $child = null): Order
     {
         $cohort->loadMissing('course');
+        $buyer = $user;
+        if ($child !== null) {
+            $user = app(KidsHandoverService::class)->learnerFor($buyer, $child);
+        }
 
         if ($user->isEnrolledIn($cohort)) {
             throw ValidationException::withMessages(['cohort_id' => __('You are already enrolled in this cohort.')]);
@@ -62,7 +69,8 @@ class PaymentService
         }
 
         $existing = Order::query()
-            ->where('user_id', $user->id)
+            ->where('user_id', $buyer->id)
+            ->where('child_profile_id', $child?->id)
             ->where('cohort_id', $cohort->id)
             ->where('status', OrderStatus::Pending)
             ->latest()
@@ -78,7 +86,8 @@ class PaymentService
 
         return Order::create([
             'number' => 'ORD-'.now()->format('Ymd').'-'.strtoupper(Str::random(6)),
-            'user_id' => $user->id,
+            'user_id' => $buyer->id,
+            'child_profile_id' => $child?->id,
             'course_id' => $cohort->course_id,
             'cohort_id' => $cohort->id,
             'subtotal' => $subtotal,

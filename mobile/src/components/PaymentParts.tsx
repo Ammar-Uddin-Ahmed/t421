@@ -17,6 +17,7 @@ export function PaymentResultView({
   order,
   payment,
   onGoToCourse,
+  goToLabel,
   onRetry,
   onCheckAgain,
   onHome,
@@ -25,6 +26,8 @@ export function PaymentResultView({
   order: Order | null;
   payment: Payment | null;
   onGoToCourse: () => void;
+  /** Replaces "Go to course" (a parent's order for their child goes back to the child). */
+  goToLabel?: string;
   onRetry: () => void;
   onCheckAgain: () => void;
   onHome: () => void;
@@ -104,7 +107,7 @@ export function PaymentResultView({
         <View style={{ gap: space.sm }}>
           {phase === 'success' ? (
             <>
-              <Button label={t('payment.goToCourse')} variant="gold" size="lg" full iconEnd="chevron" onPress={onGoToCourse} />
+              <Button label={goToLabel ?? t('payment.goToCourse')} variant="gold" size="lg" full iconEnd="chevron" onPress={onGoToCourse} testID="payment-go-to-course" />
               <Button label={t('payment.backHome')} variant="link" full onPress={onHome} />
             </>
           ) : phase === 'failed' ? (

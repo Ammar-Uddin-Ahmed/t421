@@ -8,11 +8,13 @@ use App\Models\ChildProfile;
 use App\Models\ChildProgressEvent;
 use App\Models\QuranAyah;
 use App\Models\QuranSurah;
+use App\Services\ChildCourseService;
 use App\Services\ChildReadingService;
 use App\Services\ConsentService;
 use App\Services\FamilyChallengeService;
 use App\Services\Features;
 use App\Services\LearningAnalytics;
+use App\Services\QuranStudyService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,6 +65,8 @@ class ParentPortalController extends Controller
             'readerEnabled' => app(Features::class)->enabled('quran_reader'),
             // F-071 / F-115: learning time, quizzes, exams and attendance of the child's linked learner account (consent only).
             'insights' => app(LearningAnalytics::class)->forChild($child),
+            'childCourses' => app(ChildCourseService::class)->enrolled($child),
+            'canAddCourse' => app(ChildCourseService::class)->canAdd($child),
         ]);
     }
 
@@ -92,6 +96,8 @@ class ParentPortalController extends Controller
         }
 
         $current = $surah > 0 ? QuranSurah::query()->where('surah', $surah)->first() : null;
+        // F-008: recitation only from a board-approved, licensed reciter edition; without one each speaker stays disabled.
+        $recitation = $current ? app(QuranStudyService::class)->recitation($surah, $from, $from + self::READER_PAGE - 1, null, 1) : null;
 
         return view('parent.reader', [
             'child' => $child,
@@ -102,6 +108,8 @@ class ParentPortalController extends Controller
             'from' => $from,
             'ayat' => $current ? QuranAyah::query()->where('surah', $surah)->whereBetween('ayah', [$from, $from + self::READER_PAGE - 1])->orderBy('ayah')->get() : collect(),
             'pageSize' => self::READER_PAGE,
+            'audio' => collect($recitation['files'] ?? [])->mapWithKeys(fn (array $f): array => [$f['ayah'] => $f['url']])->all(),
+            'reciter' => $recitation['reciter'] ?? null,
         ]);
     }
 

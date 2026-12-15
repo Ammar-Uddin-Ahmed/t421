@@ -21,13 +21,14 @@
                 <dl class="divide-y divide-line text-[15px]">
                     <div class="flex justify-between gap-4 py-3"><dt class="text-ink2">{{ __('Order') }}</dt><dd class="font-medium"><bdi>{{ $order->number }}</bdi></dd></div>
                     <div class="flex justify-between gap-4 py-3"><dt class="text-ink2">{{ __('Cohort') }}</dt><dd class="text-end font-medium">{{ $order->cohort->name }}</dd></div>
+                    @if ($order->childProfile)<div class="flex justify-between gap-4 py-3"><dt class="text-ink2">{{ __('Learner') }}</dt><dd class="text-end font-medium">{{ $order->childProfile->nickname }}</dd></div>@endif
                     <div class="flex justify-between gap-4 py-3"><dt class="text-ink2">{{ __('Weekly live class') }}</dt><dd class="text-end font-medium">{{ $order->cohort->scheduleLabel() }}</dd></div>
                     @if ($payment?->card_last4)
                         <div class="flex justify-between gap-4 py-3"><dt class="text-ink2">{{ __('Paid with') }}</dt><dd class="font-medium"><bdi>{{ $payment->method?->label() }} •••• {{ $payment->card_last4 }}</bdi></dd></div>
                     @endif
                 </dl>
                 <div class="mt-6 flex flex-wrap justify-center gap-3">
-                    @if ($order->enrollment)<a href="{{ route('learn.show', $order->enrollment) }}" class="btn-gold inline-flex min-h-[56px] items-center gap-2 rounded-full px-8 text-[16px] font-semibold no-underline">{{ __('Start learning') }}<x-ui.icon name="chevron" class="h-5 w-5 rtl:rotate-180" /></a>@endif
+                    @if ($order->childProfile)<a href="{{ route('parent.children.show', $order->childProfile) }}" data-testid="back-to-child" class="btn-gold inline-flex min-h-[56px] items-center gap-2 rounded-full px-8 text-[16px] font-semibold no-underline">{{ __('Back to :name', ['name' => $order->childProfile->nickname]) }}<x-ui.icon name="chevron" class="h-5 w-5 rtl:rotate-180" /></a>@elseif ($order->enrollment)<a href="{{ route('learn.show', $order->enrollment) }}" class="btn-gold inline-flex min-h-[56px] items-center gap-2 rounded-full px-8 text-[16px] font-semibold no-underline">{{ __('Start learning') }}<x-ui.icon name="chevron" class="h-5 w-5 rtl:rotate-180" /></a>@endif
                     @if ($order->invoice)<a href="{{ route('invoices.download', $order->invoice) }}" class="btn-outline inline-flex min-h-[56px] items-center gap-2 rounded-full px-7 text-[16px] font-semibold no-underline"><x-ui.icon name="download" class="h-5 w-5" />{{ __('Download invoice') }}</a>@endif
                 </div>
             @else

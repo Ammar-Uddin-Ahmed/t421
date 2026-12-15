@@ -45,8 +45,11 @@
                 @if ($hasConsent)<p class="rounded-full bg-card px-4 py-2 text-[13.5px] text-ink2 shadow-sm">{{ __('Press “Save place” on the ayah your child reached.') }}</p>@endif
             </div>
 
-            <section class="card-lift relative z-10 rounded-[28px] bg-quran-ground p-5 sm:p-8" aria-labelledby="quran-text-label">
+            {{-- F-008: one shared player; a verse plays only from a board-approved, licensed reciter edition. --}}
+            <section class="card-lift relative z-10 rounded-[28px] bg-quran-ground p-5 sm:p-8" aria-labelledby="quran-text-label"
+                     x-data="{ playing: null, player: null, toggle(n, url) { this.player ??= new Audio(); if (this.playing === n) { this.player.pause(); this.playing = null; return; } this.player.src = url; this.player.onended = () => { this.playing = null; }; this.player.play(); this.playing = n; } }">
                 <p id="quran-text-label" class="mb-3 text-[12.5px] font-semibold uppercase tracking-[0.1em] text-ink2">{{ __('Quran text') }}</p>
+                @if ($reciter)<p class="mb-3 text-[13px] text-ink2" data-testid="reciter-credit">{{ __('quran_study.recitation') }}: {{ $reciter['name'] }} · {{ $reciter['source']['attribution'] }}</p>@endif
                 @forelse ($ayat as $a)
                     @if ($a->bismillah)
                         <p class="quran-text py-3 text-center text-[28px]" lang="ar" dir="rtl">{{ $a->bismillah }}</p>
@@ -58,11 +61,18 @@
                         </div>
                         <div class="mt-1 flex items-center justify-end gap-3">
                             {{-- Recitation audio is a religious content area: no sound plays until the scholar board approves a
-                                 recitation source (plan file 20, section 4). The button is shown, disabled, with the reason. --}}
+                                 recitation source (plan file 20, section 4). Without one the button is shown, disabled, with the reason. --}}
+                            @if (isset($audio[$a->ayah]))
+                                <button type="button" data-url="{{ $audio[$a->ayah] }}" data-testid="verse-audio-{{ $a->ayah }}" @click="toggle({{ $a->ayah }}, $el.dataset.url)" :aria-pressed="playing === {{ $a->ayah }}" :class="playing === {{ $a->ayah }} ? 'bg-gold-t text-gold-x' : 'text-[var(--accent-ink)] hover:bg-[var(--accent-t)]'" class="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-full {{ $focus }}">
+                                    <span x-show="playing !== {{ $a->ayah }}"><x-ui.icon name="speaker" class="h-5 w-5" /></span><span x-cloak x-show="playing === {{ $a->ayah }}"><x-ui.icon name="pause" class="h-5 w-5" /></span>
+                                    <span class="sr-only">{{ __('Listen to ayah :n', ['n' => $a->ayah]) }}</span>
+                                </button>
+                            @else
                             <span class="group relative inline-flex">
                                 <button type="button" aria-disabled="true" aria-describedby="audio-note-{{ $a->ayah }}" data-recitation-pending class="inline-flex min-h-[36px] min-w-[36px] cursor-not-allowed items-center justify-center rounded-full text-ink2 opacity-50 {{ $focus }}" onclick="return false"><x-ui.icon name="speaker" class="h-5 w-5" /><span class="sr-only">{{ __('Listen to ayah :n', ['n' => $a->ayah]) }}</span></button>
                                 <span id="audio-note-{{ $a->ayah }}" role="tooltip" class="pointer-events-none absolute bottom-full end-0 z-20 mb-2 hidden w-max max-w-[240px] rounded-xl bg-ink px-3 py-2 text-[12.5px] font-medium leading-snug text-white shadow-lg group-focus-within:block group-hover:block">{{ __('Recitation audio is waiting for scholar approval.') }}</span>
                             </span>
+                            @endif
                             @if ($hasConsent)
                                 <form method="POST" action="{{ route('parent.children.reader.save', $child) }}" class="flex items-center gap-3">
                                     @csrf

@@ -312,6 +312,24 @@ export type Order = {
   course?: Course;
   cohort?: Cohort;
   invoice_number?: string | null;
+  /** A parent's order for their child: who gets the seat. */
+  child?: { id: number; nickname: string } | null;
+};
+
+/** A parent adds a course for their child: the child's courses and this app's courses with groups the child can join. */
+export type ChildCourses = {
+  can_add: boolean;
+  enrolled: { enrollment_id: number; course: string; slug: string; group: string; progress: number }[];
+  available: {
+    id: number;
+    title: string;
+    slug: string;
+    level: string | null;
+    price: string;
+    price_with_vat: string;
+    currency: string;
+    groups: { id: number; name: string; starts_on: string; schedule: string; seats_left: number }[];
+  }[];
 };
 
 export type Payment = {
@@ -533,6 +551,9 @@ export type KidsHomeData = {
   reader: boolean;
   /** Opened by a parent (kids hand-over): the Parent button goes back with the parent's password. */
   parent_gate: boolean;
+  /** The child profile behind a handed-over account, and whether the parent can add a course for it now. */
+  child_id: number | null;
+  add_course: boolean;
 };
 
 /** Kid reader (F-010): one ayah, verbatim from the Tanzil import. */
@@ -547,6 +568,9 @@ export type KidsAyah = {
   ayat_read: number;
   has_previous: boolean;
   has_next: boolean;
+  /** F-008: recitation only from a board-approved, licensed reciter edition; null shows the reason instead. */
+  audio_url: string | null;
+  audio_credit: string | null;
 };
 
 /** F-110 expert booking. */
@@ -586,6 +610,8 @@ export type VerseOfTheDay = {
   surah_name_ar: string | null;
   credit: string;
   content_item_id: number;
+  /** English and Urdu from the imported, board-approved translations; a language not imported yet is absent. */
+  translations?: Partial<Record<'en' | 'ur', { text: string; name: string; credit: string }>>;
 };
 export type AppProfile = { variant: string; name: string; accent: string; data_app: boolean | string | null };
 export type RegisterParentInput = { name: string; email: string; password: string; password_confirmation: string };

@@ -30,10 +30,12 @@ class CheckoutController extends Controller
         $this->authorizeOwner($request, $order);
 
         if ($order->isPaid() && $order->enrollment) {
-            return redirect()->route('learn.show', $order->enrollment);
+            return $order->childProfile
+                ? redirect()->route('parent.children.show', $order->childProfile)
+                : redirect()->route('learn.show', $order->enrollment);
         }
 
-        $order->load(['course.track', 'cohort.tutor', 'payments' => fn ($q) => $q->latest()]);
+        $order->load(['childProfile', 'course.track', 'cohort.tutor', 'payments' => fn ($q) => $q->latest()]);
 
         return view('checkout.show', [
             'order' => $order,

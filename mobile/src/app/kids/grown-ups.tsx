@@ -2,7 +2,7 @@
  * Kids hand-over, the way back: the parent enters their password and the device switches back to the parent account.
  * Only for a child account a parent opened (the server answers 422 for a wrong password, 404 when the flag is off).
  */
-import { Redirect, router, Stack } from 'expo-router';
+import { Redirect, router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +18,9 @@ export default function GrownUps() {
   const c = useTheme();
   const { t } = useTranslation();
   const { user, switchAccount } = useAuth();
+  // then=add-course: after the password, the parent lands on the course picker for this child.
+  const { then, childId } = useLocalSearchParams<{ then?: string; childId?: string }>();
+  const addCourse = then === 'add-course' && !!childId;
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -30,7 +33,8 @@ export default function GrownUps() {
     try {
       const res = await Api.kidsExit(password);
       await switchAccount(res.token, res.user);
-      router.replace('/parent');
+      if (addCourse) router.replace({ pathname: '/parent/courses/[id]', params: { id: String(childId) } });
+      else router.replace('/parent');
     } catch (e) {
       setError(e instanceof ApiError && e.status === 422 ? t('kids.wrongPassword') : e instanceof ApiError ? e.message : t('common.errorBody'));
     } finally {
@@ -45,9 +49,9 @@ export default function GrownUps() {
         <Button label={t('kids.backToKids')} icon="back" variant="link" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <Card style={{ gap: 14 }}>
           <Text variant="h2" role="heading">
-            {t('kids.grownUps')}
+            {addCourse ? t('kids.addCourse') : t('kids.grownUps')}
           </Text>
-          <Text tone="muted">{t('kids.grownUpsBody')}</Text>
+          <Text tone="muted">{addCourse ? t('kids.addCourseBody', { name: user.name }) : t('kids.grownUpsBody')}</Text>
           <TextField
             label={t('kids.parentPassword')}
             value={password}
@@ -63,7 +67,7 @@ export default function GrownUps() {
               {error}
             </Text>
           ) : null}
-          <Button label={t('kids.leave')} variant="gold" full loading={busy} disabled={password.length === 0} onPress={() => void leave()} testID="kids-exit" />
+          <Button label={addCourse ? t('kids.continue') : t('kids.leave')} variant="gold" full loading={busy} disabled={password.length === 0} onPress={() => void leave()} testID="kids-exit" />
         </Card>
       </ScrollView>
     </SafeAreaView>

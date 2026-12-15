@@ -1,6 +1,6 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -9,6 +9,8 @@ import { ApiError } from '@/api/client';
 import { useQuranAyat, useQuranSurahs, useReaderPosition } from '@/api/hooks';
 import type { QuranSurah } from '@/api/types';
 import { FeatureGate } from '@/components/FeatureGate';
+import { usePhraseAudio } from '@/hooks/usePhraseAudio';
+import { QuranApi } from '@/lib/quranStudy';
 import { TwoToneHeading } from '@/components/Riwaq';
 import { V2Empty, V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { onDark, useRiwaq, useTheme } from '@/theme';
@@ -30,8 +32,28 @@ function VerseMarker({ n }: { n: number }) {
   );
 }
 
+/** Per-verse speaker for a verse that has an approved recitation file: plays it, or stops it while it plays. */
+function VerseAudio({ verse, playing, onPress }: { verse: number; playing: boolean; onPress: () => void }) {
+  const c = useTheme();
+  const { t } = useTranslation();
+  return (
+    <View style={{ alignItems: 'flex-end', paddingHorizontal: 8 }}>
+      <Pressable
+        role="button"
+        accessibilityLabel={playing ? t('quranStudy.stop') : t('parent.listenVerse', { n: verse })}
+        accessibilityState={{ selected: playing }}
+        onPress={onPress}
+        hitSlop={6}
+        testID={`verse-audio-${verse}`}
+        style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: playing ? c.goldT : undefined }}>
+        <Icon name={playing ? 'pause' : 'speaker'} size={22} color={playing ? c.goldX : c.teal} />
+      </Pressable>
+    </View>
+  );
+}
+
 /**
- * Per-verse speaker, shown disabled. Recitation audio is a religious content area: nothing plays until the scholar board
+ * Per-verse speaker, shown disabled when no approved recitation source has this verse. Recitation audio is a religious content area: nothing plays until the scholar board
  * approves a recitation source (plan file 20, section 4). Phones have no hover, so a tap shows the reason under the verse.
  */
 function RecitationPending({ verse, open, onToggle }: { verse: number; open: boolean; onToggle: () => void }) {
@@ -91,6 +113,15 @@ function Reader() {
   // The saved verse is highlighted: the one just saved, else the last-read place when it is in this surah.
   const highlighted = savedAyah ?? (p && p.surah === surah ? p.ayah : null);
   const ayat = useQuranAyat(surah, from, from + PAGE - 1);
+  // Recitation (F-008): only files from a board-approved, licensed reciter edition; none means the disabled speaker.
+  const recitation = useQuery({ queryKey: ['quran-recitation', surah, from, from + PAGE - 1], queryFn: () => QuranApi.recitation(surah, from, from + PAGE - 1, 1), enabled: surah > 0 });
+  const audioFor = (ayah: number) => (recitation.data?.available ? recitation.data.files.find((f) => f.surah === surah && f.ayah === ayah)?.url : undefined);
+  const [playingAyah, setPlayingAyah] = useState<number | null>(null);
+  const audio = usePhraseAudio(playingAyah ? audioFor(playingAyah) : null, () => setPlayingAyah(null));
+  useEffect(() => {
+    if (playingAyah) void audio.play();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playingAyah]);
 
   const save = async (ayah: number) => {
     setMessage(null);
@@ -194,7 +225,22 @@ function Reader() {
               </View>
               {highlighted === a.ayah ? <Text variant="sm" tone="ok">{t('parent.savedPosition')}</Text> : null}
             </Pressable>
-            <RecitationPending verse={a.ayah} open={audioNote === a.ayah} onToggle={() => setAudioNote(audioNote === a.ayah ? null : a.ayah)} />
+            {audioFor(a.ayah) ? (
+              <VerseAudio
+                verse={a.ayah}
+                playing={playingAyah === a.ayah}
+                onPress={() => {
+                  if (playingAyah === a.ayah) {
+                    audio.stop();
+                    setPlayingAyah(null);
+                  } else {
+                    setPlayingAyah(a.ayah);
+                  }
+                }}
+              />
+            ) : (
+              <RecitationPending verse={a.ayah} open={audioNote === a.ayah} onToggle={() => setAudioNote(audioNote === a.ayah ? null : a.ayah)} />
+            )}
             </View>
           ))}
         </Card>

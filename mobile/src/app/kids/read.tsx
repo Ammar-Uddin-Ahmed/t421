@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Api } from '@/api/endpoints';
 import { useAuth } from '@/auth/AuthProvider';
 import { FeatureGate } from '@/components/FeatureGate';
+import { usePhraseAudio } from '@/hooks/usePhraseAudio';
 import { V2Error, V2Loading } from '@/components/V2Screen';
 import { useDirection } from '@/i18n';
 import { useTheme } from '@/theme';
@@ -25,6 +26,34 @@ export default function GuardedKidReader() {
     <FeatureGate name="kids_mode" fallback="/">
       <KidReader />
     </FeatureGate>
+  );
+}
+
+/** F-008: a big Listen button when an approved reciter edition has this verse; otherwise the reason, disabled. */
+function Listen({ url, credit }: { url: string | null; credit: string | null }) {
+  const c = useTheme();
+  const { t } = useTranslation();
+  const audio = usePhraseAudio(url);
+  if (!url) {
+    return (
+      <View testID="kids-listen-pending" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: 0.7 }}>
+        <Icon name="speaker" size={20} color={c.ink2} />
+        <Text variant="sm" tone="muted">{t('parent.recitationPending')}</Text>
+      </View>
+    );
+  }
+  return (
+    <View style={{ alignItems: 'center', gap: 6 }}>
+      <Button
+        label={t('kids.listen')}
+        icon={audio.playing ? 'pause' : 'speaker'}
+        size="lg"
+        variant="quiet"
+        testID="kids-listen"
+        onPress={() => (audio.playing ? audio.stop() : void audio.play())}
+      />
+      {credit ? <Text variant="sm" tone="muted" align="center">{credit}</Text> : null}
+    </View>
   );
 }
 
@@ -69,6 +98,7 @@ function KidReader() {
                 {a.text}
               </Text>
             </Card>
+            <Listen url={a.audio_url} credit={a.audio_credit} />
             <Text variant="sm" tone="muted" align="center">
               {a.credit}
             </Text>

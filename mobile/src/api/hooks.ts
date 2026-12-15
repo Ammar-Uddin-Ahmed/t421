@@ -414,6 +414,9 @@ export const useChildren = () => {
 };
 export const useChild = (id: number) => useQuery({ queryKey: ['child', id], queryFn: () => Api.child(id), enabled: id > 0 });
 export const useConsent = (id: number) => useQuery({ queryKey: ['consent', id], queryFn: () => Api.consent(id), enabled: id > 0 });
+/** A parent adds a course for their child (needs kids mode and the hand-over on the server). */
+export const useChildCourses = (id: number, enabled = true) =>
+  useQuery({ queryKey: ['child-courses', id], queryFn: () => Api.childCourses(id), enabled: enabled && id > 0 });
 export const useChildProgress = (id: number) => useQuery({ queryKey: ['child-progress', id], queryFn: () => Api.childProgress(id), enabled: id > 0 });
 
 export function useAddChild() {

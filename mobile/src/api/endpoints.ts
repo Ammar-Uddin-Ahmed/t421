@@ -43,6 +43,7 @@ import type {
   AiOptions,
   AuthResponse,
   Child,
+  ChildCourses,
   ChildInput,
   ChildProgress,
   ConsentStatus,
@@ -121,7 +122,8 @@ export const Api = {
   // Orders & payments
   orders: () => unwrap(get<Envelope<Order[]>>('orders')),
   order: (number: string) => unwrap(get<Envelope<Order>>(`orders/${encodeURIComponent(number)}`)),
-  createOrder: (cohortId: number) => unwrap(post<Envelope<Order>>('orders', { cohort_id: cohortId })),
+  /** With childId, a parent pays for their child: the seat goes to the child. */
+  createOrder: (cohortId: number, childId?: number) => unwrap(post<Envelope<Order>>('orders', childId ? { cohort_id: cohortId, child_id: childId } : { cohort_id: cohortId })),
   checkout: (orderNumber: string, method: PaymentMethod, returnUrl: string) =>
     unwrap(post<Envelope<Payment>>(`orders/${encodeURIComponent(orderNumber)}/checkout`, { method, return_url: returnUrl })),
   payment: (id: number) => unwrap(get<Envelope<Payment>>(`payments/${id}`)),
@@ -205,6 +207,7 @@ export const Api = {
   /** Kids hand-over: this device switches to the child (parent token revoked), and back with the parent's password. */
   kidsHandover: (childId: number) => post<AuthResponse>(`children/${childId}/kids-session`),
   kidsExit: (password: string) => post<AuthResponse>('kids/exit', { password }),
+  childCourses: (childId: number) => unwrap(get<Envelope<ChildCourses>>(`children/${childId}/courses`)),
   kidsAyah: (surah?: number, ayah?: number) => unwrap(get<Envelope<KidsAyah>>('kids/reader', surah && ayah ? { surah, ayah } : undefined)),
   kidsSavePosition: (surah: number, ayah: number) => unwrap(put<Envelope<{ surah: number; ayah: number; ayat_read: number }>>('kids/reader', { surah, ayah })),
   experts: () => unwrap(get<Envelope<Expert[]>>('experts')),

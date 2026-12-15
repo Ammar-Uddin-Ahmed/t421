@@ -8,11 +8,12 @@
  * Every number is real (progress, path, enrollment and live-session endpoints); quiet mode hides streak, points and level.
  * No religious text is typed here: the Quran app's arch carries only the app name and a short interface line.
  */
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { useLiveSessions, useProgress } from '@/api/hooks';
+import { qk, useLiveSessions, useProgress } from '@/api/hooks';
 import type { EnrollmentSummary, LiveSession, PathUnit } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { DailyGoalCard, StreakCard } from '@/components/GoalStreak';
@@ -33,7 +34,7 @@ import { getAppProfile, onDark, useRiwaq, useTheme } from '@/theme';
 import { ScrimScrollView } from '@/ui/ScrimScrollView';
 import { Button, Card, Chip, HeroPanel, Icon, IconTile, LightStatusBar, LogoMark, Meter, PathTimeline, StarPattern, Text, type PathNode } from '@/ui';
 
-import { ArchFrame, GoldButton, LiftCard, OrnamentEyebrow, StatStrip, StepPath, TwoToneHeading, WeekTimeline, type StatItem, type StepItem } from './Riwaq';
+import { ArchFrame, GoldButton, HeroGlass, LiftCard, OrnamentEyebrow, StatStrip, StepPath, TwoToneHeading, WeekTimeline, type StatItem, type StepItem } from './Riwaq';
 
 /* ------------------------------------------------------------------------------------------------ Shared data */
 
@@ -53,6 +54,7 @@ function greetingKey(): 'home.greetMorning' | 'home.greetAfternoon' | 'home.gree
 
 function useHomeData() {
   const { user, refreshUser } = useAuth();
+  const queryClient = useQueryClient();
   const current = useCurrentLesson();
   const upcoming = useLiveSessions('upcoming');
   const liveOn = useFeature('live_sessions');
@@ -67,6 +69,9 @@ function useHomeData() {
     void enrollments.refetch();
     void upcoming.refetch();
     void progress.refetch();
+    // The verse is cached for an hour and the flags for 5 minutes; a pull asks the server again for both.
+    void queryClient.invalidateQueries({ queryKey: ['server-flags'] });
+    void queryClient.invalidateQueries({ queryKey: qk.verse() });
     if (current.active) {
       void current.detail.refetch();
       void current.path.refetch();
@@ -128,7 +133,9 @@ export function ProHome() {
             </View>
             <MessageButton />
           </View>
-          <TwoToneHeading eyebrow={getAppProfile().name} title={t('riwaq.proHeroTitle')} highlight={t('riwaq.proHeroHighlight')} lead={t('riwaq.proHeroBody')} size="display" onDark stacked />
+          <HeroGlass>
+            <TwoToneHeading eyebrow={getAppProfile().name} title={t('riwaq.proHeroTitle')} highlight={t('riwaq.proHeroHighlight')} lead={t('riwaq.proHeroBody')} size="display" onDark stacked />
+          </HeroGlass>
           <PhraseCard />
         </View>
 

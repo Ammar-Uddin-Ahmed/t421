@@ -26,6 +26,18 @@ class KidsHandoverService
     /** The child learner account to sign in as. Created and linked the first time; needs active consent. */
     public function start(User $guardian, ChildProfile $child): User
     {
+        $learner = $this->learnerFor($guardian, $child);
+        AuditLog::record($guardian, 'kids_handover.started', $child, ['learner_id' => $learner->id]);
+
+        return $learner;
+    }
+
+    /**
+     * The child's learner account (kids hand-over, or a course the parent pays for). Created and linked the first time.
+     * Only the child's own parent, with active consent, for a child age band.
+     */
+    public function learnerFor(User $guardian, ChildProfile $child): User
+    {
         if ($child->guardian_id !== $guardian->id) {
             throw new AuthorizationException;
         }
@@ -36,7 +48,7 @@ class KidsHandoverService
             throw new AuthorizationException(__('Kids mode is for child accounts.'));
         }
 
-        $learner = DB::transaction(function () use ($child): User {
+        $learner = DB::transaction(function () use ($guardian, $child): User {
             $child->refresh();
             if ($child->learner_id !== null && ($existing = User::query()->find($child->learner_id))) {
                 return $existing;
@@ -52,7 +64,7 @@ class KidsHandoverService
             ]);
             $learner->studentProfile()->create(['age_band' => $child->age_band, 'learner_type' => LearnerType::Child]);
             $child->forceFill(['learner_id' => $learner->id])->save();
-            AuditLog::record(null, 'child_profile.learner_created', $child, ['learner_id' => $learner->id, 'via' => 'kids_handover']);
+            AuditLog::record($guardian, 'child_profile.learner_created', $child, ['learner_id' => $learner->id]);
 
             return $learner;
         });
@@ -60,7 +72,6 @@ class KidsHandoverService
         if (! $learner->isMinor()) {
             throw new AuthorizationException(__('Kids mode is for child accounts.'));
         }
-        AuditLog::record($guardian, 'kids_handover.started', $child, ['learner_id' => $learner->id]);
 
         return $learner;
     }

@@ -73,6 +73,13 @@ class LisanPanel
             ->viteTheme('resources/css/filament/lisan/theme.css')
             ->brandLogo(fn (): HtmlString => new HtmlString(view('filament.components.brand')->render()))
             ->brandLogoHeight('2.25rem')
+            // The signed-in user's name beside the avatar, so staff can see which account they are using.
+            ->renderHook(
+                PanelsRenderHook::TOPBAR_END,
+                fn (): string => auth()->check()
+                    ? '<span data-testid="topbar-user-name" style="align-self:center;margin-inline:.5rem;font-size:.875rem;font-weight:600;white-space:nowrap">'.e(auth()->user()->name).'</span>'
+                    : '',
+            )
             ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
                 fn (): string => view('filament.components.language-switcher')->render(),

@@ -61,6 +61,7 @@ function ContentScreen() {
       <Text role="heading" variant="h2">{c.title}</Text>
       <Card>
         <Text style={{ lineHeight: 28 }}>{c.text}</Text>
+        {c.credit ? <Text variant="sm" tone="muted">{c.credit}</Text> : null}
       </Card>
       {c.explanation ? (
         <Card style={{ gap: 6 }} testID="content-explanation">

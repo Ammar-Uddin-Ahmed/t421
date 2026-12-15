@@ -248,6 +248,17 @@ class BoardScreensTest extends TestCase
         $this->actingAs($learner)->get("/content/{$demo->id}")->assertNotFound();
     }
 
+    public function test_a_content_address_without_a_number_is_not_found_rather_than_a_database_error(): void
+    {
+        config(['lisan.features.religious_content' => true]);
+        $learner = User::factory()->student()->create();
+
+        $this->actingAs($learner)->get('/content/ID')->assertNotFound();
+        $this->actingAs($learner)->post('/content/ID/report', ['category' => 'wording', 'note' => 'TEST: not a real item'])->assertNotFound();
+        $this->actingAs($learner, 'sanctum')->getJson('/api/v1/content/ID')->assertNotFound();
+        $this->actingAs($learner, 'sanctum')->postJson('/api/v1/content/ID/report', ['category' => 'source', 'note' => 'TEST: not a real item'])->assertNotFound();
+    }
+
     public function test_ask_a_scholar_is_off_by_default_and_closed_to_children(): void
     {
         $adult = User::factory()->student()->create();

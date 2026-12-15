@@ -28,6 +28,7 @@ export function KidsHomeLive() {
       onLetters={() => router.push('/alphabet')}
       onRead={d.reader ? () => router.push('/kids/read') : undefined}
       onParent={d.parent_gate ? () => router.push('/kids/grown-ups') : undefined}
+      onAddCourse={d.add_course && d.child_id ? () => router.push({ pathname: '/kids/grown-ups', params: { then: 'add-course', childId: String(d.child_id) } }) : undefined}
       footerSlot={null}
     />
   );

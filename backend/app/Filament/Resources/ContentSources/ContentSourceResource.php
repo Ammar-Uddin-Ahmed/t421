@@ -8,17 +8,22 @@ use App\Filament\Support\AdminNavigationGroup;
 use App\Models\AuditLog;
 use App\Models\BoardResolution;
 use App\Models\ContentSource;
+use App\Services\QuranDataImporter;
+use App\Services\QuranImportRefused;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Storage;
 use UnitEnum;
 
 /**
@@ -82,6 +87,33 @@ class ContentSourceResource extends Resource
                         AuditLog::record(auth()->user(), 'source.approved', $record, ['resolution' => $data['board_resolution_id']]);
                         Notification::make()->success()->title(__('Source approved.'))->send();
                     }),
+                // Import without a server command (staging and live): only for an approved source with a written licence.
+                Action::make('importData')
+                    ->label(__('Import data file'))
+                    ->icon(Heroicon::OutlinedArrowUpTray)
+                    ->visible(fn (ContentSource $record): bool => $record->isUsable() && QuranDataKind::tryFrom($record->kind)?->isImportable() === true)
+                    ->schema([
+                        FileUpload::make('file')->label(__('JSON data file'))->disk('local')->directory('quran-imports')->visibility('private')
+                            ->acceptedFileTypes(['application/json', 'text/plain'])->maxSize(51200)->required()
+                            ->helperText(__('The same file the quran:import commands take: an "edition" object and a "rows" list.')),
+                        Toggle::make('dry_run')->label(__('Check only, write nothing')),
+                    ])
+                    ->action(fn (ContentSource $record, array $data) => self::runImport($record, (bool) ($data['dry_run'] ?? false),
+                        fn (QuranDataImporter $importer, bool $dry): array => $importer->import(QuranDataKind::from($record->kind), $record, Storage::disk('local')->path((string) $data['file']), auth()->user(), $dry))),
+                Action::make('importRecitationPattern')
+                    ->label(__('Import recitation from a link pattern'))
+                    ->icon(Heroicon::OutlinedSpeakerWave)
+                    ->visible(fn (ContentSource $record): bool => $record->isUsable() && $record->kind === QuranDataKind::Recitation->value)
+                    ->schema([
+                        TextInput::make('code')->label(__('Edition code'))->required()->maxLength(60)->alphaDash()->placeholder('alafasy-128'),
+                        TextInput::make('name')->label(__('Reciter and edition name'))->required()->maxLength(200)->placeholder('Mishary Alafasy (128 kbps)'),
+                        TextInput::make('pattern')->label(__('Link pattern'))->required()->maxLength(300)
+                            ->placeholder('https://example.org/recitation/{surah}{ayah}.mp3')
+                            ->helperText(__('One file per verse. {surah} and {ayah} become three-digit numbers, for example 001001 for the first verse.')),
+                        Toggle::make('dry_run')->label(__('Check only, write nothing')),
+                    ])
+                    ->action(fn (ContentSource $record, array $data) => self::runImport($record, (bool) ($data['dry_run'] ?? false),
+                        fn (QuranDataImporter $importer, bool $dry): array => $importer->importRecitationPattern($record, (string) $data['code'], (string) $data['name'], (string) $data['pattern'], auth()->user(), $dry))),
                 Action::make('withdraw')
                     ->label(__('Withdraw'))
                     ->color('danger')
@@ -92,6 +124,19 @@ class ContentSourceResource extends Resource
                         AuditLog::record(auth()->user(), 'source.withdrawn', $record);
                     }),
             ]);
+    }
+
+    /** Runs an import and reports the result (or the first problems found) as a notification. */
+    private static function runImport(ContentSource $source, bool $dryRun, callable $run): void
+    {
+        try {
+            $result = $run(app(QuranDataImporter::class), $dryRun);
+            Notification::make()->success()
+                ->title($dryRun ? __('Checked: :rows rows are ready to import.', ['rows' => $result['rows']]) : __('Imported :rows rows.', ['rows' => $result['rows']]))
+                ->send();
+        } catch (QuranImportRefused $e) {
+            Notification::make()->danger()->title(__('Import refused'))->body(implode("\n", array_slice($e->problems, 0, 5)))->persistent()->send();
+        }
     }
 
     public static function proposeAction(): Action

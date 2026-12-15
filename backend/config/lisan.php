@@ -105,10 +105,12 @@ return [
         /*
          * AI tutor service (F-060, F-037, F-093). Anthropic Claude Messages API over Laravel's Http client; the client is
          * App\Services\Ai\AiClient, bound in App\Providers\AiServiceProvider. driver "fake" answers from code with no
-         * network call and works only in local, testing and e2e environments.
+         * network call and works only in local, testing and e2e environments. driver "claude_code" runs the `claude`
+         * command with this computer's login instead of an API key, and works only in the local environment.
          */
         'driver' => env('LISAN_AI_DRIVER', 'anthropic'),
         'api_key' => env('ANTHROPIC_API_KEY'),
+        'cli_command' => env('LISAN_AI_CLI_COMMAND', 'claude'),
         'base_url' => env('ANTHROPIC_BASE_URL', 'https://api.anthropic.com'),
         'api_version' => '2026-10-21',
         'model' => env('LISAN_AI_MODEL', 'claude-opus-5-5'),
@@ -199,6 +201,13 @@ return [
 
     'consent' => [
         'version' => env('LISAN_CONSENT_VERSION', '2026-12-draft-1'),
+    ],
+
+    // Verse of the day translations: the QuranEnc edition code per language (for example quranenc-english_saheeh).
+    // Empty means the first board-approved, imported translation in that language. Nothing shows until one is imported.
+    'verse_translations' => [
+        'en' => env('LISAN_VERSE_TRANSLATION_EN'),
+        'ur' => env('LISAN_VERSE_TRANSLATION_UR'),
     ],
 
     // Features the brief calls "Later": all off until built.
