@@ -1112,13 +1112,15 @@ html[dir='rtl'] .lisan-cover {
     max-width: 100%;
     aspect-ratio: 1;
     place-items: center;
-    background: url('/art/medallion-light.svg') center / contain no-repeat;
+    /* The gold art is only ever drawn on a dark ground: on ivory or white it turns muddy. */
+    border-radius: 50%;
+    background: url('/art/medallion.svg') center / 95% no-repeat, var(--lisan-accent);
     container-type: inline-size;
 }
 
 .lisan-seal--dark {
     width: min(26rem, 100%);
-    background-image: url('/art/medallion.svg');
+    background: url('/art/medallion.svg') center / contain no-repeat;
 }
 
 .lisan-seal-disc {
@@ -1209,11 +1211,7 @@ html[dir='rtl'] .lisan-cover {
 /* ---------- Sign-in: the panel's own picture beside a white card on ivory ---------- */
 
 .fi-simple-layout {
-    background: url('/art/medallion-light.svg') no-repeat right -14rem top -14rem / 28rem, var(--lisan-paper);
-}
-
-html[dir='rtl'] .fi-simple-layout {
-    background-position: left -14rem top -14rem, 0 0;
+    background: var(--lisan-paper);
 }
 
 .fi-simple-main {
