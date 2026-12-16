@@ -6,46 +6,39 @@ use App\Filament\Scholar\Resources\ContentReports\ContentReportResource;
 use App\Filament\Scholar\Resources\Questions\QuestionResource;
 use App\Filament\Scholar\Resources\ReviewQueue\ReviewQueueResource;
 use App\Filament\Scholar\ScholarScope;
-use App\Filament\Support\ChartPalette;
 use App\Models\ContentApproval;
 use App\Models\ContentReport;
 use App\Models\ScholarQuestion;
-use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\StatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
-use Illuminate\Support\Carbon;
+use Filament\Widgets\Widget;
 
-/** Key figures for the signed-in scholar, with an 8-week sparkline of their own reviews. */
-class ScholarStatsOverview extends StatsOverviewWidget
+/**
+ * Key figures for the signed-in scholar, with the brand seal holding what waits for their review.
+ * Placed by the dashboard header, so it is not discovered as a grid widget.
+ */
+class ScholarStatsOverview extends Widget
 {
-    protected static ?int $sort = 1;
+    protected static bool $isDiscovered = false;
 
-    protected ?string $pollingInterval = '60s';
+    protected static bool $isLazy = false;
 
-    protected int|string|array $columnSpan = 'full';
+    protected string $view = 'filament.scholar.widgets.stats';
 
-    protected function getStats(): array
+    /** @return array<string, int|string> */
+    protected function getViewData(): array
     {
-        $profile = ScholarScope::profile();
-        $buckets = ChartPalette::buckets('week', 8);
-        $mine = ContentApproval::query()->where('scholar_profile_id', $profile?->id ?? 0);
-        $recent = (clone $mine)->where('created_at', '>=', $buckets->first())->get(['id', 'created_at']);
-        $answered = ScholarQuestion::query()->where('scholar_profile_id', $profile?->id ?? 0)->where('status', 'answered')->count();
+        $profileId = ScholarScope::profile()?->id ?? 0;
+        $mine = ContentApproval::query()->where('scholar_profile_id', $profileId);
 
         return [
-            Stat::make(__('Waiting for your review'), ScholarScope::waitingForMe()->count())
-                ->description(__('Open the review queue'))->descriptionIcon(Heroicon::OutlinedClipboardDocumentCheck)
-                ->color('warning')->url(ReviewQueueResource::getUrl('index')),
-            Stat::make(__('Open questions from learners'), ScholarQuestion::query()->where('status', 'open')->count())
-                ->description(__(':count answered by you', ['count' => $answered]))->descriptionIcon(Heroicon::OutlinedChatBubbleLeftRight)
-                ->color('primary')->url(QuestionResource::getUrl('index')),
-            Stat::make(__('Open error reports'), ContentReport::query()->where('status', 'open')->count())
-                ->description(__('Reported by learners'))->descriptionIcon(Heroicon::OutlinedExclamationTriangle)
-                ->color('danger')->url(ContentReportResource::getUrl('index')),
-            Stat::make(__('Your reviews this month'), (clone $mine)->where('created_at', '>=', now()->startOfMonth())->count())
-                ->description(__(':count in total', ['count' => (clone $mine)->count()]))->descriptionIcon(Heroicon::OutlinedCheckBadge)
-                ->chart(ChartPalette::fill($recent, fn (ContentApproval $a): ?Carbon => $a->created_at, null, $buckets, 'week'))
-                ->color('success'),
+            'waiting' => ScholarScope::waitingForMe()->count(),
+            'questions' => ScholarQuestion::query()->where('status', 'open')->count(),
+            'answered' => ScholarQuestion::query()->where('scholar_profile_id', $profileId)->where('status', 'answered')->count(),
+            'reports' => ContentReport::query()->where('status', 'open')->count(),
+            'month' => (clone $mine)->where('created_at', '>=', now()->startOfMonth())->count(),
+            'total' => (clone $mine)->count(),
+            'queueUrl' => ReviewQueueResource::getUrl('index'),
+            'questionsUrl' => QuestionResource::getUrl('index'),
+            'reportsUrl' => ContentReportResource::getUrl('index'),
         ];
     }
 }

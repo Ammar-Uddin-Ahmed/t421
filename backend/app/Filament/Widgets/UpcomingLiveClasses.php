@@ -16,7 +16,7 @@ use Filament\Widgets\TableWidget;
  */
 class UpcomingLiveClasses extends TableWidget
 {
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 6;
 
     protected int|string|array $columnSpan = ['default' => 'full', 'xl' => 2];
 

@@ -23,7 +23,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Number;
 
 /**
- * KPI cards with 8-week sparklines. Learner counts are adults only (child learner profiles are excluded).
+ * KPI strip with 8-week sparklines: this month against the same days last month. Learner counts are adults only (child learner profiles are excluded).
  */
 class AdminStatsOverview extends StatsOverviewWidget
 {
@@ -37,16 +37,6 @@ class AdminStatsOverview extends StatsOverviewWidget
     public const PAID_STATUSES = [OrderStatus::Paid, OrderStatus::PartiallyRefunded, OrderStatus::Refunded];
 
     private const SPARK_WEEKS = 8;
-
-    protected function getHeading(): ?string
-    {
-        return __('Key figures');
-    }
-
-    protected function getDescription(): ?string
-    {
-        return __('This month compared with the same days last month. Sparklines show the last 8 weeks.');
-    }
 
     protected function getStats(): array
     {
@@ -118,7 +108,7 @@ class AdminStatsOverview extends StatsOverviewWidget
                 ->descriptionIcon(Heroicon::OutlinedPlayCircle)
                 ->icon(Heroicon::OutlinedUserGroup)
                 ->color('gray'),
-            Stat::make(__('Live classes, next 7 days'), Number::format($upcoming->count()))
+            Stat::make(__('Live classes, 7 days'), Number::format($upcoming->count()))
                 ->description($liveNow > 0 ? __(':count live now', ['count' => $liveNow]) : __('None live right now'))
                 ->descriptionIcon(Heroicon::OutlinedVideoCamera)
                 ->icon(Heroicon::OutlinedCalendarDays)
@@ -130,7 +120,7 @@ class AdminStatsOverview extends StatsOverviewWidget
 
     protected function getColumns(): int|array|null
     {
-        return ['default' => 1, 'md' => 2, 'xl' => 3];
+        return ['default' => 1, 'md' => 2, 'xl' => 6];
     }
 
     /**

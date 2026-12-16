@@ -16,9 +16,7 @@ use Illuminate\Support\Facades\DB;
  */
 class LearnerActivityChart extends ChartWidget
 {
-    protected static ?int $sort = 2;
-
-    protected int|string|array $columnSpan = ['default' => 'full', 'xl' => 2];
+    protected static ?int $sort = 5;
 
     protected ?string $maxHeight = '300px';
 
@@ -48,7 +46,7 @@ class LearnerActivityChart extends ChartWidget
                 [
                     'label' => __('Lessons completed'),
                     'data' => $activity['lessons'],
-                    'backgroundColor' => ChartPalette::TEAL,
+                    'backgroundColor' => ChartPalette::PRO,
                     'borderRadius' => 6,
                     'maxBarThickness' => 26,
                 ],

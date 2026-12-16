@@ -15,7 +15,7 @@ class ScholarPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return LisanPanel::configure($panel)
+        return LisanPanel::configure($panel, 'scholar')
             ->id('scholar')
             ->path('scholar')
             ->brandName('Lisan · Scholar')

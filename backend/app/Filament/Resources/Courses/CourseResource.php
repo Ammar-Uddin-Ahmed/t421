@@ -29,6 +29,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -198,6 +199,8 @@ class CourseResource extends Resource
     {
         return $table
             ->columns([
+                // The app's cover shape: a square for Lisan Pro, an arch for Lisan Quran.
+                ViewColumn::make('cover')->label('')->view('filament.admin.course-cover'),
                 TextColumn::make('title_en')
                     ->label(__('Title'))
                     ->description(fn (Course $record): string => $record->title_ar)
@@ -206,7 +209,8 @@ class CourseResource extends Resource
                 TextColumn::make('track.name_en')
                     ->label(__('Track'))
                     ->badge()
-                    ->color(fn (Course $record): string => $record->track?->code === 'quran' ? 'success' : 'info'),
+                    ->color('gray')
+                    ->extraAttributes(fn (Course $record): array => ['class' => 'lisan-app-cell lisan-app-cell--'.$record->track?->code]),
                 TextColumn::make('app_scope')->label(__('Shown in'))->badge(),
                 TextColumn::make('level')
                     ->label(__('Level'))

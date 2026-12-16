@@ -6,21 +6,21 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Brand colours and shared Chart.js options for the dashboard charts in both panels.
+ * Brand colours and shared Chart.js options for the dashboard charts in all panels.
  *
- * Every hex value is an existing brand value: the teal scale from LisanPanel::colors(), the gold pair from the v5
+ * Every hex value is an existing brand value: the Lisan green scale from LisanPanel::PALETTES, the gold pair from the v5
  * block of resources/css/app.css (--gold, --gold-d), the Quran emerald (--live / --quran-accent) and the Pro accent
  * (--pro-accent). No new colours.
  */
 class ChartPalette
 {
-    public const TEAL = '#0e5e6f';         // primary 600
+    public const TEAL = '#0b5d4b';         // primary 600
 
-    public const TEAL_LIGHT = '#3fa3b6';   // primary 400
+    public const TEAL_LIGHT = '#5fa588';   // primary 400
 
-    public const TEAL_PALE = '#b6dfe6';    // primary 200
+    public const TEAL_PALE = '#cde3da';    // primary 200
 
-    public const TEAL_DEEP = '#0b3440';    // primary 900
+    public const TEAL_DEEP = '#063f33';    // primary 900
 
     public const GOLD = '#c9a24b';         // --gold
 

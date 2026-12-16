@@ -12,7 +12,7 @@
             <ul class="lisan-progress-list">
                 @foreach ($cohorts as $cohort)
                     <li>
-                        <a href="{{ $cohort['url'] }}" class="lisan-progress-item">
+                        <a href="{{ $cohort['url'] }}" class="lisan-progress-item lisan-progress-item--{{ $cohort['app'] }}">
                             <div class="lisan-progress-head">
                                 <span class="lisan-progress-title">{{ $cohort['course'] }}</span>
                                 <span class="lisan-progress-value">{{ $cohort['progress'] }}%</span>

@@ -14,7 +14,7 @@ use Illuminate\Contracts\Support\Htmlable;
  */
 class EnrollmentsByTrackChart extends ChartWidget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 4;
 
     protected int|string|array $columnSpan = ['default' => 'full', 'xl' => 1];
 

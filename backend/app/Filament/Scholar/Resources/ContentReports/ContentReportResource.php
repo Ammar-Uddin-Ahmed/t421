@@ -35,6 +35,13 @@ class ContentReportResource extends Resource
         return __('Error reports');
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        $count = ContentReport::query()->where('status', 'open')->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
     public static function canCreate(): bool
     {
         return false;

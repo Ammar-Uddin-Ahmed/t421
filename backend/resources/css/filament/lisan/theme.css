@@ -4,11 +4,11 @@
 @source '../../../../resources/views/filament/**/*';
 
 /*
- * Lisan panel theme (admin + tutor), design v5 "Riwaq": ivory pages, white elevated cards, a deep teal sidebar with a
- * gold active marker, and gold action buttons with dark ink text (never white text on gold).
+ * Lisan panel theme (admin, tutor and scholar), design v5 "Riwaq": ivory pages, white elevated cards, a sidebar and page
+ * band in the panel's accent with the star lattice, a gold active marker, and gold action buttons with dark ink text (never white text on gold).
  *
- * The --lisan-* values below are copied from resources/css/app.css (v2 tokens and the v5 block); the teal scale comes
- * from LisanPanel::colors() through Filament's --primary-* variables. No new brand colours.
+ * The --lisan-* values below are copied from resources/css/app.css (v2 tokens and the v5 block); the green scale comes
+ * from LisanPanel::PALETTES through Filament's --primary-* variables. No new brand colours.
  *
  * The rules are deliberately unlayered so they win over Filament's layered component styles. Light mode only.
  */
@@ -27,9 +27,19 @@
     --lisan-live: #187a56;
     --lisan-pro: #3a5a50;
 
-    --lisan-radius: 1rem;
+    --lisan-radius: 1.5rem;
     --lisan-shadow: 0 0 0 1px var(--lisan-line), 0 1px 2px rgb(18 48 42 / 0.04), 0 18px 40px -24px rgb(18 48 42 / 0.25);
-    --lisan-sidebar-bg: linear-gradient(180deg, var(--primary-900) 0%, var(--primary-950) 100%);
+
+    /* One accent per panel: the shared deep green for admin, the Pro teal for tutors, the Quran emerald for scholars. */
+    --lisan-accent: #063f33;
+}
+
+.fi-panel-tutor {
+    --lisan-accent: var(--lisan-pro);
+}
+
+.fi-panel-scholar {
+    --lisan-accent: #0f5a44;
 }
 
 /* ---------- Page ---------- */
@@ -39,37 +49,32 @@
     color: var(--lisan-ink);
 }
 
-.fi-header-heading {
-    color: var(--lisan-ink);
-    letter-spacing: -0.015em;
-}
-
-.fi-header-subheading {
-    color: var(--lisan-ink2);
-    font-size: 1rem;
-}
-
 /* ---------- Brand mark ---------- */
 
 .lisan-brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.7rem;
     height: 100%;
 }
 
-.lisan-brand-mark {
-    width: 2rem;
-    height: 2rem;
-    flex-shrink: 0;
+.lisan-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    white-space: nowrap;
 }
 
 .lisan-brand-name {
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
     font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--primary-900);
-    white-space: nowrap;
+    color: var(--lisan-ink);
+}
+
+.lisan-brand-portal {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #82631b;
 }
 
 /* ---------- Topbar ---------- */
@@ -96,11 +101,60 @@
     pointer-events: none;
 }
 
-/* ---------- Sidebar: deep teal, light text, gold active marker ---------- */
+/* With the sidebar open, the corner above it takes its colour, so the brand reads as the top of the sidebar. */
+@media (min-width: 1024px) {
+    .fi-body:has(.fi-sidebar.fi-sidebar-open) .fi-topbar::before {
+        background: linear-gradient(to right, var(--lisan-accent) var(--sidebar-width), rgb(255 255 255 / 0.92) var(--sidebar-width));
+    }
+
+    html[dir='rtl'] .fi-body:has(.fi-sidebar.fi-sidebar-open) .fi-topbar::before {
+        background: linear-gradient(to left, var(--lisan-accent) var(--sidebar-width), rgb(255 255 255 / 0.92) var(--sidebar-width));
+    }
+
+    .fi-body:has(.fi-sidebar.fi-sidebar-open) .fi-topbar-start {
+        box-sizing: border-box;
+        width: calc(var(--sidebar-width) - 1rem);
+        margin-inline-end: 1rem;
+    }
+
+    .fi-body:has(.fi-sidebar.fi-sidebar-open) .fi-topbar-start .lisan-brand-name {
+        color: #fff;
+    }
+
+    .fi-body:has(.fi-sidebar.fi-sidebar-open) .fi-topbar-start .lisan-brand-portal {
+        color: #e4cd94;
+    }
+
+    .fi-body:has(.fi-sidebar.fi-sidebar-open) .fi-topbar-start .logo-star {
+        color: #fff;
+    }
+
+    .fi-body:has(.fi-sidebar.fi-sidebar-open) .fi-topbar-start .logo-star b {
+        color: var(--lisan-accent);
+    }
+
+    .fi-body:has(.fi-sidebar.fi-sidebar-open) .fi-topbar-start .fi-icon-btn {
+        color: rgb(255 255 255 / 0.75);
+    }
+}
+
+/* ---------- Sidebar: the panel accent, light text, gold active marker, the medallion rising from the bottom ---------- */
 
 .fi-sidebar,
 .fi-sidebar.fi-sidebar-open {
-    background: var(--lisan-sidebar-bg);
+    background:
+        linear-gradient(color-mix(in srgb, var(--lisan-accent) 68%, transparent), color-mix(in srgb, var(--lisan-accent) 68%, transparent)),
+        url('/art/medallion.svg') no-repeat center bottom -13rem / 24rem,
+        linear-gradient(color-mix(in srgb, var(--lisan-accent) 90%, transparent), color-mix(in srgb, var(--lisan-accent) 90%, transparent)),
+        url('/art/lattice.svg') 0 0 / 72px,
+        var(--lisan-accent);
+}
+
+.fi-sidebar .fi-badge {
+    background: var(--lisan-gold);
+    box-shadow: none;
+    color: var(--lisan-ink);
+    font-weight: 600;
 }
 
 .fi-sidebar-nav {
@@ -108,11 +162,9 @@
 }
 
 .fi-sidebar .fi-sidebar-group-label {
-    color: color-mix(in srgb, var(--lisan-gold) 80%, #fff);
-    font-size: 0.6875rem;
+    color: #e4cd94;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
 }
 
 .fi-sidebar .fi-sidebar-group-btn .fi-icon,
@@ -127,12 +179,12 @@
 .fi-sidebar .fi-sidebar-item-btn > .fi-icon,
 .fi-sidebar .fi-sidebar-group-dropdown-trigger-btn .fi-icon,
 .fi-sidebar .fi-sidebar-database-notifications-btn > .fi-icon {
-    color: rgb(255 255 255 / 0.6);
+    color: rgb(255 255 255 / 0.75);
 }
 
 .fi-sidebar .fi-sidebar-item-label,
 .fi-sidebar .fi-sidebar-database-notifications-btn-label {
-    color: rgb(255 255 255 / 0.82);
+    color: rgb(255 255 255 / 0.92);
 }
 
 .fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
@@ -143,7 +195,7 @@
 }
 
 .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    background: rgb(255 255 255 / 0.11);
+    background: rgb(255 255 255 / 0.15);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 
@@ -379,7 +431,7 @@ html[lang='ar'] .fi-ta-header-cell .fi-ta-header-cell-sort-btn {
 /* ---------- Buttons: gold action colour with dark ink text ---------- */
 
 .fi-btn {
-    border-radius: 0.625rem;
+    border-radius: 999px;
 }
 
 .fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]) {
@@ -478,147 +530,956 @@ html[dir='rtl'] .lisan-progress-bar > span {
     color: var(--lisan-ink2);
 }
 
-/* ---------- Sign-in: teal brand panel with a mihrab arch, white card on ivory ---------- */
+/* ---------- Logo mark: the eight-point star from <x-logo-star> (same rules as resources/css/app.css) ---------- */
+
+.logo-star {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    container-type: size;
+    color: var(--lisan-accent);
+}
+
+.logo-star svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+}
+
+.logo-star b {
+    position: relative;
+    margin-top: -2cqmin;
+    color: #fff;
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    font-size: 50cqmin;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.logo-star--light {
+    color: #fff;
+}
+
+.logo-star--light b {
+    color: var(--lisan-accent);
+}
+
+/* ---------- Page band: every page header sits on the panel's accent, with the star lattice and the gold medallion ---------- */
+
+/*
+ * The art is drawn with background layers on the header itself, not with positioned pseudo-elements: the header then needs
+ * no stacking context or overflow clipping, so the action dropdowns inside it are never cut off or covered.
+ */
+.fi-page-header-main-ctn {
+    padding-top: 0;
+}
+
+.fi-header {
+    --band: var(--lisan-accent);
+    margin-inline: -1rem;
+    padding: 1.75rem 1rem;
+    color: #fff;
+    background:
+        url('/art/medallion.svg') no-repeat right -5rem top -9rem / 26rem,
+        linear-gradient(color-mix(in srgb, var(--band) 82%, transparent), color-mix(in srgb, var(--band) 82%, transparent)),
+        url('/art/lattice.svg') 0 0 / 72px,
+        var(--band);
+}
+
+html[dir='rtl'] .fi-header {
+    background-position: left -5rem top -9rem, 0 0, 0 0, 0 0;
+}
+
+@media (min-width: 768px) {
+    .fi-header {
+        margin-inline: -1.5rem;
+        padding-inline: 1.5rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .fi-header {
+        margin-inline: -2rem;
+        padding-inline: 2rem;
+    }
+}
+
+/* The medallion would run behind the heading or the buttons on narrow screens and on pages with actions. */
+.fi-header:has(.fi-header-actions-ctn) {
+    background-size: 0, auto, 72px, auto;
+}
+
+@media (max-width: 1023px) {
+    .fi-header {
+        background-size: 0, auto, 72px, auto;
+    }
+}
+
+.fi-header-heading {
+    color: inherit;
+    font-size: 1.875rem;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+html[lang='ar'] .fi-header-heading,
+html[lang='ur'] .fi-header-heading {
+    line-height: 1.45;
+    letter-spacing: 0;
+}
+
+.fi-header-subheading {
+    color: rgb(255 255 255 / 0.9);
+    font-size: 1rem;
+}
+
+.lisan-hl {
+    color: #e4cd94;
+}
+
+.fi-header .fi-breadcrumbs-item-label,
+.fi-header .fi-breadcrumbs-item-separator {
+    color: #e4cd94;
+}
+
+.fi-header a.fi-breadcrumbs-item-label:hover {
+    color: #fff;
+}
+
+.lisan-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+    color: #e4cd94;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+html[lang='ar'] .lisan-eyebrow,
+html[lang='ur'] .lisan-eyebrow {
+    letter-spacing: 0;
+}
+
+.lisan-eyebrow::after,
+.lisan-eyebrow--both::before {
+    content: '';
+    width: 1.5rem;
+    height: 1px;
+    background: var(--lisan-gold);
+}
+
+/* Dashboards and lists: the first card rises over the bottom edge of the band. */
+.lisan-dashboard .fi-header,
+.fi-resource-list-records-page .fi-header {
+    padding-bottom: 5.25rem;
+}
+
+.lisan-dashboard .fi-page-main,
+.fi-resource-list-records-page .fi-page-main {
+    margin-top: -5.25rem;
+}
+
+.lisan-band--split {
+    gap: 1.75rem;
+}
+
+/* The scholar portal is the Quran mood: ivory and calm, with the light lattice and ink text. */
+.fi-panel-scholar .fi-header {
+    --band: #fbf8ef;
+    color: var(--lisan-ink);
+    border-bottom: 1px solid var(--lisan-line);
+    background:
+        linear-gradient(rgb(251 248 239 / 0.86), rgb(251 248 239 / 0.86)),
+        url('/art/lattice-light.svg') 0 0 / 72px,
+        var(--band);
+}
+
+.fi-panel-scholar .fi-header-subheading {
+    color: var(--lisan-ink2);
+}
+
+.fi-panel-scholar :is(.lisan-hl, .lisan-eyebrow),
+.fi-panel-scholar .fi-header :is(.fi-breadcrumbs-item-label, .fi-breadcrumbs-item-separator) {
+    color: #82631b;
+}
+
+.fi-header.lisan-band--centred {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    padding-block: 2.25rem 2rem;
+    text-align: center;
+}
+
+/* ---------- KPI strip: one white bar that overlaps the band ---------- */
+
+.fi-wi-stats-overview .fi-grid {
+    gap: 0;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: var(--lisan-card);
+    box-shadow: var(--lisan-shadow);
+}
+
+.fi-wi-stats-overview .fi-wi-stats-overview-stat {
+    padding: 1.1rem 1rem;
+    border-radius: 0;
+    /* A line before each cell and each row; the outer ones are clipped by the strip. */
+    box-shadow: -1px 0 0 var(--lisan-line), 0 -1px 0 var(--lisan-line);
+}
+
+html[dir='rtl'] .fi-wi-stats-overview .fi-wi-stats-overview-stat {
+    box-shadow: 1px 0 0 var(--lisan-line), 0 -1px 0 var(--lisan-line);
+}
+
+.fi-wi-stats-overview .fi-wi-stats-overview-stat:has(.fi-wi-stats-overview-stat-chart) {
+    padding-bottom: 2.4rem;
+}
+
+.fi-wi-stats-overview a.fi-wi-stats-overview-stat:hover {
+    transform: none;
+    background: color-mix(in srgb, var(--lisan-paper) 45%, #fff);
+}
+
+.fi-wi-stats-overview .fi-wi-stats-overview-stat-label-ctn > .fi-icon {
+    display: none;
+}
+
+.fi-wi-stats-overview .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-value {
+    font-size: 1.35rem;
+    line-height: 1.9rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+.fi-wi-stats-overview .fi-wi-stats-overview-stat-chart {
+    border-radius: 0;
+}
+
+/* ---------- App chips, course covers and the two app cards ---------- */
+
+.lisan-app,
+.lisan-app-cell .fi-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.lisan-app--pro,
+.lisan-app-cell--pro .fi-badge {
+    border-radius: 5px;
+    background: var(--lisan-pro);
+    box-shadow: none;
+    color: #fff;
+}
+
+.lisan-app--quran,
+.lisan-app-cell--quran .fi-badge {
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--lisan-live);
+    color: var(--lisan-live);
+}
+
+.lisan-cover {
+    display: grid;
+    width: 3rem;
+    height: 3.4rem;
+    margin: 0.6rem 0 0.6rem 0.75rem;
+    place-items: center;
+    border-radius: 0.6rem;
+    background: var(--lisan-pro);
+    box-shadow: inset 0 0 0 1px var(--lisan-gold);
+}
+
+html[dir='rtl'] .lisan-cover {
+    margin: 0.6rem 0.75rem 0.6rem 0;
+}
+
+.lisan-cover--quran {
+    border-radius: 1.5rem 1.5rem 0.6rem 0.6rem;
+    background: var(--lisan-live);
+}
+
+.lisan-cover-mark {
+    width: 1.9rem;
+    height: 1.9rem;
+}
+
+.lisan-cover--pro .logo-star b {
+    color: var(--lisan-pro);
+}
+
+.lisan-cover--quran .logo-star b {
+    color: var(--lisan-live);
+}
+
+.lisan-app-cards {
+    display: grid;
+    gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+    .lisan-app-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.lisan-app-card {
+    --app: var(--lisan-pro);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.4rem;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    color: #fff;
+    background:
+        linear-gradient(color-mix(in srgb, var(--app) 80%, transparent), color-mix(in srgb, var(--app) 80%, transparent)),
+        url('/art/lattice.svg') 0 0 / 72px,
+        var(--app);
+}
+
+.lisan-app-card--quran {
+    --app: var(--lisan-live);
+    border-radius: 1.75rem;
+}
+
+.lisan-app-card:focus-visible {
+    outline: 3px solid var(--lisan-gold);
+    outline-offset: 2px;
+}
+
+.lisan-app-card-cover {
+    display: grid;
+    flex: none;
+    width: 6.5rem;
+    height: 8rem;
+    place-items: center;
+    border-radius: 1rem;
+    background: #fff;
+}
+
+.lisan-app-card--quran .lisan-app-card-cover {
+    border-radius: 3.25rem 3.25rem 1rem 1rem;
+}
+
+.lisan-app-card-mark {
+    width: 4rem;
+    height: 4rem;
+    color: var(--app);
+}
+
+.lisan-app-card-body {
+    display: flex;
+    flex: 1 1 14rem;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.lisan-app-card-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+}
+
+.lisan-app-card-ar {
+    color: #e4cd94;
+    font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
+    font-size: 1.0625rem;
+}
+
+.lisan-app-card-tagline {
+    font-size: 0.875rem;
+    color: rgb(255 255 255 / 0.92);
+}
+
+.lisan-app-card-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.25rem;
+    margin-top: 0.9rem;
+    font-size: 0.8125rem;
+}
+
+.lisan-app-card-figures strong {
+    display: block;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+}
+
+/* ---------- Tabs above lists: pills ---------- */
+
+.fi-tabs:not(.fi-contained) {
+    margin-inline: 0;
+    width: fit-content;
+    padding: 0.3rem;
+    border-radius: 999px;
+    box-shadow: var(--lisan-shadow);
+}
+
+.fi-tabs:not(.fi-contained) .fi-tabs-item {
+    padding-inline: 1.1rem;
+    border-radius: 999px;
+}
+
+.fi-tabs:not(.fi-contained) .fi-tabs-item.fi-active {
+    background: var(--lisan-accent);
+}
+
+.fi-tabs:not(.fi-contained) .fi-tabs-item.fi-active .fi-tabs-item-label {
+    color: #fff;
+}
+
+/* ---------- Tutor: next class, teaching week, waiting list ---------- */
+
+.lisan-next-class {
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.35rem 1.5rem;
+    border-radius: 1rem;
+    background: #fff;
+    color: var(--lisan-ink);
+}
+
+@media (min-width: 640px) {
+    .lisan-next-class {
+        width: 25rem;
+    }
+}
+
+.lisan-next-class-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.lisan-next-class-when {
+    color: #82631b;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.lisan-next-class-title {
+    font-size: 1.1875rem;
+    line-height: 1.4;
+    font-weight: 600;
+}
+
+.lisan-next-class-meta {
+    color: var(--lisan-ink2);
+    font-size: 0.875rem;
+}
+
+.lisan-next-class-actions .fi-btn {
+    width: 100%;
+    min-height: 2.75rem;
+}
+
+.lisan-week {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.25rem, 1fr));
+    gap: 0.6rem;
+}
+
+.lisan-week-day {
+    display: flex;
+    min-width: 0;
+    min-height: 9.5rem;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.8rem 0.6rem;
+    border-radius: 1rem;
+    background: var(--lisan-paper);
+}
+
+.lisan-week-day.is-today {
+    background: var(--primary-100);
+    box-shadow: inset 0 0 0 2px var(--primary-600);
+}
+
+.lisan-week-date {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.lisan-week-class {
+    display: block;
+    padding: 0.5rem 0.7rem;
+    overflow-wrap: anywhere;
+    border-radius: 6px;
+    background: var(--lisan-pro);
+    color: #fff;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+}
+
+.lisan-week-class--quran {
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--lisan-live);
+    color: var(--lisan-live);
+}
+
+.lisan-week-class strong,
+.lisan-week-class small {
+    display: block;
+}
+
+.lisan-week-class small {
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+}
+
+/* The tall cohort list spans two rows, so the activity chart sits under the to-do list and leaves no gap. */
+@media (min-width: 80rem) {
+    .lisan-cohort-progress {
+        grid-row: span 2;
+    }
+}
+
+.lisan-week-empty {
+    color: var(--lisan-ink2);
+    font-size: 0.8125rem;
+}
+
+.lisan-todo > li {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding-block: 0.8rem;
+    border-top: 1px solid var(--lisan-line);
+}
+
+.lisan-todo > li:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.lisan-todo-icon {
+    display: grid;
+    flex: none;
+    width: 2.6rem;
+    height: 2.6rem;
+    place-items: center;
+    border-radius: 0.75rem;
+    background: var(--primary-100);
+    color: var(--primary-600);
+}
+
+.lisan-todo-label {
+    flex: 1;
+    min-width: 0;
+}
+
+.lisan-progress-item--quran .lisan-progress-bar > span {
+    background: var(--lisan-live);
+}
+
+.lisan-progress-item--quran .lisan-progress-value {
+    color: var(--lisan-live);
+}
+
+/* ---------- Brand seal (scholar) ---------- */
+
+.lisan-seal {
+    display: grid;
+    width: 19rem;
+    max-width: 100%;
+    aspect-ratio: 1;
+    place-items: center;
+    background: url('/art/medallion-light.svg') center / contain no-repeat;
+    container-type: inline-size;
+}
+
+.lisan-seal--dark {
+    width: min(26rem, 100%);
+    background-image: url('/art/medallion.svg');
+}
+
+.lisan-seal-disc {
+    display: flex;
+    box-sizing: border-box;
+    width: 58.4%;
+    aspect-ratio: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2cqw;
+    padding: 6cqw;
+    border-radius: 50%;
+    background: var(--lisan-live);
+    box-shadow: inset 0 0 0 2px #d4b05c, inset 0 0 0 1.6cqw var(--lisan-live), inset 0 0 0 calc(1.6cqw + 1px) var(--lisan-gold);
+    color: #fff;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.lisan-seal-count {
+    font-size: 3.25rem;
+    line-height: 1;
+    font-weight: 600;
+}
+
+.lisan-seal-mark {
+    width: 4rem;
+    height: 4rem;
+}
+
+.lisan-seal-name {
+    font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
+    font-size: 1.6rem;
+    line-height: 1.4;
+    font-weight: 600;
+}
+
+.lisan-scholar-stats {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.lisan-scholar-row {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+}
+
+.lisan-scholar-card {
+    flex: 0 1 16rem;
+    padding: 1.35rem 1.5rem;
+    border-radius: 1.75rem;
+    background: #fff;
+    box-shadow: var(--lisan-shadow);
+    color: var(--lisan-ink2);
+    font-size: 0.8125rem;
+}
+
+.lisan-scholar-card strong {
+    display: block;
+    color: var(--lisan-live);
+    font-size: 2rem;
+    line-height: 1.2;
+    font-weight: 600;
+}
+
+.lisan-scholar-label {
+    display: block;
+    color: var(--lisan-ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.lisan-scholar-month {
+    color: var(--lisan-ink2);
+    font-size: 0.875rem;
+}
+
+/* ---------- Sign-in: the panel's own picture beside a white card on ivory ---------- */
 
 .fi-simple-layout {
-    background:
-        radial-gradient(60rem 30rem at 100% 0%, color-mix(in srgb, var(--lisan-gold-t) 70%, transparent), transparent 70%),
-        var(--lisan-paper);
+    background: url('/art/medallion-light.svg') no-repeat right -14rem top -14rem / 28rem, var(--lisan-paper);
+}
+
+html[dir='rtl'] .fi-simple-layout {
+    background-position: left -14rem top -14rem, 0 0;
 }
 
 .fi-simple-main {
-    border-radius: 1.25rem;
+    border-radius: 1.75rem;
     box-shadow: var(--lisan-shadow);
-    border-top: 3px solid var(--lisan-gold);
 }
 
 .fi-simple-header-heading {
     color: var(--lisan-ink);
+    font-size: 1.875rem;
+    font-weight: 600;
+}
+
+/* On the card the brand shows only which portal this is; the mark and the name are on the picture beside it. */
+.fi-simple-header .lisan-brand-mark,
+.fi-simple-header .lisan-brand-name {
+    display: none;
+}
+
+.fi-simple-header .fi-logo {
+    height: auto !important;
+    margin-bottom: 0.5rem;
+}
+
+.fi-simple-header .lisan-brand-portal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #82631b;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+html[lang='ar'] .fi-simple-header .lisan-brand-portal,
+html[lang='ur'] .fi-simple-header .lisan-brand-portal {
+    letter-spacing: 0;
+}
+
+.fi-simple-header .lisan-brand-portal::before,
+.fi-simple-header .lisan-brand-portal::after {
+    content: '';
+    width: 1.5rem;
+    height: 1px;
+    background: var(--lisan-gold);
 }
 
 .lisan-auth-aside {
-    position: relative;
     display: flex;
+    box-sizing: border-box;
     width: 100%;
     flex-direction: column;
-    gap: 1.5rem;
-    overflow: hidden;
     padding: 1.25rem 1.5rem;
     color: #fff;
     background:
-        radial-gradient(70% 55% at 15% 0%, color-mix(in srgb, var(--primary-600) 55%, transparent), transparent 70%),
-        var(--lisan-sidebar-bg);
+        linear-gradient(color-mix(in srgb, var(--lisan-accent) 85%, transparent), color-mix(in srgb, var(--lisan-accent) 85%, transparent)),
+        url('/art/lattice.svg') 0 0 / 72px,
+        var(--lisan-accent);
 }
 
-.lisan-auth-aside-brand {
+.lisan-auth-brand {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
-    font-size: 1.25rem;
+    gap: 0.75rem;
+    font-size: 1.3125rem;
     font-weight: 700;
-    letter-spacing: -0.01em;
 }
 
-.lisan-auth-aside-mark {
-    width: 2.25rem;
-    height: 2.25rem;
+.lisan-auth-mark {
+    width: 2.75rem;
+    height: 2.75rem;
 }
 
-.lisan-auth-arch,
-.lisan-auth-arches {
+.lisan-auth-body {
     display: none;
 }
 
 @media (min-width: 1024px) {
     .fi-simple-layout:has(> .lisan-auth-aside) {
-        padding-inline-start: 42%;
+        padding-inline-start: 50%;
     }
 
     .lisan-auth-aside {
         position: fixed;
         inset-block: 0;
         inset-inline-start: 0;
-        width: 42%;
-        justify-content: flex-start;
-        padding: 2.5rem 3rem;
+        width: 50%;
+        overflow: hidden auto;
+        padding: 2.5rem 2.75rem;
     }
 
-    .lisan-auth-arch {
-        position: relative;
-        z-index: 1;
+    .lisan-auth-aside--tutor {
+        background:
+            url('/art/medallion.svg') no-repeat right -14rem bottom -15rem / 38rem,
+            linear-gradient(color-mix(in srgb, var(--lisan-accent) 82%, transparent), color-mix(in srgb, var(--lisan-accent) 82%, transparent)),
+            url('/art/lattice.svg') 0 0 / 72px,
+            var(--lisan-accent);
+    }
+
+    html[dir='rtl'] .lisan-auth-aside--tutor {
+        background-position: left -14rem bottom -15rem, 0 0, 0 0, 0 0;
+    }
+
+    .lisan-auth-body {
         display: flex;
+        width: 100%;
+        max-width: 36rem;
         flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 1rem;
-        align-self: center;
+        gap: 0.75rem;
         margin-block: auto;
-        width: min(100%, 22rem);
-        aspect-ratio: 3 / 4;
-        padding: 5.5rem 2.25rem 2.5rem;
-        text-align: center;
-        /* Mihrab arch: round top, square-ish base (same shape as the site's .arch). */
-        border-radius: 999px 999px 28px 28px;
-        background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lisan-gold) 60%, transparent);
+        padding-block: 1.5rem;
     }
 
-    .lisan-auth-arch::before {
-        content: '';
-        position: absolute;
-        inset: 12px;
-        border-radius: 999px 999px 20px 20px;
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lisan-gold) 28%, transparent);
-        pointer-events: none;
+    .lisan-auth-aside--scholar .lisan-auth-brand {
+        display: none;
     }
 
-    .lisan-auth-ornament {
-        display: inline-flex;
+    .lisan-auth-aside--scholar .lisan-auth-body {
         align-items: center;
-        gap: 10px;
-        color: var(--lisan-gold);
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
+        margin-inline: auto;
+        text-align: center;
     }
 
-    html[lang='ar'] .lisan-auth-ornament {
-        font-size: 0.875rem;
+    .lisan-auth-title {
+        font-size: 2.25rem;
+        line-height: 1.2;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+    }
+
+    html[lang='ar'] .lisan-auth-title,
+    html[lang='ur'] .lisan-auth-title {
+        line-height: 1.5;
         letter-spacing: 0;
     }
 
-    .lisan-auth-ornament::before,
-    .lisan-auth-ornament::after {
-        content: '';
-        width: 24px;
-        height: 1px;
-        background: color-mix(in srgb, var(--lisan-gold) 70%, transparent);
-    }
-
-    .lisan-auth-arch-title {
-        font-size: 1.75rem;
-        line-height: 1.2;
-        font-weight: 700;
-        letter-spacing: -0.015em;
-    }
-
-    .lisan-auth-arch-text {
-        font-size: 0.9375rem;
-        line-height: 1.6;
-        color: rgb(255 255 255 / 0.75);
-    }
-
-    .lisan-auth-arches {
-        position: absolute;
-        inset-inline: 0;
-        bottom: 0;
+    .lisan-auth-aside--tutor .lisan-auth-title .lisan-hl {
         display: block;
-        width: 100%;
-        height: auto;
-        stroke: color-mix(in srgb, var(--lisan-gold) 22%, transparent);
-        stroke-width: 1.2;
-        pointer-events: none;
+    }
+
+    .lisan-auth-aside .lisan-hl {
+        color: #e4cd94;
+    }
+
+    .lisan-auth-text {
+        font-size: 1rem;
+        color: rgb(255 255 255 / 0.92);
+    }
+
+    .lisan-auth-phrase {
+        display: flex;
+        max-width: 26rem;
+        flex-direction: column;
+        gap: 0.35rem;
+        margin-top: 1.25rem;
+        padding: 1.5rem 1.6rem;
+        border-radius: 1rem;
+        background: #fff;
+        color: var(--lisan-ink);
+    }
+
+    .lisan-auth-phrase-label {
+        color: #82631b;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .lisan-auth-phrase-ar {
+        font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
+        font-size: 1.8rem;
+        line-height: 1.5;
+        font-weight: 600;
+    }
+
+    .lisan-auth-phrase-text {
+        color: var(--lisan-ink2);
+    }
+
+    .lisan-arches {
+        display: flex;
+        gap: 1.25rem;
+        margin-top: 1rem;
+    }
+
+    .lisan-arch {
+        --app: var(--lisan-pro);
+        position: relative;
+        display: flex;
+        box-sizing: border-box;
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 16.5rem;
+        min-height: 22rem;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 5rem 1.4rem 2rem;
+        text-align: center;
+        border-radius: 8.25rem 8.25rem 1.5rem 1.5rem;
+        background:
+            linear-gradient(color-mix(in srgb, var(--app) 80%, transparent), color-mix(in srgb, var(--app) 80%, transparent)),
+            url('/art/lattice.svg') 0 0 / 72px,
+            var(--app);
+        box-shadow: inset 0 0 0 1.5px var(--lisan-gold);
+    }
+
+    .lisan-arch--quran {
+        --app: var(--lisan-live);
+    }
+
+    .lisan-arch::before {
+        content: '';
+        position: absolute;
+        inset: 11px;
+        border-radius: 7.5rem 7.5rem 1rem 1rem;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lisan-gold) 60%, transparent);
+    }
+
+    .lisan-arch-mark {
+        width: 4.75rem;
+        height: 4.75rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .lisan-arch-mark b {
+        color: var(--app);
+    }
+
+    .lisan-arch-ar {
+        color: #e4cd94;
+        font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
+        font-size: 1.4rem;
+        line-height: 1.5;
+        font-weight: 600;
+    }
+
+    .lisan-arch-name {
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+
+    .lisan-arch-text {
+        font-size: 0.875rem;
+        line-height: 1.45;
+        color: rgb(255 255 255 / 0.94);
+    }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 40rem) {
+    /* The avatar opens the account menu, where the name is shown in full. */
+    .lisan-user-name {
+        display: none;
+    }
+
+    .fi-wi-stats-overview .fi-section-content.fi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lisan-week-day {
+        min-height: 0;
+    }
+
+    .lisan-scholar-row .lisan-seal {
+        order: -1;
     }
 }
 

@@ -5,6 +5,7 @@ namespace App\Filament\Scholar\Resources\ReviewQueue;
 use App\Enums\ContentStatus;
 use App\Enums\Madhhab;
 use App\Filament\Scholar\Resources\ReviewQueue\Pages\ListReviewQueue;
+use App\Filament\Scholar\ScholarScope;
 use App\Filament\Support\AiDraftEntries;
 use App\Models\ContentApproval;
 use App\Models\ContentItem;
@@ -41,6 +42,13 @@ class ReviewQueueResource extends Resource
     public static function getPluralModelLabel(): string
     {
         return __('Review queue');
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $count = ScholarScope::waitingForMe()->count();
+
+        return $count > 0 ? (string) $count : null;
     }
 
     public static function canCreate(): bool
