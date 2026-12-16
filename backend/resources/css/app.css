@@ -359,7 +359,7 @@
      * Option F ornament ("medallion and dome arch", docs/brand/art/make_ornament.py; assets in public/art). Inside a
      * `relative overflow-hidden` panel (see <x-star-pattern />): a star-and-cross lattice with a soft gold glow, fading in towards
      * the inline end, and a glowing gold medallion cropped at that end. In boxes narrower than 460px the medallion is centred.
-     * --light: deep gold for tinted and ivory grounds. --rise: the medallion rises from the bottom edge (covers).
+     * --light: lattice only, for tinted and ivory grounds. --rise: the medallion rises from the bottom edge (covers).
      * --corners: no lattice, one medallion in each bottom corner (open ivory heroes). The medallion turns once every
      * three minutes unless the reader asks for reduced motion.
      */
@@ -430,12 +430,12 @@
         opacity: 0.22;
         filter: none;
     }
+    /* The gold medallion is only ever drawn on a dark ground: on ivory or white it turns muddy. Light grounds keep the lattice. */
     .star-pattern--light .art-medallion {
-        background-image: url('/art/medallion-light.svg');
-        opacity: 0.6;
+        display: none;
     }
-    .star-pattern--light.star-pattern--corners .art-medallion {
-        opacity: 0.4;
+    .star-pattern--light.star-pattern--corners .art-lattice {
+        display: block;
     }
     /*
      * Brand seal (<x-site.arch-art>, "A · Seal"): the medallion with a clean disc in its centre, framed by a double gold ring.
@@ -454,10 +454,11 @@
         inset: 0;
         z-index: -1;
         pointer-events: none;
-        background: url('/art/medallion-light.svg') center / contain no-repeat;
+        border-radius: 50%;
+        background: url('/art/medallion.svg') center / 95% no-repeat, var(--ink-surface);
     }
     .seal--dark .seal-art {
-        background-image: url('/art/medallion.svg');
+        background: url('/art/medallion.svg') center / contain no-repeat;
     }
     .seal-disc {
         --disc: var(--accent);
