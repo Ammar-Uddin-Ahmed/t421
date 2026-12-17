@@ -29,6 +29,32 @@
                 @else <span>{{ __('Waiting for the scholar board') }}</span>
                 @endif
             </p>
+            @php
+                $flagged = collect($s->itemVerdicts())->filter(fn ($v) => in_array($v['verdict'], ['fail', 'minor'], true));
+                $texts = collect($this->steps)->flatMap(fn ($st) => $st['items'])->pluck('text', 'key');
+                $problemLabels = \App\Models\QaidaItemReview::problemLabels();
+            @endphp
+            @if (! $s->published_at && $flagged->isNotEmpty())
+                <ul class="mt-1 ms-4 list-disc space-y-1 text-sm" data-testid="qaida-flagged-{{ $s->id }}">
+                    @foreach ($flagged as $key => $v)
+                        <li>
+                            <span lang="ar" dir="rtl" class="text-lg">{{ $texts[$key] ?? $key }}</span>
+                            <span class="{{ $v['verdict'] === 'fail' ? 'font-semibold text-danger-600' : 'text-warning-600' }}">
+                                {{ $v['verdict'] === 'fail' ? __('Failed: record again') : __('Minor: could be better') }}
+                            </span>
+                            @if ($v['problems'])
+                                · {{ collect($v['problems'])->map(fn ($p) => $problemLabels[$p] ?? $p)->implode(', ') }}
+                            @endif
+                            @foreach ($v['notes'] as $note)
+                                · <em>{{ $note }}</em>
+                            @endforeach
+                        </li>
+                    @endforeach
+                </ul>
+                @if ($flagged->contains(fn ($v) => $v['verdict'] === 'fail'))
+                    <p class="mt-1 text-sm">{{ __('Record the failed items again below, then send the set to the scholar board again.') }}</p>
+                @endif
+            @endif
         @endforeach
     </x-filament::section>
 

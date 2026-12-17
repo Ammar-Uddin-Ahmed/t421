@@ -127,6 +127,7 @@ class ContentSourceResource extends Resource
                     ->modalContent(fn (ContentSource $record) => view('filament.admin.qaida-submission', [
                         'steps' => Qaida::lessons(),
                         'clips' => collect($record->qaidaSubmission->clips)->map(fn (string $p): string => Storage::disk('local')->temporaryUrl($p, now()->addHours(2)))->all(),
+                        'verdicts' => $record->qaidaSubmission->itemVerdicts(),
                     ])),
                 Action::make('publishQaidaRecordings')
                     ->label(__('Publish to kids Qaida'))

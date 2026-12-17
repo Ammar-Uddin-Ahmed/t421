@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\QuranDataKind;
 use App\Models\AuditLog;
 use App\Models\ContentSource;
+use App\Models\QaidaItemReview;
 use App\Models\QaidaRecording;
 use App\Models\QaidaRecordingSubmission;
 use App\Models\QuranEdition;
@@ -242,6 +243,7 @@ class QaidaRecordingService
      */
     public function publish(QaidaRecordingSubmission $submission, ?User $actor = null, bool $dryRun = false): array
     {
+        $this->assertReviewed($submission);
         $disk = Storage::disk('local');
         $uploads = [];
         foreach ($submission->clips as $key => $path) {
@@ -305,6 +307,52 @@ class QaidaRecordingService
         }
 
         return $ext;
+    }
+
+    /**
+     * A verified scholar marks one item of a submitted set: pass, minor or fail, with the problems heard and a note for
+     * the reader. Marking again replaces the scholar's earlier mark.
+     *
+     * @param  list<string>  $problems
+     */
+    public function review(User $scholar, QaidaRecordingSubmission $submission, string $key, string $verdict, array $problems = [], ?string $note = null): QaidaItemReview
+    {
+        abort_unless($scholar->isScholar() && (bool) $scholar->scholarProfile?->isVerified(), 403);
+        if ($submission->published_at !== null) {
+            throw ValidationException::withMessages(['review' => __('This set is already published.')]);
+        }
+        if (! isset($submission->clips[$key]) || ! in_array($verdict, QaidaItemReview::VERDICTS, true)) {
+            throw ValidationException::withMessages(['review' => __('Unknown Qaida item or mark.')]);
+        }
+        $problems = $verdict === 'pass' ? [] : array_values(array_intersect(QaidaItemReview::PROBLEMS, $problems));
+        $note = $verdict === 'pass' ? null : (filled($note) ? mb_substr(trim($note), 0, 500) : null);
+
+        return QaidaItemReview::query()->updateOrCreate(
+            ['qaida_recording_submission_id' => $submission->id, 'item_key' => $key, 'scholar_id' => $scholar->id],
+            ['verdict' => $verdict, 'problems' => $problems, 'note' => $note],
+        );
+    }
+
+    /**
+     * Children hear a set only when a scholar has marked every item and none failed.
+     *
+     * @throws QuranImportRefused
+     */
+    private function assertReviewed(QaidaRecordingSubmission $submission): void
+    {
+        $verdicts = $submission->itemVerdicts();
+        $unmarked = array_keys(array_filter($verdicts, fn (array $v): bool => $v['verdict'] === null));
+        $failed = array_keys(array_filter($verdicts, fn (array $v): bool => $v['verdict'] === 'fail'));
+        $problems = [];
+        if ($unmarked !== []) {
+            $problems[] = __(':count items are not yet marked by a scholar.', ['count' => count($unmarked)]);
+        }
+        if ($failed !== []) {
+            $problems[] = __(':count items failed the scholar review and must be recorded again: :keys', ['count' => count($failed), 'keys' => implode(', ', array_slice($failed, 0, 10))]);
+        }
+        if ($problems !== []) {
+            throw new QuranImportRefused($problems);
+        }
     }
 
     private function assertTutor(User $user): void

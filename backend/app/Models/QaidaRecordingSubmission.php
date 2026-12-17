@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -32,5 +33,33 @@ class QaidaRecordingSubmission extends Model
     public function source(): BelongsTo
     {
         return $this->belongsTo(ContentSource::class, 'content_source_id');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(QaidaItemReview::class);
+    }
+
+    /**
+     * Each recorded item's standing with the board: unreviewed, or the worst mark any scholar gave it (fail over minor
+     * over pass), with every problem ticked and note written.
+     *
+     * @return array<string, array{verdict: ?string, problems: list<string>, notes: list<string>}>
+     */
+    public function itemVerdicts(): array
+    {
+        $rank = ['pass' => 0, 'minor' => 1, 'fail' => 2];
+        $reviews = $this->reviews()->get()->groupBy('item_key');
+        $out = [];
+        foreach (array_keys($this->clips) as $key) {
+            $marks = $reviews->get($key, collect());
+            $out[$key] = [
+                'verdict' => $marks->sortByDesc(fn (QaidaItemReview $r): int => $rank[$r->verdict] ?? 0)->first()?->verdict,
+                'problems' => $marks->flatMap(fn (QaidaItemReview $r): array => (array) $r->problems)->unique()->values()->all(),
+                'notes' => $marks->pluck('note')->filter()->values()->all(),
+            ];
+        }
+
+        return $out;
     }
 }

@@ -2,14 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
+use App\Filament\Scholar\Pages\QaidaReviews;
 use App\Filament\Tutor\Pages\QaidaRecordings;
 use App\Models\BoardResolution;
 use App\Models\ContentSource;
+use App\Models\QaidaItemReview;
 use App\Models\QaidaRecording;
 use App\Models\QaidaRecordingSubmission;
 use App\Models\User;
 use App\Services\QaidaRecordingService;
 use App\Services\QuranImportRefused;
+use Database\Factories\UserFactory;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -73,6 +77,7 @@ class QaidaRecordingTest extends TestCase
         $this->actingAs($child, 'sanctum')->getJson('/api/v1/kids/qaida')->assertJsonPath('data.audio_pending', true);
 
         $this->approve($submission->source);
+        $this->markAll($submission, 'pass');
         $service->publish($submission->fresh());
         $this->assertNotNull($submission->fresh()->published_at);
         $this->assertSame(4, DB::table('qaida_audio_files')->count());
@@ -80,6 +85,95 @@ class QaidaRecordingTest extends TestCase
         $res = $this->getJson('/api/v1/kids/qaida')->assertOk()->assertJsonPath('data.audio_pending', false);
         $this->assertStringContainsString('letters.01.webm', (string) $res->json('data.items.0.audio_url'));
         $this->assertStringContainsString('Test Tutor', (string) $res->json('data.audio_credit'));
+    }
+
+    private function scholar(): User
+    {
+        $user = User::factory()->create(['role' => UserRole::Scholar, 'app_authentication_secret' => UserFactory::TEST_MFA_SECRET]);
+        $user->scholarProfile()->create(['display_name' => 'Test Scholar', 'specialisations' => ['tajweed'], 'qualifications' => 'TEST'])
+            ->forceFill(['verification_status' => 'verified', 'verified_at' => now()])->save();
+
+        return $user->fresh();
+    }
+
+    private function markAll(QaidaRecordingSubmission $submission, string $verdict): User
+    {
+        $scholar = $this->scholar();
+        foreach (array_keys($submission->clips) as $key) {
+            app(QaidaRecordingService::class)->review($scholar, $submission, $key, $verdict);
+        }
+
+        return $scholar;
+    }
+
+    public function test_publishing_needs_every_item_marked_by_a_scholar_and_none_failed(): void
+    {
+        $tutor = User::factory()->tutor()->create();
+        $service = app(QaidaRecordingService::class);
+        $service->save($tutor, 'letters.01', $this->clip());
+        $service->save($tutor, 'letters.02', $this->clip());
+        $submission = $service->submit($tutor);
+        $this->approve($submission->source);
+
+        try {
+            $service->publish($submission->fresh());
+            $this->fail('Publishing an unmarked set must be refused.');
+        } catch (QuranImportRefused $e) {
+            $this->assertStringContainsString('not yet marked', implode(' ', $e->problems));
+        }
+
+        $scholar = $this->markAll($submission, 'pass');
+        $review = $service->review($scholar, $submission, 'letters.02', 'fail', ['makhraj', 'not-a-problem'], 'Sounds like د');
+        $this->assertSame(['makhraj'], $review->problems);
+        $verdicts = $submission->itemVerdicts();
+        $this->assertSame('fail', $verdicts['letters.02']['verdict']);
+        $this->assertSame(['Sounds like د'], $verdicts['letters.02']['notes']);
+
+        try {
+            $service->publish($submission->fresh());
+            $this->fail('Publishing a set with a failed item must be refused.');
+        } catch (QuranImportRefused $e) {
+            $this->assertStringContainsString('letters.02', implode(' ', $e->problems));
+        }
+
+        // A second scholar's pass does not hide the first scholar's fail; the reader sees it on the tutor page.
+        $service->review($this->scholar(), $submission, 'letters.02', 'pass');
+        $this->assertSame('fail', $submission->itemVerdicts()['letters.02']['verdict']);
+        Filament::setCurrentPanel('tutor');
+        $this->actingAs($tutor)->get('/tutor/qaida-recordings')->assertOk()
+            ->assertSee('qaida-flagged-'.$submission->id, false)->assertSee('Sounds like د');
+
+        $service->review($scholar, $submission, 'letters.02', 'minor', ['madd']);
+        $service->publish($submission->fresh());
+        $this->assertNotNull($submission->fresh()->published_at);
+    }
+
+    public function test_only_verified_scholars_mark_items(): void
+    {
+        $tutor = User::factory()->tutor()->create();
+        app(QaidaRecordingService::class)->save($tutor, 'letters.01', $this->clip());
+        $submission = app(QaidaRecordingService::class)->submit($tutor);
+
+        $this->expectException(HttpException::class);
+        app(QaidaRecordingService::class)->review($tutor, $submission, 'letters.01', 'pass');
+    }
+
+    public function test_the_scholar_page_plays_and_marks_items(): void
+    {
+        $tutor = User::factory()->tutor()->create();
+        app(QaidaRecordingService::class)->save($tutor, 'letters.01', $this->clip());
+        $submission = app(QaidaRecordingService::class)->submit($tutor);
+        $scholar = $this->scholar();
+
+        Filament::setCurrentPanel('scholar');
+        $this->actingAs($scholar)->get('/scholar/qaida-reviews?set='.$submission->id)->assertOk()
+            ->assertSee('mark-letters.01-fail', false);
+
+        Livewire::test(QaidaReviews::class)
+            ->call('open', $submission->id)
+            ->call('mark', 'letters.01', 'fail', ['vowel'], 'Fatha too long')
+            ->assertSee('1 of 2 marked by you');
+        $this->assertSame('fail', QaidaItemReview::query()->value('verdict'));
     }
 
     public function test_publishing_is_refused_before_the_board_approves(): void
