@@ -185,15 +185,15 @@ class QaidaRecordingTest extends TestCase
             $this->assertSame(0, QaidaRecording::query()->count());
         }
 
-        // 28 sounds, each 0.4 s, with 1 s pauses: one clip per letter, in order, and the forms filled from them.
+        // 28 items of three sounds each, with pauses between items: one clip per letter, in order, and the forms filled from them.
         $this->assertSame(28, app(QaidaRecordingService::class)->saveTake($tutor, 'letters', $this->tones($ffmpeg, 28)));
         $recordings = app(QaidaRecordingService::class)->recordings($tutor);
         $this->assertCount(56, $recordings);
         foreach (['letters.01', 'letters.28', 'forms.01', 'forms.28'] as $key) {
             $this->assertStringEndsWith('.mp3', $recordings[$key]->path);
             Storage::disk('local')->assertExists($recordings[$key]->path);
-            $this->assertGreaterThan(300, $recordings[$key]->duration_ms);
-            $this->assertLessThan(1000, $recordings[$key]->duration_ms);
+            $this->assertGreaterThan(1300, $recordings[$key]->duration_ms);
+            $this->assertLessThan(2600, $recordings[$key]->duration_ms);
         }
         $this->assertSame([], array_filter(Storage::disk('local')->allDirectories(), fn ($d) => str_contains($d, 'take-')));
 
@@ -227,12 +227,16 @@ class QaidaRecordingTest extends TestCase
         return $ffmpeg;
     }
 
-    /** A take of $count tones (0.4 s each) separated by 1 s pauses, as the browser records it. */
+    /**
+     * A take of $count items, each three short sounds (0.25 s, with 0.3 s gaps, like بَ بِ بُ), followed by a pause of
+     * about 1.65 s, as the browser records it.
+     */
     private function tones(string $ffmpeg, int $count): UploadedFile
     {
         $file = tempnam(sys_get_temp_dir(), 'qt').'.webm';
-        $expr = 'if(lt(mod(t-0.5\\,1.4)\\,0.4)*gt(t\\,0.5)\\,0.5*sin(2*PI*440*t)\\,0)';
-        exec(escapeshellarg($ffmpeg).' -hide_banner -loglevel error -y -f lavfi -i "aevalsrc='.$expr.':s=48000" -t '.(0.5 + $count * 1.4).' -c:a libopus '.escapeshellarg($file));
+        $m = 'mod(t-0.5\\,3)';
+        $on = "gt(t\\,0.5)*(lt({$m}\\,0.25)+between({$m}\\,0.55\\,0.8)+between({$m}\\,1.1\\,1.35))";
+        exec(escapeshellarg($ffmpeg).' -hide_banner -loglevel error -y -f lavfi -i "aevalsrc='.$on.'*0.5*sin(2*PI*440*t):s=48000" -t '.(0.5 + $count * 3).' -c:a libopus '.escapeshellarg($file));
 
         return new UploadedFile($file, 'take.webm', 'audio/webm', null, true);
     }

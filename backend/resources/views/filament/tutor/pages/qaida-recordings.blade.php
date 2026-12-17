@@ -8,7 +8,7 @@
     <x-filament::section>
         <div class="space-y-2 text-sm">
             <p>{{ __('Record each Qaida item in order, as you would teach it to a young child: clearly, at a calm pace, with correct makhraj. For an item with three sounds, say all three in one recording.') }}</p>
-            <p>{{ __('Fastest: press Record whole step and read the step\'s items in order, with a pause of about one second after each. The recording is cut at the pauses into one clip per item. You can also upload a recording of a step made on your phone. Letter forms use the Letters sounds, so they need no recording.') }}</p>
+            <p>{{ __('Fastest: press Record whole step and read the step\'s items in order: say each item\'s sounds together (بَ بِ بُ), then pause about two seconds. The recording is cut at the pauses into one clip per item. You can also upload a recording of a step made on your phone. Letter forms use the Letters sounds, so they need no recording.') }}</p>
             <p>{{ __('To fix one item, press Record, say the item, press Stop. Play it back and record again if needed. When you are happy, send the set to the scholar board. Children hear it only after the board approves it.') }}</p>
             <p class="font-semibold" data-testid="qaida-recorded-count">{{ __(':done of :total recorded', ['done' => count($clips), 'total' => $total]) }}</p>
         </div>
@@ -64,7 +64,7 @@
                                 // Follow the reader: after a sound and then about half a second of quiet, move to the next item.
                                 const loud = this.level > Math.max(6, this.peak * 0.25);
                                 if (loud) { this.speaking = true; this.quietSince = Date.now(); }
-                                else if (this.speaking && Date.now() - this.quietSince > 500) { this.speaking = false; this.at = Math.min(this.at + 1, this.items.length); }
+                                else if (this.speaking && Date.now() - this.quietSince > 1200) { this.speaking = false; this.at = Math.min(this.at + 1, this.items.length); }
                             }, 50);
                         },
                         async stop() {

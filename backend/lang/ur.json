@@ -1695,11 +1695,9 @@
     "Recording a whole step needs ffmpeg on the server. Record item by item instead.": "پورا مرحلہ ریکارڈ کرنے کے لیے سرور پر ffmpeg درکار ہے۔ اس کے بجائے ہر آئٹم الگ ریکارڈ کریں۔",
     "That Qaida step cannot be recorded in one take.": "قاعدے کا یہ مرحلہ ایک ساتھ ریکارڈ نہیں ہو سکتا۔",
     "The recording is empty or too long. Keep one step under ten minutes.": "ریکارڈنگ خالی ہے یا بہت لمبی ہے۔ ایک مرحلہ دس منٹ سے کم رکھیں۔",
-    "We heard :heard sounds, but this step has :count items. Record again with a clear pause (about one second) after each item, and nothing else in between.": "ہم نے :heard آوازیں سنیں، لیکن اس مرحلے میں :count آئٹم ہیں۔ ہر آئٹم کے بعد واضح وقفے (تقریباً ایک سیکنڈ) کے ساتھ دوبارہ ریکارڈ کریں، اور درمیان میں کچھ اور نہ بولیں۔",
     "The recording could not be cut. Try again.": "ریکارڈنگ کاٹی نہیں جا سکی۔ دوبارہ کوشش کریں۔",
     "Cut into :count recordings": "‏:count ریکارڈنگز میں کاٹ دیا گیا",
     "Play them below and record any single item again if it is not right.": "نیچے انہیں سنیں، اور جو آئٹم درست نہ ہو اسے دوبارہ ریکارڈ کریں۔",
-    "Fastest: press Record whole step and read the step's items in order, with a pause of about one second after each. The recording is cut at the pauses into one clip per item. You can also upload a recording of a step made on your phone. Letter forms use the Letters sounds, so they need no recording.": "سب سے تیز: «پورا مرحلہ ریکارڈ کریں» دبائیں اور مرحلے کے آئٹم ترتیب سے پڑھیں، ہر ایک کے بعد تقریباً ایک سیکنڈ کا وقفہ دیں۔ ریکارڈنگ وقفوں پر کاٹ کر ہر آئٹم کا الگ کلپ بنا دی جاتی ہے۔ آپ اپنے فون پر ریکارڈ کیا ہوا مرحلہ بھی اپ لوڈ کر سکتے ہیں۔ حروف کی شکلیں حروف کی آوازیں استعمال کرتی ہیں، اس لیے انہیں ریکارڈنگ کی ضرورت نہیں۔",
     "These use the Letters recordings: each letter sounds the same in every position.": "یہ حروف کی ریکارڈنگز استعمال کرتی ہیں: ہر حرف کی آواز ہر جگہ ایک جیسی ہے۔",
     "Record whole step": "پورا مرحلہ ریکارڈ کریں",
     "Stop and cut": "روکیں اور کاٹیں",
@@ -1709,5 +1707,7 @@
     "Cutting…": "کاٹا جا رہا ہے…",
     "Say now:": "اب بولیں:",
     "All read. Press Stop and cut.": "سب پڑھ لیا۔ «روکیں اور کاٹیں» دبائیں۔",
-    "The highlight follows your pauses; if it gets ahead or behind, just keep reading in order. Only the recording counts.": "نمایاں آئٹم آپ کے وقفوں کے ساتھ چلتا ہے؛ اگر آگے پیچھے ہو جائے تو بس ترتیب سے پڑھتے رہیں۔ صرف ریکارڈنگ اہم ہے۔"
+    "The highlight follows your pauses; if it gets ahead or behind, just keep reading in order. Only the recording counts.": "نمایاں آئٹم آپ کے وقفوں کے ساتھ چلتا ہے؛ اگر آگے پیچھے ہو جائے تو بس ترتیب سے پڑھتے رہیں۔ صرف ریکارڈنگ اہم ہے۔",
+    "We heard :heard sounds, but this step has :count items. Record again: say each item's sounds together, pause about two seconds after each item, and say nothing else in between.": "ہم نے :heard آوازیں سنیں، لیکن اس مرحلے میں :count آئٹم ہیں۔ دوبارہ ریکارڈ کریں: ایک آئٹم کی آوازیں ساتھ ساتھ بولیں، ہر آئٹم کے بعد تقریباً دو سیکنڈ رکیں، اور درمیان میں کچھ اور نہ بولیں۔",
+    "Fastest: press Record whole step and read the step's items in order: say each item's sounds together (بَ بِ بُ), then pause about two seconds. The recording is cut at the pauses into one clip per item. You can also upload a recording of a step made on your phone. Letter forms use the Letters sounds, so they need no recording.": "سب سے تیز: «پورا مرحلہ ریکارڈ کریں» دبائیں اور مرحلے کے آئٹم ترتیب سے پڑھیں: ایک آئٹم کی آوازیں ساتھ ساتھ بولیں (بَ بِ بُ)، پھر تقریباً دو سیکنڈ رکیں۔ ریکارڈنگ وقفوں پر کاٹ کر ہر آئٹم کا الگ کلپ بنا دی جاتی ہے۔ آپ اپنے فون پر ریکارڈ کیا ہوا مرحلہ بھی اپ لوڈ کر سکتے ہیں۔ حروف کی شکلیں حروف کی آوازیں استعمال کرتی ہیں، اس لیے انہیں ریکارڈنگ کی ضرورت نہیں۔"
 }

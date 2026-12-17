@@ -85,7 +85,7 @@ class QaidaRecordingService
             if (count($segments) !== count($items)) {
                 throw ValidationException::withMessages(['take' => count($segments) === 0
                     ? __('We heard nothing. Check that the right microphone is chosen and not muted (Windows sound settings, and the microphone icon in the address bar), then record again.')
-                    : __('We heard :heard sounds, but this step has :count items. Record again with a clear pause (about one second) after each item, and nothing else in between.', ['heard' => count($segments), 'count' => count($items)])]);
+                    : __('We heard :heard sounds, but this step has :count items. Record again: say each item\'s sounds together, pause about two seconds after each item, and say nothing else in between.', ['heard' => count($segments), 'count' => count($items)])]);
             }
 
             foreach ($items as $i => $item) {
@@ -107,7 +107,7 @@ class QaidaRecordingService
 
     /**
      * Speech between pauses: silence is anything 30 dB under the loudest sound (and never louder than -30 dB) lasting at
-     * least half a second. Each sound gets a little padding so no consonant is clipped; blips under 0.12 s are ignored.
+     * least 0.9 s, so the short gaps inside an item of several sounds (بَ بِ بُ) never split it. Each sound gets a little padding so no consonant is clipped; blips under 0.12 s are ignored.
      *
      * @return list<array{0: float, 1: float}> [start, end] in seconds
      */
@@ -119,7 +119,7 @@ class QaidaRecordingService
             return [];
         }
         $noise = min(-30.0, max((float) $m[1] - 30, -60.0));
-        $detect = Process::timeout(60)->run([$ffmpeg, '-hide_banner', '-i', $wav, '-af', "silencedetect=noise={$noise}dB:d=0.5", '-f', 'null', '-']);
+        $detect = Process::timeout(60)->run([$ffmpeg, '-hide_banner', '-i', $wav, '-af', "silencedetect=noise={$noise}dB:d=0.9", '-f', 'null', '-']);
         preg_match_all('/silence_(start|end): (-?[\d.]+)/', $detect->errorOutput(), $all, PREG_SET_ORDER);
 
         $segments = [];
