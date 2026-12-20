@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Services\Features;
 use App\Services\KidsHandoverService;
+use App\Services\KidsQaidaService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -56,7 +57,9 @@ class KeepChildInKidsMode
         }
 
         $route = $request->route();
-        if ($route === null || $request->routeIs(...self::ALLOWED) || ($route->getName() === null && $request->is('livewire*', 'up'))) {
+        // Child-only routing: "Log out" behind the Qaida player's grown-ups gate is one of its exits.
+        $childOnlyLogout = $request->routeIs('logout') && app(KidsQaidaService::class)->childOnly();
+        if ($route === null || $childOnlyLogout || $request->routeIs(...self::ALLOWED) || ($route->getName() === null && $request->is('livewire*', 'up'))) {
             return $next($request);
         }
 

@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureFeatureEnabled;
 use App\Http\Middleware\EnsureGuardianConsent;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\KeepChildInKidsMode;
+use App\Http\Middleware\KeepChildOnQaidaPlayer;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -28,6 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocale::class,
             EnsureGuardianConsent::class,
+            // Child-only routing first, so a child goes straight to the Qaida player (it does nothing while the flag is off).
+            KeepChildOnQaidaPlayer::class,
             KeepChildInKidsMode::class,
         ]);
         $middleware->api(append: [

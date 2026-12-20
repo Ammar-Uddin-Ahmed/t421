@@ -8,12 +8,12 @@ PostgreSQL starts on its own as a Windows service. One command per terminal:
 
 | What | Folder | Command |
 |---|---|---|
-| Both websites and the background worker | `backend` | `npm run sites` |
-| Lisan Pro app on your phone | `mobile` | `npm run phone:pro` |
-| Lisan Quran app on your phone | `mobile` | `npm run phone:quran` |
+| Both websites, the background worker and both phone apps | `backend` | `npm run sites` |
+| Only the Lisan Pro app on your phone | `mobile` | `npm run phone:pro` |
+| Only the Lisan Quran app on your phone | `mobile` | `npm run phone:quran` |
 
-- **`npm run sites`** applies any new database changes, clears cached settings, then runs Lisan Pro (port 8421), Lisan Quran (port 8422) and the background worker in one window. The worker writes AI tutor answers and AI drafts. Press Ctrl+C to stop all three, and run it again after pulling or changing code so the worker picks up the new code.
-- **Phone commands:** they forward the ports to the phone and start their own background worker.
+- **`npm run sites`** applies any new database changes, clears cached settings, then runs Lisan Pro (port 8421), Lisan Quran (port 8422), the background worker and the Metro servers for both apps (Pro 8081, Quran 8082) in one window. When a phone is connected, both apps open in Expo Go; without one, everything else still runs and the apps open once a phone connects. The worker writes AI tutor answers and AI drafts. Press Ctrl+C to stop everything, and run it again after pulling or changing code so the worker picks up the new code.
+- **Phone commands:** not needed while `npm run sites` is running, except to bring one app back to the front of the phone. They forward the ports to the phone and start their own background worker.
 - **Optional instant chat:** `php artisan reverb:start` in `backend` (otherwise chat refreshes every few seconds).
 - **Clean demo data:** run `php artisan migrate:fresh --seed` in `backend` to reset everything.
 - **After pulling new code:** run `npm run build` in `backend` so new website styling appears.

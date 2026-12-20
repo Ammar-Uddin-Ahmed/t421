@@ -34,6 +34,8 @@
         <env name="LISAN_FEATURE_TAJWEED_COLOURS" value="false" force="true"/>
         <env name="LISAN_FEATURE_HIFZ_TOOLS" value="false" force="true"/>
         <env name="LISAN_FEATURE_QAIDA" value="false" force="true"/>
+        <env name="LISAN_QAIDA_PLAYER_V2" value="false" force="true"/>
+        <env name="LISAN_QAIDA_CHILD_ONLY" value="false" force="true"/>
         <env name="LISAN_FEATURE_DUAS_ADHKAR" value="false" force="true"/>
         <env name="LISAN_FEATURE_VERSE_OF_THE_DAY" value="false" force="true"/>
         <env name="LISAN_SPEECH_DRIVER" value="fake" force="true"/>

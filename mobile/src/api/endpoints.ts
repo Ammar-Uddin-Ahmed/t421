@@ -33,6 +33,7 @@ import type {
   OfflineEventResult,
   KidsAyah,
   KidsQaida,
+  KidsQaidaSyncResult,
   ExpertSlot,
   ExpertBooking,
   ReligiousContent,
@@ -212,6 +213,8 @@ export const Api = {
   kidsAyah: (surah?: number, ayah?: number) => unwrap(get<Envelope<KidsAyah>>('kids/reader', surah && ayah ? { surah, ayah } : undefined)),
   kidsQaida: () => unwrap(get<Envelope<KidsQaida>>('kids/qaida')),
   kidsQaidaAnswer: (itemKey: string, correct: boolean) => unwrap(post<Envelope<{ saved: boolean }>>('kids/qaida/answer', { item_key: itemKey, correct })),
+  kidsQaidaSync: (body: { position: { lesson_id: string | null }; answers: { item_key: string; correct: boolean }[]; stars: number; sync_id: string | null }) =>
+    unwrap(post<Envelope<KidsQaidaSyncResult>>('kids/qaida/sync', body)),
   kidsQaidaMove: (step: number, item: number) => unwrap(put<Envelope<{ step: number; item: number; items_seen: number }>>('kids/qaida', { step, item })),
   kidsSavePosition: (surah: number, ayah: number) => unwrap(put<Envelope<{ surah: number; ayah: number; ayat_read: number }>>('kids/reader', { surah, ayah })),
   experts: () => unwrap(get<Envelope<Expert[]>>('experts')),

@@ -14,6 +14,7 @@ use App\Models\QuranAyah;
 use App\Models\ScholarProfile;
 use App\Models\User;
 use App\Services\Ai\ContentDrafter;
+use App\Services\Ai\StoryIllustrator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -79,6 +80,9 @@ class ContentReviewService
     public function submit(ContentItem $item, User $actor): ContentItem
     {
         $this->assertStatus($item, [ContentStatus::Draft, ContentStatus::ChangesRequested, ContentStatus::Withdrawn]);
+        if (StoryIllustrator::isDrawing($item)) {
+            throw ValidationException::withMessages(['pictures' => __('ai_drafts.pictures.wait')]);
+        }
         $this->assertSourceRules($item);
         $this->assertSchoolRules($item);
         $this->normaliseVerseReference($item->only(['area', 'source_locator']));

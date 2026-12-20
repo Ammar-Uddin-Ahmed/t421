@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Services\KidsHandoverService;
 use App\Services\KidsQaidaService;
 use App\Services\KidsService;
 use Illuminate\Http\JsonResponse;
@@ -43,7 +44,17 @@ class KidsController extends Controller
     {
         abort_unless($this->qaida->available(), 404);
 
-        return view('kids.qaida', ['session' => $this->qaida->session($request->user())]);
+        $session = $this->qaida->session($request->user());
+
+        // The new lesson player only when it is switched on for this deployment; otherwise the existing player.
+        return $this->qaida->playerV2()
+            ? view('kids.qaida-player', [
+                'session' => $session,
+                'approvedAudio' => (array) $session['player_audio'],
+                'childOnly' => $session['child_only'],
+                'handedOver' => app(KidsHandoverService::class)->isHandedOver($request->user()),
+            ])
+            : view('kids.qaida', ['session' => $session]);
     }
 
     /** The player saves the place after each item (called from the page, so it answers JSON). */
@@ -64,5 +75,15 @@ class KidsController extends Controller
         $this->qaida->answer($request->user(), $data['item_key'], (bool) $data['correct']);
 
         return response()->json(['data' => ['saved' => true]]);
+    }
+
+    /** The lesson player's catch-up after offline use: its furthest lesson, queued answers and stars. */
+    public function qaidaSync(Request $request): JsonResponse
+    {
+        abort_unless($this->qaida->available() && $this->qaida->playerV2(), 404);
+        $data = $request->validate(KidsQaidaService::SYNC_RULES);
+        $answers = array_map(fn (array $a): array => ['item_key' => $a['item_key'], 'correct' => (bool) $a['correct']], $data['answers'] ?? []);
+
+        return response()->json(['data' => $this->qaida->sync($request->user(), $data['position']['lesson_id'] ?? null, $answers, (int) ($data['stars'] ?? 0), $data['sync_id'] ?? null)]);
     }
 }

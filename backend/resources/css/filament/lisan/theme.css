@@ -1461,6 +1461,18 @@ html[lang='ur'] .fi-simple-header .lisan-brand-portal {
     }
 }
 
+/* ---------- Background work toast (App\Livewire\BackgroundWork) ---------- */
+/* Matched on the icon's colour too: the toast keeps its old status class when Livewire updates it in place. */
+.fi-no-notification.fi-status-loading .fi-no-notification-icon.fi-color-primary {
+    animation: spin 1.2s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 /* ---------- Phones ---------- */
 @media (max-width: 40rem) {
     /* The avatar opens the account menu, where the name is shown in full. */

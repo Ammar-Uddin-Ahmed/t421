@@ -8,6 +8,9 @@
       ],
       "@/assets/*": [
         "./assets/*"
+      ],
+      "@qaida/*": [
+        "../shared/qaida/*"
       ]
     }
   },
@@ -15,6 +18,10 @@
     "**/*.ts",
     "**/*.tsx",
     ".expo/types/**/*.ts",
-    "expo-env.d.ts"
+    "expo-env.d.ts",
+    "../shared/qaida/engine/**/*.ts"
+  ],
+  "exclude": [
+    "../shared/qaida/engine/**/*.test.ts"
   ]
 }

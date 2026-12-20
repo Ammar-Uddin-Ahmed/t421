@@ -30,6 +30,15 @@ return [
     'learning' => [
         // Later steps stay locked until the current one is done.
         'sequential_unlock' => (bool) env('LISAN_SEQUENTIAL_UNLOCK', true),
+        // The Qaida lesson player's lessons, shared with the mobile app: always shared/qaida/lessons.json, never a fallback.
+        // If the file is missing, the player and kids/qaida/sync fail loudly, and the deploy check (npm run build) stops first.
+        'qaida_lessons' => base_path('../shared/qaida/lessons.json'),
+        // The new Qaida lesson player (website and mobile). Set only here, not in the admin flags, so the deploy check
+        // can refuse to build when it is on and the audio of the enabled stages is not real and scholar-reviewed.
+        'qaida_player_v2' => (bool) env('LISAN_QAIDA_PLAYER_V2', false),
+        // Child-only routing: a child account sees only the Qaida lesson player (web and mobile), and the player's grown-ups
+        // gate is the only way out. Takes effect only while qaida_player_v2 is also on. Turning it off restores today's routing.
+        'qaida_child_only' => (bool) env('LISAN_QAIDA_CHILD_ONLY', false),
     ],
 
     /*
@@ -132,6 +141,8 @@ return [
             // Drafts are long (lesson, story, quiz in up to three languages): more tokens and a longer wait than a chat answer.
             // Keep timeout_seconds under the queue's retry_after (300).
             'drafting' => ['effort' => env('LISAN_AI_DRAFTING_EFFORT', 'high'), 'max_tokens' => 32000, 'timeout_seconds' => 240],
+            // One picture of a story scene, tried at most twice in a job: keep 2 x timeout_seconds under retry_after too.
+            'illustration' => ['effort' => env('LISAN_AI_ILLUSTRATION_EFFORT', 'medium'), 'max_tokens' => 20000, 'timeout_seconds' => 130],
         ],
         // Per-user limits on messages sent to the AI tutor.
         'rate_limit' => [

@@ -1,0 +1,11 @@
+{
+  "_defaults": {
+    "lengthScale": 1.15,
+    "noiseScale": 0,
+    "noiseWScale": 0
+  },
+  "ba_fatha.mp3": {
+    "silmaText": "بَتَرَ.",
+    "note": "Rejected as بَتَبَ.; the real word بَتَرَ was approved in the test page."
+  }
+}

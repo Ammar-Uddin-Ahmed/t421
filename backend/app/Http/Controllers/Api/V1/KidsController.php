@@ -61,4 +61,14 @@ class KidsController extends Controller
 
         return response()->json(['data' => ['saved' => true]]);
     }
+
+    /** The lesson player's catch-up after offline use: its furthest lesson, queued answers and stars. */
+    public function qaidaSync(Request $request): JsonResponse
+    {
+        abort_unless($this->qaida->available() && $this->qaida->playerV2(), 404);
+        $data = $request->validate(KidsQaidaService::SYNC_RULES);
+        $answers = array_map(fn (array $a): array => ['item_key' => $a['item_key'], 'correct' => (bool) $a['correct']], $data['answers'] ?? []);
+
+        return response()->json(['data' => $this->qaida->sync($request->user(), $data['position']['lesson_id'] ?? null, $answers, (int) ($data['stars'] ?? 0), $data['sync_id'] ?? null)]);
+    }
 }

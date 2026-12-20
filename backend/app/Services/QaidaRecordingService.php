@@ -234,6 +234,61 @@ class QaidaRecordingService
     }
 
     /**
+     * Propose a set made by a computer voice: one audio file per Qaida item in a folder, each named after its item key
+     * (letters.02.mp3). Letter forms take the Letters sounds. Scholars then mark every item, exactly as for a tutor's set.
+     *
+     * @param  array{attribution: string, licence: string}  $credit
+     */
+    public function submitGenerated(string $folder, string $voice, array $credit, ?User $actor = null): QaidaRecordingSubmission
+    {
+        $known = array_flip(Qaida::itemKeys());
+        $files = [];
+        foreach (glob(rtrim($folder, '/\\').'/*') ?: [] as $file) {
+            $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+            $key = pathinfo($file, PATHINFO_FILENAME);
+            if (isset($known[$key]) && in_array($ext, self::EXTENSIONS, true) && filesize($file) > 1000) {
+                $files[$key] = $file;
+            }
+        }
+        foreach ($files as $key => $file) {
+            $form = preg_replace('/^letters\./', self::FORMS.'.', $key);
+            if ($form !== $key && isset($known[$form]) && ! isset($files[$form])) {
+                $files[$form] = $file;
+            }
+        }
+        if ($files === []) {
+            throw ValidationException::withMessages(['folder' => __('No Qaida audio files found. Name each file after its item, for example letters.02.mp3.')]);
+        }
+
+        return DB::transaction(function () use ($files, $voice, $credit, $actor): QaidaRecordingSubmission {
+            $source = ContentSource::query()->create([
+                'kind' => QuranDataKind::QaidaAudio->value,
+                'name' => __('Qaida sounds by computer voice (:voice)', ['voice' => $voice]).' ('.now()->toDateString().')',
+                'author' => $voice,
+                'attribution' => $credit['attribution'],
+                'licence_name' => $credit['licence'],
+            ]);
+            $submission = QaidaRecordingSubmission::query()->create([
+                'tutor_id' => null, 'voice' => $voice, 'content_source_id' => $source->id, 'item_count' => count($files), 'clips' => [],
+            ]);
+            $disk = Storage::disk('local');
+            $clips = [];
+            foreach (Qaida::itemKeys() as $key) {
+                if (! isset($files[$key])) {
+                    continue;
+                }
+                $path = self::DIR."/submissions/{$submission->id}/{$key}.".strtolower(pathinfo($files[$key], PATHINFO_EXTENSION));
+                $disk->put($path, (string) file_get_contents($files[$key]));
+                $clips[$key] = $path;
+            }
+            $submission->forceFill(['clips' => $clips])->save();
+            AuditLog::record($actor, 'qaida_recordings.generated_submitted', $source, ['items' => count($clips), 'voice' => $voice]);
+
+            return $submission;
+        });
+    }
+
+    /**
      * Publish an approved submission to the kids Qaida player: the usual Qaida audio import, so the source must be
      * approved by board resolution with the licence confirmed in writing.
      *

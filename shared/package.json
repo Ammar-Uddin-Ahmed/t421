@@ -1,0 +1,22 @@
+{
+  "name": "@lisan/shared",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Qaida lessons, audio and lesson logic shared by the Quran website and the mobile app.",
+  "scripts": {
+    "placeholders": "node qaida/scripts/make-placeholders.cjs",
+    "checklist": "node qaida/scripts/make-checklist.cjs",
+    "validate": "node qaida/scripts/validate-audio.cjs",
+    "validate:release": "node qaida/scripts/validate-audio.cjs --release",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "check:deploy": "node qaida/scripts/check-deploy.cjs",
+    "audio:generate": "node qaida/tools/generate-audio/generate.cjs",
+    "audio:quick": "node qaida/tools/generate-audio/generate.cjs --quick",
+    "audio:review": "node qaida/tools/review/serve.cjs"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^3.2.7"
+  }
+}

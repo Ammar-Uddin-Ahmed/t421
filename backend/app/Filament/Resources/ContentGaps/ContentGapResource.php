@@ -18,6 +18,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
+use Livewire\Component as LivewireComponent;
 use UnitEnum;
 
 /**
@@ -102,8 +103,8 @@ class ContentGapResource extends Resource
                         'languages' => ['en'],
                     ])
                     ->schema(ContentItemResource::draftSchema())
-                    ->action(function (ContentGap $record, array $data): void {
-                        $requests = ContentItemResource::startDraft($data);
+                    ->action(function (ContentGap $record, array $data, LivewireComponent $livewire): void {
+                        $requests = ContentItemResource::startDraft($data, $livewire);
                         if ($requests !== null && $requests->isNotEmpty()) {
                             app(ContentGaps::class)->markDrafted($record, $requests->first(), auth()->user());
                         }

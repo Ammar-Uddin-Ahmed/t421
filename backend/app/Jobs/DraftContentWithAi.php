@@ -3,7 +3,9 @@
 namespace App\Jobs;
 
 use App\Models\ContentDraftRequest;
+use App\Models\User;
 use App\Services\Ai\ContentDrafter;
+use App\Services\Ai\StoryIllustrator;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -30,7 +32,13 @@ class DraftContentWithAi implements ShouldQueue
 
     public function handle(ContentDrafter $drafter): void
     {
-        $drafter->draft($this->request);
+        $item = $drafter->draft($this->request);
+
+        // A story gets its pictures straight away, so scholars review text and pictures together.
+        $illustrator = app(StoryIllustrator::class);
+        if ($item !== null && $illustrator->canDraw($item)) {
+            $illustrator->start($item, User::query()->findOrFail($item->created_by));
+        }
     }
 
     public function failed(?Throwable $exception): void

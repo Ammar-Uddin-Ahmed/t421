@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\KidQaidaCheck;
 use App\Models\KidQaidaPosition;
 use App\Models\User;
+use App\Services\KidsQaidaService;
 use App\Services\QuranDataImporter;
 use App\Services\QuranImportRefused;
 use App\Support\Qaida;
@@ -90,7 +91,7 @@ class KidsQaidaTest extends TestCase
     {
         $child = $this->child();
         $this->actingAs($child)->get('/kids')->assertOk()->assertSee('kids-qaida-tile', false);
-        $this->get('/kids/qaida')->assertOk()->assertSee('kids-qaida-start', false)->assertSee('kids-qaida-audio-pending', false);
+        $this->get('/kids/qaida')->assertOk()->assertSee('kids-qaida-start', false)->assertSee('kids-qaida-audio-pending', false)->assertDontSee('qaida-parent', false);
         $this->postJson('/kids/qaida', ['step' => 0, 'item' => 1])->assertOk()->assertJsonPath('data.item', 1);
         $this->assertSame(1, KidQaidaPosition::where('user_id', $child->id)->value('item'));
     }
@@ -118,6 +119,24 @@ class KidsQaidaTest extends TestCase
             ->assertJsonPath('data.items.2.audio_url', null)
             ->assertJsonPath('data.audio_pending', false)
             ->assertJsonPath('data.audio_credit', 'TEST teacher · TEST attribution for qaida_audio');
+    }
+
+    public function test_the_lesson_player_gets_approved_letter_recordings_by_its_own_file_names_and_nothing_else(): void
+    {
+        $this->assertSame([], app(KidsQaidaService::class)->playerAudio());
+
+        $source = $this->quranSource('qaida_audio');
+        $file = $this->manifest([
+            ['item_key' => 'letters.02', 'url' => 'https://audio.test/letters.02.mp3'],
+            ['item_key' => 'short_vowels.01', 'url' => 'https://audio.test/short_vowels.01.mp3'],
+        ]);
+        $this->artisan('quran:import-qaida-audio', ['source' => $source->id, 'file' => $file])->assertSuccessful();
+
+        $audio = app(KidsQaidaService::class)->playerAudio();
+        // letters.02 is ba; short_vowels clips hold three sounds in one, so the player keeps its own files for them.
+        $this->assertSame(['ba.mp3'], array_keys($audio));
+        $this->assertSame('https://audio.test/letters.02.mp3', $audio['ba.mp3']['url']);
+        $this->assertNotSame('', $audio['ba.mp3']['version']);
     }
 
     public function test_qaida_audio_is_refused_for_unknown_keys_and_unapproved_sources(): void

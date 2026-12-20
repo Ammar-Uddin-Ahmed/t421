@@ -3,9 +3,10 @@
     "private": true,
     "type": "module",
     "scripts": {
+        "prebuild": "node ../shared/qaida/scripts/check-deploy.cjs",
         "build": "vite build",
         "dev": "vite",
-        "sites": "php artisan migrate --force && php artisan config:clear && concurrently -n pro,quran,worker -c blue,green,yellow \"php artisan serve --port=8421\" \"php artisan serve --port=8422\" \"php artisan queue:work --tries=1\""
+        "sites": "php artisan migrate --force && php artisan config:clear && concurrently -n pro,quran,worker,pro-app,quran-app -c blue,green,yellow,cyan,magenta \"php artisan serve --port=8421\" \"php artisan serve --port=8422\" \"php artisan queue:work --tries=1\" \"node ../mobile/scripts/phone.cjs pro --with-sites\" \"node ../mobile/scripts/phone.cjs quran --with-sites\""
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",

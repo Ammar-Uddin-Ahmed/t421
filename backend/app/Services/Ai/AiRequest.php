@@ -16,6 +16,9 @@ final class AiRequest
     /** "Draft with AI" (F-063): a first draft of religious content from approved texts, for scholar review. */
     public const PURPOSE_DRAFTING = 'drafting';
 
+    /** The picture of one story scene, as SVG (StoryIllustrator). */
+    public const PURPOSE_ILLUSTRATION = 'illustration';
+
     /**
      * @param  list<array{role: 'user'|'assistant', content: string}>  $messages
      * @param  array<string, mixed>|null  $schema  JSON schema for structured output (output_config.format)

@@ -18,6 +18,7 @@ export default function GrownUps() {
   const c = useTheme();
   const { t } = useTranslation();
   const { user, switchAccount } = useAuth();
+  // then=switch (child-only routing): after the password, the parent picks which child uses the device.
   // then=add-course: after the password, the parent lands on the course picker for this child.
   const { then, childId } = useLocalSearchParams<{ then?: string; childId?: string }>();
   const addCourse = then === 'add-course' && !!childId;
@@ -33,7 +34,8 @@ export default function GrownUps() {
     try {
       const res = await Api.kidsExit(password);
       await switchAccount(res.token, res.user);
-      if (addCourse) router.replace({ pathname: '/parent/courses/[id]', params: { id: String(childId) } });
+      if (then === 'switch') router.replace('/kids/switch');
+      else if (addCourse) router.replace({ pathname: '/parent/courses/[id]', params: { id: String(childId) } });
       else router.replace('/parent');
     } catch (e) {
       setError(e instanceof ApiError && e.status === 422 ? t('kids.wrongPassword') : e instanceof ApiError ? e.message : t('common.errorBody'));

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\ReligiousContentController as Api;
 use App\Http\Controllers\Controller;
 use App\Models\ContentItem;
 use App\Models\ScholarQuestion;
+use App\Services\AiDraftPresenter;
 use App\Services\AppProfile;
 use App\Services\ContentReviewService;
 use App\Services\ScholarService;
@@ -32,12 +33,12 @@ class ReligiousContentController extends Controller
             ->get()
             ->map(fn (ContentItem $item): array => [
                 'id' => $item->id,
-                'group' => self::group($item->area),
+                'group' => (new AiDraftPresenter($item))->isStory() ? 'story' : self::group($item->area),
                 'area' => $item->area->getLabel(),
                 'title' => $locale === 'ar' && $item->title_ar ? $item->title_ar : $item->title_en,
-                'text' => trim((string) (($item->body[$locale] ?? null) ?: ($item->body['en'] ?? ''))),
+                'text' => (new AiDraftPresenter($item))->text((string) (($item->body[$locale] ?? null) ?: ($item->body['en'] ?? ''))),
                 // The Arabic original under the translation; not repeated when the page itself is in Arabic.
-                'arabic' => $locale === 'ar' ? null : (trim((string) ($item->body['ar'] ?? '')) ?: null),
+                'arabic' => $locale === 'ar' ? null : ((new AiDraftPresenter($item))->text((string) ($item->body['ar'] ?? '')) ?: null),
                 'collection' => self::collection($item),
                 'published' => $item->published_at?->getTimestamp() ?? 0,
                 'url' => route('content.show', $item->id),

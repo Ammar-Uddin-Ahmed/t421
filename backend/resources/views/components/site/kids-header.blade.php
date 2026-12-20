@@ -1,3 +1,4 @@
+@props(['childOnly' => false])
 @php
     $site = app(\App\Services\AppProfile::class)->key();
     $siteName = match ($site) { 'pro' => __('Lisan Pro'), 'quran' => __('Lisan Quran'), default => 'Lisan' };
@@ -16,15 +17,17 @@
 </div>
 <header class="sticky top-0 z-40 border-b border-line bg-paper/95 text-ink backdrop-blur" data-testid="kids-header">
     <div class="mx-auto flex min-h-[78px] max-w-[1240px] items-center gap-4 px-4 sm:px-8">
-        <a href="{{ route('kids.home') }}" class="inline-flex min-h-[48px] items-center gap-3 rounded-xl text-ink no-underline {{ $focus }}">
+        <a href="{{ $childOnly ? route('kids.qaida') : route('kids.home') }}" data-testid="kids-logo" class="inline-flex min-h-[48px] items-center gap-3 rounded-xl text-ink no-underline {{ $focus }}">
             <x-logo-star :variant="$site === 'quran' ? 'em' : 'teal'" class="h-10 w-10" />
             <span class="flex flex-col leading-tight">
                 <span class="text-[19px] font-semibold tracking-[-0.02em]">{{ $siteName }}</span>
                 <span class="text-[13px] font-medium text-gold-d">{{ __('Kids mode') }}</span>
             </span>
         </a>
+        @unless ($childOnly)
         <a href="{{ route('kids.grown-ups') }}" class="ms-auto inline-flex min-h-[48px] items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-ink2 no-underline hover:bg-sunk {{ $focus }}">
             <x-ui.icon name="lock" class="h-4 w-4" />{{ __('For grown-ups') }}
         </a>
+        @endunless
     </div>
 </header>

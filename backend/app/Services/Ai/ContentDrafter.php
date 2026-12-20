@@ -27,7 +27,7 @@ class ContentDrafter
 {
     /** Areas the AI may draft. */
     public const AREAS = [
-        ContentArea::Akhlaq, ContentArea::Aqidah, ContentArea::KidsExplanation, ContentArea::ProphetStory,
+        ContentArea::Akhlaq, ContentArea::Aqidah, ContentArea::KidsExplanation, ContentArea::ProphetStory, ContentArea::QuranStory,
         ContentArea::Seerah, ContentArea::Khulafa, ContentArea::NewMuslim, ContentArea::ComparativeReligion,
     ];
 
@@ -43,10 +43,10 @@ class ContentDrafter
         private ContentReviewService $reviews,
     ) {}
 
-    /** Whether drafts can be written now: the test client, or the live service with a key. */
+    /** Whether drafts can be written now: the test client, this computer's Claude login (local), or the live service with a key. */
     public function isAvailable(): bool
     {
-        return $this->client instanceof FakeAiClient || filled(config('lisan.ai.api_key'));
+        return $this->client instanceof FakeAiClient || $this->client instanceof ClaudeCodeClient || filled(config('lisan.ai.api_key'));
     }
 
     /** @return array<int, string> published items a draft can be based on, id => title */
@@ -200,10 +200,15 @@ class ContentDrafter
         $audience = ['all' => 'everyone (adults and teenagers)', 'kids' => 'children aged 6 to 11', 'teens' => 'teenagers', 'adults' => 'adults'][$request->audience] ?? 'everyone';
         $kind = [
             'explanation' => 'an explanation of what the texts teach, about 250 to 400 words',
-            'story' => 'a short story that brings the lesson to life, about 300 to 500 words, followed by 3 questions',
+            'story' => 'a short story that brings the lesson to life, about 300 to 500 words, in 5 to 8 short scenes (one paragraph each, with an empty line between them), followed by 3 questions. Never put what a character says or thinks in quotation marks: report it, for example Sara told him that she was sorry. Quotation marks are only for words copied from the texts',
             'lesson' => 'a structured lesson (introduction, what the texts say, what it teaches, a short summary), about 400 to 700 words, followed by 5 questions',
             'quiz' => 'a short introduction of 2 or 3 sentences, followed by 8 questions',
         ][$request->kind];
+
+        // Real events: no everyday characters around them.
+        if (in_array($request->area, [ContentArea::QuranStory, ContentArea::ProphetStory, ContentArea::Seerah, ContentArea::Khulafa], true)) {
+            $kind .= '. Retell only what the texts say happened: no invented characters, dialogue, feelings or events';
+        }
 
         $content = "<sources>\n".$sources->map(fn (RetrievedSource $s): string => $s->forPrompt())->implode("\n\n")."\n</sources>\n\n"
             ."<task>\nWrite: {$kind}.\nTopic: {$request->topic}\nArea: {$request->area->getLabel()}\nAudience: {$audience}\nLanguages: {$languages}\n</task>";

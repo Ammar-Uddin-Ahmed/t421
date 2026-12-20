@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ContentImports;
 use App\Enums\ContentArea;
 use App\Filament\Resources\ContentImports\Pages\ListContentImports;
 use App\Filament\Support\AdminNavigationGroup;
+use App\Livewire\BackgroundWork;
 use App\Models\ContentImport;
 use App\Services\HadeethEncClient;
 use App\Services\HadithImporter;
@@ -22,6 +23,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Validation\ValidationException;
+use Livewire\Component as LivewireComponent;
 use RuntimeException;
 use UnitEnum;
 
@@ -130,10 +132,10 @@ class ContentImportResource extends Resource
                 Select::make('app')->label(__('content_imports.app'))->options(['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')])->placeholder(__('Both apps')),
                 Toggle::make('submit_for_review')->label(__('content_imports.submit_for_review'))->default(true),
             ])
-            ->action(function (array $data) use ($importer): void {
+            ->action(function (array $data, LivewireComponent $livewire) use ($importer): void {
                 try {
-                    $importer->start(auth()->user(), (int) $data['content_source_id'], (string) $data['file'], (string) ($data['file_name'] ?? basename((string) $data['file'])), $data['app'] ?? null, (bool) ($data['submit_for_review'] ?? true), (string) ($data['area'] ?? ContentArea::Hadith->value));
-                    Notification::make()->success()->title(__('content_imports.queued'))->send();
+                    $import = $importer->start(auth()->user(), (int) $data['content_source_id'], (string) $data['file'], (string) ($data['file_name'] ?? basename((string) $data['file'])), $data['app'] ?? null, (bool) ($data['submit_for_review'] ?? true), (string) ($data['area'] ?? ContentArea::Hadith->value));
+                    BackgroundWork::started($livewire, __('content_imports.queued'), [BackgroundWork::importKey($import)]);
                 } catch (ValidationException $e) {
                     Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
                 }
@@ -176,10 +178,10 @@ class ContentImportResource extends Resource
                 Select::make('app')->label(__('content_imports.app'))->options(['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')])->placeholder(__('Both apps')),
                 Toggle::make('submit_for_review')->label(__('content_imports.submit_for_review'))->default(true),
             ])
-            ->action(function (array $data) use ($importer): void {
+            ->action(function (array $data, LivewireComponent $livewire) use ($importer): void {
                 try {
-                    $importer->startFetch(auth()->user(), (int) $data['content_source_id'], (int) $data['category_id'], (int) $data['limit'], $data['app'] ?? null, (bool) ($data['submit_for_review'] ?? true), (string) ($data['area'] ?? ContentArea::Hadith->value));
-                    Notification::make()->success()->title(__('content_imports.fetch_queued'))->send();
+                    $import = $importer->startFetch(auth()->user(), (int) $data['content_source_id'], (int) $data['category_id'], (int) $data['limit'], $data['app'] ?? null, (bool) ($data['submit_for_review'] ?? true), (string) ($data['area'] ?? ContentArea::Hadith->value));
+                    BackgroundWork::started($livewire, __('content_imports.fetch_queued'), [BackgroundWork::importKey($import)]);
                 } catch (ValidationException $e) {
                     Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
                 }
@@ -214,10 +216,10 @@ class ContentImportResource extends Resource
                     ->helperText(__('content_imports.quranenc_translation_help'))
                     ->required(),
             ])
-            ->action(function (array $data) use ($fetcher): void {
+            ->action(function (array $data, LivewireComponent $livewire) use ($fetcher): void {
                 try {
-                    $fetcher->start(auth()->user(), (int) $data['content_source_id'], (string) $data['key']);
-                    Notification::make()->success()->title(__('content_imports.quranenc_queued'))->send();
+                    $import = $fetcher->start(auth()->user(), (int) $data['content_source_id'], (string) $data['key']);
+                    BackgroundWork::started($livewire, __('content_imports.quranenc_queued'), [BackgroundWork::importKey($import)]);
                 } catch (ValidationException $e) {
                     Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
                 }

@@ -93,6 +93,7 @@ class ReviewQueueResource extends Resource
                         TextEntry::make('b')->label(__('Text (English)'))->state($record->body['en'] ?? '—'),
                         TextEntry::make('a')->label(__('Text (Arabic)'))->state($record->body['ar'] ?? '—'),
                         ...(filled($record->body['ur'] ?? null) ? [TextEntry::make('u')->label(__('ai_drafts.text_ur'))->state($record->body['ur'])->extraAttributes(['dir' => 'rtl'])] : []),
+                        ...AiDraftEntries::pictures($record),
                         TextEntry::make('s')->label(__('Source'))->state(trim(($record->source?->name ?? '—').' '.($record->source_locator ?? ''))),
                         TextEntry::make('g')->label(__('Grade'))->state($record->hadith_grade ? "{$record->hadith_grade} ({$record->grading_authority})" : '—'),
                         TextEntry::make('m')->label(__('Schools shown'))->state(implode(', ', (array) $record->schools) ?: '—'),

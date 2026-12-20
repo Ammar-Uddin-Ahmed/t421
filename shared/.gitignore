@@ -1,0 +1,7 @@
+node_modules/
+# Generated silent placeholders for local dev and CI. Real recordings live in qaida/audio/ and are committed.
+qaida/audio-placeholders/
+# Local Piper install and voice: re-created by the setup steps in qaida/README.md.
+qaida/tools/generate-audio/.venv/
+qaida/tools/generate-audio/voices/
+qaida/tools/generate-audio/.venv-silma/

@@ -4,11 +4,16 @@
  * pause, repeats, and moves on by itself, saving the place after every item. After a short round it stops with "Well
  * done". Steps and items come unchanged from the server's Qaida (the same one the grown-ups' Qaida page shows).
  * Child accounts only; needs kids_mode and qaida (the server answers 404 otherwise).
+ *
+ * The new lesson player (QaidaLessonPlayer, shared engine, bundled audio, works offline) replaces it only when the app
+ * was built with EXPO_PUBLIC_QAIDA_PLAYER_V2=1 AND the server's player_v2 is on. The server's answer is remembered,
+ * so an offline launch opens the same player. Otherwise the existing player below stays.
  */
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Redirect, router, Stack } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -16,8 +21,11 @@ import { Api } from '@/api/endpoints';
 import type { KidsQaida } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { FeatureGate } from '@/components/FeatureGate';
+import { QaidaLessonPlayer } from '@/components/QaidaLessonPlayer';
 import { V2Error, V2Loading } from '@/components/V2Screen';
 import { usePhraseAudio } from '@/hooks/usePhraseAudio';
+import { ChildOnlyExits } from '@/qaida/ChildOnlyExits';
+import { PLAYER_V2_BUILD, qaidaSessionQuery, useChildOnly } from '@/qaida/childOnly';
 import { useTheme } from '@/theme';
 import { Button, Card, Icon, Text } from '@/ui';
 
@@ -29,13 +37,47 @@ const REPEATS = 2;
 
 type Phase = 'ready' | 'listen' | 'turn' | 'paused' | 'check' | 'well';
 
+const PLAYER_V2_KEY = 'lisan.qaida.player-v2';
+
 export default function GuardedKidQaida() {
   const { user } = useAuth();
   if (!user?.is_minor) return <Redirect href="/" />;
   return (
     <FeatureGate name="kids_mode" fallback="/">
-      <KidQaida />
+      {PLAYER_V2_BUILD ? <ChooseQaidaPlayer childId={String(user.id)} /> : <KidQaida />}
     </FeatureGate>
+  );
+}
+
+/** The server's player_v2 decides, remembered for offline launches. */
+function ChooseQaidaPlayer({ childId }: { childId: string }) {
+  const c = useTheme();
+  // Read once: no refetch, so a lesson in progress is never restarted by new server data.
+  const q = useQuery(qaidaSessionQuery);
+  const childOnly = useChildOnly().active;
+  // Child-only: the Android back button and iOS swipe-back do nothing here; the gate is the only way out.
+  useEffect(() => {
+    if (!childOnly) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
+    return () => sub.remove();
+  }, [childOnly]);
+  const [remembered, setRemembered] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    AsyncStorage.getItem(PLAYER_V2_KEY).then((v) => setRemembered(v === '1'), () => setRemembered(false));
+  }, []);
+  useEffect(() => {
+    if (q.data) void AsyncStorage.setItem(PLAYER_V2_KEY, q.data.player_v2 ? '1' : '0');
+  }, [q.data]);
+
+  if (q.isPending || remembered === null) return <SafeAreaView style={{ flex: 1, backgroundColor: c.kidsGround }}><V2Loading /></SafeAreaView>;
+  const on = q.data ? !!q.data.player_v2 : remembered;
+  if (!on) return <KidQaida />;
+  return (
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: c.kidsGround }}>
+      <Stack.Screen options={{ headerShown: false, gestureEnabled: !childOnly }} />
+      <QaidaLessonPlayer childId={childId} session={q.data ?? null} exits={childOnly ? (close) => <ChildOnlyExits close={close} /> : undefined} />
+    </SafeAreaView>
   );
 }
 

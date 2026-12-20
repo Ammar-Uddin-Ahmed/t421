@@ -16,12 +16,16 @@
         @endif
 
         <div class="mt-8 space-y-6">
+            @if ($item['scenes'])
+                <x-content.story :scenes="$item['scenes']" :illustrations="$item['illustrations']" :questions="$item['quiz']" />
+            @else
             {{-- The text exactly as approved. --}}
             <article class="card-lift relative overflow-hidden rounded-[24px] border-s-4 border-s-[var(--accent)] px-6 py-7 sm:px-10 sm:py-9">
                 <x-ui.icon name="quote" class="h-7 w-7 text-[var(--accent)] opacity-70" />
                 <div class="mt-3 whitespace-pre-line text-[18px] leading-[1.85] text-ink sm:text-[19px]" dir="auto">{{ $item['text'] }}</div>
                 @if ($item['credit'] ?? null)<p class="mt-4 text-[13px] text-ink2">{{ $item['credit'] }}</p>@endif
             </article>
+            @endif
 
             @if ($item['explanation'] ?? null)
                 <section class="card-lift rounded-[24px] px-6 py-6 sm:px-8 sm:py-7" aria-labelledby="explanation-heading" data-testid="content-explanation">
@@ -42,6 +46,8 @@
                     @endif
                 </section>
             @endif
+
+            @if ($item['quiz'] && ! $item['scenes'])<x-content.practice-quiz :questions="$item['quiz']" />@endif
 
             <section class="grid gap-6 md:grid-cols-2 md:items-start" aria-label="{{ __('About this content') }}">
                 @if ($item['source'])
@@ -82,8 +88,27 @@
                             </p>
                         @endif
                     </div>
+                @elseif ($item['references'])
+                    <div class="card-lift rounded-[24px] p-6" data-testid="content-references">
+                        <h2 class="flex items-center gap-2.5 text-[16px] font-semibold">
+                            <span class="grid h-8 w-8 place-items-center rounded-full bg-[var(--accent-t)] text-[var(--accent-ink)]"><x-ui.icon name="book" class="h-4 w-4" /></span>
+                            {{ __('Source') }}
+                        </h2>
+                        <ol class="mt-4 space-y-4 text-[14.5px]">
+                            @foreach ($item['references'] as $n => $reference)
+                                <li>
+                                    <p class="font-semibold text-ink" dir="auto">
+                                        @if (count($item['references']) > 1)<bdi>[{{ $n + 1 }}]</bdi> @endif
+                                        @if ($reference['content_item_id'])<a class="text-[var(--accent-ink)] underline-offset-4 hover:underline" href="{{ route('content.show', $reference['content_item_id']) }}">{{ $reference['title'] }}</a>@else{{ $reference['title'] }}@endif
+                                    </p>
+                                    @if ($reference['source'] || $reference['reference'])<p class="mt-1 text-ink2" dir="auto">{{ implode(' · ', array_filter([$reference['source'], $reference['reference']])) }}</p>@endif
+                                    @if ($reference['grade'])<p class="mt-1 text-ink2">{{ __('Grade') }}: <bdi>{{ $reference['grade'] }}</bdi></p>@endif
+                                </li>
+                            @endforeach
+                        </ol>
+                    </div>
                 @endif
-                <div @class(['card-lift rounded-[24px] p-6', 'md:col-span-2' => ! $item['source']])>
+                <div @class(['card-lift rounded-[24px] p-6', 'md:col-span-2' => ! $item['source'] && ! $item['references']])>
                     <h2 class="flex items-center gap-2.5 text-[16px] font-semibold">
                         <span class="grid h-8 w-8 place-items-center rounded-full bg-[var(--accent-t)] text-[var(--accent-ink)]"><x-ui.icon name="shield-check" class="h-4 w-4" /></span>
                         {{ __('Reviewed by') }}

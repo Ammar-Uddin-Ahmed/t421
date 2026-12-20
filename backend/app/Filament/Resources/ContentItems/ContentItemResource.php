@@ -8,12 +8,14 @@ use App\Enums\Madhhab;
 use App\Filament\Resources\ContentItems\Pages\ListContentItems;
 use App\Filament\Support\AdminNavigationGroup;
 use App\Filament\Support\AiDraftEntries;
+use App\Livewire\BackgroundWork;
 use App\Models\ContentDraftRequest;
 use App\Models\ContentItem;
 use App\Models\ContentSource;
 use App\Models\QuranAyah;
 use App\Models\QuranSurah;
 use App\Services\Ai\ContentDrafter;
+use App\Services\Ai\StoryIllustrator;
 use App\Services\ContentReviewService;
 use App\Services\VerseOfTheDay;
 use BackedEnum;
@@ -36,6 +38,7 @@ use Filament\Tables\Table;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Livewire\Component as LivewireComponent;
 use UnitEnum;
 
 /**
@@ -118,6 +121,7 @@ class ContentItemResource extends Resource
                     ->state(fn (ContentItem $record): ?string => $record->isAiDraft() ? (($record->ai_checks['passed'] ?? false) ? __('ai_drafts.checks_passed') : __('ai_drafts.checks_failed')) : null)
                     ->color(fn (ContentItem $record): string => ($record->ai_checks['passed'] ?? false) ? 'success' : 'danger')
                     ->placeholder('—'),
+                TextColumn::make('pictures_state')->label(__('ai_drafts.pictures.label'))->state(fn (ContentItem $record): ?string => StoryIllustrator::progress($record))->placeholder('—'),
                 // F-104: the app that shows the item (empty = both apps).
                 TextColumn::make('app')->label(__('Shown in'))->badge()
                     ->formatStateUsing(fn (?string $state): string => ['quran' => __('Lisan Quran'), 'pro' => __('Lisan Pro')][$state] ?? __('Both apps'))
@@ -140,12 +144,28 @@ class ContentItemResource extends Resource
                     ->schema(fn (ContentItem $record): array => [
                         AiDraftEntries::drafted($record),
                         ...AiDraftEntries::checks($record),
+                        ...AiDraftEntries::pictures($record),
                         ...AiDraftEntries::quiz($record),
                         ...AiDraftEntries::basedOn($record),
                     ])
                     ->action(function (ContentItem $record): void {
                         app(ContentDrafter::class)->recheck($record);
                         Notification::make()->success()->title(__('ai_drafts.rechecked'))->send();
+                    }),
+                Action::make('draw_pictures')
+                    ->label(fn (ContentItem $record): string => filled($record->body['illustrations'] ?? null) ? __('ai_drafts.pictures.redraw') : __('ai_drafts.pictures.draw'))
+                    ->color('warning')
+                    ->visible(fn (ContentItem $record): bool => app(StoryIllustrator::class)->canDraw($record))
+                    ->requiresConfirmation()
+                    ->modalDescription(fn (ContentItem $record): string => __($record->status === ContentStatus::Published ? 'ai_drafts.pictures.confirm_published' : 'ai_drafts.pictures.confirm'))
+                    ->action(function (ContentItem $record, LivewireComponent $livewire): void {
+                        $key = BackgroundWork::picturesKey($record);
+                        try {
+                            app(StoryIllustrator::class)->start($record, auth()->user());
+                            BackgroundWork::started($livewire, __('ai_drafts.pictures.started'), [$key]);
+                        } catch (ValidationException $e) {
+                            Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
+                        }
                     }),
                 Action::make('edit')
                     ->label(__('Edit (new version)'))
@@ -277,7 +297,7 @@ class ContentItemResource extends Resource
             ->disabled(fn (): bool => ! $drafter->isAvailable())
             ->tooltip(fn (): ?string => $drafter->isAvailable() ? null : __('ai_drafts.unavailable'))
             ->schema(static::draftSchema())
-            ->action(fn (array $data) => static::startDraft($data));
+            ->action(fn (array $data, LivewireComponent $livewire) => static::startDraft($data, $livewire));
     }
 
     /**
@@ -311,11 +331,11 @@ class ContentItemResource extends Resource
      * @param  array<string, mixed>  $data
      * @return Collection<int, ContentDraftRequest>|null
      */
-    public static function startDraft(array $data): ?Collection
+    public static function startDraft(array $data, LivewireComponent $livewire): ?Collection
     {
         try {
             $requests = app(ContentDrafter::class)->request(auth()->user(), $data, (bool) ($data['one_per_text'] ?? false));
-            Notification::make()->success()->title(__('ai_drafts.queued', ['count' => $requests->count()]))->send();
+            BackgroundWork::started($livewire, __('ai_drafts.queued', ['count' => $requests->count()]), $requests->map(BackgroundWork::draftKey(...))->values()->all());
 
             return $requests;
         } catch (ValidationException $e) {

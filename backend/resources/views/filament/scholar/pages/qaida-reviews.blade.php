@@ -15,7 +15,7 @@
             <div class="mt-4 flex flex-wrap gap-2">
                 @foreach ($this->submissions as $s)
                     <x-filament::button size="sm" :color="$set?->id === $s->id ? 'primary' : 'gray'" wire:click="open({{ $s->id }})" data-testid="qaida-set-{{ $s->id }}">
-                        {{ __(':name, :date (:count items)', ['name' => $s->tutor?->name ?? '—', 'date' => $s->created_at->toDateString(), 'count' => $s->item_count]) }}
+                        {{ __(':name, :date (:count items)', ['name' => $s->makerName(), 'date' => $s->created_at->toDateString(), 'count' => $s->item_count]) }}
                     </x-filament::button>
                 @endforeach
             </div>

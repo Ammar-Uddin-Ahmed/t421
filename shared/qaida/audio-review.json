@@ -1,0 +1,3398 @@
+{
+  "ain.mp3": {
+    "file": "ain.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:34.009Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "عَيْن.",
+      "rate": null,
+      "at": "2026-12-20T07:39:31.189Z"
+    }
+  },
+  "ain_damma.mp3": {
+    "file": "ain_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "عُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:26.659Z"
+    }
+  },
+  "ain_dammatan.mp3": {
+    "file": "ain_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ain_fatha.mp3": {
+    "file": "ain_fatha.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T09:16:58.332Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "عَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T09:05:25.028Z"
+    }
+  },
+  "ain_fathatan.mp3": {
+    "file": "ain_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ain_kasra.mp3": {
+    "file": "ain_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "عِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:26.282Z"
+    }
+  },
+  "ain_kasratan.mp3": {
+    "file": "ain_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ain_madd_alif.mp3": {
+    "file": "ain_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ain_madd_waw.mp3": {
+    "file": "ain_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ain_madd_ya.mp3": {
+    "file": "ain_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ain_shaddah_damma.mp3": {
+    "file": "ain_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ain_shaddah_fatha.mp3": {
+    "file": "ain_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ain_shaddah_kasra.mp3": {
+    "file": "ain_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ain_sukoon_damma.mp3": {
+    "file": "ain_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ain_sukoon_fatha.mp3": {
+    "file": "ain_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ain_sukoon_kasra.mp3": {
+    "file": "ain_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "alif.mp3": {
+    "file": "alif.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:39.707Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "أَلِف.",
+      "rate": null,
+      "at": "2026-12-20T07:39:26.596Z"
+    }
+  },
+  "alif_damma.mp3": {
+    "file": "alif_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "أُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:10.706Z"
+    }
+  },
+  "alif_dammatan.mp3": {
+    "file": "alif_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "alif_fatha.mp3": {
+    "file": "alif_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "أَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:09.741Z"
+    }
+  },
+  "alif_fathatan.mp3": {
+    "file": "alif_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "alif_kasra.mp3": {
+    "file": "alif_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "إِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:10.353Z"
+    }
+  },
+  "alif_kasratan.mp3": {
+    "file": "alif_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "alif_madd_alif.mp3": {
+    "file": "alif_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "alif_madd_waw.mp3": {
+    "file": "alif_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "alif_madd_ya.mp3": {
+    "file": "alif_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ba.mp3": {
+    "file": "ba.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:46.424Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "بَاء.",
+      "rate": null,
+      "at": "2026-12-20T07:39:26.852Z"
+    }
+  },
+  "ba_damma.mp3": {
+    "file": "ba_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "بُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:12.048Z"
+    }
+  },
+  "ba_dammatan.mp3": {
+    "file": "ba_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ba_fatha.mp3": {
+    "file": "ba_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "بَتَرَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:11.123Z"
+    }
+  },
+  "ba_fathatan.mp3": {
+    "file": "ba_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ba_kasra.mp3": {
+    "file": "ba_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "بِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:11.612Z"
+    }
+  },
+  "ba_kasratan.mp3": {
+    "file": "ba_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ba_madd_alif.mp3": {
+    "file": "ba_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ba_madd_waw.mp3": {
+    "file": "ba_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ba_madd_ya.mp3": {
+    "file": "ba_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ba_shaddah_damma.mp3": {
+    "file": "ba_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ba_shaddah_fatha.mp3": {
+    "file": "ba_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ba_shaddah_kasra.mp3": {
+    "file": "ba_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ba_sukoon_damma.mp3": {
+    "file": "ba_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ba_sukoon_fatha.mp3": {
+    "file": "ba_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ba_sukoon_kasra.mp3": {
+    "file": "ba_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dad.mp3": {
+    "file": "dad.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:00:42.286Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ضَاد.",
+      "rate": null,
+      "at": "2026-12-20T07:39:30.470Z"
+    }
+  },
+  "dad_damma.mp3": {
+    "file": "dad_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ضُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:24.247Z"
+    }
+  },
+  "dad_dammatan.mp3": {
+    "file": "dad_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dad_fatha.mp3": {
+    "file": "dad_fatha.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T09:16:25.759Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ضَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T09:05:24.442Z"
+    }
+  },
+  "dad_fathatan.mp3": {
+    "file": "dad_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dad_kasra.mp3": {
+    "file": "dad_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ضِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:23.975Z"
+    }
+  },
+  "dad_kasratan.mp3": {
+    "file": "dad_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dad_madd_alif.mp3": {
+    "file": "dad_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dad_madd_waw.mp3": {
+    "file": "dad_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dad_madd_ya.mp3": {
+    "file": "dad_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dad_shaddah_damma.mp3": {
+    "file": "dad_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dad_shaddah_fatha.mp3": {
+    "file": "dad_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dad_shaddah_kasra.mp3": {
+    "file": "dad_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dad_sukoon_damma.mp3": {
+    "file": "dad_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dad_sukoon_fatha.mp3": {
+    "file": "dad_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dad_sukoon_kasra.mp3": {
+    "file": "dad_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dal.mp3": {
+    "file": "dal.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:15.863Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "دَال.",
+      "rate": null,
+      "at": "2026-12-20T07:39:28.577Z"
+    }
+  },
+  "dal_damma.mp3": {
+    "file": "dal_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "دُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:18.665Z"
+    }
+  },
+  "dal_dammatan.mp3": {
+    "file": "dal_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dal_fatha.mp3": {
+    "file": "dal_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "دَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:17.901Z"
+    }
+  },
+  "dal_fathatan.mp3": {
+    "file": "dal_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dal_kasra.mp3": {
+    "file": "dal_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "دِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:18.335Z"
+    }
+  },
+  "dal_kasratan.mp3": {
+    "file": "dal_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dal_madd_alif.mp3": {
+    "file": "dal_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dal_madd_waw.mp3": {
+    "file": "dal_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dal_madd_ya.mp3": {
+    "file": "dal_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dal_shaddah_damma.mp3": {
+    "file": "dal_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dal_shaddah_fatha.mp3": {
+    "file": "dal_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dal_shaddah_kasra.mp3": {
+    "file": "dal_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dal_sukoon_damma.mp3": {
+    "file": "dal_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dal_sukoon_fatha.mp3": {
+    "file": "dal_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dal_sukoon_kasra.mp3": {
+    "file": "dal_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dhal.mp3": {
+    "file": "dhal.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:29.002Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ذَال.",
+      "rate": null,
+      "at": "2026-12-20T07:39:28.871Z"
+    }
+  },
+  "dhal_damma.mp3": {
+    "file": "dhal_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ذُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:19.651Z"
+    }
+  },
+  "dhal_dammatan.mp3": {
+    "file": "dhal_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dhal_fatha.mp3": {
+    "file": "dhal_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ذَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:19.001Z"
+    }
+  },
+  "dhal_fathatan.mp3": {
+    "file": "dhal_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dhal_kasra.mp3": {
+    "file": "dhal_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ذِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:19.330Z"
+    }
+  },
+  "dhal_kasratan.mp3": {
+    "file": "dhal_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dhal_madd_alif.mp3": {
+    "file": "dhal_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dhal_madd_waw.mp3": {
+    "file": "dhal_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dhal_madd_ya.mp3": {
+    "file": "dhal_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dhal_shaddah_damma.mp3": {
+    "file": "dhal_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dhal_shaddah_fatha.mp3": {
+    "file": "dhal_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dhal_shaddah_kasra.mp3": {
+    "file": "dhal_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dhal_sukoon_damma.mp3": {
+    "file": "dhal_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dhal_sukoon_fatha.mp3": {
+    "file": "dhal_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "dhal_sukoon_kasra.mp3": {
+    "file": "dhal_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "fa.mp3": {
+    "file": "fa.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:02:02.195Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "فَاء.",
+      "rate": null,
+      "at": "2026-12-20T07:39:31.655Z"
+    }
+  },
+  "fa_damma.mp3": {
+    "file": "fa_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "فُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:28.518Z"
+    }
+  },
+  "fa_dammatan.mp3": {
+    "file": "fa_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "fa_fatha.mp3": {
+    "file": "fa_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "فَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:27.874Z"
+    }
+  },
+  "fa_fathatan.mp3": {
+    "file": "fa_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "fa_kasra.mp3": {
+    "file": "fa_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "فِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:28.224Z"
+    }
+  },
+  "fa_kasratan.mp3": {
+    "file": "fa_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "fa_madd_alif.mp3": {
+    "file": "fa_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "fa_madd_waw.mp3": {
+    "file": "fa_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "fa_madd_ya.mp3": {
+    "file": "fa_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "fa_shaddah_damma.mp3": {
+    "file": "fa_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "fa_shaddah_fatha.mp3": {
+    "file": "fa_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "fa_shaddah_kasra.mp3": {
+    "file": "fa_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "fa_sukoon_damma.mp3": {
+    "file": "fa_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "fa_sukoon_fatha.mp3": {
+    "file": "fa_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "fa_sukoon_kasra.mp3": {
+    "file": "fa_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ghain.mp3": {
+    "file": "ghain.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:00:48.220Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "غَيْن.",
+      "rate": null,
+      "at": "2026-12-20T07:39:31.431Z"
+    }
+  },
+  "ghain_damma.mp3": {
+    "file": "ghain_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "غُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:27.583Z"
+    }
+  },
+  "ghain_dammatan.mp3": {
+    "file": "ghain_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ghain_fatha.mp3": {
+    "file": "ghain_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "غَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:27.002Z"
+    }
+  },
+  "ghain_fathatan.mp3": {
+    "file": "ghain_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ghain_kasra.mp3": {
+    "file": "ghain_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "غِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:27.300Z"
+    }
+  },
+  "ghain_kasratan.mp3": {
+    "file": "ghain_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ghain_madd_alif.mp3": {
+    "file": "ghain_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ghain_madd_waw.mp3": {
+    "file": "ghain_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ghain_madd_ya.mp3": {
+    "file": "ghain_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ghain_shaddah_damma.mp3": {
+    "file": "ghain_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ghain_shaddah_fatha.mp3": {
+    "file": "ghain_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ghain_shaddah_kasra.mp3": {
+    "file": "ghain_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ghain_sukoon_damma.mp3": {
+    "file": "ghain_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ghain_sukoon_fatha.mp3": {
+    "file": "ghain_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ghain_sukoon_kasra.mp3": {
+    "file": "ghain_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ha.mp3": {
+    "file": "ha.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:07.156Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "هَاء.",
+      "rate": null,
+      "at": "2026-12-20T07:39:33.068Z"
+    }
+  },
+  "ha_damma.mp3": {
+    "file": "ha_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "هُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:33.260Z"
+    }
+  },
+  "ha_dammatan.mp3": {
+    "file": "ha_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ha_fatha.mp3": {
+    "file": "ha_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "هَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:32.724Z"
+    }
+  },
+  "ha_fathatan.mp3": {
+    "file": "ha_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ha_kasra.mp3": {
+    "file": "ha_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "هِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:32.996Z"
+    }
+  },
+  "ha_kasratan.mp3": {
+    "file": "ha_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ha_madd_alif.mp3": {
+    "file": "ha_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ha_madd_waw.mp3": {
+    "file": "ha_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ha_madd_ya.mp3": {
+    "file": "ha_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ha_shaddah_damma.mp3": {
+    "file": "ha_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ha_shaddah_fatha.mp3": {
+    "file": "ha_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ha_shaddah_kasra.mp3": {
+    "file": "ha_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ha_sukoon_damma.mp3": {
+    "file": "ha_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ha_sukoon_fatha.mp3": {
+    "file": "ha_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ha_sukoon_kasra.mp3": {
+    "file": "ha_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "haa.mp3": {
+    "file": "haa.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:10.257Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "حَاء.",
+      "rate": null,
+      "at": "2026-12-20T07:39:28.001Z"
+    }
+  },
+  "haa_damma.mp3": {
+    "file": "haa_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "حُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:16.378Z"
+    }
+  },
+  "haa_dammatan.mp3": {
+    "file": "haa_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "haa_fatha.mp3": {
+    "file": "haa_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "حَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:15.672Z"
+    }
+  },
+  "haa_fathatan.mp3": {
+    "file": "haa_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "haa_kasra.mp3": {
+    "file": "haa_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "حِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:16.027Z"
+    }
+  },
+  "haa_kasratan.mp3": {
+    "file": "haa_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "haa_madd_alif.mp3": {
+    "file": "haa_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "haa_madd_waw.mp3": {
+    "file": "haa_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "haa_madd_ya.mp3": {
+    "file": "haa_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "haa_shaddah_damma.mp3": {
+    "file": "haa_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "haa_shaddah_fatha.mp3": {
+    "file": "haa_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "haa_shaddah_kasra.mp3": {
+    "file": "haa_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "haa_sukoon_damma.mp3": {
+    "file": "haa_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "haa_sukoon_fatha.mp3": {
+    "file": "haa_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "haa_sukoon_kasra.mp3": {
+    "file": "haa_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "jeem.mp3": {
+    "file": "jeem.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:57.381Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "جِيم.",
+      "rate": null,
+      "at": "2026-12-20T07:39:27.710Z"
+    }
+  },
+  "jeem_damma.mp3": {
+    "file": "jeem_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "جُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:15.186Z"
+    }
+  },
+  "jeem_dammatan.mp3": {
+    "file": "jeem_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "jeem_fatha.mp3": {
+    "file": "jeem_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "جَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:14.414Z"
+    }
+  },
+  "jeem_fathatan.mp3": {
+    "file": "jeem_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "jeem_kasra.mp3": {
+    "file": "jeem_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "جِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:14.792Z"
+    }
+  },
+  "jeem_kasratan.mp3": {
+    "file": "jeem_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "jeem_madd_alif.mp3": {
+    "file": "jeem_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "jeem_madd_waw.mp3": {
+    "file": "jeem_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "jeem_madd_ya.mp3": {
+    "file": "jeem_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "jeem_shaddah_damma.mp3": {
+    "file": "jeem_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "jeem_shaddah_fatha.mp3": {
+    "file": "jeem_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "jeem_shaddah_kasra.mp3": {
+    "file": "jeem_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "jeem_sukoon_damma.mp3": {
+    "file": "jeem_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "jeem_sukoon_fatha.mp3": {
+    "file": "jeem_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "jeem_sukoon_kasra.mp3": {
+    "file": "jeem_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kaf.mp3": {
+    "file": "kaf.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:25.764Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "كَاف.",
+      "rate": null,
+      "at": "2026-12-20T07:39:32.125Z"
+    }
+  },
+  "kaf_damma.mp3": {
+    "file": "kaf_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "كُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:30.075Z"
+    }
+  },
+  "kaf_dammatan.mp3": {
+    "file": "kaf_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kaf_fatha.mp3": {
+    "file": "kaf_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "كَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:29.345Z"
+    }
+  },
+  "kaf_fathatan.mp3": {
+    "file": "kaf_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kaf_kasra.mp3": {
+    "file": "kaf_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "كِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:29.702Z"
+    }
+  },
+  "kaf_kasratan.mp3": {
+    "file": "kaf_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kaf_madd_alif.mp3": {
+    "file": "kaf_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kaf_madd_waw.mp3": {
+    "file": "kaf_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kaf_madd_ya.mp3": {
+    "file": "kaf_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kaf_shaddah_damma.mp3": {
+    "file": "kaf_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kaf_shaddah_fatha.mp3": {
+    "file": "kaf_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kaf_shaddah_kasra.mp3": {
+    "file": "kaf_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kaf_sukoon_damma.mp3": {
+    "file": "kaf_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kaf_sukoon_fatha.mp3": {
+    "file": "kaf_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kaf_sukoon_kasra.mp3": {
+    "file": "kaf_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kha.mp3": {
+    "file": "kha.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:00:29.003Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "خَاء.",
+      "rate": null,
+      "at": "2026-12-20T07:39:28.287Z"
+    }
+  },
+  "kha_damma.mp3": {
+    "file": "kha_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "خُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:17.469Z"
+    }
+  },
+  "kha_dammatan.mp3": {
+    "file": "kha_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kha_fatha.mp3": {
+    "file": "kha_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "خَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:16.732Z"
+    }
+  },
+  "kha_fathatan.mp3": {
+    "file": "kha_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kha_kasra.mp3": {
+    "file": "kha_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "خِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:17.104Z"
+    }
+  },
+  "kha_kasratan.mp3": {
+    "file": "kha_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kha_madd_alif.mp3": {
+    "file": "kha_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kha_madd_waw.mp3": {
+    "file": "kha_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kha_madd_ya.mp3": {
+    "file": "kha_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kha_shaddah_damma.mp3": {
+    "file": "kha_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kha_shaddah_fatha.mp3": {
+    "file": "kha_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kha_shaddah_kasra.mp3": {
+    "file": "kha_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kha_sukoon_damma.mp3": {
+    "file": "kha_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kha_sukoon_fatha.mp3": {
+    "file": "kha_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "kha_sukoon_kasra.mp3": {
+    "file": "kha_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "lam.mp3": {
+    "file": "lam.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:44.305Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "لَام.",
+      "rate": null,
+      "at": "2026-12-20T07:39:32.351Z"
+    }
+  },
+  "lam_damma.mp3": {
+    "file": "lam_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "لُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:30.904Z"
+    }
+  },
+  "lam_dammatan.mp3": {
+    "file": "lam_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "lam_fatha.mp3": {
+    "file": "lam_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "لَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:30.349Z"
+    }
+  },
+  "lam_fathatan.mp3": {
+    "file": "lam_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "lam_kasra.mp3": {
+    "file": "lam_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "لِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:30.617Z"
+    }
+  },
+  "lam_kasratan.mp3": {
+    "file": "lam_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "lam_madd_alif.mp3": {
+    "file": "lam_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "lam_madd_waw.mp3": {
+    "file": "lam_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "lam_madd_ya.mp3": {
+    "file": "lam_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "lam_shaddah_damma.mp3": {
+    "file": "lam_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "lam_shaddah_fatha.mp3": {
+    "file": "lam_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "lam_shaddah_kasra.mp3": {
+    "file": "lam_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "lam_sukoon_damma.mp3": {
+    "file": "lam_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "lam_sukoon_fatha.mp3": {
+    "file": "lam_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "lam_sukoon_kasra.mp3": {
+    "file": "lam_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "meem.mp3": {
+    "file": "meem.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:02:04.225Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "مِيم.",
+      "rate": null,
+      "at": "2026-12-20T07:39:32.611Z"
+    }
+  },
+  "meem_damma.mp3": {
+    "file": "meem_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "مُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:31.676Z"
+    }
+  },
+  "meem_dammatan.mp3": {
+    "file": "meem_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "meem_fatha.mp3": {
+    "file": "meem_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "مَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:31.162Z"
+    }
+  },
+  "meem_fathatan.mp3": {
+    "file": "meem_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "meem_kasra.mp3": {
+    "file": "meem_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "مِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:31.424Z"
+    }
+  },
+  "meem_kasratan.mp3": {
+    "file": "meem_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "meem_madd_alif.mp3": {
+    "file": "meem_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "meem_madd_waw.mp3": {
+    "file": "meem_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "meem_madd_ya.mp3": {
+    "file": "meem_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "meem_shaddah_damma.mp3": {
+    "file": "meem_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "meem_shaddah_fatha.mp3": {
+    "file": "meem_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "meem_shaddah_kasra.mp3": {
+    "file": "meem_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "meem_sukoon_damma.mp3": {
+    "file": "meem_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "meem_sukoon_fatha.mp3": {
+    "file": "meem_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "meem_sukoon_kasra.mp3": {
+    "file": "meem_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "noon.mp3": {
+    "file": "noon.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:02:06.233Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "نُون.",
+      "rate": null,
+      "at": "2026-12-20T07:39:32.846Z"
+    }
+  },
+  "noon_damma.mp3": {
+    "file": "noon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "نُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:32.448Z"
+    }
+  },
+  "noon_dammatan.mp3": {
+    "file": "noon_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "noon_fatha.mp3": {
+    "file": "noon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "نَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:31.934Z"
+    }
+  },
+  "noon_fathatan.mp3": {
+    "file": "noon_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "noon_kasra.mp3": {
+    "file": "noon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "نِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:32.186Z"
+    }
+  },
+  "noon_kasratan.mp3": {
+    "file": "noon_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "noon_madd_alif.mp3": {
+    "file": "noon_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "noon_madd_waw.mp3": {
+    "file": "noon_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "noon_madd_ya.mp3": {
+    "file": "noon_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "noon_shaddah_damma.mp3": {
+    "file": "noon_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "noon_shaddah_fatha.mp3": {
+    "file": "noon_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "noon_shaddah_kasra.mp3": {
+    "file": "noon_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "noon_sukoon_damma.mp3": {
+    "file": "noon_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "noon_sukoon_fatha.mp3": {
+    "file": "noon_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "noon_sukoon_kasra.mp3": {
+    "file": "noon_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "qaf.mp3": {
+    "file": "qaf.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:00:56.328Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "قَاف.",
+      "rate": null,
+      "at": "2026-12-20T07:39:31.887Z"
+    }
+  },
+  "qaf_damma.mp3": {
+    "file": "qaf_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "قُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:29.078Z"
+    }
+  },
+  "qaf_dammatan.mp3": {
+    "file": "qaf_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "qaf_fatha.mp3": {
+    "file": "qaf_fatha.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T09:16:36.470Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "قَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T09:05:24.735Z"
+    }
+  },
+  "qaf_fathatan.mp3": {
+    "file": "qaf_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "qaf_kasra.mp3": {
+    "file": "qaf_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "قِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:28.803Z"
+    }
+  },
+  "qaf_kasratan.mp3": {
+    "file": "qaf_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "qaf_madd_alif.mp3": {
+    "file": "qaf_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "qaf_madd_waw.mp3": {
+    "file": "qaf_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "qaf_madd_ya.mp3": {
+    "file": "qaf_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "qaf_shaddah_damma.mp3": {
+    "file": "qaf_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "qaf_shaddah_fatha.mp3": {
+    "file": "qaf_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "qaf_shaddah_kasra.mp3": {
+    "file": "qaf_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "qaf_sukoon_damma.mp3": {
+    "file": "qaf_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "qaf_sukoon_fatha.mp3": {
+    "file": "qaf_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "qaf_sukoon_kasra.mp3": {
+    "file": "qaf_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ra.mp3": {
+    "file": "ra.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:41.844Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "رَاء.",
+      "rate": null,
+      "at": "2026-12-20T07:39:29.148Z"
+    }
+  },
+  "ra_damma.mp3": {
+    "file": "ra_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "رُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:20.546Z"
+    }
+  },
+  "ra_dammatan.mp3": {
+    "file": "ra_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ra_fatha.mp3": {
+    "file": "ra_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "رَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:19.956Z"
+    }
+  },
+  "ra_fathatan.mp3": {
+    "file": "ra_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ra_kasra.mp3": {
+    "file": "ra_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "رِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:20.271Z"
+    }
+  },
+  "ra_kasratan.mp3": {
+    "file": "ra_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ra_madd_alif.mp3": {
+    "file": "ra_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ra_madd_waw.mp3": {
+    "file": "ra_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ra_madd_ya.mp3": {
+    "file": "ra_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ra_shaddah_damma.mp3": {
+    "file": "ra_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ra_shaddah_fatha.mp3": {
+    "file": "ra_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ra_shaddah_kasra.mp3": {
+    "file": "ra_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ra_sukoon_damma.mp3": {
+    "file": "ra_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ra_sukoon_fatha.mp3": {
+    "file": "ra_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ra_sukoon_kasra.mp3": {
+    "file": "ra_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sad.mp3": {
+    "file": "sad.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:00:32.555Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "صَاد.",
+      "rate": null,
+      "at": "2026-12-20T07:39:30.217Z"
+    }
+  },
+  "sad_damma.mp3": {
+    "file": "sad_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "صُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:23.745Z"
+    }
+  },
+  "sad_dammatan.mp3": {
+    "file": "sad_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sad_fatha.mp3": {
+    "file": "sad_fatha.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T09:16:13.409Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "صَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T09:05:24.159Z"
+    }
+  },
+  "sad_fathatan.mp3": {
+    "file": "sad_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sad_kasra.mp3": {
+    "file": "sad_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "صِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:23.496Z"
+    }
+  },
+  "sad_kasratan.mp3": {
+    "file": "sad_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sad_madd_alif.mp3": {
+    "file": "sad_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sad_madd_waw.mp3": {
+    "file": "sad_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sad_madd_ya.mp3": {
+    "file": "sad_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sad_shaddah_damma.mp3": {
+    "file": "sad_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sad_shaddah_fatha.mp3": {
+    "file": "sad_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sad_shaddah_kasra.mp3": {
+    "file": "sad_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sad_sukoon_damma.mp3": {
+    "file": "sad_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sad_sukoon_fatha.mp3": {
+    "file": "sad_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sad_sukoon_kasra.mp3": {
+    "file": "sad_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "seen.mp3": {
+    "file": "seen.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:13.624Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "سِين.",
+      "rate": null,
+      "at": "2026-12-20T07:39:29.698Z"
+    }
+  },
+  "seen_damma.mp3": {
+    "file": "seen_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "سُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:22.321Z"
+    }
+  },
+  "seen_dammatan.mp3": {
+    "file": "seen_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "seen_fatha.mp3": {
+    "file": "seen_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "سَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:21.748Z"
+    }
+  },
+  "seen_fathatan.mp3": {
+    "file": "seen_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "seen_kasra.mp3": {
+    "file": "seen_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "سِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:22.025Z"
+    }
+  },
+  "seen_kasratan.mp3": {
+    "file": "seen_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "seen_madd_alif.mp3": {
+    "file": "seen_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "seen_madd_waw.mp3": {
+    "file": "seen_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "seen_madd_ya.mp3": {
+    "file": "seen_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "seen_shaddah_damma.mp3": {
+    "file": "seen_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "seen_shaddah_fatha.mp3": {
+    "file": "seen_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "seen_shaddah_kasra.mp3": {
+    "file": "seen_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "seen_sukoon_damma.mp3": {
+    "file": "seen_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "seen_sukoon_fatha.mp3": {
+    "file": "seen_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "seen_sukoon_kasra.mp3": {
+    "file": "seen_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sheen.mp3": {
+    "file": "sheen.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:59.804Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "شِين.",
+      "rate": null,
+      "at": "2026-12-20T07:39:29.973Z"
+    }
+  },
+  "sheen_damma.mp3": {
+    "file": "sheen_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "شُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:23.210Z"
+    }
+  },
+  "sheen_dammatan.mp3": {
+    "file": "sheen_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sheen_fatha.mp3": {
+    "file": "sheen_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "شَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:22.607Z"
+    }
+  },
+  "sheen_fathatan.mp3": {
+    "file": "sheen_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sheen_kasra.mp3": {
+    "file": "sheen_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "شِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:22.910Z"
+    }
+  },
+  "sheen_kasratan.mp3": {
+    "file": "sheen_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sheen_madd_alif.mp3": {
+    "file": "sheen_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sheen_madd_waw.mp3": {
+    "file": "sheen_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sheen_madd_ya.mp3": {
+    "file": "sheen_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sheen_shaddah_damma.mp3": {
+    "file": "sheen_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sheen_shaddah_fatha.mp3": {
+    "file": "sheen_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sheen_shaddah_kasra.mp3": {
+    "file": "sheen_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sheen_sukoon_damma.mp3": {
+    "file": "sheen_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sheen_sukoon_fatha.mp3": {
+    "file": "sheen_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "sheen_sukoon_kasra.mp3": {
+    "file": "sheen_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ta.mp3": {
+    "file": "ta.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:18.261Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "تَاء.",
+      "rate": null,
+      "at": "2026-12-20T07:39:27.113Z"
+    }
+  },
+  "ta_damma.mp3": {
+    "file": "ta_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "تُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:12.797Z"
+    }
+  },
+  "ta_dammatan.mp3": {
+    "file": "ta_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ta_fatha.mp3": {
+    "file": "ta_fatha.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T09:16:02.527Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "تَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T09:05:23.826Z"
+    }
+  },
+  "ta_fathatan.mp3": {
+    "file": "ta_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ta_kasra.mp3": {
+    "file": "ta_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "تِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:12.430Z"
+    }
+  },
+  "ta_kasratan.mp3": {
+    "file": "ta_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ta_madd_alif.mp3": {
+    "file": "ta_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ta_madd_waw.mp3": {
+    "file": "ta_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ta_madd_ya.mp3": {
+    "file": "ta_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ta_shaddah_damma.mp3": {
+    "file": "ta_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ta_shaddah_fatha.mp3": {
+    "file": "ta_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ta_shaddah_kasra.mp3": {
+    "file": "ta_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ta_sukoon_damma.mp3": {
+    "file": "ta_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ta_sukoon_fatha.mp3": {
+    "file": "ta_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ta_sukoon_kasra.mp3": {
+    "file": "ta_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tah.mp3": {
+    "file": "tah.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:00:54.130Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "طَاء.",
+      "rate": null,
+      "at": "2026-12-20T07:39:30.706Z"
+    }
+  },
+  "tah_damma.mp3": {
+    "file": "tah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "طُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:25.255Z"
+    }
+  },
+  "tah_dammatan.mp3": {
+    "file": "tah_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tah_fatha.mp3": {
+    "file": "tah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "طَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:24.726Z"
+    }
+  },
+  "tah_fathatan.mp3": {
+    "file": "tah_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tah_kasra.mp3": {
+    "file": "tah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "طِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:25.007Z"
+    }
+  },
+  "tah_kasratan.mp3": {
+    "file": "tah_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tah_madd_alif.mp3": {
+    "file": "tah_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tah_madd_waw.mp3": {
+    "file": "tah_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tah_madd_ya.mp3": {
+    "file": "tah_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tah_shaddah_damma.mp3": {
+    "file": "tah_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tah_shaddah_fatha.mp3": {
+    "file": "tah_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tah_shaddah_kasra.mp3": {
+    "file": "tah_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tah_sukoon_damma.mp3": {
+    "file": "tah_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tah_sukoon_fatha.mp3": {
+    "file": "tah_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tah_sukoon_kasra.mp3": {
+    "file": "tah_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tha.mp3": {
+    "file": "tha.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:51.551Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ثَاء.",
+      "rate": null,
+      "at": "2026-12-20T07:39:27.415Z"
+    }
+  },
+  "tha_damma.mp3": {
+    "file": "tha_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ثُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:14.000Z"
+    }
+  },
+  "tha_dammatan.mp3": {
+    "file": "tha_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tha_fatha.mp3": {
+    "file": "tha_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ثَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:13.173Z"
+    }
+  },
+  "tha_fathatan.mp3": {
+    "file": "tha_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tha_kasra.mp3": {
+    "file": "tha_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ثِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:13.573Z"
+    }
+  },
+  "tha_kasratan.mp3": {
+    "file": "tha_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tha_madd_alif.mp3": {
+    "file": "tha_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tha_madd_waw.mp3": {
+    "file": "tha_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tha_madd_ya.mp3": {
+    "file": "tha_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tha_shaddah_damma.mp3": {
+    "file": "tha_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tha_shaddah_fatha.mp3": {
+    "file": "tha_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tha_shaddah_kasra.mp3": {
+    "file": "tha_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tha_sukoon_damma.mp3": {
+    "file": "tha_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tha_sukoon_fatha.mp3": {
+    "file": "tha_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "tha_sukoon_kasra.mp3": {
+    "file": "tha_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "waw.mp3": {
+    "file": "waw.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:02:08.127Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "وَاو.",
+      "rate": null,
+      "at": "2026-12-20T07:39:33.294Z"
+    }
+  },
+  "waw_damma.mp3": {
+    "file": "waw_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "وُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:34.025Z"
+    }
+  },
+  "waw_dammatan.mp3": {
+    "file": "waw_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "waw_fatha.mp3": {
+    "file": "waw_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "وَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:33.512Z"
+    }
+  },
+  "waw_fathatan.mp3": {
+    "file": "waw_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "waw_kasra.mp3": {
+    "file": "waw_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "وِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:33.777Z"
+    }
+  },
+  "waw_kasratan.mp3": {
+    "file": "waw_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "waw_madd_alif.mp3": {
+    "file": "waw_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "waw_madd_waw.mp3": {
+    "file": "waw_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "waw_madd_ya.mp3": {
+    "file": "waw_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "waw_shaddah_damma.mp3": {
+    "file": "waw_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "waw_shaddah_fatha.mp3": {
+    "file": "waw_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "waw_shaddah_kasra.mp3": {
+    "file": "waw_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "waw_sukoon_damma.mp3": {
+    "file": "waw_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "waw_sukoon_fatha.mp3": {
+    "file": "waw_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "waw_sukoon_kasra.mp3": {
+    "file": "waw_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "word_ahad.mp3": {
+    "file": "word_ahad.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "word_bab.mp3": {
+    "file": "word_bab.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "word_falaq.mp3": {
+    "file": "word_falaq.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "word_kitab.mp3": {
+    "file": "word_kitab.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "word_nar.mp3": {
+    "file": "word_nar.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "word_nur.mp3": {
+    "file": "word_nur.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "word_qalam.mp3": {
+    "file": "word_qalam.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "word_qamar.mp3": {
+    "file": "word_qamar.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "word_rabbi.mp3": {
+    "file": "word_rabbi.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "word_samad.mp3": {
+    "file": "word_samad.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "word_shams.mp3": {
+    "file": "word_shams.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "word_walad.mp3": {
+    "file": "word_walad.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ya.mp3": {
+    "file": "ya.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:02:10.351Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "يَاء.",
+      "rate": null,
+      "at": "2026-12-20T07:39:33.517Z"
+    }
+  },
+  "ya_damma.mp3": {
+    "file": "ya_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "يُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:34.738Z"
+    }
+  },
+  "ya_dammatan.mp3": {
+    "file": "ya_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ya_fatha.mp3": {
+    "file": "ya_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "يَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:34.270Z"
+    }
+  },
+  "ya_fathatan.mp3": {
+    "file": "ya_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ya_kasra.mp3": {
+    "file": "ya_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "يِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:34.507Z"
+    }
+  },
+  "ya_kasratan.mp3": {
+    "file": "ya_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ya_madd_alif.mp3": {
+    "file": "ya_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ya_madd_waw.mp3": {
+    "file": "ya_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ya_madd_ya.mp3": {
+    "file": "ya_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ya_shaddah_damma.mp3": {
+    "file": "ya_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ya_shaddah_fatha.mp3": {
+    "file": "ya_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ya_shaddah_kasra.mp3": {
+    "file": "ya_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ya_sukoon_damma.mp3": {
+    "file": "ya_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ya_sukoon_fatha.mp3": {
+    "file": "ya_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "ya_sukoon_kasra.mp3": {
+    "file": "ya_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zah.mp3": {
+    "file": "zah.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:03.094Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ظَاء.",
+      "rate": null,
+      "at": "2026-12-20T07:39:30.953Z"
+    }
+  },
+  "zah_damma.mp3": {
+    "file": "zah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ظُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:25.969Z"
+    }
+  },
+  "zah_dammatan.mp3": {
+    "file": "zah_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zah_fatha.mp3": {
+    "file": "zah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ظَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:25.500Z"
+    }
+  },
+  "zah_fathatan.mp3": {
+    "file": "zah_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zah_kasra.mp3": {
+    "file": "zah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "ظِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:25.741Z"
+    }
+  },
+  "zah_kasratan.mp3": {
+    "file": "zah_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zah_madd_alif.mp3": {
+    "file": "zah_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zah_madd_waw.mp3": {
+    "file": "zah_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zah_madd_ya.mp3": {
+    "file": "zah_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zah_shaddah_damma.mp3": {
+    "file": "zah_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zah_shaddah_fatha.mp3": {
+    "file": "zah_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zah_shaddah_kasra.mp3": {
+    "file": "zah_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zah_sukoon_damma.mp3": {
+    "file": "zah_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zah_sukoon_fatha.mp3": {
+    "file": "zah_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zah_sukoon_kasra.mp3": {
+    "file": "zah_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zay.mp3": {
+    "file": "zay.mp3",
+    "reviewed": true,
+    "reviewedBy": "Ammar",
+    "reviewedAt": "2026-12-20T08:01:31.719Z",
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "زَاي.",
+      "rate": null,
+      "at": "2026-12-20T07:39:29.427Z"
+    }
+  },
+  "zay_damma.mp3": {
+    "file": "zay_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "زُتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:21.418Z"
+    }
+  },
+  "zay_dammatan.mp3": {
+    "file": "zay_dammatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zay_fatha.mp3": {
+    "file": "zay_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "زَتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:20.822Z"
+    }
+  },
+  "zay_fathatan.mp3": {
+    "file": "zay_fathatan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zay_kasra.mp3": {
+    "file": "zay_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "generated": {
+      "by": "silma-tts seed 1234",
+      "text": "زِتَبَ.",
+      "rate": null,
+      "at": "2026-12-20T11:50:21.138Z"
+    }
+  },
+  "zay_kasratan.mp3": {
+    "file": "zay_kasratan.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zay_madd_alif.mp3": {
+    "file": "zay_madd_alif.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zay_madd_waw.mp3": {
+    "file": "zay_madd_waw.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zay_madd_ya.mp3": {
+    "file": "zay_madd_ya.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zay_shaddah_damma.mp3": {
+    "file": "zay_shaddah_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zay_shaddah_fatha.mp3": {
+    "file": "zay_shaddah_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zay_shaddah_kasra.mp3": {
+    "file": "zay_shaddah_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zay_sukoon_damma.mp3": {
+    "file": "zay_sukoon_damma.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zay_sukoon_fatha.mp3": {
+    "file": "zay_sukoon_fatha.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "zay_sukoon_kasra.mp3": {
+    "file": "zay_sukoon_kasra.mp3",
+    "reviewed": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  }
+}

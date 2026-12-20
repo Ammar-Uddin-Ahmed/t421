@@ -63,6 +63,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm, cache-dependency-path: mobile/package-lock.json }
       - run: npm ci
+      # src/qaida/audioMap.ts is generated (not committed); Metro regenerates it on every bundle too.
+      - run: node scripts/qaida-audio.cjs
       - run: npx tsc --noEmit
       - run: npx expo lint
       - run: |
@@ -71,6 +73,28 @@ jobs:
               node scripts/variant.cjs $v export --platform $p --output-dir "dist-ci/$v-$p"
             done
           done
+
+  qaida-shared:
+    name: Qaida lessons, audio and engine (shared by both Quran surfaces)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: shared } }
+    # Set these repository variables to the values the deploy uses, so the check below sees the real flag.
+    env:
+      LISAN_QAIDA_PLAYER_V2: ${{ vars.LISAN_QAIDA_PLAYER_V2 }}
+      EXPO_PUBLIC_QAIDA_PLAYER_V2: ${{ vars.EXPO_PUBLIC_QAIDA_PLAYER_V2 }}
+      LISAN_QAIDA_CHILD_ONLY: ${{ vars.LISAN_QAIDA_CHILD_ONLY }}
+      EXPO_PUBLIC_QAIDA_CHILD_ONLY: ${{ vars.EXPO_PUBLIC_QAIDA_CHILD_ONLY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: shared/package-lock.json }
+      - run: npm ci
+      - run: npm run placeholders
+      - run: npm run validate
+      - run: npm test
+      - run: npm run typecheck
+      # Fails when lessons.json is missing, or when the new player is on and validate:release fails.
+      - run: npm run check:deploy
 
   e2e-web-and-app-builds:
     name: End-to-end (Playwright) on 4 surfaces

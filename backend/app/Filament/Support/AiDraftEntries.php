@@ -6,8 +6,10 @@ use App\Models\ContentItem;
 use App\Models\User;
 use App\Services\Ai\ContentDraftChecker;
 use App\Services\Ai\RetrievedSource;
+use App\Support\SafeSvg;
 use Filament\Infolists\Components\TextEntry;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\HtmlString;
 
 /**
  * What the admin and the scholars see about an AI draft (F-063): who asked for it, its automatic checks, the approved
@@ -53,6 +55,20 @@ class AiDraftEntries
                 ->extraAttributes(['dir' => 'auto', 'class' => 'whitespace-pre-line']))
             ->values()
             ->all();
+    }
+
+    /** @return list<TextEntry> the pictures of a story, numbered by scene */
+    public static function pictures(ContentItem $item): array
+    {
+        $pictures = array_values(array_filter((array) ($item->body['illustrations'] ?? []), 'is_string'));
+        if ($pictures === []) {
+            return [];
+        }
+        $html = collect($pictures)->map(fn (string $svg, int $i): string => '<figure style="margin:0"><img src="'.SafeSvg::dataUri($svg).'" alt="" style="width:100%;border-radius:12px"><figcaption>'
+            .e(__('Scene :n of :total', ['n' => $i + 1, 'total' => count($pictures)])).'</figcaption></figure>')->implode('');
+
+        return [TextEntry::make('pictures')->label(__('ai_drafts.pictures.label'))->helperText(__('ai_drafts.pictures.review'))
+            ->state(new HtmlString('<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px">'.$html.'</div>'))];
     }
 
     /** @return list<TextEntry> */

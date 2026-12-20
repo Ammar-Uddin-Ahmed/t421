@@ -5,6 +5,7 @@
     @php
         $tabs = [
             'all' => __('All content'),
+            'story' => __('Stories'),
             'hadith' => __('Hadith'),
             'quran' => __('Quranic insights'),
             'dua' => __('Supplications (Dua)'),

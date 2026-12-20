@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { Api } from '@/api/endpoints';
 import { FeatureGate } from '@/components/FeatureGate';
+import { PracticeQuiz } from '@/components/PracticeQuiz';
+import { StoryReader } from '@/components/StoryReader';
 import type { ReligiousContentDetail } from '@/lib/religiousContent';
 import { V2Error, V2Loading, V2Screen } from '@/components/V2Screen';
 import { Button, Card, Chip, Text, TextField } from '@/ui';
@@ -29,6 +31,7 @@ export default function GuardedContent() {
 
 function ContentScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
   const id = Number(params.id) || 0;
   const item = useQuery({ queryKey: ['content', id], queryFn: () => Api.content(id) as Promise<ReligiousContentDetail>, enabled: id > 0, retry: false });
@@ -59,10 +62,14 @@ function ContentScreen() {
     <V2Screen edges={[]} gap={14} contentStyle={{ paddingBottom: 48 }}>
       {c.is_demo ? <Chip tone="gold" label={t('content.demo')} /> : null}
       <Text role="heading" variant="h2">{c.title}</Text>
-      <Card>
-        <Text style={{ lineHeight: 28 }}>{c.text}</Text>
-        {c.credit ? <Text variant="sm" tone="muted">{c.credit}</Text> : null}
-      </Card>
+      {c.scenes?.length ? (
+        <StoryReader key={c.id} scenes={c.scenes} illustrations={c.illustrations ?? []} questions={c.quiz ?? []} />
+      ) : (
+        <Card>
+          <Text style={{ lineHeight: 28 }}>{c.text}</Text>
+          {c.credit ? <Text variant="sm" tone="muted">{c.credit}</Text> : null}
+        </Card>
+      )}
       {c.explanation ? (
         <Card style={{ gap: 6 }} testID="content-explanation">
           <Text weight="semibold">{t('religiousContent.explanation')}</Text>
@@ -77,12 +84,29 @@ function ContentScreen() {
           ))}
         </Card>
       ) : null}
+      {c.quiz?.length && !c.scenes?.length ? <PracticeQuiz key={c.id} questions={c.quiz} /> : null}
       {c.source ? (
         <Card style={{ gap: 4 }}>
           <Text weight="semibold">{t('content.source')}</Text>
           <Text>{[c.source.name, c.source.edition, c.source.reference].filter(Boolean).join(' · ')}</Text>
           <Text variant="sm" tone="muted">{c.source.attribution}</Text>
           {c.hadith ? <Text>{t('content.grade', { grade: c.hadith.grade, authority: c.hadith.grading_authority })}</Text> : null}
+        </Card>
+      ) : null}
+      {!c.source && c.references?.length ? (
+        <Card style={{ gap: 10 }} testID="content-references">
+          <Text weight="semibold">{t('content.source')}</Text>
+          {c.references.map((r, i) => (
+            <View key={i} style={{ gap: 2 }}>
+              <Text
+                role={r.content_item_id ? 'link' : undefined}
+                tone={r.content_item_id ? 'teal' : 'ink'}
+                onPress={r.content_item_id ? () => router.push({ pathname: '/content/[id]', params: { id: String(r.content_item_id) } }) : undefined}>
+                {(c.references?.length ?? 0) > 1 ? `[${i + 1}] ` : ''}{r.title}
+              </Text>
+              {r.source || r.reference || r.grade ? <Text variant="sm" tone="muted">{[r.source, r.reference, r.grade].filter(Boolean).join(' · ')}</Text> : null}
+            </View>
+          ))}
         </Card>
       ) : null}
       {c.reference_detail ? (

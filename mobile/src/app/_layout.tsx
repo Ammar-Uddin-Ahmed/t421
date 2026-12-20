@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { ChildOnlyGuard } from '@/qaida/ChildOnlyGuard';
 import { initLanguage, useDirection } from '@/i18n';
 import { AppThemeProvider, fontFamily, riwaq, setFontsAvailable, useTheme } from '@/theme';
 
@@ -49,6 +50,7 @@ function RootNavigator() {
   if (status === 'loading') return null;
 
   return (
+    <>
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
@@ -95,6 +97,9 @@ function RootNavigator() {
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>
+      {/* Child-only routing: keeps a child on the Qaida player while it is live; renders nothing otherwise. */}
+      {signedIn ? <ChildOnlyGuard /> : null}
+    </>
   );
 }
 

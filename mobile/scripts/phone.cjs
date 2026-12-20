@@ -11,6 +11,9 @@
  * 4. Keeps running and puts the forwards back if they drop (a Wireless debugging reconnect clears them, and the app
  *    then shows "Can't reach the Lisan server"). Keep the window open while you use the app.
  *
+ * `npm run sites` (in backend) runs this for both apps with --with-sites: Metro starts even when no phone is connected,
+ * the app opens once a phone appears, and no queue worker is started because `sites` already runs one.
+ *
  * First time only, pair the phone: Developer options > Wireless debugging > Pair device with pairing code, then
  *   adb pair <ip:port> <code>
  */
@@ -23,9 +26,10 @@ const REVERSE_PORTS = [8081, 8082, 8421, 8422, 8080];
 const SCRIPTS_DIR = path.dirname(path.resolve(process.argv[1]));
 
 const variant = process.argv[2];
+const withSites = process.argv.includes('--with-sites');
 const app = APPS[variant];
 if (!app) {
-  console.error('Usage: node scripts/phone.cjs <pro|quran>');
+  console.error('Usage: node scripts/phone.cjs <pro|quran> [--with-sites]');
   process.exit(1);
 }
 
@@ -112,7 +116,62 @@ function openInExpoGo(serial) {
   console.log(`Opened ${app.name} in Expo Go on ${serial}. The first load takes 30-60 seconds.`);
 }
 
+function startMetro() {
+  console.log(`Starting Metro for ${app.name} on port ${app.port}. Keep this window open.`);
+  const metro = spawn(
+    process.execPath,
+    [path.join(SCRIPTS_DIR, 'variant.cjs'), variant, 'start', '--localhost', '--port', String(app.port)],
+    { stdio: 'inherit', cwd: path.join(SCRIPTS_DIR, '..') },
+  );
+  metro.on('exit', (code) => process.exit(code ?? 0));
+}
+
+/** Runs Metro with or without a phone; whenever a phone is connected, keeps its ports forwarded and opens the app once. */
+async function runWithSites() {
+  if (await metroIsRunning(app.port)) {
+    console.log(`Metro for ${app.name} is already running on port ${app.port}.`);
+  } else {
+    startMetro();
+  }
+
+  let opened = false;
+  let lastProblem = '';
+  for (;;) {
+    try {
+      const connected = phones();
+      const wanted = process.env.ANDROID_SERIAL;
+      const serial = wanted ? connected.find((s) => s === wanted) : connected[0];
+      if (serial) {
+        const list = adb(['-s', serial, 'reverse', '--list']);
+        if (REVERSE_PORTS.some((port) => !new RegExp(`tcp:${port}\\s`).test(`${list}\n`))) {
+          forward(serial);
+          console.log(`Forwarded ports ${REVERSE_PORTS.join(', ')} to ${serial}.`);
+        }
+        if (!opened && (await metroIsRunning(app.port))) {
+          openInExpoGo(serial);
+          opened = true;
+        }
+        lastProblem = '';
+      } else {
+        if (lastProblem !== 'none') console.log(`No phone connected. ${app.name} will open when one is.`);
+        lastProblem = 'none';
+        reconnectPairedPhones();
+      }
+    } catch (e) {
+      // adb missing, or the phone dropped mid-command: Metro keeps running, and the next pass tries again.
+      if (lastProblem !== e.message) console.log(`Phone not ready: ${e.message.trim()}`);
+      lastProblem = e.message;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+  }
+}
+
 (async () => {
+  if (withSites) {
+    await runWithSites();
+    return;
+  }
+
   let serial = process.env.ANDROID_SERIAL || phones()[0];
   if (!serial) {
     reconnectPairedPhones();
@@ -136,13 +195,7 @@ function openInExpoGo(serial) {
     return;
   }
 
-  console.log(`Starting Metro for ${app.name} on port ${app.port}. Keep this window open.`);
-  const metro = spawn(
-    process.execPath,
-    [path.join(SCRIPTS_DIR, 'variant.cjs'), variant, 'start', '--localhost', '--port', String(app.port)],
-    { stdio: 'inherit', cwd: path.join(SCRIPTS_DIR, '..') },
-  );
-  metro.on('exit', (code) => process.exit(code ?? 0));
+  startMetro();
 
   for (let waited = 0; waited < 120; waited += 2) {
     await new Promise((resolve) => setTimeout(resolve, 2000));

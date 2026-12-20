@@ -148,6 +148,34 @@ class QaidaRecordingTest extends TestCase
         $this->assertNotNull($submission->fresh()->published_at);
     }
 
+    public function test_a_computer_voice_set_is_sent_to_the_board_and_reviewed_like_a_tutors(): void
+    {
+        $folder = sys_get_temp_dir().'/qaida-voice-'.uniqid();
+        mkdir($folder);
+        file_put_contents("$folder/letters.02.mp3", str_repeat('A', 2000));
+        file_put_contents("$folder/madd.01.mp3", str_repeat('A', 2000));
+        file_put_contents("$folder/not-an-item.mp3", str_repeat('A', 2000));
+
+        $this->artisan('qaida:import-voice', ['folder' => $folder])->assertSuccessful();
+        array_map('unlink', glob("$folder/*"));
+        rmdir($folder);
+
+        $submission = QaidaRecordingSubmission::query()->sole();
+        $this->assertNull($submission->tutor_id);
+        $this->assertSame('SILMA TTS', $submission->makerName());
+        $this->assertSame(['letters.02', 'forms.02', 'madd.01'], array_keys($submission->clips), 'Letter forms take the Letters sound.');
+        $this->assertStringContainsString('ClArTTS', (string) $submission->source->attribution);
+        Storage::disk('local')->assertExists($submission->clips['madd.01']);
+
+        Filament::setCurrentPanel('scholar');
+        $this->actingAs($this->scholar())->get('/scholar/qaida-reviews?set='.$submission->id)->assertOk()->assertSee('SILMA TTS');
+
+        $this->approve($submission->source);
+        $this->markAll($submission, 'pass');
+        app(QaidaRecordingService::class)->publish($submission->fresh());
+        $this->assertSame(3, DB::table('qaida_audio_files')->count());
+    }
+
     public function test_only_verified_scholars_mark_items(): void
     {
         $tutor = User::factory()->tutor()->create();

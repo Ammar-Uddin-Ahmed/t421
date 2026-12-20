@@ -217,10 +217,13 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/kids/qaida', [KidsController::class, 'qaida'])->name('kids.qaida');
         Route::post('/kids/qaida', [KidsController::class, 'qaidaMove'])->middleware('throttle:240,1')->name('kids.qaida.move');
         Route::post('/kids/qaida/answer', [KidsController::class, 'qaidaAnswer'])->middleware('throttle:240,1')->name('kids.qaida.answer');
+        Route::post('/kids/qaida/sync', [KidsController::class, 'qaidaSync'])->middleware('throttle:60,1')->name('kids.qaida.sync');
         // Kids hand-over: back to the parent with the parent's password.
         Route::middleware('feature:kids_handover')->group(function (): void {
             Route::get('/kids/grown-ups', [KidsHandoverController::class, 'showExit'])->name('kids.grown-ups');
             Route::post('/kids/grown-ups', [KidsHandoverController::class, 'exit'])->middleware('throttle:5,1')->name('kids.grown-ups.exit');
+            // Switch child, for the parent after the password (child-only routing's grown-ups gate).
+            Route::get('/kids/switch', [KidsHandoverController::class, 'switchChild'])->name('kids.switch');
         });
     });
     // F-110 expert booking: free requests the expert confirms; adults only.

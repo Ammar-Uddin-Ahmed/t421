@@ -9,6 +9,7 @@ use App\Models\ContentApproval;
 use App\Models\ContentItem;
 use App\Models\QuranAyah;
 use App\Models\ScholarQuestion;
+use App\Services\AiDraftPresenter;
 use App\Services\AppProfile;
 use App\Services\ContentReviewService;
 use App\Services\ScholarService;
@@ -47,13 +48,13 @@ class ReligiousContentController extends Controller
 
         return response()->json(['data' => $items->map(fn (ContentItem $item): array => [
             'id' => $item->id,
-            'group' => ContentCard::group($item->area),
+            'group' => (new AiDraftPresenter($item))->isStory() ? 'story' : ContentCard::group($item->area),
             'area' => $item->area->value,
             'area_label' => $item->area->getLabel(),
             'title' => $locale === 'ar' && $item->title_ar ? $item->title_ar : $item->title_en,
-            'text' => trim((string) (($item->body[$locale] ?? null) ?: ($item->body['en'] ?? ''))),
+            'text' => (new AiDraftPresenter($item))->text((string) (($item->body[$locale] ?? null) ?: ($item->body['en'] ?? ''))),
             // The Arabic original under the translation; not repeated when the reader's language is Arabic.
-            'arabic' => $locale === 'ar' ? null : (trim((string) ($item->body['ar'] ?? '')) ?: null),
+            'arabic' => $locale === 'ar' ? null : ((new AiDraftPresenter($item))->text((string) ($item->body['ar'] ?? '')) ?: null),
             'collection' => ContentCard::collection($item),
             'grade' => $item->hadith_grade,
             'published_at' => $item->published_at?->toIso8601String(),
@@ -112,11 +113,14 @@ class ReligiousContentController extends Controller
         $pick = fn (?array $byLanguage): mixed => $byLanguage ? ($byLanguage[app()->getLocale()] ?? $byLanguage['en'] ?? $byLanguage['ar'] ?? null) : null;
         $reviewers = ContentApproval::query()->with('scholar')->where('content_item_id', $item->id)->where('version', $item->version)->where('decision', 'approve')->get();
 
+        $draft = new AiDraftPresenter($item);
+        $scenes = $draft->scenes((string) (($item->body[app()->getLocale()] ?? null) ?: ($item->body['en'] ?? '')));
+
         return [
             'id' => $item->id,
             'area' => $item->area->value,
             'title' => app()->getLocale() === 'ar' && $item->title_ar ? $item->title_ar : $item->title_en,
-            'text' => self::verseTextFor($item) ?? (($item->body[app()->getLocale()] ?? null) ?: ($item->body['en'] ?? '')),
+            'text' => self::verseTextFor($item) ?? $draft->text((string) (($item->body[app()->getLocale()] ?? null) ?: ($item->body['en'] ?? ''))),
             // A verse of the day carries only a reference; its text is the verbatim Tanzil ayah, credited as the licence requires.
             'credit' => $item->area->isVerseReference() ? config('quran.credit_line') : null,
             // From the source itself (HadeethEnc hadith): its explanation and lessons, and the detailed references.
@@ -124,6 +128,12 @@ class ReligiousContentController extends Controller
             'lessons' => $pick($item->body['hints'] ?? null) ?: [],
             'reference_detail' => $item->body['reference_detail'] ?? null,
             'source_url' => $item->body['hadeethenc']['url'] ?? null,
+            // AI drafts (F-063): the approved texts they are based on, and practice questions.
+            'references' => $draft->references(),
+            'quiz' => $draft->quiz(),
+            'scenes' => $scenes,
+            // One SVG picture per scene, or none.
+            'illustrations' => $draft->illustrations($scenes),
             'schools' => $item->schools,
             'hadith' => $item->hadith_grade ? ['reference' => $item->source_locator, 'grade' => $item->hadith_grade, 'grading_authority' => $item->grading_authority] : null,
             'source' => $item->source ? ['name' => $item->source->name, 'edition' => $item->source->edition, 'attribution' => $item->source->attribution, 'reference' => $item->source_locator] : null,

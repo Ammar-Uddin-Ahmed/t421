@@ -575,7 +575,18 @@ export type KidsQaida = {
   audio_pending: boolean;
   /** Who recorded the approved Qaida audio, when there is one. */
   audio_credit: string | null;
+  /** Stars the lesson player has synced (capped by the answers stored). */
+  stars?: number;
+  /** The new lesson player is switched on for this deployment (remote flag). */
+  player_v2?: boolean;
+  /** Child-only routing is on: a child sees only the lesson player (remote flag). */
+  child_only?: boolean;
+  /** Scholar-approved recordings for the lesson player, by its file name (for now letter names only). */
+  player_audio?: Record<string, { url: string; version: string }>;
 };
+
+/** POST kids/qaida/sync: the lesson player's catch-up after offline use. */
+export type KidsQaidaSyncResult = { step: number; item: number; items_seen: number; stars: number; position_accepted: boolean; answers_saved: number };
 
 /** Kid reader (F-010): one ayah, verbatim from the Tanzil import. */
 export type KidsAyah = {

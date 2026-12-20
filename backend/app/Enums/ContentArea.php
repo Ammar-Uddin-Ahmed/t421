@@ -17,6 +17,9 @@ enum ContentArea: string implements HasLabel
     case Hifz = 'hifz';
     case KidsExplanation = 'kids_explanation';
     case ProphetStory = 'prophet_story';
+
+    /** A story told in the Quran (F-050). Retells only approved texts; Quran wording is never typed from memory. */
+    case QuranStory = 'quran_story';
     case Hadith = 'hadith';
     case Seerah = 'seerah';
     case Khulafa = 'khulafa';
@@ -43,6 +46,7 @@ enum ContentArea: string implements HasLabel
             self::Hifz => 'Hifz',
             self::KidsExplanation => 'Explanation for children',
             self::ProphetStory => 'Story of a prophet',
+            self::QuranStory => 'Quranic story',
             self::Hadith => 'Hadith',
             self::Seerah => 'Seerah',
             self::Khulafa => 'Khulafa and Islamic history',
@@ -69,6 +73,12 @@ enum ContentArea: string implements HasLabel
         return in_array($this, [self::Translation, self::Tafsir, self::Recitation, self::Hadith], true);
     }
 
+    /** Areas that are always read as a story, one scene at a time. */
+    public function isStory(): bool
+    {
+        return in_array($this, [self::ProphetStory, self::QuranStory], true);
+    }
+
     /** Items that only point at an ayah of the imported Quran text and carry no text of their own. */
     public function isVerseReference(): bool
     {
@@ -79,7 +89,7 @@ enum ContentArea: string implements HasLabel
     public function specialisation(): string
     {
         return match ($this) {
-            self::Translation, self::Tafsir, self::Hifz, self::VerseOfTheDay => 'quran',
+            self::Translation, self::Tafsir, self::Hifz, self::VerseOfTheDay, self::QuranStory => 'quran',
             self::Recitation, self::Tajweed => 'tajweed',
             self::Hadith, self::DuaAdhkar => 'hadith',
             self::Seerah, self::Khulafa, self::ProphetStory => 'seerah',

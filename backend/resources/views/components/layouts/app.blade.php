@@ -4,6 +4,8 @@
     $brand = config('lisan.brand');
     // Kids hand-over: a child on a parent's device sees only the kids header, with no way into the rest of the site.
     $kidsLocked = auth()->check() && app(\App\Services\KidsHandoverService::class)->isHandedOver(auth()->user());
+    // Child-only routing (LISAN_QAIDA_CHILD_ONLY): a child sees only the Qaida player; the grown-ups gate in the player is the only way out.
+    $childOnly = auth()->check() && auth()->user()->isMinor() && app(\App\Services\KidsQaidaService::class)->childOnly();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}" data-app="{{ app(\App\Services\AppProfile::class)->dataApp() }}">
@@ -22,7 +24,9 @@
 <body class="min-h-screen flex flex-col">
     {{-- F-095: first stop for keyboard users, hidden until it has focus. --}}
     <a href="#main" class="skip-link" data-testid="skip-link">{{ __('Skip to main content') }}</a>
-@if ($kidsLocked)
+@if ($childOnly)
+    <x-site.kids-header :child-only="true" />
+@elseif ($kidsLocked)
     <x-site.kids-header />
 @elseif (! $bare)
     <x-site.header />
@@ -41,9 +45,13 @@
         {{ $slot }}
     </main>
 
-@unless($bare || $kidsLocked)
+@unless($bare || $kidsLocked || $childOnly)
     <x-site.footer />
 @endunless
+@if ($childOnly)
+    {{-- The browser back button stays on the player: each step back is undone at once. --}}
+    <script>history.pushState(null, '', location.href); addEventListener('popstate', () => history.pushState(null, '', location.href));</script>
+@endif
     @livewireScripts
 </body>
 </html>

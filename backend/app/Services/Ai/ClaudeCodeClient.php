@@ -50,7 +50,9 @@ class ClaudeCodeClient implements AiClient
             }
 
             $result = Process::path(sys_get_temp_dir())
-                ->env(['ANTHROPIC_API_KEY' => false]) // always the browser login
+                // The whole environment: inside a web request Symfony Process drops USERPROFILE and the like, and `claude`
+                // then cannot find the login. No API key, so it is always the browser login.
+                ->env([...getenv(), 'ANTHROPIC_API_KEY' => false])
                 ->timeout((int) ($purpose['timeout_seconds'] ?? $config['timeout_seconds'] ?? 60))
                 ->input($this->prompt($request->messages))
                 ->run($command);

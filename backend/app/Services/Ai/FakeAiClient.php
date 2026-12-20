@@ -59,6 +59,7 @@ class FakeAiClient implements AiClient
                 ? ['category' => 'hate', 'reason' => 'test marker']
                 : ['category' => 'safe', 'reason' => '']),
             AiRequest::PURPOSE_DRAFTING => $this->draft($last),
+            AiRequest::PURPOSE_ILLUSTRATION => '<svg viewBox="0 0 800 450"><rect width="800" height="450" fill="#f7f1e1"/>'.str_repeat('<circle cx="400" cy="225" r="60" fill="#1b7a57"/>', 6).'</svg>',
             AiRequest::PURPOSE_ROLEPLAY => json_encode(['arabic' => 'أهلًا وسهلًا! ماذا تحب أن تشرب؟', 'translation' => 'Welcome! What would you like to drink?', 'hint' => 'Try: أريد قهوة، من فضلك']),
             default => match (true) {
                 ! str_contains($last, '[1]') => 'NO_ANSWER',

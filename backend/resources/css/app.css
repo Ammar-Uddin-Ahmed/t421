@@ -410,6 +410,13 @@
         top: calc(100% - var(--m) * 0.36);
         inset-inline-end: calc(50% - var(--m) / 2);
     }
+    /* Side cover (course cards, "B2"): a large medallion on the end side, 116% of the card height, bleeding past the top, bottom
+       and end edges; it matches the dome wrapper in course-card (aspect 100/105, shifted 20% of its width past the end edge). */
+    .star-pattern--side .art-medallion {
+        --m: 116cqh;
+        top: -8cqh;
+        inset-inline-end: calc(116cqh * 1.05 * -0.2 + (116cqh * 1.05 - var(--m)) / 2);
+    }
     .star-pattern--corners .art-lattice {
         display: none;
     }
