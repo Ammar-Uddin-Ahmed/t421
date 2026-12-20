@@ -1,6 +1,12 @@
 <?php
 
+use App\Http\Middleware\EnsureAdultAccount;
+use App\Http\Middleware\EnsureChildFeatureAllowed;
+use App\Http\Middleware\EnsureFeatureEnabled;
+use App\Http\Middleware\EnsureGuardianConsent;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\KeepChildInKidsMode;
+use App\Http\Middleware\KeepChildOnQaidaPlayer;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -22,12 +28,20 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             SetLocale::class,
+            EnsureGuardianConsent::class,
+            // Child-only routing first, so a child goes straight to the Qaida player (it does nothing while the flag is off).
+            KeepChildOnQaidaPlayer::class,
+            KeepChildInKidsMode::class,
         ]);
         $middleware->api(append: [
             SetLocale::class,
+            EnsureGuardianConsent::class,
         ]);
         $middleware->alias([
             'role' => EnsureRole::class,
+            'feature' => EnsureFeatureEnabled::class,
+            'child' => EnsureChildFeatureAllowed::class,
+            'adult' => EnsureAdultAccount::class,
         ]);
         $middleware->preventRequestForgery(except: [
             'webhooks/*',

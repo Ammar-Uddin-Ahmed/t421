@@ -5,47 +5,257 @@
 @source '../views/**/*.blade.php';
 @source '../../app/**/*.php';
 
-/* Lisan design tokens — see docs/02-brand-and-design-system.md */
+/*
+ * Lisan design v2 tokens: the single source of colour, shape and type for the web portal.
+ * Light values are copied from docs/lisan-design-v2/reference/lisan2.css (same variable names) and must match the
+ * design. The mobile app uses the same values in mobile/src/theme/tokens.ts.
+ *
+ * Every colour has exactly one job:
+ *   teal   primary actions, selected state, hero panels      gold   points, rewards, the microphone
+ *   flame  streaks only                                      em     Quran track only
+ *   ind    AI and experts only                               ok/bad correct / incorrect
+ * The -t colours are tints (backgrounds). The -x colours are text on those tints. -d is the "press" base.
+ *
+ * Light mode only (owner decision, Phase 1): there is no dark palette. The same names are used by the mobile app in
+ * mobile/src/theme/tokens.ts. Per-app accent: see the [data-app] blocks below.
+ */
+/* The one token set. */
+:root {
+    color-scheme: light;
+
+    --ink: #12302a;
+    --ink2: #4f6660;
+    --paper: #f6f3eb;
+    --card: #ffffff;
+    --sunk: #efebdf;
+    --line: #e6e1d3;
+    --line2: #d9d3c2;
+    --track: #e6e1d3;
+
+    --teal: #0b5d4b;
+    --teal-d: #063f33;
+    --teal-t: #e3f0eb;
+    --teal-t2: #cde3da;
+    --teal-x: #063f33;
+    --teal-ink: #0b5d4b; /* teal as text or an icon on paper or card (links) */
+
+    --gold: #c9a24b;
+    /* WCAG AA (axe, e2e): gold text needs 4.5:1. gold-l is for text on the deep emerald panels (4.97:1);
+       gold-d was #8a6a1f (4.38:1 on the light emerald wash). The action gold above is unchanged. */
+    --gold-l: #d4b05c;
+    --gold-d: #82631b;
+    --gold-t: #fbf4df;
+    --gold-x: #6b4e10;
+
+    --flame: #c2410c;
+    --flame-t: #fcebe1;
+    --flame-x: #9a3412;
+
+    --em: #0f5a44;
+    --em-d: #08382b;
+    --em-t: #e1f0e8;
+    --em-x: #08382b;
+
+    --ind: #3b4bb0;
+    --ind-t: #e9ecfa;
+    --ind-x: #2f3c93;
+
+    --ok: #17794a;
+    --ok-t: #e3f3e9;
+    --bad: #b4361a;
+    --bad-t: #fbe8e1;
+    --ok-line: #a9d8bc;
+    --bad-line: #edb9a8;
+
+    --ink-surface: #063f33; /* dark surfaces: sidebar, ink hero panels */
+    --podium: #e6ded0;
+
+    --kids-ground: #fff4dd;
+    --kids-shadow: #efd9a8;
+    --quran-ground: #fbf8ef;
+
+    --sh-card: 0 1px 0 #fff inset, 0 2px 4px rgb(38 70 58 / 0.06), 0 16px 30px -8px rgb(38 70 58 / 0.2);
+    --sh-lift: 0 2px 4px rgb(38 70 58 / 0.08), 0 24px 48px -16px rgb(38 70 58 / 0.3);
+
+    /* Glassmorphism (see .glass): translucent fills, lit border, edge line, soft shadow, and the ambient blobs behind the page. */
+    --glass: rgb(255 255 255 / 0.68);
+    --glass-strong: rgb(255 255 255 / 0.84);
+    --glass-border: rgb(255 255 255 / 0.85);
+    --glass-edge: rgb(11 93 75 / 0.14);
+    --glass-shadow: 0 18px 40px -16px rgb(38 70 58 / 0.28);
+    --blob-1: rgb(191 216 205 / 0.4);
+    --blob-2: rgb(235 217 164 / 0.35);
+    --blob-3: rgb(207 227 220 / 0.4);
+}
+
+/*
+ * V3 additions (new names only; no v2 value changes). Declared on :root.
+ * --live: live-class green. The design's #1f8a63 gives only 4.3:1 with white text, so this is darker (5.3:1).
+ * --hero-from / --hero-to: hero gradient stops. --sh-hero / --sh-raise: hero and raised-tile shadows.
+ */
+:root {
+    --live: #187a56;
+    --live-d: #0f5a3f;
+    --live-t: #e0f2ea;
+    --hero-from: #0b5d4b;
+    --hero-to: #063f33;
+    --sh-hero: 0 24px 38px -14px rgb(6 63 51 / 0.45);
+}
+
+/*
+ * Per-app accent. One platform, two branded front ends: <html data-app="combined|pro|quran"> (set by the app profile,
+ * config/lisan.php 'apps'). Owner decision 9 Dec 2026 (docs/brand/37 s1, s4): Lisan Quran = emerald, Lisan Pro = teal,
+ * and where web and mobile differ the web matches mobile. The two accent values below are copied from
+ * mobile/app.config.js (extra.appProfile.accent); the dark, tint and text shades reuse the existing teal and em
+ * families. Gold is not an accent.
+ */
+:root {
+    --pro-accent: #3a5a50;   /* = mobile Lisan Pro accent */
+    --quran-accent: #187a56; /* = mobile Lisan Quran accent */
+}
+:root,
+[data-app='combined'] {
+    --accent: var(--teal);
+    --accent-d: var(--teal-d);
+    --accent-t: var(--teal-t);
+    --accent-x: var(--teal-x);
+    --accent-ink: var(--teal-ink);
+}
+[data-app='pro'] {
+    --accent: var(--pro-accent);
+    --accent-d: var(--teal-d);
+    --accent-t: var(--teal-t);
+    --accent-x: var(--teal-x);
+    --accent-ink: var(--pro-accent);
+}
+[data-app='quran'] {
+    --accent: var(--quran-accent);
+    --accent-d: var(--em-d);
+    --accent-t: var(--em-t);
+    --accent-x: var(--em-x);
+    --accent-ink: var(--quran-accent);
+}
+
+/* v2 colours as utilities (bg-teal, text-ink2, border-line ...). `inline` keeps them pointing at the live variable. */
+@theme inline {
+    --color-ink: var(--ink);
+    --color-ink2: var(--ink2);
+    --color-paper: var(--paper);
+    --color-card: var(--card);
+    --color-sunk: var(--sunk);
+    --color-line: var(--line);
+    --color-line2: var(--line2);
+    --color-track: var(--track);
+
+    --color-teal: var(--teal);
+    --color-teal-d: var(--teal-d);
+    --color-teal-t: var(--teal-t);
+    --color-teal-t2: var(--teal-t2);
+    --color-teal-x: var(--teal-x);
+    --color-link: var(--teal-ink);
+    --color-accent: var(--accent);
+    --color-accent-d: var(--accent-d);
+    --color-accent-t: var(--accent-t);
+    --color-accent-x: var(--accent-x);
+
+    --color-gold: var(--gold);
+    --color-gold-l: var(--gold-l);
+    --color-gold-d: var(--gold-d);
+    --color-gold-t: var(--gold-t);
+    --color-gold-x: var(--gold-x);
+
+    --color-flame: var(--flame);
+    --color-flame-t: var(--flame-t);
+    --color-flame-x: var(--flame-x);
+
+    --color-em: var(--em);
+    --color-em-d: var(--em-d);
+    --color-em-t: var(--em-t);
+    --color-em-x: var(--em-x);
+
+    --color-ind: var(--ind);
+    --color-ind-t: var(--ind-t);
+    --color-ind-x: var(--ind-x);
+
+    --color-ok: var(--ok);
+    --color-ok-t: var(--ok-t);
+    --color-bad: var(--bad);
+    --color-bad-t: var(--bad-t);
+    --color-ok-line: var(--ok-line);
+    --color-bad-line: var(--bad-line);
+    --color-ink-surface: var(--ink-surface);
+    --color-podium: var(--podium);
+    --color-live: var(--live);
+    --color-live-d: var(--live-d);
+    --color-live-t: var(--live-t);
+
+    --color-kids-ground: var(--kids-ground);
+    --color-quran-ground: var(--quran-ground);
+
+    --shadow-sm: var(--sh-card);
+    --shadow-lg: var(--sh-lift);
+
+    --color-glass: var(--glass);
+    --color-glass-strong: var(--glass-strong);
+    --color-glass-border: var(--glass-border);
+    --color-glass-edge: var(--glass-edge);
+    --shadow-glass: var(--glass-shadow);
+}
+
+/*
+ * Legacy colour names, kept so views that are not migrated yet keep working and now render in v2 colours.
+ * Lisan Pro is teal like the rest of the Arabic app; indigo (ind) is only for AI and experts.
+ * These aliases are removed at the end of the v2 work (docs/design-v2/PROGRESS.md).
+ */
+@theme inline {
+    --color-surface: var(--card);
+    --color-muted: var(--ink2);
+    --color-sand-50: var(--paper);
+    --color-sand-100: var(--sunk);
+    --color-sand-200: var(--line);
+    --color-sand-300: var(--line2);
+
+    --color-brand-700: var(--teal);
+    --color-brand-800: var(--teal-d);
+    --color-brand-50: var(--teal-t);
+    --color-brand-100: var(--teal-t2);
+
+    --color-pro-600: var(--teal);
+    --color-pro-700: var(--teal-d);
+    --color-pro-ink: var(--teal-x);
+    --color-pro-50: var(--teal-t);
+    --color-pro-100: var(--teal-t2);
+
+    --color-quran-600: var(--em);
+    --color-quran-700: var(--em-d);
+    --color-quran-ink: var(--em-x);
+    --color-quran-50: var(--em-t);
+    --color-quran-100: var(--em-t);
+
+    --color-gold-500: var(--gold);
+    --color-gold-100: var(--gold-t);
+
+    --color-success: var(--ok);
+    --color-danger: var(--bad);
+    --color-warning: var(--gold-d);
+}
+
+/* Type, plus the few colours used on dark hero panels. */
 @theme {
-    --font-sans: 'Inter', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
-    --font-arabic: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-quran: 'Amiri Quran', 'Amiri', serif;
+    /* Readex Pro for all interface text, Latin and Arabic. Amiri for Quran text and fully vowelled examples only. */
+    --font-sans: 'Inter', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-arabic: 'Readex Pro', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    --font-quran: 'Amiri', 'Traditional Arabic', 'Times New Roman', serif;
 
-    --color-brand-900: #0b2733;
-    --color-brand-800: #0c4352;
-    --color-brand-700: #0e5e6f;
-    --color-brand-600: #137487;
-    --color-brand-500: #1a8a9e;
-    --color-brand-100: #dceff2;
-    --color-brand-50: #eef7f9;
+    --color-brand-900: #16262b; /* ink on dark hero panels */
+    --color-brand-600: #5f7a72;
+    --color-brand-500: #6c847d;
+    --color-mist: #dcebe4; /* light text on dark hero panels */
+    --color-gold-soft: #fbf0d8;
 
-    --color-sand-50: #faf7f2;
-    --color-sand-100: #f4efe6;
-    --color-sand-200: #ede6da;
-    --color-sand-300: #ddd3c2;
-
-    --color-pro-700: #27378a;
-    --color-pro-600: #3346a8;
-    --color-pro-100: #e4e8fb;
-    --color-pro-50: #f2f4fd;
-
-    --color-quran-700: #0b604a;
-    --color-quran-600: #0f7b5f;
-    --color-quran-100: #ddf3ea;
-    --color-quran-50: #effaf5;
-
-    --color-gold-500: #c8963e;
-    --color-gold-100: #f6ecd9;
-
-    --color-ink: #14212b;
-    --color-muted: #5b6770;
-
-    --color-success: #1e8e4e;
-    --color-warning: #c27c0e;
-    --color-danger: #c2362f;
-
-    --radius-card: 14px;
-    --radius-hero: 24px;
+    /* Radius: 12 small controls and inputs, 14 buttons (16 large), 20 cards, 24 to 28 hero panels, 999 chips. */
+    --radius-card: 20px;
+    --radius-hero: 28px;
 }
 
 @layer base {
@@ -54,7 +264,7 @@
     }
 
     body {
-        @apply bg-sand-50 text-ink;
+        @apply bg-paper text-ink;
     }
 
     /* Arabic needs more vertical room for diacritics and reads better a step larger. */
@@ -68,48 +278,72 @@
         letter-spacing: 0;
     }
 
-    /* Mirror directional icons in RTL. */
-    html[dir='rtl'] .rtl-flip {
+    /* Mirror directional icons in RTL. Play, mic and search are not directional and never get .rtl-flip. */
+    [dir='rtl'] .rtl-flip {
         transform: scaleX(-1);
     }
 
     [x-cloak] {
         display: none !important;
     }
+
+    ::selection {
+        background: color-mix(in srgb, var(--teal-ink) 28%, transparent);
+    }
 }
 
 @layer components {
     .btn {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[14px] px-5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
     }
     .btn-primary {
-        @apply bg-brand-700 text-white shadow-sm hover:bg-brand-800;
+        @apply bg-teal text-white hover:bg-teal-d;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(14 42 51 / 0.18);
     }
     .btn-secondary {
-        @apply border border-sand-300 bg-white text-ink hover:bg-sand-100;
+        @apply border border-line2 bg-card text-ink hover:bg-sunk;
     }
     .btn-ghost {
-        @apply text-brand-700 hover:bg-brand-50;
+        @apply text-link hover:bg-teal-t;
     }
     .btn-pro {
-        @apply bg-pro-600 text-white hover:bg-pro-700;
+        @apply bg-teal text-white hover:bg-teal-d;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(14 42 51 / 0.18);
     }
     .btn-quran {
-        @apply bg-quran-600 text-white hover:bg-quran-700;
+        @apply bg-em text-white hover:bg-em-d;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(14 42 51 / 0.18);
     }
     .btn-lg {
-        @apply min-h-13 px-7 text-base;
+        @apply min-h-14 rounded-2xl px-7 text-base;
     }
 
     .card {
-        @apply rounded-card border border-sand-200 bg-white shadow-sm;
+        @apply rounded-card border border-line bg-card shadow-sm;
+    }
+
+    /*
+     * Surfaces (redesign v2, approved 9 Dec 2026): flat and calm. .glass, .glass-strong and .glass-bar keep their names so
+     * every existing view picks up the new look, but they are now plain cards: white fill, one hairline border, no blur,
+     * no shadow. .glass-bar is the bottom-bordered strip used for bars.
+     */
+    .glass,
+    .glass-strong,
+    .glass-bar {
+        background: var(--card);
+        border: 1px solid var(--line);
+        box-shadow: none;
+    }
+    .glass-bar {
+        border-width: 1px 0;
+        border-radius: 0;
     }
 
     .input {
-        @apply block w-full rounded-lg border border-sand-300 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none;
+        @apply block min-h-11.5 w-full rounded-xl border border-line2 bg-card px-3.5 py-2.5 text-sm text-ink placeholder:text-ink2/70 focus:border-teal focus:ring-2 focus:ring-teal/30 focus:outline-none;
     }
     .label {
-        @apply mb-1.5 block text-sm font-medium text-ink;
+        @apply mb-1.5 block text-sm font-semibold text-ink;
     }
 
     .pill {
@@ -119,5 +353,448 @@
     .quran-text {
         font-family: var(--font-quran);
         line-height: 2.2;
+    }
+
+    /*
+     * Option F ornament ("medallion and dome arch", docs/brand/art/make_ornament.py; assets in public/art). Inside a
+     * `relative overflow-hidden` panel (see <x-star-pattern />): a star-and-cross lattice with a soft gold glow, fading in towards
+     * the inline end, and a glowing gold medallion cropped at that end. In boxes narrower than 460px the medallion is centred.
+     * --light: lattice only, for tinted and ivory grounds. --rise: the medallion rises from the bottom edge (covers).
+     * --corners: no lattice, one medallion in each bottom corner (open ivory heroes). The medallion turns once every
+     * three minutes unless the reader asks for reduced motion.
+     */
+    .star-pattern {
+        pointer-events: none;
+        overflow: hidden;
+        container-type: size;
+    }
+    .star-pattern > span {
+        position: absolute;
+        display: block;
+        pointer-events: none;
+    }
+    .star-pattern .art-lattice {
+        inset: 0;
+        background: url('/art/lattice.svg') 0 0 / 72px 72px;
+        opacity: 0.34;
+        filter: drop-shadow(0 0 3px rgb(201 162 75 / 0.75));
+        mask-image: linear-gradient(to right, transparent 22%, #000 58%, #000 82%, transparent);
+    }
+    [dir='rtl'] .star-pattern .art-lattice {
+        mask-image: linear-gradient(to left, transparent 22%, #000 58%, #000 82%, transparent);
+    }
+    .star-pattern .art-medallion {
+        --m: min(108cqh, 56cqw);
+        width: var(--m);
+        height: var(--m);
+        top: calc(50% - var(--m) / 2);
+        inset-inline-end: calc(var(--m) * -0.4);
+        background: url('/art/medallion.svg') center / contain no-repeat;
+    }
+    .star-pattern .art-medallion--2,
+    .star-pattern .art-dome-line {
+        display: none;
+    }
+    @container (max-width: 460px) {
+        .star-pattern .art-medallion {
+            --m: max(104cqw, 86cqh);
+            inset-inline-end: calc(50% - var(--m) / 2);
+        }
+        .star-pattern .art-lattice {
+            opacity: 0.26;
+            mask-image: radial-gradient(closest-side, transparent 35%, #000);
+        }
+    }
+    .star-pattern--rise .art-medallion {
+        --m: max(96cqw, 150cqh);
+        top: calc(100% - var(--m) * 0.36);
+        inset-inline-end: calc(50% - var(--m) / 2);
+    }
+    /* Side cover (course cards, "B2"): a large medallion on the end side, 116% of the card height, bleeding past the top, bottom
+       and end edges; it matches the dome wrapper in course-card (aspect 100/105, shifted 20% of its width past the end edge). */
+    .star-pattern--side .art-medallion {
+        --m: 116cqh;
+        top: -8cqh;
+        inset-inline-end: calc(116cqh * 1.05 * -0.2 + (116cqh * 1.05 - var(--m)) / 2);
+    }
+    .star-pattern--corners .art-lattice {
+        display: none;
+    }
+    .star-pattern--corners .art-medallion {
+        --m: min(70cqh, 42cqw);
+        top: auto;
+        bottom: calc(var(--m) * -0.45);
+        inset-inline-end: calc(var(--m) * -0.4);
+        opacity: 0.55;
+    }
+    .star-pattern--corners .art-medallion--2 {
+        display: block;
+        inset-inline-end: auto;
+        inset-inline-start: calc(var(--m) * -0.4);
+    }
+    .star-pattern--light .art-lattice {
+        background-image: url('/art/lattice-light.svg');
+        opacity: 0.22;
+        filter: none;
+    }
+    /* The gold medallion is only ever drawn on a dark ground: on ivory or white it turns muddy. Light grounds keep the lattice. */
+    .star-pattern--light .art-medallion {
+        display: none;
+    }
+    .star-pattern--light.star-pattern--corners .art-lattice {
+        display: block;
+    }
+    /*
+     * Brand seal (<x-site.arch-art>, "A · Seal"): the medallion with a clean disc in its centre, framed by a double gold ring.
+     * Square; everything inside is sized from the seal's own width (cqw), so one markup works from 240px to 420px.
+     */
+    .seal {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        container-type: inline-size;
+    }
+    .seal-art {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        border-radius: 50%;
+        background: url('/art/medallion.svg') center / 95% no-repeat, var(--ink-surface);
+    }
+    .seal--dark .seal-art {
+        background: url('/art/medallion.svg') center / contain no-repeat;
+    }
+    .seal-disc {
+        --disc: var(--accent);
+        box-sizing: border-box;
+        display: flex;
+        width: 58.4%;
+        aspect-ratio: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2.6cqw;
+        padding: 6.5cqw;
+        border-radius: 50%;
+        color: #fff;
+        text-align: center;
+        background: radial-gradient(circle at 50% 38%, color-mix(in oklab, var(--disc), #fff 9%), var(--disc) 72%);
+        box-shadow:
+            inset 0 0 0 2px var(--gold-l),
+            inset 0 0 0 1.6cqw var(--disc),
+            inset 0 0 0 calc(1.6cqw + 1px) var(--gold),
+            0 0 0 1px rgb(201 162 75 / 0.35),
+            0 0 4cqw rgb(201 162 75 / 0.45);
+    }
+    .seal--ink .seal-disc {
+        --disc: var(--ink-surface);
+    }
+    .seal-logo {
+        width: 11cqw;
+        height: 11cqw;
+        filter: drop-shadow(0 0 2.4cqw rgb(228 205 148 / 0.55));
+    }
+    .seal-icon {
+        width: 9cqw;
+        height: 9cqw;
+        color: var(--gold-l);
+        filter: drop-shadow(0 0 2cqw rgb(228 205 148 / 0.5));
+    }
+    .seal-title {
+        font-size: clamp(17px, 6.4cqw, 34px);
+        font-weight: 600;
+        line-height: 1.3;
+        text-shadow: 0 0 4cqw rgb(201 162 75 / 0.45);
+    }
+    .seal-code {
+        font-size: clamp(40px, 15cqw, 64px);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+    }
+    .seal-text {
+        font-size: clamp(12px, 3.6cqw, 15px);
+        line-height: 1.4;
+        color: rgb(255 255 255 / 0.85);
+    }
+    .seal-rule {
+        display: block;
+        flex: none;
+        width: 13cqw;
+        height: 1px;
+        background: var(--gold);
+    }
+    /* A band that holds a seal keeps only its lattice: the seal's medallion is the focal point. */
+    .star-pattern:has(~ * .seal) .art-medallion {
+        display: none;
+    }
+    /* Arches hold names and short labels: keep the medallion's bright centre from competing with them. */
+    :is(.arch, .arch-sm) > .star-pattern .art-medallion {
+        opacity: 0.55;
+    }
+    /* Inside a gold-framed arch the dome outline must sit above the art, so the pattern draws it. */
+    :is(.arch, .arch-sm).frame-gold > .star-pattern .art-dome-line {
+        display: block;
+        inset: 0;
+        background: url('/art/dome-line.svg') top center / 100% auto no-repeat;
+    }
+    /* The medallion on its own, placed by the page (the Pro hero's start column on wide screens). */
+    .art-medallion-solo {
+        display: block;
+        pointer-events: none;
+        background: url('/art/medallion.svg') center / contain no-repeat;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .art-medallion-solo,
+        .seal-art,
+        .star-pattern .art-medallion {
+            animation: art-turn 180s linear infinite;
+        }
+    }
+    @keyframes art-turn {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Double gold dome outline on its own, sized by the element (the line runs down to its bottom edge). */
+    .dome-frame {
+        background: url('/art/dome-line.svg') top center / 100% auto no-repeat;
+        pointer-events: none;
+    }
+
+    /*
+     * Logo mark: a filled eight-point star with a white ل in the centre. Size it with width/height classes;
+     * the glyph scales with the box. Variants: default teal, --em (Quran track), --gold (rewards), --light (on dark panels).
+     */
+    .logo-star {
+        position: relative;
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2.4rem;
+        height: 2.4rem;
+        container-type: size;
+        color: var(--teal);
+    }
+    .logo-star svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        fill: currentColor;
+        stroke: none;
+    }
+    .logo-star b {
+        position: relative;
+        margin-top: -2cqmin;
+        color: #fff;
+        font-family: var(--font-sans);
+        font-size: 50cqmin;
+        font-weight: 600;
+        line-height: 1;
+    }
+    .logo-star--em {
+        color: var(--em);
+    }
+    .logo-star--gold {
+        color: var(--gold);
+    }
+    .logo-star--gold b {
+        color: var(--ink);
+    }
+    .logo-star--light {
+        color: #fff;
+    }
+    .logo-star--light b {
+        color: var(--teal);
+    }
+
+    /* Hero gradient (V3): teal at 160deg. Opt in with <x-ui.hero-panel gradient>. */
+    .hero-gradient {
+        background-image: linear-gradient(160deg, var(--hero-from), var(--hero-to));
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.28),
+            var(--sh-hero);
+    }
+    /* Glass sheen: a soft diagonal light across the top-start corner, under the content (the panel's children are positioned later). */
+    .hero-gradient::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: linear-gradient(135deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04) 32%, transparent 55%);
+    }
+    [dir='rtl'] .hero-gradient::before {
+        background-image: linear-gradient(225deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04) 32%, transparent 55%);
+    }
+    @media (forced-colors: active) {
+        body::before {
+            display: none;
+        }
+    }
+
+    /*
+     * V4 "slight 3D": raised surfaces. .raise-tile layers a soft light-to-shade gradient over any tone background and adds
+     * an inset bottom edge, so tinted icon tiles, avatars and round controls look slightly pressed out of the page.
+     */
+    .raise-tile {
+        background-image: linear-gradient(145deg, rgb(255 255 255 / 0.7), rgb(0 0 0 / 0.05));
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.65),
+            inset 0 -2px 0 rgb(38 70 58 / 0.12),
+            0 8px 14px -4px rgb(38 70 58 / 0.28);
+    }
+    .raise-round {
+        background-image: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(233 242 238 / 0.9));
+        box-shadow:
+            inset 0 1px 0 #fff,
+            inset 0 -2px 0 rgb(38 70 58 / 0.1),
+            0 8px 14px -5px rgb(38 70 58 / 0.3);
+    }
+
+    /* Primary action on a dark hero panel: stays white. */
+    .btn-white {
+        @apply bg-white text-brand-900 hover:bg-[#eef5f1];
+        box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.35);
+    }
+    .btn-white-outline {
+        @apply border border-white/30 bg-white/5 text-white hover:bg-white/15;
+    }
+}
+
+/*
+ * Design v5 "Riwaq" (owner request 9 Dec 2026: a real redesign, Zad Academy as mood inspiration, own layouts).
+ * Warm ivory pages, generous whitespace, a bronze-gold action colour (dark ink text, never white on gold),
+ * two-tone display headings, arch (mihrab) frames, thin gold ornament rules and a deep footer. Every colour below is
+ * an existing token or a mix of one with white or transparent; no new brand hex values.
+ * Each site keeps its own accent through [data-app] (--accent): Lisan Pro teal, Lisan Quran emerald.
+ */
+@layer components {
+    .btn-gold {
+        background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 62%, #fff), var(--gold));
+        color: var(--ink);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 10px 22px -12px color-mix(in srgb, var(--gold-d) 80%, transparent);
+    }
+    .btn-gold:hover {
+        background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 75%, #fff), var(--gold));
+    }
+    .btn-accent {
+        background: var(--accent);
+        color: #fff;
+    }
+    .btn-accent:hover {
+        background: var(--accent-d);
+    }
+    .btn-outline {
+        background: transparent;
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1.5px var(--line2);
+    }
+    .btn-outline:hover {
+        box-shadow: inset 0 0 0 1.5px var(--accent);
+        color: var(--accent-ink);
+    }
+
+    /* Two-tone display heading: the highlighted part in bronze. */
+    .riwaq-hl {
+        color: var(--gold-d);
+    }
+
+    /* Thin gold rule with a centre diamond, for eyebrows and section breaks. */
+    .ornament {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--gold-d);
+    }
+    .ornament::before,
+    .ornament::after {
+        content: '';
+        width: 28px;
+        height: 1px;
+        background: color-mix(in srgb, var(--gold) 70%, transparent);
+    }
+    .ornament-start::before {
+        display: none;
+    }
+
+    /*
+     * Arch (mihrab) frame, Option F: an onion dome cut by a mask (public/art/dome-mask.svg, sized by the width, so it suits frames
+     * taller than they are wide; wide covers use a rounded box with .dome-frame instead). With .frame-gold it also draws the double
+     * gold outline just inside the edge.
+     */
+    .arch,
+    .arch-sm {
+        border-radius: 0;
+        mask: url('/art/dome-mask.svg') top center / 100% auto no-repeat;
+    }
+    .arch.frame-gold,
+    .arch-sm.frame-gold {
+        box-shadow: none;
+        background-image: url('/art/dome-line.svg');
+        background-position: top center;
+        background-size: 100% auto;
+        background-repeat: no-repeat;
+    }
+
+    /* Soft accent wash for section backgrounds. */
+    .wash-accent {
+        background: color-mix(in srgb, var(--accent-t) 70%, var(--paper));
+    }
+    .wash-gold {
+        background: color-mix(in srgb, var(--gold-t) 80%, var(--paper));
+    }
+
+    /* Elevated card used by v5 sections. */
+    .card-lift {
+        background: var(--card);
+        border: 1px solid var(--line);
+        box-shadow: 0 1px 2px rgb(18 48 42 / 0.04), 0 18px 40px -24px rgb(18 48 42 / 0.25);
+    }
+
+    /* Hairline gold frame (inset) used around arch art and highlight cards. */
+    .frame-gold {
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent);
+    }
+}
+
+/* F-095: skip link, the first stop for keyboard users. Off screen until it has focus. */
+.skip-link {
+    position: absolute;
+    inset-inline-start: 1rem;
+    top: -100px;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    border-radius: 14px;
+    background: var(--accent-d);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+}
+.skip-link:focus {
+    top: 1rem;
+    outline: 3px solid var(--gold, #c9a227);
+    outline-offset: 2px;
+}
+
+/* F-095: visitors who ask for less motion get no animation, no transitions and no smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+    html:focus-within {
+        scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+        scroll-behavior: auto !important;
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Cohort;
 use App\Models\LiveSession;
 use App\Models\SessionAttendance;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -88,9 +89,18 @@ class LiveSessionService
         return $session;
     }
 
-    /** Record attendance and return the personalised join URL for the user. */
+    /**
+     * Record attendance and return the personalised join URL for the user.
+     * A child account never gets a link, whatever the caller checked (gap G-1; the file 34 design must be built first).
+     *
+     * @throws AuthorizationException
+     */
     public function joinUrlFor(LiveSession $session, User $user): string
     {
+        if ($user->isMinor()) {
+            throw new AuthorizationException(__('Live classes are not available for child accounts.'));
+        }
+
         SessionAttendance::firstOrCreate(
             ['live_session_id' => $session->id, 'user_id' => $user->id],
             ['joined_at' => now()],

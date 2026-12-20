@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radius, space } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -42,32 +42,33 @@ export function Button({
   style,
   accessibilityLabel,
 }: Props) {
+  const colors = useTheme();
   const inactive = disabled || loading;
   const fill =
-    variant === 'primary' ? colors.brand700
-    : variant === 'track' ? color ?? colors.brand700
+    variant === 'primary' ? colors.btn
+    : variant === 'track' ? color ?? colors.btn
     : variant === 'danger' ? colors.danger
-    : variant === 'secondary' ? colors.white
+    : variant === 'secondary' ? colors.surface
     : 'transparent';
-  const fg = variant === 'secondary' ? colors.brand900 : variant === 'ghost' ? colors.brand700 : colors.white;
+  const fg = variant === 'secondary' ? colors.ink : variant === 'ghost' ? colors.brand : colors.onBrand;
 
   const iconEl = icon ? <Icon name={icon} size={size === 'sm' ? 16 : 18} color={fg} directional={iconDirectional} /> : null;
 
   return (
     <Pressable
-      accessibilityRole="button"
+      role="button"
       accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityState={{ disabled: !!inactive, busy: !!loading }}
+      aria-disabled={!!inactive} aria-busy={!!loading}
       disabled={inactive}
       onPress={onPress}
       style={({ pressed }) => [
         {
           minHeight: Math.max(heights[size], size === 'sm' ? 36 : 44),
           paddingHorizontal: size === 'sm' ? space.sm : space.lg,
-          borderRadius: radius.sm,
+          borderRadius: radius.sm + 2,
           backgroundColor: fill,
           borderWidth: variant === 'secondary' ? 1 : 0,
-          borderColor: colors.sand200,
+          borderColor: colors.line,
           alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'row',
@@ -83,7 +84,7 @@ export function Button({
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
           {iconPosition === 'start' && iconEl}
-          <Text variant={size === 'sm' ? 'small' : 'body'} weight="semibold" color={fg} numberOfLines={1}>
+          <Text variant={size === 'sm' ? 'small' : 'body'} weight="bold" color={fg} numberOfLines={1}>
             {title}
           </Text>
           {iconPosition === 'end' && iconEl}

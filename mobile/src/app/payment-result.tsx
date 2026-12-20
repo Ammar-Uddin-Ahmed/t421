@@ -1,21 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { Api } from '@/api/endpoints';
 import type { Order, Payment } from '@/api/types';
-import { Button } from '@/components/Button';
-import { Icon, type IconName } from '@/components/Icon';
-import { Card, Divider } from '@/components/primitives';
-import { Text } from '@/components/Text';
-import { money2 } from '@/lib/format';
+import { PaymentResultView, type PaymentPhase } from '@/components/PaymentParts';
 import { isTerminal, paymentFlow } from '@/lib/payments';
-import { colors, radius, space } from '@/theme';
 
-type Phase = 'checking' | 'success' | 'failed' | 'pending';
+type Phase = PaymentPhase;
 
 const POLL_MS = 2000;
 const MAX_ATTEMPTS = 30; // ~1 minute
@@ -23,7 +16,7 @@ const MAX_ATTEMPTS = 30; // ~1 minute
 export default function PaymentResult() {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const params = useLocalSearchParams<{ paymentId?: string; order?: string; status?: string; cohortId?: string; slug?: string }>();
+  const params = useLocalSearchParams<{ paymentId?: string; order?: string; status?: string; cohortId?: string; slug?: string; childId?: string }>();
   const orderNumber = params.order;
   const paymentId = params.paymentId ? Number(params.paymentId) : orderNumber ? paymentFlow.paymentsByOrder[orderNumber] : undefined;
 
@@ -42,6 +35,7 @@ export default function PaymentResult() {
         void qc.invalidateQueries({ queryKey: ['live'] });
         void qc.invalidateQueries({ queryKey: ['conversations'] });
         void qc.invalidateQueries({ queryKey: ['course'] });
+        void qc.invalidateQueries({ queryKey: ['child-courses'] });
       }
     },
     [qc],
@@ -96,7 +90,11 @@ export default function PaymentResult() {
     setRound((r) => r + 1);
   };
 
+  // A parent's order for their child: back to the child's page (the child opens the course in kids mode).
+  const childId = order?.child?.id ?? (params.childId ? Number(params.childId) : undefined);
+
   const goToCourse = async () => {
+    if (childId) return router.replace({ pathname: '/parent/[id]', params: { id: String(childId) } });
     const cohortId = order?.cohort?.id ?? (params.cohortId ? Number(params.cohortId) : undefined);
     try {
       const list = await Api.enrollments();
@@ -110,84 +108,20 @@ export default function PaymentResult() {
 
   const retry = () => {
     const cohortId = params.cohortId || (order?.cohort?.id ? String(order.cohort.id) : undefined);
-    if (cohortId) router.replace({ pathname: '/checkout', params: { cohortId, slug: params.slug || order?.course?.slug || '' } });
+    if (cohortId) router.replace({ pathname: '/checkout', params: { cohortId, slug: params.slug || order?.course?.slug || '', childId: childId ? String(childId) : '' } });
     else router.replace('/courses');
   };
 
-  const view: Record<Phase, { icon: IconName; color: string; tint: string; title: string; body: string }> = {
-    checking: { icon: 'hourglass-outline', color: colors.brand700, tint: colors.brand100, title: t('payment.checking'), body: t('payment.checkingBody') },
-    success: { icon: 'checkmark-circle', color: colors.success, tint: colors.successTint, title: t('payment.successTitle'), body: t('payment.successBody') },
-    failed: { icon: 'close-circle', color: colors.danger, tint: colors.dangerTint, title: t('payment.failedTitle'), body: t('payment.failedBody') },
-    pending: { icon: 'time-outline', color: colors.warning, tint: colors.warningTint, title: t('payment.pendingTitle'), body: t('payment.pendingBody') },
-  };
-  const v = view[phase];
-  const total = payment?.amount ?? order?.total;
-
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.sand50 }}>
-      <View style={{ flex: 1, padding: space.lg, justifyContent: 'center', gap: space.lg }}>
-        <View style={{ alignItems: 'center', gap: space.md }}>
-          <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: v.tint, alignItems: 'center', justifyContent: 'center' }}>
-            {phase === 'checking' ? <ActivityIndicator size="large" color={v.color} /> : <Icon name={v.icon} size={56} color={v.color} />}
-          </View>
-          <Text variant="h2" weight="bold" color={colors.brand900} align="center" accessibilityRole="header">
-            {v.title}
-          </Text>
-          <Text muted align="center" style={{ maxWidth: 360 }}>
-            {v.body}
-          </Text>
-          {phase === 'failed' && payment?.failure_reason ? (
-            <Text variant="small" color={colors.danger} align="center">
-              {t('payment.reason', { reason: payment.failure_reason })}
-            </Text>
-          ) : null}
-        </View>
-
-        {(order || payment) && phase !== 'checking' ? (
-          <Card style={{ gap: space.sm, borderRadius: radius.md }}>
-            {order?.course?.title ? (
-              <Text weight="semibold" color={colors.brand900}>
-                {order.course.title}
-              </Text>
-            ) : null}
-            <Divider />
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text variant="small" muted>
-                {order?.number ?? payment?.order_number}
-              </Text>
-              {total ? (
-                <Text variant="small" weight="semibold">
-                  {money2(total)}
-                </Text>
-              ) : null}
-            </View>
-            {payment?.card_last4 ? (
-              <Text variant="caption" muted>
-                {(payment.card_brand ?? payment.method ?? '').toUpperCase()} •••• {payment.card_last4}
-              </Text>
-            ) : null}
-          </Card>
-        ) : null}
-
-        <View style={{ gap: space.sm }}>
-          {phase === 'success' ? (
-            <>
-              <Button title={t('payment.goToCourse')} size="lg" full icon="arrow-forward" iconDirectional iconPosition="end" onPress={goToCourse} />
-              <Button title={t('payment.backHome')} variant="ghost" full onPress={() => router.replace('/')} />
-            </>
-          ) : phase === 'failed' ? (
-            <>
-              <Button title={t('payment.tryAgain')} size="lg" full onPress={retry} />
-              <Button title={t('payment.backHome')} variant="ghost" full onPress={() => router.replace('/')} />
-            </>
-          ) : phase === 'pending' ? (
-            <>
-              <Button title={t('payment.checkAgain')} size="lg" full onPress={checkAgain} />
-              <Button title={t('payment.backHome')} variant="ghost" full onPress={() => router.replace('/')} />
-            </>
-          ) : null}
-        </View>
-      </View>
-    </SafeAreaView>
+    <PaymentResultView
+      phase={phase}
+      order={order}
+      payment={payment}
+      onGoToCourse={goToCourse}
+      goToLabel={childId ? t('payment.backToChild', { name: order?.child?.nickname ?? '' }) : undefined}
+      onRetry={retry}
+      onCheckAgain={checkAgain}
+      onHome={() => router.replace('/')}
+    />
   );
 }

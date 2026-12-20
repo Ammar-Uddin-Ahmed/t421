@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Cohort;
+use App\Services\CredentialService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -25,6 +26,8 @@ class CohortResource extends JsonResource
             'session_minutes' => $this->session_minutes,
             'capacity' => $this->capacity,
             'seats_left' => $this->seatsLeft(),
+            'group' => $this->audience?->value,
+            'group_label' => $this->audience?->label(),
             'status' => $this->status->value,
             'is_enrollable' => $this->isEnrollable(),
             'tutor' => $this->whenLoaded('tutor', fn () => $this->tutor ? [
@@ -32,6 +35,7 @@ class CohortResource extends JsonResource
                 'name' => $this->tutor->name,
                 'initials' => $this->tutor->initials(),
                 'headline' => $this->tutor->tutorProfile?->tr('headline'),
+                'verified' => app(CredentialService::class)->isVerified($this->tutor),
             ] : null),
             'course' => new CourseResource($this->whenLoaded('course')),
         ];

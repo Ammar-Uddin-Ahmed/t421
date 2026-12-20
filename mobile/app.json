@@ -47,6 +47,15 @@
       "expo-secure-store",
       "expo-font",
       "expo-sharing",
+      "expo-video",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
       "expo-web-browser"
     ],
     "extra": {

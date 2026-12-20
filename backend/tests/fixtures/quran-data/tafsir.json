@@ -1,0 +1,7 @@
+{
+  "edition": {"code": "test-tafsir", "name": "PLACEHOLDER TEST TAFSIR (not a real tafsir)", "language": "en"},
+  "rows": [
+    {"surah": 1, "ayah_from": 1, "ayah_to": 2, "level": "short", "text": "PLACEHOLDER SHORT TAFSIR 1:1-2"},
+    {"surah": 1, "ayah_from": 1, "ayah_to": 2, "level": "detailed", "text": "PLACEHOLDER DETAILED TAFSIR 1:1-2"}
+  ]
+}

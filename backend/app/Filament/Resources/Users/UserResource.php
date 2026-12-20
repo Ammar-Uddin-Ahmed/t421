@@ -138,6 +138,9 @@ class UserResource extends Resource
                             ->numeric()
                             ->minValue(0)
                             ->default(0),
+                        Toggle::make('is_content_reviewer')
+                            ->label(__('Content reviewer'))
+                            ->helperText(__('May publish phrase content as a qualified reviewer.')),
                     ]),
             ]);
     }
@@ -160,6 +163,8 @@ class UserResource extends Resource
                     ->color(fn (UserRole $state): string => match ($state) {
                         UserRole::Admin => 'danger',
                         UserRole::Tutor => 'info',
+                        UserRole::Scholar => 'success',
+                        UserRole::Parent => 'warning',
                         UserRole::Student => 'gray',
                     }),
                 TextColumn::make('country')

@@ -8,7 +8,7 @@
  */
 const { execFileSync } = require('node:child_process');
 
-const PORTS = [8081, 8421, 8080];
+const PORTS = [8081, 8082, 8421, 8080];
 
 function adb(args) {
   return execFileSync('adb', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -25,7 +25,7 @@ function listDevices() {
 
 let devices = listDevices();
 
-for (const { serial } of devices.filter((d) => d.state === 'offline' && serial.includes(':'))) {
+for (const { serial } of devices.filter((d) => d.state === 'offline')) {
   try {
     adb(['disconnect', serial]);
     console.log(`Disconnected stale device ${serial}`);

@@ -1,7 +1,7 @@
 import { Text as RNText, type TextProps, type TextStyle } from 'react-native';
 
 import { useDirection } from '@/i18n';
-import { colors, textStyle, type FontWeightName, type TypeVariant } from '@/theme';
+import { textStyle, type FontWeightName, type TypeVariant, useTheme } from '@/theme';
 
 export type AppTextProps = TextProps & {
   variant?: TypeVariant;
@@ -23,10 +23,11 @@ export function Text({
   style,
   ...rest
 }: AppTextProps) {
-  const { isArabic } = useDirection();
+  const colors = useTheme();
+  const { arabicScript } = useDirection();
   const base: TextStyle = {
-    ...textStyle(variant, weight, arabic ?? isArabic),
-    color: color ?? (muted ? colors.textMuted : colors.text),
+    ...textStyle(variant, weight, arabic ?? arabicScript),
+    color: color ?? (muted ? colors.muted : colors.text),
     textAlign: align === 'center' ? 'center' : undefined,
     writingDirection: arabic ? 'rtl' : undefined,
   };
@@ -34,5 +35,6 @@ export function Text({
 }
 
 export function Heading(props: AppTextProps) {
-  return <Text variant="h3" weight="bold" color={colors.brand900} accessibilityRole="header" {...props} />;
+  const colors = useTheme();
+  return <Text variant="h3" weight="bold" color={colors.ink} role="heading" {...props} />;
 }

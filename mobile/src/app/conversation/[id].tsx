@@ -8,19 +8,16 @@ import { useTranslation } from 'react-i18next';
 import { Api } from '@/api/endpoints';
 import { qk, useConversations } from '@/api/hooks';
 import { useKeyboardInset } from '@/hooks/useKeyboardInset';
-import type { Message } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { Icon } from '@/components/Icon';
-import { Pill } from '@/components/primitives';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
-import { Text } from '@/components/Text';
 import { useDirection } from '@/i18n';
 import { CHAT_POLL_MS, REALTIME } from '@/lib/config';
-import { timeOnly } from '@/lib/format';
 import { subscribeToConversation } from '@/lib/realtime';
-import { colors, radius, space, textStyle } from '@/theme';
+import { space, useTheme } from '@/theme';
+import { Bubble, type UiMessage } from '@/components/ChatParts';
+import { MessageActions } from '@/components/MessageActions';
+import { Button, Chip, Icon } from '@/ui';
 
-type UiMessage = Message & { pending?: boolean; failed?: boolean };
 
 const PAGE = 50;
 
@@ -38,9 +35,10 @@ function mergeMessages(current: UiMessage[], incoming: UiMessage[]): UiMessage[]
 }
 
 export default function ConversationScreen() {
+  const colors = useTheme();
   const { t } = useTranslation();
-  const keyboardInset = useKeyboardInset();
-  const { isArabic, isRTL } = useDirection();
+  const keyboard = useKeyboardInset();
+  const { isRTL } = useDirection();
   const { user } = useAuth();
   const qc = useQueryClient();
   const params = useLocalSearchParams<{ id: string; title?: string }>();
@@ -57,6 +55,7 @@ export default function ConversationScreen() {
   const [hasMore, setHasMore] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [draft, setDraft] = useState('');
+  const [acting, setActing] = useState<UiMessage | null>(null);
   const [live, setLive] = useState(false);
   const tempId = useRef(-1);
   const messagesRef = useRef<UiMessage[]>([]);
@@ -174,16 +173,17 @@ export default function ConversationScreen() {
   const inverted = useMemo(() => [...messages].reverse(), [messages]);
 
   return (
-    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.sand50 }}>
+    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.paper }}>
       <Stack.Screen
         options={{
           title,
           headerRight: live
-            ? () => <Pill label={t('chat.realtime')} icon="radio-button-on" color={colors.success} background={colors.successTint} />
+            ? () => <Chip label={t('chat.realtime')} tone="ok" icon="check" />
             : undefined,
         }}
       />
-      <KeyboardAvoidingView style={{ flex: 1, paddingBottom: keyboardInset }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 96 : 0}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 96 : 0}>
+        <View onLayout={keyboard.onLayout} style={{ flex: 1, paddingBottom: keyboard.inset }}>
         {loading ? (
           <LoadingState style={{ flex: 1 }} />
         ) : error ? (
@@ -191,7 +191,7 @@ export default function ConversationScreen() {
         ) : inverted.length === 0 ? (
           // Rendered outside the inverted list: a flipped list mirrors its empty component on Android.
           <View style={{ flex: 1, justifyContent: 'center' }}>
-            <EmptyState icon="chatbubbles-outline" title={t('chat.noMessages')} />
+            <EmptyState icon="chat-round" title={t('chat.noMessages')} />
           </View>
         ) : (
           <FlatList
@@ -201,107 +201,71 @@ export default function ConversationScreen() {
             contentContainerStyle={{ padding: space.md, gap: space.xs, flexGrow: 1 }}
             onEndReached={loadOlder}
             onEndReachedThreshold={0.2}
-            ListFooterComponent={loadingOlder ? <ActivityIndicator color={colors.brand700} style={{ marginVertical: space.sm }} /> : undefined}
+            ListFooterComponent={loadingOlder ? <ActivityIndicator color={colors.teal} style={{ marginVertical: space.sm }} /> : hasMore ? <View style={{ alignItems: 'center', marginVertical: space.sm }}><Button label={t('chat.loadOlder')} variant="quiet" size="sm" onPress={loadOlder} /></View> : undefined}
             renderItem={({ item, index }) => {
               const older = inverted[index + 1];
               const showName = isGroup && !item.is_mine && (!older || older.user.id !== item.user.id);
-              return <Bubble message={item} showName={showName || (!item.is_mine && item.user.role === 'tutor' && (!older || older.user.id !== item.user.id))} onRetry={() => send(item.body, item.id)} />;
+              const bubble = <Bubble message={item} showName={showName || (!item.is_mine && item.user.role === 'tutor' && (!older || older.user.id !== item.user.id))} onRetry={() => send(item.body, item.id)} />;
+              if (item.is_mine || item.id < 0) return bubble;
+              // F-101: long-press (or the screen-reader action) opens report / block for someone else's message.
+              return (
+                <Pressable
+                  onLongPress={() => setActing(item)}
+                  accessibilityActions={[{ name: 'report', label: t('chat.reportAction') }]}
+                  onAccessibilityAction={(e) => e.nativeEvent.actionName === 'report' && setActing(item)}>
+                  {bubble}
+                </Pressable>
+              );
             }}
           />
         )}
 
-        {/* Composer */}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.xs, padding: space.sm, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.sand200 }}>
+        {/* Composer (v2 board M06): 56px field at radius 18 and a gold send button with dark ink and a 3px base */}
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.xs, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: colors.paper, borderTopWidth: 1, borderTopColor: colors.line }}>
           <TextInput
             value={draft}
             onChangeText={setDraft}
             placeholder={t('chat.placeholder')}
-            placeholderTextColor={colors.textSubtle}
+            placeholderTextColor={colors.ink2}
             multiline
             maxLength={4000}
             accessibilityLabel={t('chat.placeholder')}
-            style={[
-              textStyle('body', 'regular', isArabic),
-              {
-                flex: 1,
-                maxHeight: 120,
-                minHeight: 44,
-                paddingHorizontal: space.sm,
-                paddingTop: 10,
-                paddingBottom: 10,
-                borderRadius: radius.md,
-                backgroundColor: colors.sand50,
-                borderWidth: 1,
-                borderColor: colors.sand200,
-                color: colors.text,
-                textAlign: isRTL ? 'right' : 'left',
-              },
-            ]}
+            style={{
+              flex: 1,
+              maxHeight: 120,
+              minHeight: 56,
+              paddingHorizontal: 16,
+              paddingVertical: 16,
+              fontSize: 15,
+              borderRadius: 18,
+              backgroundColor: colors.card,
+              borderWidth: 1.5,
+              borderColor: colors.line2,
+              color: colors.ink,
+              textAlign: isRTL ? 'right' : 'left',
+            }}
           />
           <Pressable
-            accessibilityRole="button"
+            role="button"
             accessibilityLabel={t('chat.send')}
             disabled={!draft.trim()}
             onPress={() => send(draft)}
             style={({ pressed }) => ({
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              backgroundColor: draft.trim() ? colors.brand700 : colors.sand200,
+              width: 56,
+              height: 56,
+              borderRadius: 18,
+              backgroundColor: draft.trim() ? colors.gold : colors.line2,
+              boxShadow: draft.trim() ? `0px 3px 0px ${colors.goldD}` : undefined,
               alignItems: 'center',
               justifyContent: 'center',
               opacity: pressed ? 0.85 : 1,
             })}>
-            <Icon name="send" size={18} color={colors.white} directional />
+            <Icon name="send" size={22} color={draft.trim() ? colors.inkSurface : colors.ink2} />
           </Pressable>
         </View>
+        </View>
       </KeyboardAvoidingView>
+      <MessageActions message={acting} onClose={() => setActing(null)} onBlocked={(id) => setMessages((all) => all.filter((m) => m.user.id !== id))} />
     </SafeAreaView>
-  );
-}
-
-function Bubble({ message: m, showName, onRetry }: { message: UiMessage; showName: boolean; onRetry: () => void }) {
-  const { t } = useTranslation();
-  const mine = m.is_mine;
-  const isTutor = m.user.role === 'tutor';
-  return (
-    <View style={{ alignItems: mine ? 'flex-end' : 'flex-start', marginTop: showName ? space.xs : 0 }}>
-      {showName ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2, paddingHorizontal: 4 }}>
-          <Text variant="caption" weight="semibold" color={colors.textMuted}>
-            {m.user.name}
-          </Text>
-          {isTutor ? <Pill label={t('common.tutor')} color={colors.white} background={colors.brand700} /> : null}
-        </View>
-      ) : null}
-      <Pressable
-        disabled={!m.failed}
-        onPress={onRetry}
-        style={{
-          maxWidth: '82%',
-          paddingHorizontal: space.sm,
-          paddingVertical: 8,
-          borderRadius: radius.md,
-          borderBottomEndRadius: mine ? 4 : radius.md,
-          borderBottomStartRadius: mine ? radius.md : 4,
-          backgroundColor: mine ? colors.brand700 : isTutor ? colors.brand100 : colors.white,
-          borderWidth: mine ? 0 : 1,
-          borderColor: isTutor ? colors.brand100 : colors.sand200,
-          opacity: m.pending ? 0.7 : 1,
-        }}>
-        <Text color={mine ? colors.white : colors.text}>{m.body}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-end', marginTop: 2 }}>
-          <Text variant="caption" color={mine ? 'rgba(255,255,255,0.75)' : colors.textSubtle}>
-            {timeOnly(m.created_at)}
-          </Text>
-          {mine ? <Icon name={m.pending ? 'time-outline' : m.failed ? 'alert-circle-outline' : 'checkmark'} size={12} color="rgba(255,255,255,0.85)" /> : null}
-        </View>
-      </Pressable>
-      {m.failed ? (
-        <Text variant="caption" color={colors.danger} style={{ marginTop: 2 }}>
-          {t('chat.sendFailed')}
-        </Text>
-      ) : null}
-    </View>
   );
 }

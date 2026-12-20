@@ -116,7 +116,7 @@ class Chat extends Page
 
     /** @return Collection<int, Message> */
     #[Computed]
-    public function messages(): Collection
+    public function threadMessages(): Collection
     {
         if (! $this->selectedConversation) {
             return new Collection;
@@ -189,6 +189,6 @@ class Chat extends Page
 
     protected function resetComputed(): void
     {
-        unset($this->conversations, $this->selectedConversation, $this->messages);
+        unset($this->conversations, $this->selectedConversation, $this->threadMessages);
     }
 }

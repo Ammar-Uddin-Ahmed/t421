@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Embassy portal, v2</title>
+<link rel="stylesheet" href="lisan2.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap">
+<style>body{margin:0}</style>
+</head>
+<body>
+<div class="web" style="display:flex;flex-wrap:wrap;align-items:stretch">
+
+<nav class="side" aria-label="Embassy portal" style="background:#17304A">
+<div class="row" style="padding:0 6px;margin-bottom:22px;gap:12px">
+<div style="width:44px;height:44px;border-radius:12px;background:#fff;color:#17304A;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;flex:none">EM</div>
+<div><b style="font-size:15px;font-weight:600">Embassy of [Country]</b><div style="font-size:12.5px;color:#A9BDCB">Arabic Programme</div></div>
+</div>
+<a class="on" href="#" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Overview</a>
+<a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.6a3.5 3.5 0 010 6.8M18 14a6 6 0 013.5 6"/></svg>Cohorts</a>
+<a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Staff and families</a>
+<a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Reports</a>
+<a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>Certificates</a>
+<a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Branding and settings</a>
+<div style="margin-top:auto;padding:14px;border-radius:16px;background:rgba(255,255,255,.07);display:flex;gap:10px;align-items:center">
+<span class="mark" style="width:30px;height:30px;color:#fff"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8h24v24H8z"/><path d="M20 3l17 17-17 17L3 20z"/></svg><b style="font-size:15px;color:#17304A">ل</b></span>
+<div style="font-size:13px;color:#BCCDD3;line-height:1.4">Powered by <b style="color:#fff;font-weight:600">Lisan</b><br>Data kept in your chosen region</div>
+</div>
+</nav>
+
+<main class="main">
+
+<div class="row wrapx" style="gap:12px 16px">
+<div class="grow" style="flex:1 1 320px"><div class="cap">Arabic app · Embassy admin</div><h1 class="h1" style="font-size:32px;margin-top:6px">Programme overview</h1></div>
+<span class="chip teal">Accent preset: Saudi / Gulf</span>
+<span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Arabic-only mode on</span>
+<button class="b sm" type="button" style="background:#17304A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Invite staff</button>
+</div>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px">
+<div class="card"><div class="cap">Enrolled</div><div class="kpi" style="margin-top:8px">142</div><div class="sm muted" style="margin-top:4px">96 staff · 46 family members</div></div>
+<div class="card"><div class="cap">Active this week</div><div class="row" style="margin-top:8px;align-items:baseline"><span class="kpi">118</span><span class="sm muted">83%</span></div><div class="meter" style="margin-top:12px"><i style="width:83%"></i></div></div>
+<div class="card"><div class="cap">Average level</div><div class="kpi" style="margin-top:8px">A2</div><div class="sm muted" style="margin-top:4px">CEFR-style scale</div></div>
+<div class="card"><div class="cap">Certificates issued</div><div class="kpi" style="margin-top:8px">34</div><a href="#" class="sm" style="display:inline-block;margin-top:4px;color:var(--teal-x);font-weight:500">6 pending review</a></div>
+</div>
+
+<div class="row wrapx" style="gap:20px;align-items:stretch">
+<div class="card" style="flex:2 1 520px;min-width:0;border-radius:24px;padding:24px">
+<div class="row"><h2 class="h3" style="font-size:18px">Weekly attendance</h2><span class="chip dim" style="margin-inline-start:auto">Last 8 weeks</span></div>
+<div style="position:relative;margin-top:22px;height:200px;border-bottom:1px solid var(--line2)">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none" aria-hidden="true">
+<div class="row" style="gap:8px"><span class="sm muted num" style="width:34px;font-size:11.5px">100%</span><span class="grow" style="border-top:1px dashed var(--line)"></span></div>
+<div class="row" style="gap:8px"><span class="sm muted num" style="width:34px;font-size:11.5px">50%</span><span class="grow" style="border-top:1px dashed var(--line)"></span></div>
+<div class="row" style="gap:8px"><span class="sm muted num" style="width:34px;font-size:11.5px">0</span><span class="grow"></span></div>
+</div>
+<div style="position:absolute;top:0;bottom:0;inset-inline-start:46px;inset-inline-end:0;display:flex;align-items:flex-end;gap:14px">
+<div class="col grow" style="gap:6px;height:100%;justify-content:flex-end;align-items:center"><span class="sm num muted" style="font-size:12px">52%</span><div style="width:100%;height:52%;background:var(--teal-t2);border-radius:8px 8px 0 0"></div></div>
+<div class="col grow" style="gap:6px;height:100%;justify-content:flex-end;align-items:center"><span class="sm num muted" style="font-size:12px">60%</span><div style="width:100%;height:60%;background:var(--teal-t2);border-radius:8px 8px 0 0"></div></div>
+<div class="col grow" style="gap:6px;height:100%;justify-content:flex-end;align-items:center"><span class="sm num muted" style="font-size:12px">58%</span><div style="width:100%;height:58%;background:var(--teal-t2);border-radius:8px 8px 0 0"></div></div>
+<div class="col grow" style="gap:6px;height:100%;justify-content:flex-end;align-items:center"><span class="sm num muted" style="font-size:12px">68%</span><div style="width:100%;height:68%;background:var(--teal-t2);border-radius:8px 8px 0 0"></div></div>
+<div class="col grow" style="gap:6px;height:100%;justify-content:flex-end;align-items:center"><span class="sm num muted" style="font-size:12px">72%</span><div style="width:100%;height:72%;background:var(--teal-t2);border-radius:8px 8px 0 0"></div></div>
+<div class="col grow" style="gap:6px;height:100%;justify-content:flex-end;align-items:center"><span class="sm num muted" style="font-size:12px">70%</span><div style="width:100%;height:70%;background:var(--teal-t2);border-radius:8px 8px 0 0"></div></div>
+<div class="col grow" style="gap:6px;height:100%;justify-content:flex-end;align-items:center"><span class="sm num muted" style="font-size:12px">80%</span><div style="width:100%;height:80%;background:var(--teal-t2);border-radius:8px 8px 0 0"></div></div>
+<div class="col grow" style="gap:6px;height:100%;justify-content:flex-end;align-items:center"><span class="sm num" style="font-size:12px;font-weight:600">83%</span><div style="width:100%;height:83%;background:var(--teal);border-radius:8px 8px 0 0"></div></div>
+</div>
+</div>
+<div class="row" style="gap:14px;margin-top:10px;padding-inline-start:46px"><span class="sm muted">Wk 1</span><span class="sm" style="margin-inline-start:auto;font-weight:500">Wk 8 · this week</span></div>
+</div>
+
+<div class="card" style="flex:1 1 300px;min-width:0;border-radius:24px;padding:24px">
+<div class="row"><h2 class="h3" style="font-size:18px">Levels reached</h2><span class="sm muted" style="margin-inline-start:auto">of 142 enrolled</span></div>
+<div class="col" style="gap:16px;margin-top:18px">
+<div><div class="row sm" style="justify-content:space-between;margin-bottom:8px"><b style="font-weight:600">A1</b><span class="muted num">58</span></div><div class="meter"><i style="width:41%"></i></div></div>
+<div><div class="row sm" style="justify-content:space-between;margin-bottom:8px"><b style="font-weight:600">A2</b><span class="muted num">47</span></div><div class="meter"><i style="width:33%"></i></div></div>
+<div><div class="row sm" style="justify-content:space-between;margin-bottom:8px"><b style="font-weight:600">B1</b><span class="muted num">29</span></div><div class="meter gold"><i style="width:20%"></i></div></div>
+<div><div class="row sm" style="justify-content:space-between;margin-bottom:8px"><b style="font-weight:600">B2</b><span class="muted num">8</span></div><div class="meter gold"><i style="width:6%"></i></div></div>
+</div>
+</div>
+</div>
+
+<div class="card tblbox" style="padding:6px 10px 4px;border-radius:24px">
+<div class="row" style="padding:12px 12px 6px"><h2 class="h3" style="font-size:18px">Cohorts</h2><button class="b quiet sm" type="button" style="margin-inline-start:auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New cohort</button></div>
+<table class="tbl">
+<thead><tr><th>Cohort</th><th>Accent</th><th>Level</th><th>Members</th><th>Attendance</th><th>Next session</th></tr></thead>
+<tbody>
+<tr><td><b style="font-weight:500">Diplomatic staff, beginners</b></td><td><span class="chip teal">Saudi / Gulf</span></td><td>A1</td><td class="num">34</td><td style="min-width:170px"><div class="row" style="gap:10px"><div class="meter grow"><i style="width:84%"></i></div><span class="sm num" style="width:34px">84%</span></div></td><td>Sun 4:00 PM</td></tr>
+<tr><td><b style="font-weight:500">Families, evening</b></td><td><span class="chip teal">Saudi / Gulf</span></td><td>A1 to A2</td><td class="num">46</td><td><div class="row" style="gap:10px"><div class="meter grow"><i style="width:71%"></i></div><span class="sm num" style="width:34px">71%</span></div></td><td>Tue 6:30 PM</td></tr>
+<tr><td><b style="font-weight:500">Consular team, work Arabic</b></td><td><span class="chip dim">Modern Standard</span></td><td>B1</td><td class="num">18</td><td><div class="row" style="gap:10px"><div class="meter grow"><i style="width:92%"></i></div><span class="sm num" style="width:34px">92%</span></div></td><td>Wed 9:00 AM</td></tr>
+</tbody>
+</table>
+</div>
+
+</main>
+</div>
+</body>
+</html>

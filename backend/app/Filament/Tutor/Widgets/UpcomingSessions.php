@@ -13,7 +13,7 @@ use Filament\Widgets\TableWidget;
 
 class UpcomingSessions extends TableWidget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 6;
 
     protected int|string|array $columnSpan = 'full';
 
@@ -29,11 +29,12 @@ class UpcomingSessions extends TableWidget
                     ->orWhereBetween('starts_at', [now()->subHours(2), now()->addDays(7)]))
                 ->orderBy('starts_at'))
             ->paginated(false)
+            ->emptyStateIcon('heroicon-o-calendar-days')
             ->emptyStateHeading(__('No sessions in the next 7 days'))
             ->columns([
                 TextColumn::make('starts_at')
                     ->label(__('When'))
-                    ->dateTime('D, M j · H:i')
+                    ->dateTime('D, M j · H:i', TutorScope::user()->timezone ?: null)
                     ->description(fn (LiveSession $record): string => $record->starts_at->diffForHumans()),
                 TextColumn::make('title')
                     ->label(__('Session'))

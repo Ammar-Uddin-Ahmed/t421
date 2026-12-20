@@ -1,7 +1,7 @@
 import i18n, { currentLanguage } from '@/i18n';
 
 /** Western digits in both languages (brand rule, ZATCA-friendly). */
-const locale = () => (currentLanguage() === 'ar' ? 'ar-u-nu-latn' : 'en-GB');
+const locale = () => ({ ar: 'ar-u-nu-latn', ur: 'ur-u-nu-latn', en: 'en-GB' })[currentLanguage()];
 
 /** "SAR 1,380" / "SAR 1,667.50" (decimals only when needed) or "1,380 ر.س" in Arabic. */
 export function money(amount: string | number | null | undefined): string {

@@ -26,6 +26,7 @@ class LearningApiTest extends TestCase
             'password' => 'secret-pass',
             'password_confirmation' => 'secret-pass',
             'locale' => 'ar',
+            'age' => 34,
             'learner_type' => 'general',
             'preferred_track_id' => $track->id,
         ])->assertCreated()
@@ -70,6 +71,26 @@ class LearningApiTest extends TestCase
             ->assertJsonPath('data.modules.0.lessons.0.completed', true);
     }
 
+    public function test_each_mobile_app_lists_only_its_own_tracks_enrollments(): void
+    {
+        $user = User::factory()->student()->create();
+        foreach (['pro', 'quran'] as $trackCode) {
+            $cohort = $this->createCohort($trackCode);
+            Enrollment::create([
+                'user_id' => $user->id,
+                'course_id' => $cohort->course_id,
+                'cohort_id' => $cohort->id,
+                'status' => EnrollmentStatus::Active,
+                'enrolled_at' => now(),
+            ]);
+        }
+
+        $this->actingAs($user, 'sanctum')->getJson('/api/v1/enrollments', ['X-Lisan-App' => 'pro'])
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.course.track.code', 'pro');
+        $this->actingAs($user, 'sanctum')->getJson('/api/v1/enrollments', ['X-Lisan-App' => 'quran'])
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.course.track.code', 'quran');
+    }
+
     public function test_non_enrolled_user_cannot_open_enrollment(): void
     {
         [, $enrollment] = $this->enrolledLearner();
@@ -81,6 +102,7 @@ class LearningApiTest extends TestCase
 
     public function test_live_session_join_window(): void
     {
+        config(['lisan.features.live_sessions' => true]); // the gate itself is covered by LiveSessionGateTest
         [$user, $enrollment] = $this->enrolledLearner();
         $live = app(LiveSessionService::class);
 

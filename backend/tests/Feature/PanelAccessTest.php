@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Filament\Auth\Pages\Login;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
 /**
@@ -86,6 +88,8 @@ class PanelAccessTest extends TestCase
         Livewire::test(Login::class)
             ->fillForm(['email' => 'teacher@example.com', 'password' => 'password'])
             ->call('authenticate')
+            ->set('data.multiFactor.app.code', $this->currentStaffCode())
+            ->call('authenticate')
             ->assertRedirect(url('/tutor'));
     }
 
@@ -97,6 +101,8 @@ class PanelAccessTest extends TestCase
 
         Livewire::test(Login::class)
             ->fillForm(['email' => 'teacher@example.com', 'password' => 'password'])
+            ->call('authenticate')
+            ->set('data.multiFactor.app.code', $this->currentStaffCode())
             ->call('authenticate')
             ->assertRedirect(url('/tutor/chat'));
     }
@@ -162,5 +168,11 @@ class PanelAccessTest extends TestCase
 
         $this->actingAs($student)->post('/logout', ['panel' => 'https://evil.example'])
             ->assertRedirect(route('home'));
+    }
+
+    /** The authenticator code for factory staff (D-2: staff sign-in needs MFA). */
+    private function currentStaffCode(): string
+    {
+        return (new Google2FA)->getCurrentOtp(UserFactory::TEST_MFA_SECRET);
     }
 }

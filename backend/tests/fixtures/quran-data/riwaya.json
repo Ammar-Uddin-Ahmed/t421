@@ -1,0 +1,6 @@
+{
+  "edition": {"code": "test-riwaya", "name": "PLACEHOLDER TEST RIWAYA TEXT", "riwaya": "test-riwaya", "script": "test"},
+  "rows": [
+    {"surah": 1, "ayah": 1, "text": "PLACEHOLDER RIWAYA TEXT 1:1"}
+  ]
+}

@@ -3,7 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Support\LisanPanel;
-use Filament\Pages\Dashboard;
+use App\Filament\Tutor\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 
@@ -11,7 +11,7 @@ class TutorPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return LisanPanel::configure($panel)
+        return LisanPanel::configure($panel, 'tutor')
             ->id('tutor')
             ->path('tutor')
             ->brandName('Lisan · Tutor')

@@ -1,0 +1,3821 @@
+{
+  "version": 1,
+  "stages": [
+    {
+      "id": "letters",
+      "enabled": true
+    },
+    {
+      "id": "joined",
+      "enabled": false
+    },
+    {
+      "id": "harakat",
+      "enabled": true
+    },
+    {
+      "id": "tanween",
+      "enabled": false
+    },
+    {
+      "id": "madd",
+      "enabled": false
+    },
+    {
+      "id": "sukoon",
+      "enabled": false
+    },
+    {
+      "id": "shaddah",
+      "enabled": false
+    },
+    {
+      "id": "words",
+      "enabled": false
+    }
+  ],
+  "priority": [
+    "sad",
+    "dad",
+    "tah",
+    "zah",
+    "qaf",
+    "ain",
+    "haa"
+  ],
+  "lessons": [
+    {
+      "id": "alif",
+      "stage": "letters",
+      "glyph": "ا",
+      "audio": "alif.mp3",
+      "items": [
+        {
+          "glyph": "أَ",
+          "audio": "alif_fatha.mp3"
+        },
+        {
+          "glyph": "إِ",
+          "audio": "alif_kasra.mp3"
+        },
+        {
+          "glyph": "أُ",
+          "audio": "alif_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "ba",
+      "stage": "letters",
+      "glyph": "ب",
+      "audio": "ba.mp3",
+      "items": [
+        {
+          "glyph": "بَ",
+          "audio": "ba_fatha.mp3"
+        },
+        {
+          "glyph": "بِ",
+          "audio": "ba_kasra.mp3"
+        },
+        {
+          "glyph": "بُ",
+          "audio": "ba_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "ta",
+      "stage": "letters",
+      "glyph": "ت",
+      "audio": "ta.mp3",
+      "items": [
+        {
+          "glyph": "تَ",
+          "audio": "ta_fatha.mp3"
+        },
+        {
+          "glyph": "تِ",
+          "audio": "ta_kasra.mp3"
+        },
+        {
+          "glyph": "تُ",
+          "audio": "ta_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tha",
+      "stage": "letters",
+      "glyph": "ث",
+      "audio": "tha.mp3",
+      "items": [
+        {
+          "glyph": "ثَ",
+          "audio": "tha_fatha.mp3"
+        },
+        {
+          "glyph": "ثِ",
+          "audio": "tha_kasra.mp3"
+        },
+        {
+          "glyph": "ثُ",
+          "audio": "tha_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "jeem",
+      "stage": "letters",
+      "glyph": "ج",
+      "audio": "jeem.mp3",
+      "items": [
+        {
+          "glyph": "جَ",
+          "audio": "jeem_fatha.mp3"
+        },
+        {
+          "glyph": "جِ",
+          "audio": "jeem_kasra.mp3"
+        },
+        {
+          "glyph": "جُ",
+          "audio": "jeem_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "haa",
+      "stage": "letters",
+      "glyph": "ح",
+      "audio": "haa.mp3",
+      "items": [
+        {
+          "glyph": "حَ",
+          "audio": "haa_fatha.mp3"
+        },
+        {
+          "glyph": "حِ",
+          "audio": "haa_kasra.mp3"
+        },
+        {
+          "glyph": "حُ",
+          "audio": "haa_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "kha",
+      "stage": "letters",
+      "glyph": "خ",
+      "audio": "kha.mp3",
+      "items": [
+        {
+          "glyph": "خَ",
+          "audio": "kha_fatha.mp3"
+        },
+        {
+          "glyph": "خِ",
+          "audio": "kha_kasra.mp3"
+        },
+        {
+          "glyph": "خُ",
+          "audio": "kha_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "dal",
+      "stage": "letters",
+      "glyph": "د",
+      "audio": "dal.mp3",
+      "items": [
+        {
+          "glyph": "دَ",
+          "audio": "dal_fatha.mp3"
+        },
+        {
+          "glyph": "دِ",
+          "audio": "dal_kasra.mp3"
+        },
+        {
+          "glyph": "دُ",
+          "audio": "dal_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "dhal",
+      "stage": "letters",
+      "glyph": "ذ",
+      "audio": "dhal.mp3",
+      "items": [
+        {
+          "glyph": "ذَ",
+          "audio": "dhal_fatha.mp3"
+        },
+        {
+          "glyph": "ذِ",
+          "audio": "dhal_kasra.mp3"
+        },
+        {
+          "glyph": "ذُ",
+          "audio": "dhal_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "ra",
+      "stage": "letters",
+      "glyph": "ر",
+      "audio": "ra.mp3",
+      "items": [
+        {
+          "glyph": "رَ",
+          "audio": "ra_fatha.mp3"
+        },
+        {
+          "glyph": "رِ",
+          "audio": "ra_kasra.mp3"
+        },
+        {
+          "glyph": "رُ",
+          "audio": "ra_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "zay",
+      "stage": "letters",
+      "glyph": "ز",
+      "audio": "zay.mp3",
+      "items": [
+        {
+          "glyph": "زَ",
+          "audio": "zay_fatha.mp3"
+        },
+        {
+          "glyph": "زِ",
+          "audio": "zay_kasra.mp3"
+        },
+        {
+          "glyph": "زُ",
+          "audio": "zay_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "seen",
+      "stage": "letters",
+      "glyph": "س",
+      "audio": "seen.mp3",
+      "items": [
+        {
+          "glyph": "سَ",
+          "audio": "seen_fatha.mp3"
+        },
+        {
+          "glyph": "سِ",
+          "audio": "seen_kasra.mp3"
+        },
+        {
+          "glyph": "سُ",
+          "audio": "seen_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sheen",
+      "stage": "letters",
+      "glyph": "ش",
+      "audio": "sheen.mp3",
+      "items": [
+        {
+          "glyph": "شَ",
+          "audio": "sheen_fatha.mp3"
+        },
+        {
+          "glyph": "شِ",
+          "audio": "sheen_kasra.mp3"
+        },
+        {
+          "glyph": "شُ",
+          "audio": "sheen_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sad",
+      "stage": "letters",
+      "glyph": "ص",
+      "audio": "sad.mp3",
+      "items": [
+        {
+          "glyph": "صَ",
+          "audio": "sad_fatha.mp3"
+        },
+        {
+          "glyph": "صِ",
+          "audio": "sad_kasra.mp3"
+        },
+        {
+          "glyph": "صُ",
+          "audio": "sad_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "dad",
+      "stage": "letters",
+      "glyph": "ض",
+      "audio": "dad.mp3",
+      "items": [
+        {
+          "glyph": "ضَ",
+          "audio": "dad_fatha.mp3"
+        },
+        {
+          "glyph": "ضِ",
+          "audio": "dad_kasra.mp3"
+        },
+        {
+          "glyph": "ضُ",
+          "audio": "dad_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tah",
+      "stage": "letters",
+      "glyph": "ط",
+      "audio": "tah.mp3",
+      "items": [
+        {
+          "glyph": "طَ",
+          "audio": "tah_fatha.mp3"
+        },
+        {
+          "glyph": "طِ",
+          "audio": "tah_kasra.mp3"
+        },
+        {
+          "glyph": "طُ",
+          "audio": "tah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "zah",
+      "stage": "letters",
+      "glyph": "ظ",
+      "audio": "zah.mp3",
+      "items": [
+        {
+          "glyph": "ظَ",
+          "audio": "zah_fatha.mp3"
+        },
+        {
+          "glyph": "ظِ",
+          "audio": "zah_kasra.mp3"
+        },
+        {
+          "glyph": "ظُ",
+          "audio": "zah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "ain",
+      "stage": "letters",
+      "glyph": "ع",
+      "audio": "ain.mp3",
+      "items": [
+        {
+          "glyph": "عَ",
+          "audio": "ain_fatha.mp3"
+        },
+        {
+          "glyph": "عِ",
+          "audio": "ain_kasra.mp3"
+        },
+        {
+          "glyph": "عُ",
+          "audio": "ain_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "ghain",
+      "stage": "letters",
+      "glyph": "غ",
+      "audio": "ghain.mp3",
+      "items": [
+        {
+          "glyph": "غَ",
+          "audio": "ghain_fatha.mp3"
+        },
+        {
+          "glyph": "غِ",
+          "audio": "ghain_kasra.mp3"
+        },
+        {
+          "glyph": "غُ",
+          "audio": "ghain_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "fa",
+      "stage": "letters",
+      "glyph": "ف",
+      "audio": "fa.mp3",
+      "items": [
+        {
+          "glyph": "فَ",
+          "audio": "fa_fatha.mp3"
+        },
+        {
+          "glyph": "فِ",
+          "audio": "fa_kasra.mp3"
+        },
+        {
+          "glyph": "فُ",
+          "audio": "fa_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "qaf",
+      "stage": "letters",
+      "glyph": "ق",
+      "audio": "qaf.mp3",
+      "items": [
+        {
+          "glyph": "قَ",
+          "audio": "qaf_fatha.mp3"
+        },
+        {
+          "glyph": "قِ",
+          "audio": "qaf_kasra.mp3"
+        },
+        {
+          "glyph": "قُ",
+          "audio": "qaf_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "kaf",
+      "stage": "letters",
+      "glyph": "ك",
+      "audio": "kaf.mp3",
+      "items": [
+        {
+          "glyph": "كَ",
+          "audio": "kaf_fatha.mp3"
+        },
+        {
+          "glyph": "كِ",
+          "audio": "kaf_kasra.mp3"
+        },
+        {
+          "glyph": "كُ",
+          "audio": "kaf_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "lam",
+      "stage": "letters",
+      "glyph": "ل",
+      "audio": "lam.mp3",
+      "items": [
+        {
+          "glyph": "لَ",
+          "audio": "lam_fatha.mp3"
+        },
+        {
+          "glyph": "لِ",
+          "audio": "lam_kasra.mp3"
+        },
+        {
+          "glyph": "لُ",
+          "audio": "lam_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "meem",
+      "stage": "letters",
+      "glyph": "م",
+      "audio": "meem.mp3",
+      "items": [
+        {
+          "glyph": "مَ",
+          "audio": "meem_fatha.mp3"
+        },
+        {
+          "glyph": "مِ",
+          "audio": "meem_kasra.mp3"
+        },
+        {
+          "glyph": "مُ",
+          "audio": "meem_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "noon",
+      "stage": "letters",
+      "glyph": "ن",
+      "audio": "noon.mp3",
+      "items": [
+        {
+          "glyph": "نَ",
+          "audio": "noon_fatha.mp3"
+        },
+        {
+          "glyph": "نِ",
+          "audio": "noon_kasra.mp3"
+        },
+        {
+          "glyph": "نُ",
+          "audio": "noon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "ha",
+      "stage": "letters",
+      "glyph": "ه",
+      "audio": "ha.mp3",
+      "items": [
+        {
+          "glyph": "هَ",
+          "audio": "ha_fatha.mp3"
+        },
+        {
+          "glyph": "هِ",
+          "audio": "ha_kasra.mp3"
+        },
+        {
+          "glyph": "هُ",
+          "audio": "ha_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "waw",
+      "stage": "letters",
+      "glyph": "و",
+      "audio": "waw.mp3",
+      "items": [
+        {
+          "glyph": "وَ",
+          "audio": "waw_fatha.mp3"
+        },
+        {
+          "glyph": "وِ",
+          "audio": "waw_kasra.mp3"
+        },
+        {
+          "glyph": "وُ",
+          "audio": "waw_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "ya",
+      "stage": "letters",
+      "glyph": "ي",
+      "audio": "ya.mp3",
+      "items": [
+        {
+          "glyph": "يَ",
+          "audio": "ya_fatha.mp3"
+        },
+        {
+          "glyph": "يِ",
+          "audio": "ya_kasra.mp3"
+        },
+        {
+          "glyph": "يُ",
+          "audio": "ya_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_alif",
+      "stage": "joined",
+      "glyph": "ا",
+      "audio": "alif.mp3",
+      "items": [
+        {
+          "glyph": "ا",
+          "audio": "alif.mp3"
+        },
+        {
+          "glyph": "ـا",
+          "audio": "alif.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_ba",
+      "stage": "joined",
+      "glyph": "ب",
+      "audio": "ba.mp3",
+      "items": [
+        {
+          "glyph": "بـ",
+          "audio": "ba.mp3"
+        },
+        {
+          "glyph": "ـبـ",
+          "audio": "ba.mp3"
+        },
+        {
+          "glyph": "ـب",
+          "audio": "ba.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_ta",
+      "stage": "joined",
+      "glyph": "ت",
+      "audio": "ta.mp3",
+      "items": [
+        {
+          "glyph": "تـ",
+          "audio": "ta.mp3"
+        },
+        {
+          "glyph": "ـتـ",
+          "audio": "ta.mp3"
+        },
+        {
+          "glyph": "ـت",
+          "audio": "ta.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_tha",
+      "stage": "joined",
+      "glyph": "ث",
+      "audio": "tha.mp3",
+      "items": [
+        {
+          "glyph": "ثـ",
+          "audio": "tha.mp3"
+        },
+        {
+          "glyph": "ـثـ",
+          "audio": "tha.mp3"
+        },
+        {
+          "glyph": "ـث",
+          "audio": "tha.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_jeem",
+      "stage": "joined",
+      "glyph": "ج",
+      "audio": "jeem.mp3",
+      "items": [
+        {
+          "glyph": "جـ",
+          "audio": "jeem.mp3"
+        },
+        {
+          "glyph": "ـجـ",
+          "audio": "jeem.mp3"
+        },
+        {
+          "glyph": "ـج",
+          "audio": "jeem.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_haa",
+      "stage": "joined",
+      "glyph": "ح",
+      "audio": "haa.mp3",
+      "items": [
+        {
+          "glyph": "حـ",
+          "audio": "haa.mp3"
+        },
+        {
+          "glyph": "ـحـ",
+          "audio": "haa.mp3"
+        },
+        {
+          "glyph": "ـح",
+          "audio": "haa.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_kha",
+      "stage": "joined",
+      "glyph": "خ",
+      "audio": "kha.mp3",
+      "items": [
+        {
+          "glyph": "خـ",
+          "audio": "kha.mp3"
+        },
+        {
+          "glyph": "ـخـ",
+          "audio": "kha.mp3"
+        },
+        {
+          "glyph": "ـخ",
+          "audio": "kha.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_dal",
+      "stage": "joined",
+      "glyph": "د",
+      "audio": "dal.mp3",
+      "items": [
+        {
+          "glyph": "د",
+          "audio": "dal.mp3"
+        },
+        {
+          "glyph": "ـد",
+          "audio": "dal.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_dhal",
+      "stage": "joined",
+      "glyph": "ذ",
+      "audio": "dhal.mp3",
+      "items": [
+        {
+          "glyph": "ذ",
+          "audio": "dhal.mp3"
+        },
+        {
+          "glyph": "ـذ",
+          "audio": "dhal.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_ra",
+      "stage": "joined",
+      "glyph": "ر",
+      "audio": "ra.mp3",
+      "items": [
+        {
+          "glyph": "ر",
+          "audio": "ra.mp3"
+        },
+        {
+          "glyph": "ـر",
+          "audio": "ra.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_zay",
+      "stage": "joined",
+      "glyph": "ز",
+      "audio": "zay.mp3",
+      "items": [
+        {
+          "glyph": "ز",
+          "audio": "zay.mp3"
+        },
+        {
+          "glyph": "ـز",
+          "audio": "zay.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_seen",
+      "stage": "joined",
+      "glyph": "س",
+      "audio": "seen.mp3",
+      "items": [
+        {
+          "glyph": "سـ",
+          "audio": "seen.mp3"
+        },
+        {
+          "glyph": "ـسـ",
+          "audio": "seen.mp3"
+        },
+        {
+          "glyph": "ـس",
+          "audio": "seen.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_sheen",
+      "stage": "joined",
+      "glyph": "ش",
+      "audio": "sheen.mp3",
+      "items": [
+        {
+          "glyph": "شـ",
+          "audio": "sheen.mp3"
+        },
+        {
+          "glyph": "ـشـ",
+          "audio": "sheen.mp3"
+        },
+        {
+          "glyph": "ـش",
+          "audio": "sheen.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_sad",
+      "stage": "joined",
+      "glyph": "ص",
+      "audio": "sad.mp3",
+      "items": [
+        {
+          "glyph": "صـ",
+          "audio": "sad.mp3"
+        },
+        {
+          "glyph": "ـصـ",
+          "audio": "sad.mp3"
+        },
+        {
+          "glyph": "ـص",
+          "audio": "sad.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_dad",
+      "stage": "joined",
+      "glyph": "ض",
+      "audio": "dad.mp3",
+      "items": [
+        {
+          "glyph": "ضـ",
+          "audio": "dad.mp3"
+        },
+        {
+          "glyph": "ـضـ",
+          "audio": "dad.mp3"
+        },
+        {
+          "glyph": "ـض",
+          "audio": "dad.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_tah",
+      "stage": "joined",
+      "glyph": "ط",
+      "audio": "tah.mp3",
+      "items": [
+        {
+          "glyph": "طـ",
+          "audio": "tah.mp3"
+        },
+        {
+          "glyph": "ـطـ",
+          "audio": "tah.mp3"
+        },
+        {
+          "glyph": "ـط",
+          "audio": "tah.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_zah",
+      "stage": "joined",
+      "glyph": "ظ",
+      "audio": "zah.mp3",
+      "items": [
+        {
+          "glyph": "ظـ",
+          "audio": "zah.mp3"
+        },
+        {
+          "glyph": "ـظـ",
+          "audio": "zah.mp3"
+        },
+        {
+          "glyph": "ـظ",
+          "audio": "zah.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_ain",
+      "stage": "joined",
+      "glyph": "ع",
+      "audio": "ain.mp3",
+      "items": [
+        {
+          "glyph": "عـ",
+          "audio": "ain.mp3"
+        },
+        {
+          "glyph": "ـعـ",
+          "audio": "ain.mp3"
+        },
+        {
+          "glyph": "ـع",
+          "audio": "ain.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_ghain",
+      "stage": "joined",
+      "glyph": "غ",
+      "audio": "ghain.mp3",
+      "items": [
+        {
+          "glyph": "غـ",
+          "audio": "ghain.mp3"
+        },
+        {
+          "glyph": "ـغـ",
+          "audio": "ghain.mp3"
+        },
+        {
+          "glyph": "ـغ",
+          "audio": "ghain.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_fa",
+      "stage": "joined",
+      "glyph": "ف",
+      "audio": "fa.mp3",
+      "items": [
+        {
+          "glyph": "فـ",
+          "audio": "fa.mp3"
+        },
+        {
+          "glyph": "ـفـ",
+          "audio": "fa.mp3"
+        },
+        {
+          "glyph": "ـف",
+          "audio": "fa.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_qaf",
+      "stage": "joined",
+      "glyph": "ق",
+      "audio": "qaf.mp3",
+      "items": [
+        {
+          "glyph": "قـ",
+          "audio": "qaf.mp3"
+        },
+        {
+          "glyph": "ـقـ",
+          "audio": "qaf.mp3"
+        },
+        {
+          "glyph": "ـق",
+          "audio": "qaf.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_kaf",
+      "stage": "joined",
+      "glyph": "ك",
+      "audio": "kaf.mp3",
+      "items": [
+        {
+          "glyph": "كـ",
+          "audio": "kaf.mp3"
+        },
+        {
+          "glyph": "ـكـ",
+          "audio": "kaf.mp3"
+        },
+        {
+          "glyph": "ـك",
+          "audio": "kaf.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_lam",
+      "stage": "joined",
+      "glyph": "ل",
+      "audio": "lam.mp3",
+      "items": [
+        {
+          "glyph": "لـ",
+          "audio": "lam.mp3"
+        },
+        {
+          "glyph": "ـلـ",
+          "audio": "lam.mp3"
+        },
+        {
+          "glyph": "ـل",
+          "audio": "lam.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_meem",
+      "stage": "joined",
+      "glyph": "م",
+      "audio": "meem.mp3",
+      "items": [
+        {
+          "glyph": "مـ",
+          "audio": "meem.mp3"
+        },
+        {
+          "glyph": "ـمـ",
+          "audio": "meem.mp3"
+        },
+        {
+          "glyph": "ـم",
+          "audio": "meem.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_noon",
+      "stage": "joined",
+      "glyph": "ن",
+      "audio": "noon.mp3",
+      "items": [
+        {
+          "glyph": "نـ",
+          "audio": "noon.mp3"
+        },
+        {
+          "glyph": "ـنـ",
+          "audio": "noon.mp3"
+        },
+        {
+          "glyph": "ـن",
+          "audio": "noon.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_ha",
+      "stage": "joined",
+      "glyph": "ه",
+      "audio": "ha.mp3",
+      "items": [
+        {
+          "glyph": "هـ",
+          "audio": "ha.mp3"
+        },
+        {
+          "glyph": "ـهـ",
+          "audio": "ha.mp3"
+        },
+        {
+          "glyph": "ـه",
+          "audio": "ha.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_waw",
+      "stage": "joined",
+      "glyph": "و",
+      "audio": "waw.mp3",
+      "items": [
+        {
+          "glyph": "و",
+          "audio": "waw.mp3"
+        },
+        {
+          "glyph": "ـو",
+          "audio": "waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "joined_ya",
+      "stage": "joined",
+      "glyph": "ي",
+      "audio": "ya.mp3",
+      "items": [
+        {
+          "glyph": "يـ",
+          "audio": "ya.mp3"
+        },
+        {
+          "glyph": "ـيـ",
+          "audio": "ya.mp3"
+        },
+        {
+          "glyph": "ـي",
+          "audio": "ya.mp3"
+        }
+      ]
+    },
+    {
+      "id": "harakat_1",
+      "stage": "harakat",
+      "glyph": "ب ت ث",
+      "audio": null,
+      "items": [
+        {
+          "glyph": "بَ",
+          "audio": "ba_fatha.mp3"
+        },
+        {
+          "glyph": "بِ",
+          "audio": "ba_kasra.mp3"
+        },
+        {
+          "glyph": "بُ",
+          "audio": "ba_damma.mp3"
+        },
+        {
+          "glyph": "تَ",
+          "audio": "ta_fatha.mp3"
+        },
+        {
+          "glyph": "تِ",
+          "audio": "ta_kasra.mp3"
+        },
+        {
+          "glyph": "تُ",
+          "audio": "ta_damma.mp3"
+        },
+        {
+          "glyph": "ثَ",
+          "audio": "tha_fatha.mp3"
+        },
+        {
+          "glyph": "ثِ",
+          "audio": "tha_kasra.mp3"
+        },
+        {
+          "glyph": "ثُ",
+          "audio": "tha_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "harakat_2",
+      "stage": "harakat",
+      "glyph": "ج ح خ",
+      "audio": null,
+      "items": [
+        {
+          "glyph": "جَ",
+          "audio": "jeem_fatha.mp3"
+        },
+        {
+          "glyph": "جِ",
+          "audio": "jeem_kasra.mp3"
+        },
+        {
+          "glyph": "جُ",
+          "audio": "jeem_damma.mp3"
+        },
+        {
+          "glyph": "حَ",
+          "audio": "haa_fatha.mp3"
+        },
+        {
+          "glyph": "حِ",
+          "audio": "haa_kasra.mp3"
+        },
+        {
+          "glyph": "حُ",
+          "audio": "haa_damma.mp3"
+        },
+        {
+          "glyph": "خَ",
+          "audio": "kha_fatha.mp3"
+        },
+        {
+          "glyph": "خِ",
+          "audio": "kha_kasra.mp3"
+        },
+        {
+          "glyph": "خُ",
+          "audio": "kha_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "harakat_3",
+      "stage": "harakat",
+      "glyph": "د ذ ر ز",
+      "audio": null,
+      "items": [
+        {
+          "glyph": "دَ",
+          "audio": "dal_fatha.mp3"
+        },
+        {
+          "glyph": "دِ",
+          "audio": "dal_kasra.mp3"
+        },
+        {
+          "glyph": "دُ",
+          "audio": "dal_damma.mp3"
+        },
+        {
+          "glyph": "ذَ",
+          "audio": "dhal_fatha.mp3"
+        },
+        {
+          "glyph": "ذِ",
+          "audio": "dhal_kasra.mp3"
+        },
+        {
+          "glyph": "ذُ",
+          "audio": "dhal_damma.mp3"
+        },
+        {
+          "glyph": "رَ",
+          "audio": "ra_fatha.mp3"
+        },
+        {
+          "glyph": "رِ",
+          "audio": "ra_kasra.mp3"
+        },
+        {
+          "glyph": "رُ",
+          "audio": "ra_damma.mp3"
+        },
+        {
+          "glyph": "زَ",
+          "audio": "zay_fatha.mp3"
+        },
+        {
+          "glyph": "زِ",
+          "audio": "zay_kasra.mp3"
+        },
+        {
+          "glyph": "زُ",
+          "audio": "zay_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "harakat_4",
+      "stage": "harakat",
+      "glyph": "س ش ص ض",
+      "audio": null,
+      "items": [
+        {
+          "glyph": "سَ",
+          "audio": "seen_fatha.mp3"
+        },
+        {
+          "glyph": "سِ",
+          "audio": "seen_kasra.mp3"
+        },
+        {
+          "glyph": "سُ",
+          "audio": "seen_damma.mp3"
+        },
+        {
+          "glyph": "شَ",
+          "audio": "sheen_fatha.mp3"
+        },
+        {
+          "glyph": "شِ",
+          "audio": "sheen_kasra.mp3"
+        },
+        {
+          "glyph": "شُ",
+          "audio": "sheen_damma.mp3"
+        },
+        {
+          "glyph": "صَ",
+          "audio": "sad_fatha.mp3"
+        },
+        {
+          "glyph": "صِ",
+          "audio": "sad_kasra.mp3"
+        },
+        {
+          "glyph": "صُ",
+          "audio": "sad_damma.mp3"
+        },
+        {
+          "glyph": "ضَ",
+          "audio": "dad_fatha.mp3"
+        },
+        {
+          "glyph": "ضِ",
+          "audio": "dad_kasra.mp3"
+        },
+        {
+          "glyph": "ضُ",
+          "audio": "dad_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "harakat_5",
+      "stage": "harakat",
+      "glyph": "ط ظ ع غ",
+      "audio": null,
+      "items": [
+        {
+          "glyph": "طَ",
+          "audio": "tah_fatha.mp3"
+        },
+        {
+          "glyph": "طِ",
+          "audio": "tah_kasra.mp3"
+        },
+        {
+          "glyph": "طُ",
+          "audio": "tah_damma.mp3"
+        },
+        {
+          "glyph": "ظَ",
+          "audio": "zah_fatha.mp3"
+        },
+        {
+          "glyph": "ظِ",
+          "audio": "zah_kasra.mp3"
+        },
+        {
+          "glyph": "ظُ",
+          "audio": "zah_damma.mp3"
+        },
+        {
+          "glyph": "عَ",
+          "audio": "ain_fatha.mp3"
+        },
+        {
+          "glyph": "عِ",
+          "audio": "ain_kasra.mp3"
+        },
+        {
+          "glyph": "عُ",
+          "audio": "ain_damma.mp3"
+        },
+        {
+          "glyph": "غَ",
+          "audio": "ghain_fatha.mp3"
+        },
+        {
+          "glyph": "غِ",
+          "audio": "ghain_kasra.mp3"
+        },
+        {
+          "glyph": "غُ",
+          "audio": "ghain_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "harakat_6",
+      "stage": "harakat",
+      "glyph": "ف ق ك ل",
+      "audio": null,
+      "items": [
+        {
+          "glyph": "فَ",
+          "audio": "fa_fatha.mp3"
+        },
+        {
+          "glyph": "فِ",
+          "audio": "fa_kasra.mp3"
+        },
+        {
+          "glyph": "فُ",
+          "audio": "fa_damma.mp3"
+        },
+        {
+          "glyph": "قَ",
+          "audio": "qaf_fatha.mp3"
+        },
+        {
+          "glyph": "قِ",
+          "audio": "qaf_kasra.mp3"
+        },
+        {
+          "glyph": "قُ",
+          "audio": "qaf_damma.mp3"
+        },
+        {
+          "glyph": "كَ",
+          "audio": "kaf_fatha.mp3"
+        },
+        {
+          "glyph": "كِ",
+          "audio": "kaf_kasra.mp3"
+        },
+        {
+          "glyph": "كُ",
+          "audio": "kaf_damma.mp3"
+        },
+        {
+          "glyph": "لَ",
+          "audio": "lam_fatha.mp3"
+        },
+        {
+          "glyph": "لِ",
+          "audio": "lam_kasra.mp3"
+        },
+        {
+          "glyph": "لُ",
+          "audio": "lam_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "harakat_7",
+      "stage": "harakat",
+      "glyph": "م ن ه و ي",
+      "audio": null,
+      "items": [
+        {
+          "glyph": "مَ",
+          "audio": "meem_fatha.mp3"
+        },
+        {
+          "glyph": "مِ",
+          "audio": "meem_kasra.mp3"
+        },
+        {
+          "glyph": "مُ",
+          "audio": "meem_damma.mp3"
+        },
+        {
+          "glyph": "نَ",
+          "audio": "noon_fatha.mp3"
+        },
+        {
+          "glyph": "نِ",
+          "audio": "noon_kasra.mp3"
+        },
+        {
+          "glyph": "نُ",
+          "audio": "noon_damma.mp3"
+        },
+        {
+          "glyph": "هَ",
+          "audio": "ha_fatha.mp3"
+        },
+        {
+          "glyph": "هِ",
+          "audio": "ha_kasra.mp3"
+        },
+        {
+          "glyph": "هُ",
+          "audio": "ha_damma.mp3"
+        },
+        {
+          "glyph": "وَ",
+          "audio": "waw_fatha.mp3"
+        },
+        {
+          "glyph": "وِ",
+          "audio": "waw_kasra.mp3"
+        },
+        {
+          "glyph": "وُ",
+          "audio": "waw_damma.mp3"
+        },
+        {
+          "glyph": "يَ",
+          "audio": "ya_fatha.mp3"
+        },
+        {
+          "glyph": "يِ",
+          "audio": "ya_kasra.mp3"
+        },
+        {
+          "glyph": "يُ",
+          "audio": "ya_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_alif",
+      "stage": "tanween",
+      "glyph": "ا",
+      "audio": "alif.mp3",
+      "items": [
+        {
+          "glyph": "أً",
+          "audio": "alif_fathatan.mp3"
+        },
+        {
+          "glyph": "إٍ",
+          "audio": "alif_kasratan.mp3"
+        },
+        {
+          "glyph": "أٌ",
+          "audio": "alif_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_ba",
+      "stage": "tanween",
+      "glyph": "ب",
+      "audio": "ba.mp3",
+      "items": [
+        {
+          "glyph": "بً",
+          "audio": "ba_fathatan.mp3"
+        },
+        {
+          "glyph": "بٍ",
+          "audio": "ba_kasratan.mp3"
+        },
+        {
+          "glyph": "بٌ",
+          "audio": "ba_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_ta",
+      "stage": "tanween",
+      "glyph": "ت",
+      "audio": "ta.mp3",
+      "items": [
+        {
+          "glyph": "تً",
+          "audio": "ta_fathatan.mp3"
+        },
+        {
+          "glyph": "تٍ",
+          "audio": "ta_kasratan.mp3"
+        },
+        {
+          "glyph": "تٌ",
+          "audio": "ta_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_tha",
+      "stage": "tanween",
+      "glyph": "ث",
+      "audio": "tha.mp3",
+      "items": [
+        {
+          "glyph": "ثً",
+          "audio": "tha_fathatan.mp3"
+        },
+        {
+          "glyph": "ثٍ",
+          "audio": "tha_kasratan.mp3"
+        },
+        {
+          "glyph": "ثٌ",
+          "audio": "tha_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_jeem",
+      "stage": "tanween",
+      "glyph": "ج",
+      "audio": "jeem.mp3",
+      "items": [
+        {
+          "glyph": "جً",
+          "audio": "jeem_fathatan.mp3"
+        },
+        {
+          "glyph": "جٍ",
+          "audio": "jeem_kasratan.mp3"
+        },
+        {
+          "glyph": "جٌ",
+          "audio": "jeem_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_haa",
+      "stage": "tanween",
+      "glyph": "ح",
+      "audio": "haa.mp3",
+      "items": [
+        {
+          "glyph": "حً",
+          "audio": "haa_fathatan.mp3"
+        },
+        {
+          "glyph": "حٍ",
+          "audio": "haa_kasratan.mp3"
+        },
+        {
+          "glyph": "حٌ",
+          "audio": "haa_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_kha",
+      "stage": "tanween",
+      "glyph": "خ",
+      "audio": "kha.mp3",
+      "items": [
+        {
+          "glyph": "خً",
+          "audio": "kha_fathatan.mp3"
+        },
+        {
+          "glyph": "خٍ",
+          "audio": "kha_kasratan.mp3"
+        },
+        {
+          "glyph": "خٌ",
+          "audio": "kha_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_dal",
+      "stage": "tanween",
+      "glyph": "د",
+      "audio": "dal.mp3",
+      "items": [
+        {
+          "glyph": "دً",
+          "audio": "dal_fathatan.mp3"
+        },
+        {
+          "glyph": "دٍ",
+          "audio": "dal_kasratan.mp3"
+        },
+        {
+          "glyph": "دٌ",
+          "audio": "dal_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_dhal",
+      "stage": "tanween",
+      "glyph": "ذ",
+      "audio": "dhal.mp3",
+      "items": [
+        {
+          "glyph": "ذً",
+          "audio": "dhal_fathatan.mp3"
+        },
+        {
+          "glyph": "ذٍ",
+          "audio": "dhal_kasratan.mp3"
+        },
+        {
+          "glyph": "ذٌ",
+          "audio": "dhal_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_ra",
+      "stage": "tanween",
+      "glyph": "ر",
+      "audio": "ra.mp3",
+      "items": [
+        {
+          "glyph": "رً",
+          "audio": "ra_fathatan.mp3"
+        },
+        {
+          "glyph": "رٍ",
+          "audio": "ra_kasratan.mp3"
+        },
+        {
+          "glyph": "رٌ",
+          "audio": "ra_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_zay",
+      "stage": "tanween",
+      "glyph": "ز",
+      "audio": "zay.mp3",
+      "items": [
+        {
+          "glyph": "زً",
+          "audio": "zay_fathatan.mp3"
+        },
+        {
+          "glyph": "زٍ",
+          "audio": "zay_kasratan.mp3"
+        },
+        {
+          "glyph": "زٌ",
+          "audio": "zay_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_seen",
+      "stage": "tanween",
+      "glyph": "س",
+      "audio": "seen.mp3",
+      "items": [
+        {
+          "glyph": "سً",
+          "audio": "seen_fathatan.mp3"
+        },
+        {
+          "glyph": "سٍ",
+          "audio": "seen_kasratan.mp3"
+        },
+        {
+          "glyph": "سٌ",
+          "audio": "seen_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_sheen",
+      "stage": "tanween",
+      "glyph": "ش",
+      "audio": "sheen.mp3",
+      "items": [
+        {
+          "glyph": "شً",
+          "audio": "sheen_fathatan.mp3"
+        },
+        {
+          "glyph": "شٍ",
+          "audio": "sheen_kasratan.mp3"
+        },
+        {
+          "glyph": "شٌ",
+          "audio": "sheen_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_sad",
+      "stage": "tanween",
+      "glyph": "ص",
+      "audio": "sad.mp3",
+      "items": [
+        {
+          "glyph": "صً",
+          "audio": "sad_fathatan.mp3"
+        },
+        {
+          "glyph": "صٍ",
+          "audio": "sad_kasratan.mp3"
+        },
+        {
+          "glyph": "صٌ",
+          "audio": "sad_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_dad",
+      "stage": "tanween",
+      "glyph": "ض",
+      "audio": "dad.mp3",
+      "items": [
+        {
+          "glyph": "ضً",
+          "audio": "dad_fathatan.mp3"
+        },
+        {
+          "glyph": "ضٍ",
+          "audio": "dad_kasratan.mp3"
+        },
+        {
+          "glyph": "ضٌ",
+          "audio": "dad_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_tah",
+      "stage": "tanween",
+      "glyph": "ط",
+      "audio": "tah.mp3",
+      "items": [
+        {
+          "glyph": "طً",
+          "audio": "tah_fathatan.mp3"
+        },
+        {
+          "glyph": "طٍ",
+          "audio": "tah_kasratan.mp3"
+        },
+        {
+          "glyph": "طٌ",
+          "audio": "tah_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_zah",
+      "stage": "tanween",
+      "glyph": "ظ",
+      "audio": "zah.mp3",
+      "items": [
+        {
+          "glyph": "ظً",
+          "audio": "zah_fathatan.mp3"
+        },
+        {
+          "glyph": "ظٍ",
+          "audio": "zah_kasratan.mp3"
+        },
+        {
+          "glyph": "ظٌ",
+          "audio": "zah_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_ain",
+      "stage": "tanween",
+      "glyph": "ع",
+      "audio": "ain.mp3",
+      "items": [
+        {
+          "glyph": "عً",
+          "audio": "ain_fathatan.mp3"
+        },
+        {
+          "glyph": "عٍ",
+          "audio": "ain_kasratan.mp3"
+        },
+        {
+          "glyph": "عٌ",
+          "audio": "ain_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_ghain",
+      "stage": "tanween",
+      "glyph": "غ",
+      "audio": "ghain.mp3",
+      "items": [
+        {
+          "glyph": "غً",
+          "audio": "ghain_fathatan.mp3"
+        },
+        {
+          "glyph": "غٍ",
+          "audio": "ghain_kasratan.mp3"
+        },
+        {
+          "glyph": "غٌ",
+          "audio": "ghain_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_fa",
+      "stage": "tanween",
+      "glyph": "ف",
+      "audio": "fa.mp3",
+      "items": [
+        {
+          "glyph": "فً",
+          "audio": "fa_fathatan.mp3"
+        },
+        {
+          "glyph": "فٍ",
+          "audio": "fa_kasratan.mp3"
+        },
+        {
+          "glyph": "فٌ",
+          "audio": "fa_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_qaf",
+      "stage": "tanween",
+      "glyph": "ق",
+      "audio": "qaf.mp3",
+      "items": [
+        {
+          "glyph": "قً",
+          "audio": "qaf_fathatan.mp3"
+        },
+        {
+          "glyph": "قٍ",
+          "audio": "qaf_kasratan.mp3"
+        },
+        {
+          "glyph": "قٌ",
+          "audio": "qaf_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_kaf",
+      "stage": "tanween",
+      "glyph": "ك",
+      "audio": "kaf.mp3",
+      "items": [
+        {
+          "glyph": "كً",
+          "audio": "kaf_fathatan.mp3"
+        },
+        {
+          "glyph": "كٍ",
+          "audio": "kaf_kasratan.mp3"
+        },
+        {
+          "glyph": "كٌ",
+          "audio": "kaf_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_lam",
+      "stage": "tanween",
+      "glyph": "ل",
+      "audio": "lam.mp3",
+      "items": [
+        {
+          "glyph": "لً",
+          "audio": "lam_fathatan.mp3"
+        },
+        {
+          "glyph": "لٍ",
+          "audio": "lam_kasratan.mp3"
+        },
+        {
+          "glyph": "لٌ",
+          "audio": "lam_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_meem",
+      "stage": "tanween",
+      "glyph": "م",
+      "audio": "meem.mp3",
+      "items": [
+        {
+          "glyph": "مً",
+          "audio": "meem_fathatan.mp3"
+        },
+        {
+          "glyph": "مٍ",
+          "audio": "meem_kasratan.mp3"
+        },
+        {
+          "glyph": "مٌ",
+          "audio": "meem_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_noon",
+      "stage": "tanween",
+      "glyph": "ن",
+      "audio": "noon.mp3",
+      "items": [
+        {
+          "glyph": "نً",
+          "audio": "noon_fathatan.mp3"
+        },
+        {
+          "glyph": "نٍ",
+          "audio": "noon_kasratan.mp3"
+        },
+        {
+          "glyph": "نٌ",
+          "audio": "noon_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_ha",
+      "stage": "tanween",
+      "glyph": "ه",
+      "audio": "ha.mp3",
+      "items": [
+        {
+          "glyph": "هً",
+          "audio": "ha_fathatan.mp3"
+        },
+        {
+          "glyph": "هٍ",
+          "audio": "ha_kasratan.mp3"
+        },
+        {
+          "glyph": "هٌ",
+          "audio": "ha_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_waw",
+      "stage": "tanween",
+      "glyph": "و",
+      "audio": "waw.mp3",
+      "items": [
+        {
+          "glyph": "وً",
+          "audio": "waw_fathatan.mp3"
+        },
+        {
+          "glyph": "وٍ",
+          "audio": "waw_kasratan.mp3"
+        },
+        {
+          "glyph": "وٌ",
+          "audio": "waw_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tanween_ya",
+      "stage": "tanween",
+      "glyph": "ي",
+      "audio": "ya.mp3",
+      "items": [
+        {
+          "glyph": "يً",
+          "audio": "ya_fathatan.mp3"
+        },
+        {
+          "glyph": "يٍ",
+          "audio": "ya_kasratan.mp3"
+        },
+        {
+          "glyph": "يٌ",
+          "audio": "ya_dammatan.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_alif",
+      "stage": "madd",
+      "glyph": "ا",
+      "audio": "alif.mp3",
+      "items": [
+        {
+          "glyph": "آ",
+          "audio": "alif_madd_alif.mp3"
+        },
+        {
+          "glyph": "إِي",
+          "audio": "alif_madd_ya.mp3"
+        },
+        {
+          "glyph": "أُو",
+          "audio": "alif_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_ba",
+      "stage": "madd",
+      "glyph": "ب",
+      "audio": "ba.mp3",
+      "items": [
+        {
+          "glyph": "بَا",
+          "audio": "ba_madd_alif.mp3"
+        },
+        {
+          "glyph": "بِي",
+          "audio": "ba_madd_ya.mp3"
+        },
+        {
+          "glyph": "بُو",
+          "audio": "ba_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_ta",
+      "stage": "madd",
+      "glyph": "ت",
+      "audio": "ta.mp3",
+      "items": [
+        {
+          "glyph": "تَا",
+          "audio": "ta_madd_alif.mp3"
+        },
+        {
+          "glyph": "تِي",
+          "audio": "ta_madd_ya.mp3"
+        },
+        {
+          "glyph": "تُو",
+          "audio": "ta_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_tha",
+      "stage": "madd",
+      "glyph": "ث",
+      "audio": "tha.mp3",
+      "items": [
+        {
+          "glyph": "ثَا",
+          "audio": "tha_madd_alif.mp3"
+        },
+        {
+          "glyph": "ثِي",
+          "audio": "tha_madd_ya.mp3"
+        },
+        {
+          "glyph": "ثُو",
+          "audio": "tha_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_jeem",
+      "stage": "madd",
+      "glyph": "ج",
+      "audio": "jeem.mp3",
+      "items": [
+        {
+          "glyph": "جَا",
+          "audio": "jeem_madd_alif.mp3"
+        },
+        {
+          "glyph": "جِي",
+          "audio": "jeem_madd_ya.mp3"
+        },
+        {
+          "glyph": "جُو",
+          "audio": "jeem_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_haa",
+      "stage": "madd",
+      "glyph": "ح",
+      "audio": "haa.mp3",
+      "items": [
+        {
+          "glyph": "حَا",
+          "audio": "haa_madd_alif.mp3"
+        },
+        {
+          "glyph": "حِي",
+          "audio": "haa_madd_ya.mp3"
+        },
+        {
+          "glyph": "حُو",
+          "audio": "haa_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_kha",
+      "stage": "madd",
+      "glyph": "خ",
+      "audio": "kha.mp3",
+      "items": [
+        {
+          "glyph": "خَا",
+          "audio": "kha_madd_alif.mp3"
+        },
+        {
+          "glyph": "خِي",
+          "audio": "kha_madd_ya.mp3"
+        },
+        {
+          "glyph": "خُو",
+          "audio": "kha_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_dal",
+      "stage": "madd",
+      "glyph": "د",
+      "audio": "dal.mp3",
+      "items": [
+        {
+          "glyph": "دَا",
+          "audio": "dal_madd_alif.mp3"
+        },
+        {
+          "glyph": "دِي",
+          "audio": "dal_madd_ya.mp3"
+        },
+        {
+          "glyph": "دُو",
+          "audio": "dal_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_dhal",
+      "stage": "madd",
+      "glyph": "ذ",
+      "audio": "dhal.mp3",
+      "items": [
+        {
+          "glyph": "ذَا",
+          "audio": "dhal_madd_alif.mp3"
+        },
+        {
+          "glyph": "ذِي",
+          "audio": "dhal_madd_ya.mp3"
+        },
+        {
+          "glyph": "ذُو",
+          "audio": "dhal_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_ra",
+      "stage": "madd",
+      "glyph": "ر",
+      "audio": "ra.mp3",
+      "items": [
+        {
+          "glyph": "رَا",
+          "audio": "ra_madd_alif.mp3"
+        },
+        {
+          "glyph": "رِي",
+          "audio": "ra_madd_ya.mp3"
+        },
+        {
+          "glyph": "رُو",
+          "audio": "ra_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_zay",
+      "stage": "madd",
+      "glyph": "ز",
+      "audio": "zay.mp3",
+      "items": [
+        {
+          "glyph": "زَا",
+          "audio": "zay_madd_alif.mp3"
+        },
+        {
+          "glyph": "زِي",
+          "audio": "zay_madd_ya.mp3"
+        },
+        {
+          "glyph": "زُو",
+          "audio": "zay_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_seen",
+      "stage": "madd",
+      "glyph": "س",
+      "audio": "seen.mp3",
+      "items": [
+        {
+          "glyph": "سَا",
+          "audio": "seen_madd_alif.mp3"
+        },
+        {
+          "glyph": "سِي",
+          "audio": "seen_madd_ya.mp3"
+        },
+        {
+          "glyph": "سُو",
+          "audio": "seen_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_sheen",
+      "stage": "madd",
+      "glyph": "ش",
+      "audio": "sheen.mp3",
+      "items": [
+        {
+          "glyph": "شَا",
+          "audio": "sheen_madd_alif.mp3"
+        },
+        {
+          "glyph": "شِي",
+          "audio": "sheen_madd_ya.mp3"
+        },
+        {
+          "glyph": "شُو",
+          "audio": "sheen_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_sad",
+      "stage": "madd",
+      "glyph": "ص",
+      "audio": "sad.mp3",
+      "items": [
+        {
+          "glyph": "صَا",
+          "audio": "sad_madd_alif.mp3"
+        },
+        {
+          "glyph": "صِي",
+          "audio": "sad_madd_ya.mp3"
+        },
+        {
+          "glyph": "صُو",
+          "audio": "sad_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_dad",
+      "stage": "madd",
+      "glyph": "ض",
+      "audio": "dad.mp3",
+      "items": [
+        {
+          "glyph": "ضَا",
+          "audio": "dad_madd_alif.mp3"
+        },
+        {
+          "glyph": "ضِي",
+          "audio": "dad_madd_ya.mp3"
+        },
+        {
+          "glyph": "ضُو",
+          "audio": "dad_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_tah",
+      "stage": "madd",
+      "glyph": "ط",
+      "audio": "tah.mp3",
+      "items": [
+        {
+          "glyph": "طَا",
+          "audio": "tah_madd_alif.mp3"
+        },
+        {
+          "glyph": "طِي",
+          "audio": "tah_madd_ya.mp3"
+        },
+        {
+          "glyph": "طُو",
+          "audio": "tah_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_zah",
+      "stage": "madd",
+      "glyph": "ظ",
+      "audio": "zah.mp3",
+      "items": [
+        {
+          "glyph": "ظَا",
+          "audio": "zah_madd_alif.mp3"
+        },
+        {
+          "glyph": "ظِي",
+          "audio": "zah_madd_ya.mp3"
+        },
+        {
+          "glyph": "ظُو",
+          "audio": "zah_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_ain",
+      "stage": "madd",
+      "glyph": "ع",
+      "audio": "ain.mp3",
+      "items": [
+        {
+          "glyph": "عَا",
+          "audio": "ain_madd_alif.mp3"
+        },
+        {
+          "glyph": "عِي",
+          "audio": "ain_madd_ya.mp3"
+        },
+        {
+          "glyph": "عُو",
+          "audio": "ain_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_ghain",
+      "stage": "madd",
+      "glyph": "غ",
+      "audio": "ghain.mp3",
+      "items": [
+        {
+          "glyph": "غَا",
+          "audio": "ghain_madd_alif.mp3"
+        },
+        {
+          "glyph": "غِي",
+          "audio": "ghain_madd_ya.mp3"
+        },
+        {
+          "glyph": "غُو",
+          "audio": "ghain_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_fa",
+      "stage": "madd",
+      "glyph": "ف",
+      "audio": "fa.mp3",
+      "items": [
+        {
+          "glyph": "فَا",
+          "audio": "fa_madd_alif.mp3"
+        },
+        {
+          "glyph": "فِي",
+          "audio": "fa_madd_ya.mp3"
+        },
+        {
+          "glyph": "فُو",
+          "audio": "fa_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_qaf",
+      "stage": "madd",
+      "glyph": "ق",
+      "audio": "qaf.mp3",
+      "items": [
+        {
+          "glyph": "قَا",
+          "audio": "qaf_madd_alif.mp3"
+        },
+        {
+          "glyph": "قِي",
+          "audio": "qaf_madd_ya.mp3"
+        },
+        {
+          "glyph": "قُو",
+          "audio": "qaf_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_kaf",
+      "stage": "madd",
+      "glyph": "ك",
+      "audio": "kaf.mp3",
+      "items": [
+        {
+          "glyph": "كَا",
+          "audio": "kaf_madd_alif.mp3"
+        },
+        {
+          "glyph": "كِي",
+          "audio": "kaf_madd_ya.mp3"
+        },
+        {
+          "glyph": "كُو",
+          "audio": "kaf_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_lam",
+      "stage": "madd",
+      "glyph": "ل",
+      "audio": "lam.mp3",
+      "items": [
+        {
+          "glyph": "لَا",
+          "audio": "lam_madd_alif.mp3"
+        },
+        {
+          "glyph": "لِي",
+          "audio": "lam_madd_ya.mp3"
+        },
+        {
+          "glyph": "لُو",
+          "audio": "lam_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_meem",
+      "stage": "madd",
+      "glyph": "م",
+      "audio": "meem.mp3",
+      "items": [
+        {
+          "glyph": "مَا",
+          "audio": "meem_madd_alif.mp3"
+        },
+        {
+          "glyph": "مِي",
+          "audio": "meem_madd_ya.mp3"
+        },
+        {
+          "glyph": "مُو",
+          "audio": "meem_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_noon",
+      "stage": "madd",
+      "glyph": "ن",
+      "audio": "noon.mp3",
+      "items": [
+        {
+          "glyph": "نَا",
+          "audio": "noon_madd_alif.mp3"
+        },
+        {
+          "glyph": "نِي",
+          "audio": "noon_madd_ya.mp3"
+        },
+        {
+          "glyph": "نُو",
+          "audio": "noon_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_ha",
+      "stage": "madd",
+      "glyph": "ه",
+      "audio": "ha.mp3",
+      "items": [
+        {
+          "glyph": "هَا",
+          "audio": "ha_madd_alif.mp3"
+        },
+        {
+          "glyph": "هِي",
+          "audio": "ha_madd_ya.mp3"
+        },
+        {
+          "glyph": "هُو",
+          "audio": "ha_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_waw",
+      "stage": "madd",
+      "glyph": "و",
+      "audio": "waw.mp3",
+      "items": [
+        {
+          "glyph": "وَا",
+          "audio": "waw_madd_alif.mp3"
+        },
+        {
+          "glyph": "وِي",
+          "audio": "waw_madd_ya.mp3"
+        },
+        {
+          "glyph": "وُو",
+          "audio": "waw_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "madd_ya",
+      "stage": "madd",
+      "glyph": "ي",
+      "audio": "ya.mp3",
+      "items": [
+        {
+          "glyph": "يَا",
+          "audio": "ya_madd_alif.mp3"
+        },
+        {
+          "glyph": "يِي",
+          "audio": "ya_madd_ya.mp3"
+        },
+        {
+          "glyph": "يُو",
+          "audio": "ya_madd_waw.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_ba",
+      "stage": "sukoon",
+      "glyph": "ب",
+      "audio": "ba.mp3",
+      "items": [
+        {
+          "glyph": "أَبْ",
+          "audio": "ba_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِبْ",
+          "audio": "ba_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُبْ",
+          "audio": "ba_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_ta",
+      "stage": "sukoon",
+      "glyph": "ت",
+      "audio": "ta.mp3",
+      "items": [
+        {
+          "glyph": "أَتْ",
+          "audio": "ta_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِتْ",
+          "audio": "ta_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُتْ",
+          "audio": "ta_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_tha",
+      "stage": "sukoon",
+      "glyph": "ث",
+      "audio": "tha.mp3",
+      "items": [
+        {
+          "glyph": "أَثْ",
+          "audio": "tha_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِثْ",
+          "audio": "tha_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُثْ",
+          "audio": "tha_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_jeem",
+      "stage": "sukoon",
+      "glyph": "ج",
+      "audio": "jeem.mp3",
+      "items": [
+        {
+          "glyph": "أَجْ",
+          "audio": "jeem_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِجْ",
+          "audio": "jeem_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُجْ",
+          "audio": "jeem_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_haa",
+      "stage": "sukoon",
+      "glyph": "ح",
+      "audio": "haa.mp3",
+      "items": [
+        {
+          "glyph": "أَحْ",
+          "audio": "haa_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِحْ",
+          "audio": "haa_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُحْ",
+          "audio": "haa_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_kha",
+      "stage": "sukoon",
+      "glyph": "خ",
+      "audio": "kha.mp3",
+      "items": [
+        {
+          "glyph": "أَخْ",
+          "audio": "kha_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِخْ",
+          "audio": "kha_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُخْ",
+          "audio": "kha_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_dal",
+      "stage": "sukoon",
+      "glyph": "د",
+      "audio": "dal.mp3",
+      "items": [
+        {
+          "glyph": "أَدْ",
+          "audio": "dal_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِدْ",
+          "audio": "dal_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُدْ",
+          "audio": "dal_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_dhal",
+      "stage": "sukoon",
+      "glyph": "ذ",
+      "audio": "dhal.mp3",
+      "items": [
+        {
+          "glyph": "أَذْ",
+          "audio": "dhal_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِذْ",
+          "audio": "dhal_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُذْ",
+          "audio": "dhal_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_ra",
+      "stage": "sukoon",
+      "glyph": "ر",
+      "audio": "ra.mp3",
+      "items": [
+        {
+          "glyph": "أَرْ",
+          "audio": "ra_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِرْ",
+          "audio": "ra_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُرْ",
+          "audio": "ra_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_zay",
+      "stage": "sukoon",
+      "glyph": "ز",
+      "audio": "zay.mp3",
+      "items": [
+        {
+          "glyph": "أَزْ",
+          "audio": "zay_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِزْ",
+          "audio": "zay_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُزْ",
+          "audio": "zay_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_seen",
+      "stage": "sukoon",
+      "glyph": "س",
+      "audio": "seen.mp3",
+      "items": [
+        {
+          "glyph": "أَسْ",
+          "audio": "seen_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِسْ",
+          "audio": "seen_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُسْ",
+          "audio": "seen_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_sheen",
+      "stage": "sukoon",
+      "glyph": "ش",
+      "audio": "sheen.mp3",
+      "items": [
+        {
+          "glyph": "أَشْ",
+          "audio": "sheen_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِشْ",
+          "audio": "sheen_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُشْ",
+          "audio": "sheen_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_sad",
+      "stage": "sukoon",
+      "glyph": "ص",
+      "audio": "sad.mp3",
+      "items": [
+        {
+          "glyph": "أَصْ",
+          "audio": "sad_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِصْ",
+          "audio": "sad_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُصْ",
+          "audio": "sad_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_dad",
+      "stage": "sukoon",
+      "glyph": "ض",
+      "audio": "dad.mp3",
+      "items": [
+        {
+          "glyph": "أَضْ",
+          "audio": "dad_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِضْ",
+          "audio": "dad_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُضْ",
+          "audio": "dad_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_tah",
+      "stage": "sukoon",
+      "glyph": "ط",
+      "audio": "tah.mp3",
+      "items": [
+        {
+          "glyph": "أَطْ",
+          "audio": "tah_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِطْ",
+          "audio": "tah_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُطْ",
+          "audio": "tah_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_zah",
+      "stage": "sukoon",
+      "glyph": "ظ",
+      "audio": "zah.mp3",
+      "items": [
+        {
+          "glyph": "أَظْ",
+          "audio": "zah_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِظْ",
+          "audio": "zah_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُظْ",
+          "audio": "zah_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_ain",
+      "stage": "sukoon",
+      "glyph": "ع",
+      "audio": "ain.mp3",
+      "items": [
+        {
+          "glyph": "أَعْ",
+          "audio": "ain_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِعْ",
+          "audio": "ain_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُعْ",
+          "audio": "ain_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_ghain",
+      "stage": "sukoon",
+      "glyph": "غ",
+      "audio": "ghain.mp3",
+      "items": [
+        {
+          "glyph": "أَغْ",
+          "audio": "ghain_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِغْ",
+          "audio": "ghain_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُغْ",
+          "audio": "ghain_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_fa",
+      "stage": "sukoon",
+      "glyph": "ف",
+      "audio": "fa.mp3",
+      "items": [
+        {
+          "glyph": "أَفْ",
+          "audio": "fa_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِفْ",
+          "audio": "fa_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُفْ",
+          "audio": "fa_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_qaf",
+      "stage": "sukoon",
+      "glyph": "ق",
+      "audio": "qaf.mp3",
+      "items": [
+        {
+          "glyph": "أَقْ",
+          "audio": "qaf_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِقْ",
+          "audio": "qaf_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُقْ",
+          "audio": "qaf_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_kaf",
+      "stage": "sukoon",
+      "glyph": "ك",
+      "audio": "kaf.mp3",
+      "items": [
+        {
+          "glyph": "أَكْ",
+          "audio": "kaf_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِكْ",
+          "audio": "kaf_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُكْ",
+          "audio": "kaf_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_lam",
+      "stage": "sukoon",
+      "glyph": "ل",
+      "audio": "lam.mp3",
+      "items": [
+        {
+          "glyph": "أَلْ",
+          "audio": "lam_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِلْ",
+          "audio": "lam_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُلْ",
+          "audio": "lam_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_meem",
+      "stage": "sukoon",
+      "glyph": "م",
+      "audio": "meem.mp3",
+      "items": [
+        {
+          "glyph": "أَمْ",
+          "audio": "meem_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِمْ",
+          "audio": "meem_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُمْ",
+          "audio": "meem_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_noon",
+      "stage": "sukoon",
+      "glyph": "ن",
+      "audio": "noon.mp3",
+      "items": [
+        {
+          "glyph": "أَنْ",
+          "audio": "noon_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِنْ",
+          "audio": "noon_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُنْ",
+          "audio": "noon_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_ha",
+      "stage": "sukoon",
+      "glyph": "ه",
+      "audio": "ha.mp3",
+      "items": [
+        {
+          "glyph": "أَهْ",
+          "audio": "ha_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِهْ",
+          "audio": "ha_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُهْ",
+          "audio": "ha_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_waw",
+      "stage": "sukoon",
+      "glyph": "و",
+      "audio": "waw.mp3",
+      "items": [
+        {
+          "glyph": "أَوْ",
+          "audio": "waw_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِوْ",
+          "audio": "waw_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُوْ",
+          "audio": "waw_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "sukoon_ya",
+      "stage": "sukoon",
+      "glyph": "ي",
+      "audio": "ya.mp3",
+      "items": [
+        {
+          "glyph": "أَيْ",
+          "audio": "ya_sukoon_fatha.mp3"
+        },
+        {
+          "glyph": "إِيْ",
+          "audio": "ya_sukoon_kasra.mp3"
+        },
+        {
+          "glyph": "أُيْ",
+          "audio": "ya_sukoon_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_ba",
+      "stage": "shaddah",
+      "glyph": "ب",
+      "audio": "ba.mp3",
+      "items": [
+        {
+          "glyph": "بَّ",
+          "audio": "ba_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "بِّ",
+          "audio": "ba_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "بُّ",
+          "audio": "ba_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_ta",
+      "stage": "shaddah",
+      "glyph": "ت",
+      "audio": "ta.mp3",
+      "items": [
+        {
+          "glyph": "تَّ",
+          "audio": "ta_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "تِّ",
+          "audio": "ta_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "تُّ",
+          "audio": "ta_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_tha",
+      "stage": "shaddah",
+      "glyph": "ث",
+      "audio": "tha.mp3",
+      "items": [
+        {
+          "glyph": "ثَّ",
+          "audio": "tha_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "ثِّ",
+          "audio": "tha_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "ثُّ",
+          "audio": "tha_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_jeem",
+      "stage": "shaddah",
+      "glyph": "ج",
+      "audio": "jeem.mp3",
+      "items": [
+        {
+          "glyph": "جَّ",
+          "audio": "jeem_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "جِّ",
+          "audio": "jeem_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "جُّ",
+          "audio": "jeem_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_haa",
+      "stage": "shaddah",
+      "glyph": "ح",
+      "audio": "haa.mp3",
+      "items": [
+        {
+          "glyph": "حَّ",
+          "audio": "haa_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "حِّ",
+          "audio": "haa_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "حُّ",
+          "audio": "haa_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_kha",
+      "stage": "shaddah",
+      "glyph": "خ",
+      "audio": "kha.mp3",
+      "items": [
+        {
+          "glyph": "خَّ",
+          "audio": "kha_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "خِّ",
+          "audio": "kha_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "خُّ",
+          "audio": "kha_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_dal",
+      "stage": "shaddah",
+      "glyph": "د",
+      "audio": "dal.mp3",
+      "items": [
+        {
+          "glyph": "دَّ",
+          "audio": "dal_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "دِّ",
+          "audio": "dal_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "دُّ",
+          "audio": "dal_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_dhal",
+      "stage": "shaddah",
+      "glyph": "ذ",
+      "audio": "dhal.mp3",
+      "items": [
+        {
+          "glyph": "ذَّ",
+          "audio": "dhal_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "ذِّ",
+          "audio": "dhal_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "ذُّ",
+          "audio": "dhal_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_ra",
+      "stage": "shaddah",
+      "glyph": "ر",
+      "audio": "ra.mp3",
+      "items": [
+        {
+          "glyph": "رَّ",
+          "audio": "ra_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "رِّ",
+          "audio": "ra_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "رُّ",
+          "audio": "ra_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_zay",
+      "stage": "shaddah",
+      "glyph": "ز",
+      "audio": "zay.mp3",
+      "items": [
+        {
+          "glyph": "زَّ",
+          "audio": "zay_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "زِّ",
+          "audio": "zay_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "زُّ",
+          "audio": "zay_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_seen",
+      "stage": "shaddah",
+      "glyph": "س",
+      "audio": "seen.mp3",
+      "items": [
+        {
+          "glyph": "سَّ",
+          "audio": "seen_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "سِّ",
+          "audio": "seen_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "سُّ",
+          "audio": "seen_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_sheen",
+      "stage": "shaddah",
+      "glyph": "ش",
+      "audio": "sheen.mp3",
+      "items": [
+        {
+          "glyph": "شَّ",
+          "audio": "sheen_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "شِّ",
+          "audio": "sheen_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "شُّ",
+          "audio": "sheen_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_sad",
+      "stage": "shaddah",
+      "glyph": "ص",
+      "audio": "sad.mp3",
+      "items": [
+        {
+          "glyph": "صَّ",
+          "audio": "sad_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "صِّ",
+          "audio": "sad_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "صُّ",
+          "audio": "sad_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_dad",
+      "stage": "shaddah",
+      "glyph": "ض",
+      "audio": "dad.mp3",
+      "items": [
+        {
+          "glyph": "ضَّ",
+          "audio": "dad_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "ضِّ",
+          "audio": "dad_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "ضُّ",
+          "audio": "dad_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_tah",
+      "stage": "shaddah",
+      "glyph": "ط",
+      "audio": "tah.mp3",
+      "items": [
+        {
+          "glyph": "طَّ",
+          "audio": "tah_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "طِّ",
+          "audio": "tah_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "طُّ",
+          "audio": "tah_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_zah",
+      "stage": "shaddah",
+      "glyph": "ظ",
+      "audio": "zah.mp3",
+      "items": [
+        {
+          "glyph": "ظَّ",
+          "audio": "zah_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "ظِّ",
+          "audio": "zah_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "ظُّ",
+          "audio": "zah_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_ain",
+      "stage": "shaddah",
+      "glyph": "ع",
+      "audio": "ain.mp3",
+      "items": [
+        {
+          "glyph": "عَّ",
+          "audio": "ain_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "عِّ",
+          "audio": "ain_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "عُّ",
+          "audio": "ain_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_ghain",
+      "stage": "shaddah",
+      "glyph": "غ",
+      "audio": "ghain.mp3",
+      "items": [
+        {
+          "glyph": "غَّ",
+          "audio": "ghain_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "غِّ",
+          "audio": "ghain_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "غُّ",
+          "audio": "ghain_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_fa",
+      "stage": "shaddah",
+      "glyph": "ف",
+      "audio": "fa.mp3",
+      "items": [
+        {
+          "glyph": "فَّ",
+          "audio": "fa_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "فِّ",
+          "audio": "fa_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "فُّ",
+          "audio": "fa_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_qaf",
+      "stage": "shaddah",
+      "glyph": "ق",
+      "audio": "qaf.mp3",
+      "items": [
+        {
+          "glyph": "قَّ",
+          "audio": "qaf_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "قِّ",
+          "audio": "qaf_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "قُّ",
+          "audio": "qaf_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_kaf",
+      "stage": "shaddah",
+      "glyph": "ك",
+      "audio": "kaf.mp3",
+      "items": [
+        {
+          "glyph": "كَّ",
+          "audio": "kaf_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "كِّ",
+          "audio": "kaf_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "كُّ",
+          "audio": "kaf_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_lam",
+      "stage": "shaddah",
+      "glyph": "ل",
+      "audio": "lam.mp3",
+      "items": [
+        {
+          "glyph": "لَّ",
+          "audio": "lam_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "لِّ",
+          "audio": "lam_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "لُّ",
+          "audio": "lam_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_meem",
+      "stage": "shaddah",
+      "glyph": "م",
+      "audio": "meem.mp3",
+      "items": [
+        {
+          "glyph": "مَّ",
+          "audio": "meem_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "مِّ",
+          "audio": "meem_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "مُّ",
+          "audio": "meem_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_noon",
+      "stage": "shaddah",
+      "glyph": "ن",
+      "audio": "noon.mp3",
+      "items": [
+        {
+          "glyph": "نَّ",
+          "audio": "noon_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "نِّ",
+          "audio": "noon_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "نُّ",
+          "audio": "noon_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_ha",
+      "stage": "shaddah",
+      "glyph": "ه",
+      "audio": "ha.mp3",
+      "items": [
+        {
+          "glyph": "هَّ",
+          "audio": "ha_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "هِّ",
+          "audio": "ha_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "هُّ",
+          "audio": "ha_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_waw",
+      "stage": "shaddah",
+      "glyph": "و",
+      "audio": "waw.mp3",
+      "items": [
+        {
+          "glyph": "وَّ",
+          "audio": "waw_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "وِّ",
+          "audio": "waw_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "وُّ",
+          "audio": "waw_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "shaddah_ya",
+      "stage": "shaddah",
+      "glyph": "ي",
+      "audio": "ya.mp3",
+      "items": [
+        {
+          "glyph": "يَّ",
+          "audio": "ya_shaddah_fatha.mp3"
+        },
+        {
+          "glyph": "يِّ",
+          "audio": "ya_shaddah_kasra.mp3"
+        },
+        {
+          "glyph": "يُّ",
+          "audio": "ya_shaddah_damma.mp3"
+        }
+      ]
+    },
+    {
+      "id": "words_1",
+      "stage": "words",
+      "glyph": "أَحَدٌ",
+      "audio": null,
+      "items": [
+        {
+          "glyph": "أَحَدٌ",
+          "audio": "word_ahad.mp3"
+        },
+        {
+          "glyph": "صَمَدٌ",
+          "audio": "word_samad.mp3"
+        },
+        {
+          "glyph": "قَمَرٌ",
+          "audio": "word_qamar.mp3"
+        }
+      ]
+    },
+    {
+      "id": "words_2",
+      "stage": "words",
+      "glyph": "قَلَمٌ",
+      "audio": null,
+      "items": [
+        {
+          "glyph": "قَلَمٌ",
+          "audio": "word_qalam.mp3"
+        },
+        {
+          "glyph": "بَابٌ",
+          "audio": "word_bab.mp3"
+        },
+        {
+          "glyph": "نُورٌ",
+          "audio": "word_nur.mp3"
+        }
+      ]
+    },
+    {
+      "id": "words_3",
+      "stage": "words",
+      "glyph": "نَارٌ",
+      "audio": null,
+      "items": [
+        {
+          "glyph": "نَارٌ",
+          "audio": "word_nar.mp3"
+        },
+        {
+          "glyph": "كِتَابٌ",
+          "audio": "word_kitab.mp3"
+        },
+        {
+          "glyph": "وَلَدٌ",
+          "audio": "word_walad.mp3"
+        }
+      ]
+    },
+    {
+      "id": "words_4",
+      "stage": "words",
+      "glyph": "شَمْسٌ",
+      "audio": null,
+      "items": [
+        {
+          "glyph": "شَمْسٌ",
+          "audio": "word_shams.mp3"
+        },
+        {
+          "glyph": "رَبِّ",
+          "audio": "word_rabbi.mp3"
+        },
+        {
+          "glyph": "فَلَقٌ",
+          "audio": "word_falaq.mp3"
+        }
+      ]
+    }
+  ],
+  "pendingConfirmation": [
+    {
+      "what": "Word list for the words stage: أَحَدٌ صَمَدٌ قَمَرٌ قَلَمٌ بَابٌ نُورٌ نَارٌ كِتَابٌ وَلَدٌ شَمْسٌ رَبِّ فَلَقٌ",
+      "lessons": [
+        "words_1",
+        "words_2",
+        "words_3",
+        "words_4"
+      ]
+    },
+    {
+      "what": "Madd on alif written as آ (alif_madd_alif.mp3)",
+      "lessons": [
+        "madd_alif"
+      ]
+    }
+  ]
+}

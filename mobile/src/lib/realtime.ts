@@ -1,7 +1,7 @@
 import type Pusher from 'pusher-js';
 
 import { authHeaders } from '@/api/client';
-import { REALTIME } from '@/lib/config';
+import { API_ORIGIN, REALTIME } from '@/lib/config';
 
 /**
  * Optional Laravel Reverb connection (Pusher protocol). Off unless EXPO_PUBLIC_REALTIME_ENABLED=true
@@ -17,6 +17,10 @@ async function getClient(): Promise<Pusher | null> {
 
   connecting = (async () => {
     try {
+      // pusher-js uses netinfo for connectivity on Android and iOS. Its default reachability check calls a Google URL;
+      // point it at our own server first (F-090: no third-party calls).
+      const { default: NetInfo } = await import('@react-native-community/netinfo');
+      NetInfo.configure({ reachabilityUrl: `${API_ORIGIN}/up`, reachabilityTest: async (response) => response.status === 200 });
       const { default: PusherCtor } = await import('pusher-js');
       const tls = REALTIME.scheme === 'https';
       client = new PusherCtor(REALTIME.key, {

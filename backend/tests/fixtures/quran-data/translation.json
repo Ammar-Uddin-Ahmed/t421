@@ -1,0 +1,8 @@
+{
+  "edition": {"code": "test-translation-en", "name": "PLACEHOLDER TEST TRANSLATION (not a real translation)", "language": "en"},
+  "rows": [
+    {"surah": 1, "ayah": 1, "text": "PLACEHOLDER TRANSLATION TEXT 1:1"},
+    {"surah": 1, "ayah": 2, "text": "PLACEHOLDER TRANSLATION TEXT 1:2"},
+    {"surah": 1, "ayah": 3, "text": "PLACEHOLDER TRANSLATION TEXT 1:3"}
+  ]
+}

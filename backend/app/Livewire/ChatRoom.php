@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Enums\ReportReason;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Services\ChatService;
@@ -16,7 +17,7 @@ use Livewire\Component;
  * Learner chat: cohort group chats + private threads with tutors.
  * Real-time via Reverb (Echo) with a polling fallback so it always works in demos.
  */
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.learner')]
 class ChatRoom extends Component
 {
     public ?int $conversationId = null;
@@ -32,7 +33,7 @@ class ChatRoom extends Component
             abort_unless($conversation->hasParticipant($user) || $user->isAdmin(), 403);
             $this->conversationId = $conversation->id;
         } else {
-            $this->conversationId = $user->conversations()->orderByDesc('last_message_at')->value('conversations.id');
+            $this->conversationId = $user->conversations()->orderByDesc('last_message_at')->orderByDesc('conversations.id')->value('conversations.id');
         }
 
         $this->markRead();
@@ -57,6 +58,35 @@ class ChatRoom extends Component
         $this->dispatch('message-sent');
     }
 
+    /** Report a message in the open conversation (F-101). Reviewed in Admin > Safety > Reported messages. */
+    public function report(int $messageId, string $reason, ChatService $chat): void
+    {
+        $message = Message::query()->where('conversation_id', $this->conversationId)->findOrFail($messageId);
+        abort_unless($message->conversation->hasParticipant(auth()->user()), 403);
+
+        $chat->report($message, auth()->user(), ReportReason::from($reason), null);
+        session()->flash('chat-status', __('Thank you. A moderator will review this message.'));
+    }
+
+    /** Block a member of the open conversation: their messages disappear for you and direct messages stop both ways. */
+    public function block(int $userId, ChatService $chat): void
+    {
+        $conversation = $this->activeConversation();
+        $other = $conversation?->participants->firstWhere('id', $userId);
+        abort_unless($other && $conversation->hasParticipant(auth()->user()), 404);
+
+        $chat->block(auth()->user(), $other);
+        session()->flash('chat-status', __('Blocked. You will not see their messages, and neither of you can message the other directly.'));
+    }
+
+    public function unblock(int $userId, ChatService $chat): void
+    {
+        $other = $this->activeConversation()?->participants->firstWhere('id', $userId);
+        abort_unless($other, 404);
+
+        $chat->unblock(auth()->user(), $other);
+    }
+
     #[On('echo-message')]
     public function refreshMessages(): void
     {
@@ -77,14 +107,22 @@ class ChatRoom extends Component
         }
     }
 
-    /** @return Collection<int, Message> */
-    private function messages(?Conversation $conversation): Collection
+    /**
+     * The open conversation's latest messages. Never name this messages(): Livewire validation calls a component's
+     * messages() for custom validation messages, so a private one broke every update of the #[Validate] body.
+     *
+     * @return Collection<int, Message>
+     */
+    private function conversationMessages(?Conversation $conversation): Collection
     {
         if (! $conversation) {
             return collect();
         }
 
-        return $conversation->messages()->with('user')->latest('id')->limit(100)->get()->reverse()->values();
+        return $conversation->messages()
+            ->with('user')
+            ->whereNotIn('user_id', app(ChatService::class)->blockedIds(auth()->user()))
+            ->latest('id')->limit(100)->get()->reverse()->values();
     }
 
     public function render(): View
@@ -95,8 +133,9 @@ class ChatRoom extends Component
         return view('livewire.chat-room', [
             'conversations' => $user->conversations()->with(['latestMessage.user', 'participants', 'cohort.course.track'])->orderByDesc('last_message_at')->get(),
             'active' => $active,
-            'messages' => $this->messages($active),
+            'messages' => $this->conversationMessages($active),
             'user' => $user,
+            'blockedIds' => app(ChatService::class)->blockedIds($user),
         ])->title(__('Messages'));
     }
 }

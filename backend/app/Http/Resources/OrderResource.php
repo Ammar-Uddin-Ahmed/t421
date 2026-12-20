@@ -26,6 +26,8 @@ class OrderResource extends JsonResource
             'created_at' => $this->created_at?->toIso8601String(),
             'course' => new CourseResource($this->whenLoaded('course')),
             'cohort' => new CohortResource($this->whenLoaded('cohort')),
+            // A parent's order for their child: who gets the seat.
+            'child' => $this->whenLoaded('childProfile', fn () => $this->childProfile ? ['id' => $this->childProfile->id, 'nickname' => $this->childProfile->nickname] : null),
             'invoice_number' => $this->whenLoaded('invoice', fn () => $this->invoice?->number),
         ];
     }

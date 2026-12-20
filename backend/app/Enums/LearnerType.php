@@ -23,6 +23,23 @@ enum LearnerType: string implements HasLabel
         return $this->label();
     }
 
+    /**
+     * Types a learner may pick themselves (owner decision D-5). "Child" is never self-selected: children come through
+     * the parent route, and an account already marked as a child cannot switch itself to an adult type.
+     *
+     * @return list<self>
+     */
+    public static function selfSelectable(): array
+    {
+        return [self::Professional, self::General];
+    }
+
+    /** @return list<string> */
+    public static function selfSelectableValues(): array
+    {
+        return array_map(fn (self $type): string => $type->value, self::selfSelectable());
+    }
+
     /** @return array<string, string> */
     public static function options(): array
     {

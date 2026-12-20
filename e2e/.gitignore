@@ -1,0 +1,6 @@
+node_modules/
+.apps/
+test-results/
+playwright-report/
+.auth/
+.build-apps.log

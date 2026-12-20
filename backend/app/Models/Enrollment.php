@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EnrollmentStatus;
+use App\Services\CertificateService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -63,5 +64,7 @@ class Enrollment extends Model
         $done = $this->completedLessons()->count();
         $this->progress_percent = $total > 0 ? (int) round($done / $total * 100) : 0;
         $this->save();
+
+        app(CertificateService::class)->issueIfEligible($this);
     }
 }

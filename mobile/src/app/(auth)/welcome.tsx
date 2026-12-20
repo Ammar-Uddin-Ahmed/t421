@@ -4,23 +4,34 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
+import { useDialects } from '@/api/hooks';
 import type { LearnerType, TrackCode } from '@/api/types';
-import { Wordmark } from '@/components/BrandMark';
-import { Button } from '@/components/Button';
-import { Icon, type IconName } from '@/components/Icon';
-import { Text } from '@/components/Text';
-import { setLanguage, useDirection, type Language } from '@/i18n';
+import { enabledLanguages, LOCALES, setLanguage, useDirection, type Language } from '@/i18n';
+import { useTopInset } from '@/hooks/useTopInset';
+import { accentPref } from '@/lib/accentPref';
+import { useFeature } from '@/lib/useFeature';
 import { prefsStorage } from '@/lib/storage';
-import { colors, radius, shadow, space, tracks } from '@/theme';
+import { LOCKED_TRACK } from '@/lib/variant';
+import { getAppProfile, onDark, useRiwaq, useTheme } from '@/theme';
+import { ArchFrame, HeroGlass, TwoToneHeading } from '@/components/Riwaq';
+import { Button, Chip, HeroPanel, Icon, IconButton, LogoMark, Meter, RadioOption, Text } from '@/ui';
 
-const TOTAL = 3;
+const TOTAL = 4;
+const ACCENTS_SHOWN = 5;
 
 export default function Welcome() {
+  const parentSignUp = useFeature('parent_registration');
+  const c = useTheme();
+  const r = useRiwaq();
+  const topInset = useTopInset();
   const { t } = useTranslation();
   const { lang } = useDirection();
+  const dialects = useDialects();
   const [step, setStep] = useState(0);
-  const [track, setTrack] = useState<TrackCode | null>(null);
+  const [track, setTrack] = useState<TrackCode | null>(LOCKED_TRACK);
   const [learner, setLearner] = useState<LearnerType | null>(null);
+  const [accent, setAccent] = useState<number | null>(null);
+  const [allAccents, setAllAccents] = useState(false);
   const [switching, setSwitching] = useState<Language | null>(null);
 
   // Resume after the reload triggered by a language switch.
@@ -30,9 +41,13 @@ export default function Welcome() {
       if (p.track) setTrack(p.track);
       if (p.learnerType) setLearner(p.learnerType);
     });
+    accentPref.get().then(setAccent);
+    if (LOCKED_TRACK) void prefsStorage.merge({ track: LOCKED_TRACK });
   }, []);
 
-  const goTo = (next: number) => {
+  // A single-track app skips the track step.
+  const goTo = (target: number, from = step) => {
+    const next = LOCKED_TRACK && target === 1 ? (from < 1 ? 2 : 0) : target;
     setStep(next);
     void prefsStorage.merge({ onboardingStep: next });
   };
@@ -50,51 +65,75 @@ export default function Welcome() {
     void prefsStorage.merge({ track: code });
   };
 
-  const chooseLearner = (type: LearnerType) => {
+  const chooseLearner = (type: Exclude<LearnerType, 'child'>) => {
     setLearner(type);
     void prefsStorage.merge({ learnerType: type });
   };
 
+  const chooseAccent = (id: number) => {
+    setAccent(id);
+    void accentPref.set(id);
+  };
+
+  const list = dialects.data ?? [];
+  const shown = allAccents ? list : list.slice(0, ACCENTS_SHOWN);
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.sand50 }}>
-      <View style={{ paddingHorizontal: space.md, paddingTop: space.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {step > 0 ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => goTo(step - 1)} hitSlop={12} style={{ padding: 4 }}>
-            <Icon name="arrow-back" size={22} color={colors.brand900} directional />
-          </Pressable>
-        ) : (
-          <Wordmark />
-        )}
-        <StepDots step={step} />
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
+      <View style={{ height: topInset }} />
+      <View style={{ paddingHorizontal: 20, paddingTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }}>
+        {step > 0 ? <IconButton icon="back" label={t('common.back')} onPress={() => goTo(step - 1)} /> : <LogoMark size={40} variant={r.calm ? 'em' : 'teal'} />}
+        <View style={{ flex: 1 }}>
+          <Meter value={((step + 1) / TOTAL) * 100} tone="gold" label={t('onboarding.step', { current: step + 1, total: TOTAL })} />
+        </View>
+        <Text variant="sm" tone="muted" style={{ fontVariant: ['tabular-nums'] }}>
+          {t('onboarding.step', { current: step + 1, total: TOTAL })}
+        </Text>
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: space.md, gap: space.lg, paddingBottom: space.xl }}>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 24 }}>
         {step === 0 ? (
           <>
-            <View style={{ backgroundColor: colors.brand900, borderRadius: radius.lg, padding: space.lg, gap: space.sm, overflow: 'hidden' }}>
-              <View style={{ position: 'absolute', end: -30, top: -30, width: 140, height: 140, borderRadius: 70, backgroundColor: colors.brand700 }} />
-              <View style={{ position: 'absolute', end: 40, bottom: -50, width: 100, height: 100, borderRadius: 50, backgroundColor: colors.brand500, opacity: 0.35 }} />
-              <Text arabic variant="h2" weight="bold" color={colors.white}>
-                تكلّمها… وافهمها
-              </Text>
-              <Text variant="title" weight="semibold" color={colors.brand100}>
-                Speak it. Understand it.
-              </Text>
-              <Text color="rgba(255,255,255,0.8)" style={{ marginTop: space.xs }}>
-                {t('onboarding.welcomeBody')}
-              </Text>
-            </View>
+            {r.calm ? (
+              // Lisan Quran: calm, centred arch with the app name, a two-tone heading and the parent route up front.
+              <View style={{ alignItems: 'center', gap: 16 }}>
+                <ArchFrame size={260}>
+                  <LogoMark size={40} variant="light" />
+                  <Text weight="semibold" align="center" color={c.onBrand} style={{ fontSize: 19, lineHeight: 25 }}>
+                    {t('tracks.quran')}
+                  </Text>
+                  <View style={{ width: 34, height: 1, backgroundColor: r.goldTo }} />
+                  <Text align="center" color={onDark.soft} style={{ fontSize: 12, lineHeight: 16 }}>
+                    {t('riwaq.quranArchLine')}
+                  </Text>
+                </ArchFrame>
+                <TwoToneHeading title={t('riwaq.quranHeroTitle')} highlight={t('riwaq.quranHeroHighlight')} lead={t('onboarding.welcomeBody')} size="h1" center />
+                {parentSignUp ? <Button label={t('riwaq.forParents')} icon="group" variant="quiet" onPress={() => router.push('/register-parent')} /> : null}
+              </View>
+            ) : (
+              // Lisan Pro: the deep ink hero with a white headline and a gold second line.
+              <HeroPanel padding={22} style={{ gap: 12 }}>
+                <HeroGlass>
+                  <TwoToneHeading eyebrow={getAppProfile().name} title={t('riwaq.proHeroTitle')} highlight={t('riwaq.proHeroHighlight')} lead={t('onboarding.welcomeBody')} size="h1" onDark stacked />
+                </HeroGlass>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  <Chip tone="dark" icon="briefcase" label={t('riwaq.builtForOffice')} />
+                  <Chip tone="dark" icon="video" label={t('riwaq.weeklyLive')} />
+                </View>
+              </HeroPanel>
+            )}
             <StepTitle title={t('onboarding.chooseLanguage')} hint={t('onboarding.languageHint')} />
-            <View style={{ gap: space.sm }}>
-              {(['en', 'ar'] as Language[]).map((code) => (
-                <OptionRow
+            <View role="radiogroup" style={{ gap: 8 }}>
+              {enabledLanguages.map((code) => (
+                <RadioOption
                   key={code}
                   selected={lang === code}
-                  title={code === 'en' ? 'English' : 'العربية'}
-                  subtitle={code === 'en' ? 'Left-to-right' : 'من اليمين إلى اليسار'}
-                  arabic={code === 'ar'}
-                  icon="globe-outline"
-                  loading={switching === code}
+                  label={LOCALES[code].native}
+                  sublabel={
+                    switching === code
+                      ? t('common.loading')
+                      : { en: 'Left-to-right', ar: 'من اليمين إلى اليسار', ur: 'دائیں سے بائیں' }[code]
+                  }
                   onPress={() => chooseLanguage(code)}
                 />
               ))}
@@ -105,187 +144,88 @@ export default function Welcome() {
         {step === 1 ? (
           <>
             <StepTitle title={t('onboarding.chooseTrack')} hint={t('onboarding.chooseTrackHint')} />
-            <TrackCard code="pro" selected={track === 'pro'} onPress={() => chooseTrack('pro')} />
-            <TrackCard code="quran" selected={track === 'quran'} onPress={() => chooseTrack('quran')} />
+            <View role="radiogroup" style={{ gap: 12 }}>
+              <TrackCard code="pro" selected={track === 'pro'} onPress={() => chooseTrack('pro')} />
+              <TrackCard code="quran" selected={track === 'quran'} onPress={() => chooseTrack('quran')} />
+            </View>
           </>
         ) : null}
 
         {step === 2 ? (
           <>
             <StepTitle title={t('onboarding.learnerType')} hint={t('onboarding.learnerTypeHint')} />
-            <View style={{ gap: space.sm }}>
-              {(
-                [
-                  ['professional', 'briefcase-outline'],
-                  ['child', 'school-outline'],
-                  ['general', 'person-outline'],
-                ] as [LearnerType, IconName][]
-              ).map(([type, icon]) => (
-                <OptionRow
-                  key={type}
-                  selected={learner === type}
-                  title={t(`learnerTypes.${type}`)}
-                  subtitle={t(`learnerTypes.${type}Body`)}
-                  icon={icon}
-                  onPress={() => chooseLearner(type)}
-                />
+            <View role="radiogroup" style={{ gap: 8 }}>
+              {/* D-5: "child" is never self-selected; children come through the parent route. */}
+              {(['professional', 'general'] as const).map((type) => (
+                <RadioOption key={type} selected={learner === type} label={t(`learnerTypes.${type}`)} sublabel={t(`learnerTypes.${type}Body`)} onPress={() => chooseLearner(type)} />
               ))}
+            </View>
+          </>
+        ) : null}
+
+        {step === 3 ? (
+          <>
+            <StepTitle title={t('onboarding.chooseAccent')} hint={t('onboarding.chooseAccentHint')} />
+            <View role="radiogroup" style={{ gap: 8 }}>
+              {shown.map((d) => (
+                <RadioOption key={d.id} selected={accent === d.id} label={d.name} sublabel={d.region ?? undefined} onPress={() => chooseAccent(d.id)} />
+              ))}
+              {!allAccents && list.length > ACCENTS_SHOWN ? (
+                <Pressable
+                  role="button"
+                  onPress={() => setAllAccents(true)}
+                  style={{ minHeight: 52, borderRadius: 16, backgroundColor: c.card, borderWidth: 1.5, borderColor: c.line, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text variant="sm" weight="medium">
+                      {t('onboarding.otherAccents')}
+                    </Text>
+                  </View>
+                  <Text variant="sm" weight="semibold" tone="teal">
+                    {t('onboarding.seeAllAccents', { count: list.length })}
+                  </Text>
+                  <Icon name="chevron" size={18} color={c.tealX} />
+                </Pressable>
+              ) : null}
             </View>
           </>
         ) : null}
       </ScrollView>
 
-      <View style={{ padding: space.md, gap: space.xs, borderTopWidth: 1, borderTopColor: colors.sand200, backgroundColor: colors.sand50 }}>
+      <View style={{ padding: 20, gap: 8, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.card, boxShadow: r.lift }}>
         {step < TOTAL - 1 ? (
-          <Button
-            title={t('common.continue')}
-            icon="arrow-forward"
-            iconDirectional
-            iconPosition="end"
-            full
-            disabled={step === 1 && !track}
-            color={track ? tracks[track].main : undefined}
-            variant={step === 1 && track ? 'track' : 'primary'}
-            onPress={() => goTo(step + 1)}
-          />
+          <Button label={t('common.continue')} iconEnd="chevron" variant="gold" size="lg" press full disabled={(step === 1 && !track) || (step === 2 && !learner)} onPress={() => goTo(step + 1)} />
         ) : (
-          <Button title={t('onboarding.getStarted')} full disabled={!learner} onPress={() => router.push('/register')} />
+          <Button label={t('onboarding.getStarted')} variant="gold" size="lg" press full disabled={!learner} onPress={() => router.push('/register')} />
         )}
-        <Button title={t('onboarding.haveAccount')} variant="ghost" full onPress={() => router.push('/login')} />
+        <Button label={t('onboarding.haveAccount')} variant="link" full onPress={() => router.push('/login')} />
       </View>
     </SafeAreaView>
   );
 }
 
-function StepDots({ step }: { step: number }) {
-  const { t } = useTranslation();
-  return (
-    <View accessibilityLabel={t('onboarding.step', { current: step + 1, total: TOTAL })} style={{ flexDirection: 'row', gap: 6 }}>
-      {Array.from({ length: TOTAL }).map((_, i) => (
-        <View key={i} style={{ width: i === step ? 22 : 8, height: 8, borderRadius: 4, backgroundColor: i <= step ? colors.brand700 : colors.sand200 }} />
-      ))}
-    </View>
-  );
-}
-
 function StepTitle({ title, hint }: { title: string; hint: string }) {
-  return (
-    <View style={{ gap: 4 }}>
-      <Text variant="h3" weight="bold" color={colors.brand900}>
-        {title}
-      </Text>
-      <Text muted>{hint}</Text>
-    </View>
-  );
-}
-
-function OptionRow({
-  selected,
-  title,
-  subtitle,
-  icon,
-  arabic,
-  loading,
-  onPress,
-}: {
-  selected: boolean;
-  title: string;
-  subtitle: string;
-  icon: IconName;
-  arabic?: boolean;
-  loading?: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ checked: selected, busy: !!loading }}
-      onPress={onPress}
-      style={({ pressed }) => [
-        {
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: space.sm,
-          padding: space.md,
-          borderRadius: radius.md,
-          borderWidth: selected ? 2 : 1,
-          borderColor: selected ? colors.brand700 : colors.sand200,
-          backgroundColor: selected ? '#F3FAFB' : colors.white,
-          opacity: pressed ? 0.9 : 1,
-        },
-        shadow.card,
-      ]}>
-      <View style={{ width: 40, height: 40, borderRadius: radius.sm, backgroundColor: colors.brand100, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={20} color={colors.brand700} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text arabic={arabic} weight="semibold" color={colors.brand900}>
-          {title}
-        </Text>
-        <Text arabic={arabic} variant="small" muted>
-          {subtitle}
-        </Text>
-      </View>
-      <Icon name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={selected ? colors.brand700 : colors.textSubtle} />
-    </Pressable>
-  );
+  const { t } = useTranslation();
+  return <TwoToneHeading eyebrow={t('riwaq.setupEyebrow')} title={title} lead={hint} size="h1" />;
 }
 
 function TrackCard({ code, selected, onPress }: { code: TrackCode; selected: boolean; onPress: () => void }) {
+  const c = useTheme();
   const { t } = useTranslation();
-  const p = tracks[code];
-  const isQuran = code === 'quran';
+  const quran = code === 'quran';
   return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        borderRadius: radius.lg,
-        backgroundColor: p.main,
-        padding: space.lg,
-        minHeight: 168,
-        overflow: 'hidden',
-        borderWidth: 3,
-        borderColor: selected ? (isQuran ? p.accent : p.accent) : 'transparent',
-        transform: [{ scale: pressed ? 0.99 : 1 }],
-        opacity: selected || pressed ? 1 : 0.94,
-      })}>
-      {/* Ornament: geometric for Quran, soft circles for Pro */}
-      {isQuran ? (
-        <>
-          <View style={{ position: 'absolute', end: 20, top: 20, width: 72, height: 72, borderWidth: 2, borderColor: p.accent, borderRadius: 12, transform: [{ rotate: '45deg' }] }} />
-          <View style={{ position: 'absolute', end: 20, top: 20, width: 72, height: 72, borderWidth: 2, borderColor: p.accent, borderRadius: 12, opacity: 0.6 }} />
-        </>
-      ) : (
-        <>
-          <View style={{ position: 'absolute', end: -30, top: -30, width: 140, height: 140, borderRadius: 70, backgroundColor: p.deep, opacity: 0.6 }} />
-          <View style={{ position: 'absolute', end: 50, bottom: -40, width: 90, height: 90, borderRadius: 45, backgroundColor: p.accent, opacity: 0.35 }} />
-        </>
-      )}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 }}>
-          <Text arabic variant="small" weight="semibold" color={colors.white}>
-            {isQuran ? 'لسان القرآن' : 'لسان المهني'}
-          </Text>
+    <Pressable role="radio" aria-checked={selected} accessibilityLabel={t(`tracks.${code}`)} onPress={onPress}>
+      <HeroPanel tone={quran ? 'em' : 'teal'} padding={20} style={{ minHeight: 150, gap: 6, borderWidth: 3, borderColor: selected ? c.gold : 'transparent' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Chip tone="dark" label={t(`tracks.${code}`)} />
+          {selected ? <Icon name="check" size={22} color={c.onBrand} /> : null}
         </View>
-        {selected ? (
-          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="checkmark" size={18} color={p.main} />
-          </View>
-        ) : null}
-      </View>
-      <View style={{ marginTop: 'auto', paddingTop: space.lg, gap: 4 }}>
-        <Text variant="h3" weight="bold" color={colors.white}>
-          {t(`tracks.${code}`)}
-        </Text>
-        <Text weight="semibold" color={isQuran ? '#F2DDB4' : '#DCE2FF'}>
+        <Text variant="h3" tone="onFill" style={{ marginTop: 'auto' }}>
           {t(`tracks.${code}Tagline`)}
         </Text>
-        <Text variant="small" color="rgba(255,255,255,0.85)">
+        <Text variant="sm" color={onDark.soft}>
           {t(`tracks.${code}Body`)}
         </Text>
-      </View>
+      </HeroPanel>
     </Pressable>
   );
 }

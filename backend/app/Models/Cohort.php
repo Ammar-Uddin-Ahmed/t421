@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\CohortAudience;
 use App\Enums\CohortStatus;
 use App\Enums\EnrollmentStatus;
+use App\Enums\Gender;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +26,7 @@ class Cohort extends Model
         'timezone' => 'Asia/Riyadh',
         'capacity' => 20,
         'status' => 'open',
+        'audience' => 'mixed',
     ];
 
     /** @return array<string, string> */
@@ -33,12 +36,30 @@ class Cohort extends Model
             'starts_on' => 'date',
             'ends_on' => 'date',
             'status' => CohortStatus::class,
+            'audience' => CohortAudience::class,
         ];
     }
 
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    /** F-072: the institution this cohort runs for, if any. */
+    public function institution(): BelongsTo
+    {
+        return $this->belongsTo(Institution::class);
+    }
+
+    /** F-112: the academic year and grade programme of this classroom, for institution cohorts. */
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
+    }
+
+    public function gradeProgramme(): BelongsTo
+    {
+        return $this->belongsTo(GradeProgramme::class);
     }
 
     public function tutor(): BelongsTo
@@ -56,6 +77,11 @@ class Cohort extends Model
         return $this->enrollments()->whereIn('status', [EnrollmentStatus::Active, EnrollmentStatus::Completed]);
     }
 
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class)->latest('due_at');
+    }
+
     public function liveSessions(): HasMany
     {
         return $this->hasMany(LiveSession::class)->orderBy('starts_at');
@@ -69,6 +95,16 @@ class Cohort extends Model
     public function seatsLeft(): int
     {
         return max(0, $this->capacity - $this->activeEnrollments()->count());
+    }
+
+    /** F-076: a men-only or women-only group admits only learners who said they belong to it. */
+    public function admits(User $user): bool
+    {
+        return match ($this->audience) {
+            CohortAudience::Mixed, null => true,
+            CohortAudience::Men => $user->studentProfile?->gender === Gender::Male,
+            CohortAudience::Women => $user->studentProfile?->gender === Gender::Female,
+        };
     }
 
     public function isEnrollable(): bool

@@ -1,0 +1,6 @@
+{
+  "edition": {"code": "test-tajweed", "name": "PLACEHOLDER TEST TAJWEED ANNOTATION"},
+  "rows": [
+    {"surah": 1, "ayah": 1, "start": 0, "length": 4, "rule": "ghunnah"}
+  ]
+}

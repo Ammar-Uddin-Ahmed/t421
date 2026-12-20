@@ -1,30 +1,34 @@
 import * as WebBrowser from 'expo-web-browser';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, Pressable, View } from 'react-native';
+import { Alert, Platform, Pressable, RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
 import { Api } from '@/api/endpoints';
-import { useCompleteLesson, useEnrollment } from '@/api/hooks';
+import { useAssignments, useCompetitions, useCompleteLesson, useEnrollment, useEnrollmentPath } from '@/api/hooks';
 import type { EnrollmentDetail, EnrollmentLesson } from '@/api/types';
-import { Button } from '@/components/Button';
-import { Icon, type IconName } from '@/components/Icon';
-import { Avatar, Card, Divider, ListRow, ProgressBar, SectionHeader, TrackBadge } from '@/components/primitives';
-import { Screen } from '@/components/Screen';
+import { SectionTitle } from '@/components/CourseParts';
+import { TwoToneHeading } from '@/components/Riwaq';
 import { SessionCard, sessionPhase } from '@/components/SessionCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
-import { Text } from '@/components/Text';
 import { useJoinSession } from '@/hooks/useJoinSession';
 import { useNow } from '@/hooks/useNow';
-import { colors, radius, space, trackPalette, type TrackPalette } from '@/theme';
+import { ScrimScrollView } from '@/ui/ScrimScrollView';
+import { useTheme } from '@/theme';
+import { Avatar, Button, Card, Chip, CurvedHeader, Icon, Journey, Meter, SettingsRow, Text, type IconName, type JourneyNode } from '@/ui';
 
 export default function EnrollmentScreen() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const enrollmentId = Number(id);
   const query = useEnrollment(enrollmentId);
+  const path = useEnrollmentPath(enrollmentId);
   const complete = useCompleteLesson(enrollmentId);
+  const assignments = useAssignments(enrollmentId);
+  // One request for all of the learner's competitions, sent alongside the course request; filtered to this class below.
+  const competitions = useCompetitions();
   const { join, joiningId } = useJoinSession();
   const now = useNow(30_000);
   const [opening, setOpening] = useState(false);
@@ -33,11 +37,21 @@ export default function EnrollmentScreen() {
   if (!query.data) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
 
   const e = query.data;
-  const p = trackPalette(e.course.track?.code);
+  const quran = e.course.track?.code === 'quran';
   const allLessons = e.modules.flatMap((m) => m.lessons);
   const done = allLessons.filter((l) => l.completed).length;
+  const nextLessonId = allLessons.find((l) => !l.completed)?.id;
   const upcoming = e.sessions.filter((s) => sessionPhase(s, now) !== 'ended');
   const past = e.sessions.filter((s) => sessionPhase(s, now) === 'ended').reverse();
+
+  const units = path.data?.units ?? [];
+  const journeyUnit = units.find((u) => u.state === 'now') ?? units.find((u) => u.state !== 'complete') ?? units[0];
+  const lessonById = new Map(allLessons.map((l) => [l.id, l]));
+  const journeyNodes: JourneyNode[] = (journeyUnit?.steps ?? []).map((st) => {
+    const lesson = lessonById.get(st.id);
+    const state = st.state === 'complete' ? 'done' : st.state;
+    return { key: String(st.id), title: st.title, state, onPress: lesson && st.state !== 'locked' ? () => openLesson(lesson) : undefined };
+  });
 
   const messageTutor = async () => {
     setOpening(true);
@@ -57,69 +71,71 @@ export default function EnrollmentScreen() {
     router.push({ pathname: '/enrollment/[id]/lesson/[lessonId]', params: { id: String(e.id), lessonId: String(lesson.id) } });
 
   return (
-    <Screen edges={[]} refreshing={query.isRefetching} onRefresh={() => query.refetch()}>
-      <Stack.Screen options={{ title: e.course.title }} />
-
-      {/* Header card */}
-      <View style={{ backgroundColor: p.main, borderRadius: radius.lg, padding: space.lg, gap: space.sm, overflow: 'hidden' }}>
-        {e.course.track?.code === 'quran' ? (
-          <View style={{ position: 'absolute', end: 18, top: 18, width: 52, height: 52, borderWidth: 2, borderColor: p.accent, borderRadius: 10, transform: [{ rotate: '45deg' }] }} />
-        ) : (
-          <View style={{ position: 'absolute', end: -40, top: -40, width: 150, height: 150, borderRadius: 75, backgroundColor: p.deep, opacity: 0.55 }} />
-        )}
-        <TrackBadge code={e.course.track?.code} inverted />
-        <Text variant="h3" weight="bold" color={colors.white}>
-          {e.course.title}
-        </Text>
-        <Text variant="small" color="rgba(255,255,255,0.85)">
-          {e.cohort.name} · {e.cohort.schedule_label}
-        </Text>
-        <View style={{ gap: 6, marginTop: space.xs }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text variant="small" weight="semibold" color={colors.white}>
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <ScrimScrollView
+        contentContainerStyle={{ paddingBottom: 40 }}
+        refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); void path.refetch(); }} tintColor={colors.teal} colors={[colors.teal]} />}>
+      <CurvedHeader back title={e.course.title} subtitle={`${e.cohort.name} · ${e.cohort.schedule_label}`}>
+        <View style={{ gap: 8, marginTop: 14 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+            <Text variant="sm" weight="semibold">
               {t('enrollment.progress', { percent: e.progress_percent })}
             </Text>
-            <Text variant="small" color="rgba(255,255,255,0.85)">
+            <Text variant="sm" tone="muted">
               {t('enrollment.lessonsDone', { done, total: allLessons.length })}
             </Text>
           </View>
-          <ProgressBar value={e.progress_percent} color={colors.white} height={8} />
+          <Meter value={e.progress_percent} tone="gold" label={t('enrollment.progress', { percent: e.progress_percent })} />
         </View>
-      </View>
+      </CurvedHeader>
 
-      {/* Tutor & chat */}
-      <Card style={{ gap: space.md }}>
+      {journeyUnit ? (
+        <View accessibilityLabel={t('enrollment.journey')}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 22 }}>
+            <TwoToneHeading eyebrow={t('enrollment.journey')} title={journeyUnit.title} size="h2" />
+          </View>
+          <Journey nodes={journeyNodes} startLabel={t('enrollment.start')} />
+        </View>
+      ) : null}
+
+      <View style={{ paddingHorizontal: 20, gap: 20 }}>
+
+      <Card style={{ gap: 16 }}>
         {e.cohort.tutor ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <Avatar label={e.cohort.tutor.initials} size={44} color={p.main} background={p.tint} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Avatar initials={e.cohort.tutor.initials} size="l" label={e.cohort.tutor.name} />
             <View style={{ flex: 1 }}>
-              <Text variant="caption" muted>
+              <Text variant="cap" tone="muted">
                 {t('common.tutor')}
               </Text>
               <Text weight="semibold">{e.cohort.tutor.name}</Text>
             </View>
           </View>
         ) : null}
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <Button title={t('enrollment.messageTutor')} icon="chatbubble-ellipses-outline" variant="track" color={p.main} onPress={messageTutor} loading={opening} style={{ flex: 1 }} size="sm" />
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Button label={t('enrollment.messageTutor')} icon="chat-round" press full loading={opening} onPress={messageTutor} size="sm" />
+          </View>
           {e.conversation_id ? (
-            <Button
-              title={t('enrollment.classChat')}
-              icon="people-outline"
-              variant="secondary"
-              size="sm"
-              style={{ flex: 1 }}
-              onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: String(e.conversation_id) } })}
-            />
+            <View style={{ flex: 1 }}>
+              <Button
+                label={t('enrollment.classChat')}
+                icon="group"
+                variant="quiet"
+                press
+                full
+                size="sm"
+                onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: String(e.conversation_id) } })}
+              />
+            </View>
           ) : null}
         </View>
       </Card>
 
-      {/* Next session */}
       {upcoming[0] ? (
         <View>
-          <SectionHeader title={t('enrollment.sessions')} />
-          <View style={{ gap: space.sm }}>
+          <SectionTitle title={t('enrollment.sessions')} />
+          <View style={{ gap: 12 }}>
             {upcoming.slice(0, 3).map((s) => (
               <SessionCard key={s.id} session={s} now={now} onJoin={join} joining={joiningId === s.id} trackCode={e.course.track?.code} courseTitle={e.course.title} />
             ))}
@@ -127,149 +143,222 @@ export default function EnrollmentScreen() {
         </View>
       ) : null}
 
-      {/* Modules → lessons */}
       <View>
-        <SectionHeader title={t('enrollment.content')} />
-        <View style={{ gap: space.sm }}>
+        <SectionTitle title={t('enrollment.content')} />
+        <View style={{ gap: 12 }}>
           {e.modules.map((m, i) => (
-            <ModuleBlock key={m.id} index={i} module={m} palette={p} onOpen={openLesson} onComplete={(l) => complete.mutate(l.id)} />
+            <ModuleBlock key={m.id} index={i} module={m} quran={quran} nextId={nextLessonId} onOpen={openLesson} onComplete={(l) => complete.mutate(l.id)} />
           ))}
         </View>
       </View>
 
-      {/* Materials */}
-      <View>
-        <SectionHeader title={t('enrollment.materials')} />
-        {e.materials.length === 0 ? (
-          <EmptyState icon="document-text-outline" title={t('enrollment.noMaterials')} />
+      {e.certificate ? (
+        <Card style={{ gap: 12 }} testID="certificate-card">
+          <SettingsRow icon="award" tone="gold" label={t('lms.courseCompleted')} sublabel={e.certificate.number} />
+          <Button label={t('lms.viewCertificate')} variant="gold" press full onPress={() => WebBrowser.openBrowserAsync(e.certificate!.url)} />
+        </Card>
+      ) : null}
+
+      {/* F-070 assignments set by the tutor */}
+      <View testID="assignments-section">
+        <SectionTitle title={t('lms.assignments')} />
+        {(assignments.data ?? []).length === 0 ? (
+          <EmptyState icon="clipboard" title={t('lms.noAssignments')} />
         ) : (
-          <Card style={{ paddingVertical: space.xxs }}>
-            {e.materials.map((m, i) => (
-              <View key={m.id}>
-                {i > 0 ? <Divider /> : null}
-                <ListRow
-                  icon={materialIcon(m.type)}
-                  iconColor={p.main}
-                  iconBg={p.tint}
-                  title={m.title}
-                  subtitle={m.type.toUpperCase()}
-                  onPress={() => WebBrowser.openBrowserAsync(m.url)}
+          <Card padding={16} style={{ gap: 4 }}>
+            {(assignments.data ?? []).map((a) => {
+              const graded = a.submission?.graded_at != null;
+              const status = graded ? `${a.submission!.score} / ${a.max_score}` : a.submission ? t('lms.submitted') : t('lms.toDo');
+              return (
+                <SettingsRow
+                  key={a.id}
+                  icon="clipboard"
+                  tone={quran ? 'em' : 'teal'}
+                  label={a.title}
+                  sublabel={status}
+                  onPress={() => router.push({ pathname: '/assignment/[id]', params: { id: String(a.id), enrollmentId: String(e.id) } })}
                 />
+              );
+            })}
+          </Card>
+        )}
+      </View>
+
+      {/* F-086 word match: lessons with enough reviewed phrases (never on the Quran track) */}
+      {allLessons.some((l) => l.has_game) ? (
+        <View testID="games-section">
+          <SectionTitle title={t('engage.practiceGames')} />
+          <Card padding={16} style={{ gap: 4 }}>
+            {allLessons.filter((l) => l.has_game).map((l) => (
+              <SettingsRow
+                key={l.id}
+                icon="grid"
+                tone="teal"
+                label={t('engage.playWordMatch')}
+                sublabel={l.title}
+                onPress={() => router.push({ pathname: '/game/[lessonId]', params: { lessonId: String(l.id) } })}
+              />
+            ))}
+          </Card>
+        </View>
+      ) : null}
+
+      {/* F-083 class competitions: points per learner per class, no learner named */}
+      {(competitions.data ?? []).filter((comp) => comp.standings.some((row) => row.cohort_id === e.cohort.id)).map((comp) => (
+        <Card key={comp.id} style={{ gap: 8 }} testID="competition-card">
+          <Text variant="h3">{comp.title}</Text>
+          <Text variant="sm" tone="muted">{comp.finished ? t('engage.finalResult') : t('engage.endsOn', { date: new Date(comp.ends_at).toLocaleDateString() })}</Text>
+          {comp.standings.map((row) => {
+            const mine = row.cohort_id === comp.my_cohort_id;
+            return (
+              <View key={row.cohort_id} accessible style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 32 }}>
+                <Text weight={mine ? 'semibold' : undefined} style={{ width: 28 }}>{`${row.rank}.`}</Text>
+                <Text weight={mine ? 'semibold' : undefined} style={{ flex: 1 }}>{mine ? `${row.name} (${t('engage.yourClass')})` : row.name}</Text>
+                <Text tone="muted">{t('engage.perLearner', { score: row.score })}</Text>
               </View>
+            );
+          })}
+        </Card>
+      ))}
+
+      <Card padding={16}>
+        <SettingsRow icon="chart" tone={quran ? 'em' : 'teal'} label={t('lms.transcript')} onPress={() => router.push('/transcript')} />
+      </Card>
+
+      <View>
+        <SectionTitle title={t('enrollment.materials')} />
+        {e.materials.length === 0 ? (
+          <EmptyState icon="file" title={t('enrollment.noMaterials')} />
+        ) : (
+          <Card padding={16} style={{ gap: 4 }}>
+            {e.materials.map((m) => (
+              <SettingsRow key={m.id} icon={materialIcon(m.type)} tone={quran ? 'em' : 'teal'} label={m.title} sublabel={m.type.toUpperCase()} onPress={() => WebBrowser.openBrowserAsync(m.url)} />
             ))}
           </Card>
         )}
       </View>
 
-      {/* Past sessions (recordings) */}
       {past.length > 0 ? (
         <View>
-          <SectionHeader title={t('live.past')} />
-          <View style={{ gap: space.sm }}>
+          <SectionTitle title={t('live.past')} />
+          <View style={{ gap: 12 }}>
             {past.slice(0, 5).map((s) => (
-              <SessionCard
-                key={s.id}
-                session={s}
-                now={now}
-                onJoin={join}
-                trackCode={e.course.track?.code}
-                courseTitle={e.course.title}
-                onRecording={(url) => WebBrowser.openBrowserAsync(url)}
-              />
+              <SessionCard key={s.id} session={s} now={now} onJoin={join} trackCode={e.course.track?.code} courseTitle={e.course.title} onRecording={(url) => WebBrowser.openBrowserAsync(url)} />
             ))}
           </View>
         </View>
       ) : upcoming.length === 0 ? (
-        <EmptyState icon="videocam-outline" title={t('enrollment.noSessions')} />
+        <EmptyState icon="video" title={t('enrollment.noSessions')} />
       ) : null}
-    </Screen>
+      </View>
+      </ScrimScrollView>
+    </View>
   );
 }
 
 function materialIcon(type: string): IconName {
-  if (type === 'pdf') return 'document-text-outline';
-  if (type === 'video') return 'play-circle-outline';
-  return 'link-outline';
+  if (type === 'pdf') return 'file';
+  if (type === 'video') return 'video';
+  return 'language';
 }
 
 function ModuleBlock({
   module,
   index,
-  palette,
+  quran,
+  nextId,
   onOpen,
   onComplete,
 }: {
   module: EnrollmentDetail['modules'][number];
   index: number;
-  palette: TrackPalette;
+  quran: boolean;
+  nextId?: number;
   onOpen: (l: EnrollmentLesson) => void;
   onComplete: (l: EnrollmentLesson) => void;
 }) {
+  const colors = useTheme();
   const { t } = useTranslation();
   const done = module.lessons.filter((l) => l.completed).length;
-  const [open, setOpen] = useState(done < module.lessons.length);
+  const all = done === module.lessons.length;
+  const [open, setOpen] = useState(!all);
   return (
-    <Card padded={false}>
+    <Card padding={0}>
       <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
+        role="button"
+        accessibilityLabel={`${module.title}, ${done}/${module.lessons.length}`}
+        aria-expanded={open}
         onPress={() => setOpen((v) => !v)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md }}>
-        <View
-          style={{
-            width: 30,
-            height: 30,
-            borderRadius: 8,
-            backgroundColor: done === module.lessons.length ? palette.main : palette.tint,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-          {done === module.lessons.length ? (
-            <Icon name="checkmark" size={16} color={colors.white} />
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, minHeight: 64 }}>
+        <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: all ? colors.ok : quran ? colors.emT : colors.tealT, alignItems: 'center', justifyContent: 'center' }}>
+          {all ? (
+            <Icon name="check" size={16} color={colors.onBrand} />
           ) : (
-            <Text variant="small" weight="bold" color={palette.main}>
+            <Text variant="sm" weight="semibold" tone={quran ? 'em' : 'teal'}>
               {index + 1}
             </Text>
           )}
         </View>
         <View style={{ flex: 1 }}>
-          <Text weight="semibold" color={colors.brand900}>
-            {module.title}
-          </Text>
-          <Text variant="caption" muted>
+          <Text weight="semibold">{module.title}</Text>
+          <Text variant="sm" tone="muted">
             {done}/{module.lessons.length}
           </Text>
         </View>
-        <Icon name="chevron-down" size={18} color={colors.textMuted} style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }} />
+        <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}>
+          <Icon name="chevron-down" size={20} color={colors.ink2} />
+        </View>
       </Pressable>
       {open ? (
-        <View style={{ borderTopWidth: 1, borderTopColor: colors.sand200 }}>
-          {module.lessons.map((l) => (
-            <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm }}>
+        <View style={{ borderTopWidth: 1, borderTopColor: colors.line }}>
+          {module.lessons.map((l) => {
+            // LessonGate: a pending quiz or a locked lesson cannot be ticked here; the tick opens the lesson instead.
+            const gated = !l.completed && (!!l.quiz_required || !!l.locked);
+            return (
+            <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 }}>
               <Pressable
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: l.completed }}
-                accessibilityLabel={l.title}
+                role="checkbox"
+                aria-checked={l.completed} aria-disabled={l.completed || gated}
+                accessibilityLabel={`${t('enrollment.markComplete')}: ${l.title}`}
+                accessibilityHint={gated ? (l.locked ? t('enrollment.lessonLockedBody') : t('enrollment.quizToContinue')) : undefined}
                 disabled={l.completed}
-                hitSlop={8}
-                onPress={() => onComplete(l)}>
-                <Icon name={l.completed ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={l.completed ? palette.main : colors.textSubtle} />
+                onPress={() => (gated ? onOpen(l) : onComplete(l))}
+                style={{ width: 44, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+                <View
+                  style={{
+                    width: 24,
+                    height: 24,
+                    borderRadius: 12,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: l.completed ? colors.ok : colors.card,
+                    borderWidth: l.completed ? 0 : 2,
+                    borderColor: colors.line2,
+                  }}>
+                  {l.completed ? <Icon name="check" size={14} color={colors.onBrand} /> : gated ? <Icon name="lock" size={12} color={colors.ink2} /> : null}
+                </View>
               </Pressable>
-              <Pressable onPress={() => onOpen(l)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+              <Pressable
+                role="button"
+                accessibilityLabel={l.title}
+                onPress={() => onOpen(l)}
+                style={{ flex: 1, minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingEnd: 8 }}>
                 <View style={{ flex: 1 }}>
-                  <Text variant="small" weight="medium" color={l.completed ? colors.textMuted : colors.text}>
+                  <Text variant="sm" weight="semibold" tone={l.completed ? 'muted' : 'ink'}>
                     {l.title}
                   </Text>
                   {l.duration_minutes ? (
-                    <Text variant="caption" muted>
+                    <Text variant="sm" tone="muted" style={{ fontSize: 12, lineHeight: 16 }}>
                       {t('common.minutes', { count: l.duration_minutes })}
                     </Text>
                   ) : null}
                 </View>
-                <Icon name="chevron-forward" size={16} color={colors.textSubtle} directional />
+                {l.locked ? <Chip label={t('enrollment.locked')} icon="lock" /> : l.id === nextId ? <Chip label={t('enrollment.upNext')} tone="gold" /> : null}
+                <Icon name="chevron" size={18} color={colors.ink2} />
               </Pressable>
             </View>
-          ))}
+            );
+          })}
         </View>
       ) : null}
     </Card>

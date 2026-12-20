@@ -1,0 +1,17 @@
+# F-101: long-press a message to report it, then block the sender.
+appId: ${APP_ID}
+---
+- runFlow: _login.yaml
+- openLink: ${SCHEME}://conversation/${CONVERSATION_ID}
+- extendedWaitUntil:
+    visible: "meet me after class at the park"
+    timeout: 15000
+- longPressOn: "meet me after class at the park"
+- tapOn: "Asks for contact details or to meet"
+- assertVisible: "Thank you. A moderator will review this message."
+- tapOn: "Close"
+- longPressOn: "meet me after class at the park"
+- tapOn: "Block.*"
+- assertVisible: "Blocked.*"
+- tapOn: "Close"
+- assertNotVisible: "meet me after class at the park"

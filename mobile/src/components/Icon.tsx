@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import type { StyleProp, TextStyle } from 'react-native';
 
 import { useDirection } from '@/i18n';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -16,13 +16,14 @@ type Props = {
   style?: StyleProp<TextStyle>;
 };
 
-export function Icon({ name, size = 20, color = colors.text, directional, style }: Props) {
+export function Icon({ name, size = 20, color, directional, style }: Props) {
   const { isRTL } = useDirection();
+  const colors = useTheme();
   return (
     <Ionicons
       name={name}
       size={size}
-      color={color}
+      color={color ?? colors.text}
       style={[directional && isRTL ? { transform: [{ scaleX: -1 }] } : null, style]}
     />
   );

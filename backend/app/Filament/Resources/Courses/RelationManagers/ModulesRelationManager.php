@@ -61,9 +61,7 @@ class ModulesRelationManager extends RelationManager
                             ->label(__('Title (Arabic)'))
                             ->required()
                             ->extraInputAttributes(['dir' => 'rtl']),
-                        TextInput::make('video_url')
-                            ->label(__('Video URL'))
-                            ->url(),
+                        LessonResource::videoUrlField(),
                         TextInput::make('duration_minutes')
                             ->label(__('Duration (minutes)'))
                             ->numeric()

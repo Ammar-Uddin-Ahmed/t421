@@ -1,11 +1,13 @@
 import { View } from 'react-native';
 
-import { colors, gold } from '@/theme';
+import { gold, useTheme } from '@/theme';
 
 import { Text } from './Text';
 
 /** Rounded square with a stylised ل (lām) that doubles as a speech-bubble tail. */
-export function BrandMark({ size = 48, color = colors.brand700, ring }: { size?: number; color?: string; ring?: boolean }) {
+export function BrandMark({ size = 48, color: colorProp, ring }: { size?: number; color?: string; ring?: boolean }) {
+  const colors = useTheme();
+  const color = colorProp ?? colors.btn;
   return (
     <View
       style={{
@@ -18,7 +20,7 @@ export function BrandMark({ size = 48, color = colors.brand700, ring }: { size?:
         borderWidth: ring ? 2 : 0,
         borderColor: gold,
       }}>
-      <Text arabic weight="bold" color={colors.white} style={{ fontSize: size * 0.55, lineHeight: size * 0.8, marginTop: -size * 0.04 }}>
+      <Text arabic weight="bold" color={colors.onBrand} style={{ fontSize: size * 0.55, lineHeight: size * 0.8, marginTop: -size * 0.04 }}>
         ل
       </Text>
       <View
@@ -39,14 +41,15 @@ export function BrandMark({ size = 48, color = colors.brand700, ring }: { size?:
 }
 
 export function Wordmark({ light }: { light?: boolean }) {
-  const c = light ? colors.white : colors.brand900;
+  const colors = useTheme();
+  const c = light ? colors.onBrand : colors.ink;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <BrandMark size={36} color={light ? colors.brand500 : colors.brand700} />
+      <BrandMark size={36} color={light ? colors.brand500 : colors.btn} />
       <Text variant="title" weight="bold" color={c}>
         Lisan
       </Text>
-      <View style={{ width: 1, height: 18, backgroundColor: light ? 'rgba(255,255,255,0.3)' : colors.sand200 }} />
+      <View style={{ width: 1, height: 18, backgroundColor: light ? 'rgba(255,255,255,0.3)' : colors.line }} />
       <Text arabic variant="title" weight="bold" color={c}>
         لسان
       </Text>

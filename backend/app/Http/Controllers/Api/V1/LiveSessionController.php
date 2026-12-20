@@ -6,6 +6,7 @@ use App\Enums\LiveSessionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\LiveSessionResource;
 use App\Models\LiveSession;
+use App\Services\AppProfile;
 use App\Services\LiveSessionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,10 @@ class LiveSessionController extends Controller
         $user = $request->user();
         $scope = $request->query('scope', 'upcoming');
 
+        if ($user->isMinor()) {
+            return LiveSessionResource::collection(collect());
+        }
+
         $cohortIds = $user->isTutor()
             ? $user->taughtCohorts()->pluck('id')
             : $user->activeEnrollments()->pluck('cohort_id');
@@ -31,7 +36,10 @@ class LiveSessionController extends Controller
                 fn ($q) => $q->where(fn ($w) => $w->where('status', LiveSessionStatus::Ended)->orWhere('starts_at', '<', now()->subHours(2)))->latest('starts_at'),
                 fn ($q) => $q->upcoming())
             ->limit(50)
-            ->get();
+            ->get()
+            // F-104: each app lists the classes of the courses it shows.
+            ->filter(fn (LiveSession $session): bool => app(AppProfile::class)->showsCourse($session->cohort?->course))
+            ->values();
 
         return LiveSessionResource::collection($sessions);
     }
@@ -39,6 +47,8 @@ class LiveSessionController extends Controller
     public function join(Request $request, LiveSession $liveSession): JsonResponse
     {
         $user = $request->user();
+        abort_if($user->isMinor(), 403, __('Live classes are not available for child accounts.'));
+
         $allowed = $user->isAdmin()
             || $liveSession->tutor_id === $user->id
             || $user->isEnrolledIn($liveSession->cohort);

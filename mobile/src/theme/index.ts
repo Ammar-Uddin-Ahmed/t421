@@ -1,65 +1,18 @@
 /**
- * Lisan design tokens (docs/02-brand-and-design-system.md).
- * Web and mobile share the same token names so designers and engineers speak one language.
+ * Lisan theme module. Values come from ./tokens (design v2). Legacy colour names (brand700, sand50, white ...)
+ * are kept as aliases so screens that have not been migrated yet keep working; they are removed at the end of the
+ * v2 work (see docs/design-v2/PROGRESS.md).
  */
 import type { TextStyle } from 'react-native';
 
-export const colors = {
-  brand900: '#0B2733', // Ink: headlines, dark surfaces
-  brand700: '#0E5E6F', // Lisan Teal: primary actions, links, focus
-  brand500: '#1A8A9E', // hover / highlights
-  brand100: '#DCEFF2', // tinted backgrounds, selected rows
-  sand50: '#FAF7F2', // page background (Paper)
-  sand100: '#F4EFE6',
-  sand200: '#EDE6DA', // borders, dividers
-  white: '#FFFFFF',
-  text: '#14212B',
-  textMuted: '#5B6770',
-  textSubtle: '#8A949B',
-  success: '#1E8E4E',
-  successTint: '#E3F4EA',
-  warning: '#C27C0E',
-  warningTint: '#FBF0DC',
-  danger: '#C2362F',
-  dangerTint: '#FBE6E4',
-  overlay: 'rgba(11, 39, 51, 0.45)',
-} as const;
+import { lightTokens, radii } from './tokens';
+import { colors, shadow } from './palette';
 
-export type TrackCode = 'pro' | 'quran';
+export * from './tokens';
 
-export type TrackPalette = {
-  code: TrackCode;
-  main: string; // accent (buttons, badges)
-  tint: string; // background tint
-  deep: string; // hero background
-  accent: string; // secondary ornament
-  onMain: string;
-};
+export * from './palette';
 
-export const tracks: Record<TrackCode, TrackPalette> = {
-  pro: {
-    code: 'pro',
-    main: '#3346A8', // pro-600
-    tint: '#E4E8FB', // pro-100
-    deep: '#1F2C73',
-    accent: '#8C9BE8',
-    onMain: '#FFFFFF',
-  },
-  quran: {
-    code: 'quran',
-    main: '#0F7B5F', // quran-600
-    tint: '#DDF3EA', // quran-100
-    deep: '#0A4F3E',
-    accent: '#C8963E', // gold-500
-    onMain: '#FFFFFF',
-  },
-};
-
-export function trackPalette(code?: string | null): TrackPalette {
-  return code === 'quran' ? tracks.quran : tracks.pro;
-}
-
-export const gold = '#C8963E';
+export const gold = lightTokens.gold;
 
 /** 4-pt grid: 4, 8, 12, 16, 24, 32, 48, 64 */
 export const space = {
@@ -74,33 +27,31 @@ export const space = {
 } as const;
 
 export const radius = {
-  sm: 8, // inputs, buttons
-  md: 14, // cards
-  lg: 24, // hero panels
-  pill: 9999,
+  sm: radii.input, // inputs, small controls
+  md: radii.card, // cards
+  lg: radii.panel, // hero panels
+  pill: radii.pill,
 } as const;
 
-/** Prefer borders to heavy shadows; `card` is the brand's shadow-sm. */
-export const shadow = {
-  card: { boxShadow: '0px 1px 2px rgba(11, 39, 51, 0.06), 0px 2px 8px rgba(11, 39, 51, 0.04)' },
-  raised: { boxShadow: '0px 8px 24px rgba(11, 39, 51, 0.12)' },
-} as const;
 
 export type FontWeightName = 'regular' | 'medium' | 'semibold' | 'bold';
 
-const latinFamilies: Record<FontWeightName, string> = {
+/** Inter for Latin interface text (design V4), IBM Plex Sans Arabic for Arabic interface text (Inter has no Arabic glyphs). Amiri for Quran text and fully vowelled examples only. */
+const uiFamilies: Record<FontWeightName, string> = {
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
   semibold: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
 };
 
-const arabicFamilies: Record<FontWeightName, string> = {
+const arabicUiFamilies: Record<FontWeightName, string> = {
   regular: 'IBMPlexSansArabic_400Regular',
   medium: 'IBMPlexSansArabic_500Medium',
   semibold: 'IBMPlexSansArabic_600SemiBold',
   bold: 'IBMPlexSansArabic_700Bold',
 };
+
+const quranFamilies = { regular: 'Amiri_400Regular', bold: 'Amiri_700Bold' } as const;
 
 let fontsAvailable = true;
 /** Called by the root layout when Google Fonts fail to load, so we fall back to the system font. */
@@ -108,12 +59,19 @@ export function setFontsAvailable(value: boolean) {
   fontsAvailable = value;
 }
 
-export function fontFamily(weight: FontWeightName, arabic: boolean): string | undefined {
+/** Pass `arabic` for Arabic interface text so it uses IBM Plex Sans Arabic. */
+export function fontFamily(weight: FontWeightName, arabic?: boolean): string | undefined {
   if (!fontsAvailable) return undefined;
-  return (arabic ? arabicFamilies : latinFamilies)[weight];
+  return arabic ? arabicUiFamilies[weight] : uiFamilies[weight];
 }
 
-/** Type scale in px (0.75 … 3 rem). Arabic body is set one step larger with taller line-height. */
+/** Amiri, for Quran text and fully vowelled example sentences only. Never use it for interface text. */
+export function quranFontFamily(weight: 'regular' | 'bold' = 'regular'): string | undefined {
+  if (!fontsAvailable) return undefined;
+  return quranFamilies[weight];
+}
+
+/** Legacy type scale (px) still used by screens that have not been migrated. v2 sizes are `typeStyles` in ./tokens. */
 export const typeScale = {
   caption: { size: 12, line: 16, arLine: 20 },
   small: { size: 14, line: 20, arLine: 24 },
@@ -133,8 +91,8 @@ export function textStyle(variant: TypeVariant, weight: FontWeightName, arabic: 
   const bump = arabic && (variant === 'body' || variant === 'small' || variant === 'caption') ? 1 : 0;
   const fam = fontFamily(weight, arabic);
   return {
-    fontSize: scale.size + bump,
-    lineHeight: arabic ? scale.arLine : scale.line,
+    fontSize: (scale.size + bump) * 0.88,
+    lineHeight: (arabic ? scale.arLine : scale.line) * 0.88,
     fontFamily: fam,
     // Only needed when the system font is used; custom families encode weight.
     fontWeight: fam ? undefined : weight === 'bold' ? '700' : weight === 'semibold' ? '600' : weight === 'medium' ? '500' : '400',
@@ -143,5 +101,9 @@ export function textStyle(variant: TypeVariant, weight: FontWeightName, arabic: 
   };
 }
 
-export const theme = { colors, tracks, space, radius, shadow, typeScale };
+export const theme = { colors, space, radius, shadow, typeScale };
 export default theme;
+
+export { AppThemeProvider, useTheme, useTrackPalette, useShadow, useAppAccent } from './ThemeProvider';
+export { getAppProfile, type AppProfile, type AppVariant } from './appProfile';
+export { alpha, mix, riwaq, useRiwaq, type Riwaq, type RiwaqStyle } from './riwaq';

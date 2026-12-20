@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Qaida clip review (local)</title>
+<style>
+  body { font: 15px/1.4 system-ui, sans-serif; margin: 0; background: #faf6ec; color: #1d2b25; }
+  header { background: #1a7a57; color: #fff; padding: 14px 24px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  header input { padding: 6px 10px; border-radius: 8px; border: 0; }
+  main { padding: 16px 24px; max-width: 1100px; }
+  .filters button { margin-right: 6px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; margin-top: 12px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #eee; text-align: left; vertical-align: middle; }
+  .glyph { font-size: 32px; font-family: 'Amiri', 'Traditional Arabic', serif; direction: rtl; }
+  .says { white-space: nowrap; } .say-ar { font-size: 26px; font-family: 'Amiri', 'Traditional Arabic', serif; direction: rtl; margin-inline-end: 10px; } .say-la { font-size: 16px; font-weight: 600; color: #1a7a57; } .say-ipa { font-size: 13px; color: #888; margin-inline-start: 6px; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #eee; }
+  .heavy { background: #f3d7b5; } .light { background: #d5eadf; }
+  .ok { color: #1a7a57; font-weight: 600; } .bad { color: #b3261e; font-weight: 600; } .muted { color: #888; }
+  button { padding: 6px 12px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+  button.approve { background: #1a7a57; color: #fff; border: 0; } button.reject { background: #b3261e; color: #fff; border: 0; }
+  input.note { width: 180px; padding: 5px 8px; }
+  pre { background: #fff; padding: 12px; border-radius: 12px; overflow: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Qaida clip review: local only, never shipped</h1>
+  <label>Your name <input id="by" placeholder="Reviewer name"></label>
+</header>
+<main>
+  <p class="muted">Heavy and light letters are listed first. Approve only clips you would let a child learn from.</p>
+  <div class="filters">
+    <button data-f="all">All</button><button data-f="todo">Not reviewed</button><button data-f="rejected">Rejected</button><button data-f="approved">Approved</button>
+    <span id="count" class="muted"></span>
+  </div>
+  <table><thead><tr><th>Letter</th><th>File</th><th>Says</th><th>Group</th><th>Play</th><th>State</th><th>Note</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <h2>Rejected: add these to tts-overrides.json, then regenerate</h2>
+  <pre id="todo"></pre>
+</main>
+<script>
+const by = document.getElementById('by');
+by.value = localStorage.getItem('qaida-reviewer') || '';
+by.oninput = () => localStorage.setItem('qaida-reviewer', by.value);
+let filter = 'all', data = [];
+document.querySelectorAll('[data-f]').forEach((b) => (b.onclick = () => { filter = b.dataset.f; draw(); }));
+
+function state(c) {
+  if (c.status !== 'real') return ['muted', c.status === 'missing' ? 'No clip' : 'Placeholder only'];
+  if (c.review?.reviewed) return ['ok', `Approved by ${c.review.reviewedBy}`];
+  if (c.review?.status === 'needs-regeneration') return ['bad', 'Needs regeneration'];
+  return ['', 'Not reviewed'];
+}
+function keep(c) {
+  if (filter === 'todo') return c.status === 'real' && !c.review?.reviewed && c.review?.status !== 'needs-regeneration';
+  if (filter === 'rejected') return c.review?.status === 'needs-regeneration';
+  if (filter === 'approved') return !!c.review?.reviewed;
+  return true;
+}
+async function load() { data = await (await fetch('/clips')).json(); draw(); }
+async function decide(file, action, note) {
+  const r = await fetch('/decide', { method: 'POST', body: JSON.stringify({ file, action, by: by.value, note }) });
+  if (!r.ok) alert((await r.json()).error);
+  load();
+}
+function draw() {
+  const rows = document.getElementById('rows');
+  rows.innerHTML = '';
+  const shown = data.filter(keep);
+  document.getElementById('count').textContent = `${shown.length} of ${data.length} clips`;
+  for (const c of shown) {
+    const tr = document.createElement('tr');
+    const [cls, txt] = state(c);
+    const real = c.status === 'real';
+    tr.innerHTML = `<td class="glyph"></td><td></td><td class="says"><span class="say-ar"></span><span class="say-la"></span><span class="say-ipa"></span></td><td><span class="tag ${c.group}">${c.group}</span></td>
+      <td>${real ? '<button class="play">▶ Play</button>' : ''}</td><td class="${cls}">${txt}</td>
+      <td><input class="note" placeholder="Note"></td>
+      <td>${real ? '<button class="approve">Approve</button> <button class="reject">Reject</button>' : ''}</td>`;
+    tr.children[0].textContent = c.glyph;
+    tr.children[1].textContent = c.file;
+    tr.querySelector('.say-ar').textContent = c.says;
+    tr.querySelector('.say-ipa').textContent = c.sounds ? ` /${c.sounds}/` : '';
+    tr.querySelector('.say-la').textContent = c.latin ? `“${c.latin}”` : '';
+    const note = tr.querySelector('.note');
+    note.value = c.review?.note || '';
+    if (real) {
+      tr.querySelector('.play').onclick = () => new Audio('/audio/' + encodeURIComponent(c.file) + '?t=' + Date.now()).play();
+      tr.querySelector('.approve').onclick = () => decide(c.file, 'approve', note.value);
+      tr.querySelector('.reject').onclick = () => decide(c.file, 'reject', note.value);
+    }
+    rows.appendChild(tr);
+  }
+  const rejected = data.filter((c) => c.review?.status === 'needs-regeneration');
+  document.getElementById('todo').textContent = rejected.length
+    ? JSON.stringify(Object.fromEntries(rejected.map((c) => [c.file, { text: c.review.generated?.text || c.glyph, note: c.review.note || '' }])), null, 2)
+      + `\n\nThen run:  npm run audio:generate -- --only ${rejected.map((c) => c.file).join(',')}`
+    : 'None.';
+}
+load();
+</script>
+</body>
+</html>

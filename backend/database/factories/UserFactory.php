@@ -13,6 +13,9 @@ use Illuminate\Support\Str;
  */
 class UserFactory extends Factory
 {
+    /** Base32 test secret for factory staff; never used outside tests. */
+    public const TEST_MFA_SECRET = 'JBSWY3DPEHPK3PXP';
+
     /**
      * The current password being used by the factory.
      */
@@ -39,14 +42,25 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => ['role' => UserRole::Student]);
     }
 
+    public function parent(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Parent]);
+    }
+
+    /** Staff have MFA (owner decision D-2): factory staff come with an authenticator secret; withoutMfa() removes it. */
     public function tutor(): static
     {
-        return $this->state(fn (array $attributes) => ['role' => UserRole::Tutor]);
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Tutor, 'app_authentication_secret' => self::TEST_MFA_SECRET]);
     }
 
     public function admin(): static
     {
-        return $this->state(fn (array $attributes) => ['role' => UserRole::Admin]);
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Admin, 'app_authentication_secret' => self::TEST_MFA_SECRET]);
+    }
+
+    public function withoutMfa(): static
+    {
+        return $this->state(fn (array $attributes) => ['app_authentication_secret' => null, 'has_email_authentication' => false]);
     }
 
     /**

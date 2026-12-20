@@ -8,4 +8,6 @@
     <a href="{{ \App\Filament\Support\LisanPanel::languageUrl('en') }}" lang="en" style="{{ $current === 'en' ? $active : $idle }}">EN</a>
     <span style="color: var(--gray-300);">|</span>
     <a href="{{ \App\Filament\Support\LisanPanel::languageUrl('ar') }}" lang="ar" style="{{ $current === 'ar' ? $active : $idle }}">عربي</a>
+    <span style="color: var(--gray-300);">|</span>
+    <a href="{{ \App\Filament\Support\LisanPanel::languageUrl('ur') }}" lang="ur" style="{{ $current === 'ur' ? $active : $idle }}">اردو</a>
 </div>

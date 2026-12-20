@@ -19,6 +19,27 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="LISAN_PRO_HOSTS" value=""/>
+        <env name="LISAN_QURAN_HOSTS" value=""/>
+        <!-- Pin safety defaults so a developer's demo .env never changes what the tests check. -->
+        <env name="LISAN_FEATURE_PARENT_REGISTRATION" value="false" force="true"/>
+        <env name="LISAN_FEATURE_QURAN_READER" value="false" force="true"/>
+        <env name="LISAN_FEATURE_KIDS_MODE" value="false" force="true"/>
+        <env name="LISAN_FFMPEG" value="" force="true"/>
+        <env name="LISAN_FEATURE_KIDS_HANDOVER" value="false" force="true"/>
+        <env name="LISAN_FEATURE_AI_TUTOR" value="false" force="true"/>
+        <env name="LISAN_FEATURE_VOICE_SCORING" value="false" force="true"/>
+        <env name="LISAN_FEATURE_RELIGIOUS_CONTENT" value="false" force="true"/>
+        <env name="LISAN_FEATURE_SCHOLAR_QUESTIONS" value="false" force="true"/>
+        <env name="LISAN_FEATURE_TAJWEED_COLOURS" value="false" force="true"/>
+        <env name="LISAN_FEATURE_HIFZ_TOOLS" value="false" force="true"/>
+        <env name="LISAN_FEATURE_QAIDA" value="false" force="true"/>
+        <env name="LISAN_QAIDA_PLAYER_V2" value="false" force="true"/>
+        <env name="LISAN_QAIDA_CHILD_ONLY" value="false" force="true"/>
+        <env name="LISAN_FEATURE_DUAS_ADHKAR" value="false" force="true"/>
+        <env name="LISAN_FEATURE_VERSE_OF_THE_DAY" value="false" force="true"/>
+        <env name="LISAN_SPEECH_DRIVER" value="fake" force="true"/>
+        <env name="LISAN_STAFF_MFA_REQUIRED" value="true" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

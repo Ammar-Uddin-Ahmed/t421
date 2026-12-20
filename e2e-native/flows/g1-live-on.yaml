@@ -1,0 +1,7 @@
+# G-1: the Live tab appears once the server flag is on (runner switches it on first).
+appId: ${APP_ID}
+---
+- runFlow: _login.yaml
+- extendedWaitUntil:
+    visible: "Live"
+    timeout: 15000

@@ -1,4 +1,5 @@
 import { API_BASE } from '@/lib/config';
+import { LOCKED_TRACK } from '@/lib/variant';
 import { currentLanguage } from '@/i18n';
 
 import type { ValidationErrors } from './types';
@@ -71,6 +72,8 @@ export function authHeaders(): Record<string, string> {
     'Accept-Language': currentLanguage(),
   };
   if (authToken) headers.Authorization = `Bearer ${authToken}`;
+  // Tells the server which app this is, so per-app flags apply. It can only narrow features (see backend Features).
+  if (LOCKED_TRACK) headers['X-Lisan-App'] = LOCKED_TRACK;
   return headers;
 }
 
@@ -117,3 +120,5 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 export const get = <T>(path: string, query?: Query, signal?: AbortSignal) => api<T>(path, { query, signal });
 export const post = <T>(path: string, body?: unknown) => api<T>(path, { method: 'POST', body: body ?? {} });
 export const patch = <T>(path: string, body?: unknown) => api<T>(path, { method: 'PATCH', body: body ?? {} });
+export const put = <T>(path: string, body?: unknown) => api<T>(path, { method: 'PUT', body: body ?? {} });
+export const del = <T>(path: string) => api<T>(path, { method: 'DELETE' });

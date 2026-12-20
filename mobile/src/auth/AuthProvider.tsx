@@ -3,8 +3,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { setAuthToken, setUnauthorizedHandler } from '@/api/client';
 import { Api } from '@/api/endpoints';
-import type { User } from '@/api/types';
+import type { RegisterParentInput, User } from '@/api/types';
 import { tokenStorage } from '@/lib/storage';
+import { wipeOfflineData } from '@/lib/offline';
 
 type RegisterInput = Parameters<typeof Api.register>[0];
 
@@ -13,9 +14,14 @@ type AuthState = {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
+  registerParent: (input: RegisterParentInput) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (input: Parameters<typeof Api.updateMe>[0]) => Promise<User>;
   refreshUser: () => Promise<void>;
+  /** Kids hand-over: this device switches to another account the server just issued a token for. */
+  switchAccount: (token: string, user: User) => Promise<void>;
+  /** Replaces the cached user (optimistic settings updates and rollbacks). */
+  setUserLocal: (user: User) => void;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -28,6 +34,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOutLocal = useCallback(async () => {
     setAuthToken(null);
     await tokenStorage.clear();
+    // F-096: offline packs and queued progress belong to the account; never leave them on a shared device.
+    await wipeOfflineData();
     setUser(null);
     setStatus('signedOut');
     qc.clear();
@@ -89,6 +97,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await acceptToken(res.token, res.user);
   }, [acceptToken]);
 
+  const registerParent = useCallback(async (input: RegisterParentInput) => {
+    const res = await Api.registerParent(input);
+    await acceptToken(res.token, res.user);
+  }, [acceptToken]);
+
   const logout = useCallback(async () => {
     try {
       await Api.logout();
@@ -110,8 +123,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ status, user, login, register, logout, updateProfile, refreshUser }),
-    [status, user, login, register, logout, updateProfile, refreshUser],
+    () => ({ status, user, login, register, registerParent, logout, updateProfile, refreshUser, switchAccount: acceptToken, setUserLocal: setUser }),
+    [status, user, login, register, registerParent, logout, updateProfile, refreshUser, acceptToken],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
