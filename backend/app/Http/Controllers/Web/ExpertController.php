@@ -42,6 +42,11 @@ class ExpertController extends Controller
         ]);
         $slot = ExpertSlot::query()->where('expert_id', $expert->id)->bookableIn(ExpertBookingService::appFor($profile))->find($data['slot_id']);
         if ($slot === null) {
+            $alreadyMine = ExpertBooking::query()->where('expert_slot_id', $data['slot_id'])->where('learner_id', $request->user()->id)
+                ->where('status', ExpertBooking::REQUESTED)->whereHas('slot', fn ($q) => $q->where('expert_id', $expert->id))->exists();
+            if ($alreadyMine) {
+                return redirect()->route('experts.index')->with('status', __('Request sent. The expert will confirm or decline it.'));
+            }
             throw ValidationException::withMessages(['slot' => __('This time is no longer free. Please choose another.')]);
         }
         $this->bookings->request($request->user(), $slot, $data['topic']);

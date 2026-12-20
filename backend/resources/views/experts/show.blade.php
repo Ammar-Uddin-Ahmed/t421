@@ -17,7 +17,7 @@
         @if ($slots === [])
             <p class="mt-8 text-[15px] text-ink2" data-testid="no-slots">{{ __('No free times right now. Please look again later.') }}</p>
         @else
-            <form method="POST" action="{{ route('expert-slots.book', $expert) }}" class="mt-8 space-y-6">
+            <form method="POST" action="{{ route('expert-slots.book', $expert) }}" class="mt-8 space-y-6" onsubmit="if (this.dataset.sent) { return false; } this.dataset.sent = '1'; this.querySelector('[type=submit]').disabled = true;">
                 @csrf
                 <fieldset>
                     <legend class="text-[18px] font-semibold">{{ __('Choose a time') }}</legend>

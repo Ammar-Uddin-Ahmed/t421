@@ -198,7 +198,11 @@ class ExpertBookingTest extends TestCase
         $booking = ExpertBooking::query()->firstOrFail();
         $this->actingAs($learner)->get('/experts')->assertSee('Help with greetings')->assertSee('Waiting for the expert');
 
-        $this->actingAs($learner)->post("/experts/{$this->expert->id}/book", ['slot_id' => $slot->id, 'topic' => 'Again'])->assertSessionHasErrors('slot');
+        // The same form sent twice (a double click) lands on the bookings page, not on an error, and makes no second request.
+        $this->actingAs($learner)->post("/experts/{$this->expert->id}/book", ['slot_id' => $slot->id, 'topic' => 'Help with greetings'])
+            ->assertRedirect('/experts')->assertSessionHasNoErrors();
+        $this->assertSame(1, ExpertBooking::query()->count());
+        $this->actingAs($this->adult())->post("/experts/{$this->expert->id}/book", ['slot_id' => $slot->id, 'topic' => 'Someone else'])->assertSessionHasErrors('slot');
 
         $this->actingAs($learner)->post("/expert-bookings/{$booking->id}/cancel")->assertRedirect('/experts');
         $this->assertSame(ExpertBooking::CANCELLED, $booking->fresh()->status);
