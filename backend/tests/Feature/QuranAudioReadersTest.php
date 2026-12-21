@@ -53,6 +53,20 @@ class QuranAudioReadersTest extends TestCase
         $this->assertSame(1, substr_count($html, 'data-recitation-pending'), 'verse 3 has no file');
     }
 
+    public function test_the_childs_reader_offers_play_all_only_with_an_approved_reciter(): void
+    {
+        [$parent, $child] = $this->family();
+        $this->actingAs($parent)->get(route('parent.children.reader', ['child' => $child, 'surah' => 1]))->assertOk()
+            ->assertSee('data-testid="play-all"', false)
+            ->assertDontSee('data-testid="play-all-toggle"', false);
+
+        $this->importRecitation();
+
+        $this->get(route('parent.children.reader', ['child' => $child, 'surah' => 1]))->assertOk()
+            ->assertSee('data-testid="play-all-toggle"', false)
+            ->assertSee('Play all ayat');
+    }
+
     public function test_an_unapproved_source_plays_nothing(): void
     {
         $this->importRecitation(approved: false);

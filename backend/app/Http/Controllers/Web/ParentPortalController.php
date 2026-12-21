@@ -110,6 +110,9 @@ class ParentPortalController extends Controller
             'pageSize' => self::READER_PAGE,
             'audio' => collect($recitation['files'] ?? [])->mapWithKeys(fn (array $f): array => [$f['ayah'] => $f['url']])->all(),
             'reciter' => $recitation['reciter'] ?? null,
+            'previousSurah' => $current ? QuranSurah::query()->where('surah', $surah - 1)->first() : null,
+            'nextSurah' => $current ? QuranSurah::query()->where('surah', $surah + 1)->first() : null,
+            'autoplay' => $request->boolean('play'),
         ]);
     }
 
