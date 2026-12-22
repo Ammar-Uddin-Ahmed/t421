@@ -74,8 +74,11 @@ function lessonStep(c: Curriculum, s: PlayerState, e: Exclude<PlayerEvent, { typ
     }
 
     case 'NEXT': {
-      if (s.phase !== 'hear') return same;
-      return { state: { ...s, phase: 'harakat', heard: [] }, effects: [{ type: 'stop' }, SAVE] };
+      if (s.phase === 'hear') return { state: { ...s, phase: 'harakat', heard: [] }, effects: [{ type: 'stop' }, SAVE] };
+      // Next on the vowel tiles opens only once every tile has been heard; then on to the quiz, which starts by playing its sound.
+      if (s.phase !== 'harakat' || s.heard.length < lesson.items.length) return same;
+      const quiz = pickQuiz(c, s.lessonIndex, rng);
+      return { state: { ...s, phase: 'quiz', quiz }, effects: [{ type: 'stop' }, play(quiz.choices[quiz.answer].audio), SAVE] };
     }
 
     case 'TAP_ITEM': {
@@ -83,10 +86,8 @@ function lessonStep(c: Curriculum, s: PlayerState, e: Exclude<PlayerEvent, { typ
       const item = lesson.items[e.index];
       if (!item) return same;
       const heard = s.heard.includes(e.index) ? s.heard : [...s.heard, e.index].sort((a, b) => a - b);
-      if (heard.length < lesson.items.length) return { state: { ...s, heard }, effects: [play(item.audio), SAVE] };
-      // Every item heard: straight on to the quiz, which starts by playing its sound.
-      const quiz = pickQuiz(c, s.lessonIndex, rng);
-      return { state: { ...s, heard, phase: 'quiz', quiz }, effects: [play(item.audio), play(quiz.choices[quiz.answer].audio), SAVE] };
+      // Every item heard unlocks the Next button; the child moves on to the quiz with it.
+      return { state: { ...s, heard }, effects: [play(item.audio), SAVE] };
     }
 
     case 'ANSWER': {

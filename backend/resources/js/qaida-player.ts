@@ -17,6 +17,8 @@ interface PageConfig {
   approved: Record<string, ApprovedRecording> | [];
   urls: { answer: string; sync: string };
   csrf: string;
+  /** Walkthrough bubble words, already translated. */
+  coachTips: { glyph: string; start: string; again: string; slow: string; next: string; item: string };
 }
 
 type Alpine = { data(name: string, factory: (config: PageConfig) => object): void };
@@ -55,6 +57,13 @@ function qaidaPlayer(config: PageConfig) {
     items: [] as { glyph: string; heard: boolean }[],
     choices: [] as { glyph: string }[],
     hasOwnSound: true,
+    /** Letter shapes at the start, middle and end of a word: one sound, so the step hint says so. */
+    joined: false,
+    /** The lesson's stage (letters, joined, harakat ...), shown as a small label so a new topic is plain. */
+    stage: '',
+    /** Where this lesson sits inside its stage: 2 of 28. */
+    stageLesson: 0,
+    stageTotal: 0,
     wrong: -1,
     right: -1,
     stars: 0,
@@ -67,6 +76,8 @@ function qaidaPlayer(config: PageConfig) {
     confirmReset: false,
     lessonsDone: 0,
     lessonsTotal: curriculum.lessons.length,
+    // Walkthrough: which of "hear again" / "slowly" the child has tried on this screen.
+    tried: { again: false, slow: false },
 
     async init() {
       const online = navigator.onLine;
@@ -86,9 +97,15 @@ function qaidaPlayer(config: PageConfig) {
     /** Copies what the markup needs out of the engine state. */
     show() {
       const lesson = curriculum.lessons[state.lessonIndex];
+      if (this.phase !== state.phase) this.tried = { again: false, slow: false };
       this.phase = state.phase;
       this.glyph = lesson?.glyph ?? '';
       this.hasOwnSound = !!lesson?.audio;
+      this.joined = lesson?.stage === 'joined';
+      this.stage = lesson?.stage ?? '';
+      const inStage = lesson ? curriculum.lessons.filter((l) => l.stage === lesson.stage) : [];
+      this.stageLesson = lesson ? inStage.indexOf(lesson) + 1 : 0;
+      this.stageTotal = inStage.length;
       this.items = lesson ? lesson.items.map((it, i) => ({ glyph: it.glyph, heard: state.heard.includes(i) })) : [];
       this.choices = state.quiz ? state.quiz.choices.map((c) => ({ glyph: c.glyph })) : [];
       this.stars = state.stars;
@@ -131,7 +148,25 @@ function qaidaPlayer(config: PageConfig) {
     },
 
     tapGlyph() { this.send({ type: 'TAP_GLYPH' }); },
-    replay(slow = false) { this.send({ type: 'REPLAY', slow }); },
+    replay(slow = false) { this.tried[slow ? 'slow' : 'again'] = true; this.send({ type: 'REPLAY', slow }); },
+
+    /** Walkthrough: the short words in the bubble under the hand. */
+    coachTip(): string {
+      const tips = config.coachTips;
+      const target = this.coach();
+      if (target === 'glyph' && !this.hasOwnSound) return tips.start;
+      if (target.startsWith('item-')) return tips.item;
+      return (tips as Record<string, string>)[target] ?? '';
+    },
+
+    /** Walkthrough: the one control the pointing hand shows now, so the child always knows what to tap next. */
+    coach(): string {
+      if (this.phase === 'intro') return 'glyph';
+      if (this.phase === 'hear') return !this.tried.again ? 'again' : !this.tried.slow ? 'slow' : 'next';
+      if (this.phase === 'harakat') { const i = this.items.findIndex((it) => !it.heard); return i < 0 ? 'next' : `item-${i}`; }
+      if (this.phase === 'quiz') return this.tried.again ? '' : 'again';
+      return '';
+    },
     next() { this.send({ type: 'NEXT' }); },
     tapItem(i: number) { this.send({ type: 'TAP_ITEM', index: i }); },
     replayAll() { this.send({ type: 'REPLAY_ALL' }); },

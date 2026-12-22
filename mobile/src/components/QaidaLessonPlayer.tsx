@@ -92,22 +92,28 @@ export function QaidaLessonPlayer({ childId, session, exits }: { childId: string
       <View accessibilityLiveRegion="polite" style={{ minHeight: 460, alignItems: 'center', justifyContent: 'center', borderRadius: 32, paddingHorizontal: 16, paddingVertical: 32, backgroundColor: c.card, ...chunky(c.kidsShadow) }}>
         {!v.ready ? <Text tone="muted">…</Text> : null}
         {/* What this screen is for: one line, for the grown-up sitting with the child. */}
+        {v.ready && v.stage && ['intro', 'hear', 'harakat', 'quiz'].includes(v.phase) ? (
+          <View testID="qaida-stage" style={{ backgroundColor: '#f6ecd3', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 4, marginBottom: 10 }}>
+            <Text weight="semibold" style={{ fontSize: 15, lineHeight: 20, color: '#7a5a12' }}>{t(`qaidaPlayer.stage_${v.stage}` as 'qaidaPlayer.stage_letters')}{v.stageLesson ? ` · ${t('qaidaPlayer.stageLesson', { n: v.stageLesson, total: v.stageTotal })}` : ''}</Text>
+          </View>
+        ) : null}
+
         {v.ready && ['intro', 'hear', 'harakat', 'quiz', 'reward'].includes(v.phase) ? (
           <Text tone="muted" align="center" testID="qaida-step-hint" style={{ fontSize: 16, lineHeight: 22, marginBottom: 20, maxWidth: 520 }}>
-            {t(`qaidaPlayer.hint_${v.phase}` as 'qaidaPlayer.hint_intro')}
+            {t(`qaidaPlayer.hint_${v.phase === 'harakat' && v.joined ? (v.items.length === 2 ? 'joined_two' : 'joined') : v.phase === 'intro' && !v.hasOwnSound ? 'intro_group' : v.phase}` as 'qaidaPlayer.hint_intro')}
           </Text>
         ) : null}
 
         {v.ready && (v.phase === 'intro' || v.phase === 'hear') ? (
           <View style={{ alignItems: 'center', gap: 24, width: '100%' }}>
-            <Pressable onPress={v.phase === 'intro' ? p.tapGlyph : () => p.replay()} accessibilityRole="button" accessibilityLabel={t('qaidaPlayer.tapToHear')} testID="qaida-glyph"
+            <Pressable onPress={v.phase === 'intro' ? p.tapGlyph : () => p.replay()} accessibilityRole="button" accessibilityLabel={t(v.hasOwnSound ? 'qaidaPlayer.tapToHear' : 'qaidaPlayer.tapToStart')} testID="qaida-glyph"
                        style={{ ...tile, minWidth: 220, minHeight: 220, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 }}>
               <Text quran style={{ ...glyphFont, fontSize: 128, lineHeight: 200 }}>{v.glyph}</Text>
             </Pressable>
             {v.phase === 'intro' ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Icon name="speaker" size={24} color={c.textMuted} />
-                <Text weight="semibold" tone="muted" style={{ fontSize: 20, lineHeight: 26 }}>{t('qaidaPlayer.tapToHear')}</Text>
+                {v.hasOwnSound ? <Icon name="speaker" size={24} color={c.textMuted} /> : null}
+                <Text weight="semibold" tone="muted" style={{ fontSize: 20, lineHeight: 26 }}>{t(v.hasOwnSound ? 'qaidaPlayer.tapToHear' : 'qaidaPlayer.tapToStart')}</Text>
               </View>
             ) : (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
@@ -135,6 +141,8 @@ export function QaidaLessonPlayer({ childId, session, exits }: { childId: string
                 </Pressable>
               ))}
             </View>
+            <Button label={t('qaidaPlayer.next')} variant="gold" size="lg" iconEnd="chevron" onPress={p.next} testID="qaida-harakat-next"
+                    disabled={!v.items.every((it) => it.heard)} />
           </View>
         ) : null}
 

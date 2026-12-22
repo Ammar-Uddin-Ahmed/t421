@@ -27,6 +27,12 @@ export type QaidaView = {
   phase: PlayerState['phase'];
   glyph: string;
   hasOwnSound: boolean;
+  /** Letter shapes at the start, middle and end of a word: one sound. */
+  joined: boolean;
+  /** The lesson's stage id, for the small stage label. */
+  stage: string;
+  stageLesson: number;
+  stageTotal: number;
   items: { glyph: string; heard: boolean }[];
   choices: { glyph: string }[];
   stars: number;
@@ -46,6 +52,10 @@ function viewOf(s: PlayerState, extra: Pick<QaidaView, 'ready' | 'soundOn' | 'wr
     phase: s.phase,
     glyph: lesson?.glyph ?? '',
     hasOwnSound: !!lesson?.audio,
+    joined: lesson?.stage === 'joined',
+    stage: lesson?.stage ?? '',
+    stageLesson: lesson ? curriculum.lessons.filter((l) => l.stage === lesson.stage).indexOf(lesson) + 1 : 0,
+    stageTotal: lesson ? curriculum.lessons.filter((l) => l.stage === lesson.stage).length : 0,
     items: lesson ? lesson.items.map((it, i) => ({ glyph: it.glyph, heard: s.heard.includes(i) })) : [],
     choices: s.quiz ? s.quiz.choices.map((c) => ({ glyph: c.glyph })) : [],
     stars: s.stars,

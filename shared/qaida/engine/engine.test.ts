@@ -6,7 +6,10 @@ import {
   type Effect, type LessonsDoc, type PlayerEvent, type PlayerState, type ProgressRecord,
 } from './index';
 
-const doc = realDoc as LessonsDoc;
+// Fixed to the first release's switches (letters and harakat on, the rest off), so the tests of skipping a
+// switched-off stage keep working whatever lessons.json enables.
+const TEST_ON = new Set(['letters', 'harakat']);
+const doc = { ...(realDoc as LessonsDoc), stages: (realDoc as LessonsDoc).stages.map((s) => ({ ...s, enabled: TEST_ON.has(s.id) })) } as LessonsDoc;
 
 /** Seeded random numbers, so quizzes are the same on every run. */
 function seeded(seed = 1) {
@@ -36,7 +39,7 @@ function run(c = lettersAndHarakat, s: PlayerState, events: PlayerEvent[], rng =
 function completeLesson(c: ReturnType<typeof buildCurriculum>, s: PlayerState, rng = seeded()) {
   const lesson = c.lessons[s.lessonIndex];
   let r = run(c, s, [{ type: 'TAP_GLYPH' }, ...(lesson.audio ? [{ type: 'NEXT' } as const] : [])], rng);
-  r = run(c, r.s, lesson.items.map((_, i) => ({ type: 'TAP_ITEM', index: i }) as const), rng);
+  r = run(c, r.s, [...lesson.items.map((_, i) => ({ type: 'TAP_ITEM', index: i }) as const), { type: 'NEXT' } as const], rng);
   return run(c, r.s, [{ type: 'ANSWER', index: r.s.quiz!.answer }, { type: 'REWARD_DONE' }], rng).s;
 }
 
@@ -58,7 +61,7 @@ describe('lesson state machine', () => {
     const phases = [s.phase];
     const ba = buildCurriculum(doc);
     const rng = seeded(4);
-    for (const e of [{ type: 'TAP_GLYPH' }, { type: 'NEXT' }, { type: 'TAP_ITEM', index: 0 }, { type: 'TAP_ITEM', index: 1 }, { type: 'TAP_ITEM', index: 2 }] as PlayerEvent[]) {
+    for (const e of [{ type: 'TAP_GLYPH' }, { type: 'NEXT' }, { type: 'TAP_ITEM', index: 0 }, { type: 'TAP_ITEM', index: 1 }, { type: 'TAP_ITEM', index: 2 }, { type: 'NEXT' }] as PlayerEvent[]) {
       s = transition(ba, s, e, rng).state;
       phases.push(s.phase);
     }
@@ -66,7 +69,7 @@ describe('lesson state machine', () => {
     phases.push(s.phase);
     s = transition(ba, s, { type: 'REWARD_DONE' }, rng).state;
     phases.push(s.phase);
-    expect(phases).toEqual(['intro', 'hear', 'harakat', 'harakat', 'harakat', 'quiz', 'reward', 'intro']);
+    expect(phases).toEqual(['intro', 'hear', 'harakat', 'harakat', 'harakat', 'harakat', 'quiz', 'reward', 'intro']);
     expect(s.lessonIndex).toBe(1);
   });
 
@@ -75,20 +78,23 @@ describe('lesson state machine', () => {
     expect(effects).toEqual([{ type: 'play', file: 'alif.mp3', rate: 1 }, { type: 'save' }, { type: 'play', file: 'alif.mp3', rate: SLOW_RATE }]);
   });
 
-  it('plays each harakat item and moves to the quiz only once all are heard, even if one is tapped twice', () => {
+  it('plays each harakat item and unlocks Next to the quiz only once all are heard, even if one is tapped twice', () => {
     const start = run(undefined, initialState(), [{ type: 'TAP_GLYPH' }, { type: 'NEXT' }]).s;
     const r = run(undefined, start, [{ type: 'TAP_ITEM', index: 0 }, { type: 'TAP_ITEM', index: 0 }, { type: 'TAP_ITEM', index: 1 }]);
     expect(r.s.phase).toBe('harakat');
     expect(r.s.heard).toEqual([0, 1]);
-    const q = run(undefined, r.s, [{ type: 'TAP_ITEM', index: 2 }]);
+    expect(run(undefined, r.s, [{ type: 'NEXT' }]).s.phase).toBe('harakat'); // Next stays locked
+    const all = run(undefined, r.s, [{ type: 'TAP_ITEM', index: 2 }]);
+    expect(all.s.phase).toBe('harakat'); // all heard: waits for Next
+    const q = run(undefined, all.s, [{ type: 'NEXT' }]);
     expect(q.s.phase).toBe('quiz');
     const plays = q.effects.filter((e) => e.type === 'play');
-    expect(plays).toHaveLength(2); // the item, then the quiz sound
-    expect((plays[1] as { file: string }).file).toBe(q.s.quiz!.choices[q.s.quiz!.answer].audio);
+    expect(plays).toHaveLength(1); // the quiz sound
+    expect((plays[0] as { file: string }).file).toBe(q.s.quiz!.choices[q.s.quiz!.answer].audio);
   });
 
   it('a wrong answer replays the sound gently and lets the child try again, with no failure', () => {
-    const atQuiz = run(undefined, initialState(), [{ type: 'TAP_GLYPH' }, { type: 'NEXT' }, ...[0, 1, 2].map((index) => ({ type: 'TAP_ITEM', index }) as const)]).s;
+    const atQuiz = run(undefined, initialState(), [{ type: 'TAP_GLYPH' }, { type: 'NEXT' }, ...[0, 1, 2].map((index) => ({ type: 'TAP_ITEM', index }) as const), { type: 'NEXT' }]).s;
     const q = atQuiz.quiz!;
     const wrong = (q.answer + 1) % 3;
     const r1 = run(undefined, atQuiz, [{ type: 'ANSWER', index: wrong }]);
@@ -100,7 +106,7 @@ describe('lesson state machine', () => {
   });
 
   it('sends kids/qaida/answer once per question, on the first pick, with the server item key', () => {
-    const atQuiz = run(undefined, initialState(), [{ type: 'TAP_GLYPH' }, { type: 'NEXT' }, ...[0, 1, 2].map((index) => ({ type: 'TAP_ITEM', index }) as const)]).s;
+    const atQuiz = run(undefined, initialState(), [{ type: 'TAP_GLYPH' }, { type: 'NEXT' }, ...[0, 1, 2].map((index) => ({ type: 'TAP_ITEM', index }) as const), { type: 'NEXT' }]).s;
     const q = atQuiz.quiz!;
     const r = run(undefined, atQuiz, [{ type: 'ANSWER', index: (q.answer + 1) % 3 }, { type: 'ANSWER', index: q.answer }]);
     expect(r.effects.filter((e) => e.type === 'answer')).toEqual([{ type: 'answer', itemKey: 'letters.01', correct: false }]);
